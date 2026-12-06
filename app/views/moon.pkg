@@ -1,0 +1,5 @@
+import {
+  "moonlite/view",
+}
+
+supported_targets = "+native"

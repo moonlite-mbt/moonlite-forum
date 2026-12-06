@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonlite/forum/app/views"
+
+import {
+  "moonlite/view",
+}
+
+// Values
+pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode]) -> @view.Page
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

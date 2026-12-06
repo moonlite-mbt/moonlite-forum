@@ -77,6 +77,7 @@ GET  /notifications           POST /notifications/read_all  /:id/read
 GET  /notifications.json      GET /notifications/stream (SSE)
 GET  /admin/emails  /admin/emails/:id
 GET  /search?q=               /tags  /tag/:name
+GET  /about                   example page from the app/views package
 GET  /latest.rss  /top.rss    /sitemap.xml  /robots.txt
 GET  /admin  /admin/categories  /admin/flags  /admin/users  /admin/logs
 POST /admin/users/:id/sanction (silence, suspend, unsilence, unsuspend)

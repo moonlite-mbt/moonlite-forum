@@ -21,6 +21,8 @@ import {
 }
 
 // Values
+pub fn about_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn about_sidebar(Frame) -> @view.VNode
 
 pub fn add_group_member_action() -> async (@controller.Context[AppState]) -> @http.Response

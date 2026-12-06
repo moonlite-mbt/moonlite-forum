@@ -15,6 +15,7 @@ import {
   "moonlite/view",
   "moonlite/forum/app/db",
   "moonlite/forum/app/model",
+  "moonlite/forum/app/views",
   "moonbitlang/core/string",
   "moonbitlang/async/fs",
 }
