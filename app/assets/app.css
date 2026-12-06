@@ -1399,3 +1399,30 @@ kbd {
   color: var(--muted);
   font-size: 0.75rem;
 }
+
+.hours-input {
+  width: 4.5rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.78rem;
+}
+
+.reason-input {
+  flex: 1;
+  min-width: 8rem;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.78rem;
+}
+
+.sanction-form {
+  gap: 0.35rem;
+}
+
+.sanction-buttons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.danger-flag {
+  border-color: var(--danger);
+  color: var(--danger);
+}

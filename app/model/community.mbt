@@ -461,3 +461,67 @@ pub fn upload_model() -> @repo.ModelDef[Upload] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct StaffLog {
+  id : Int64
+  actor_id : Int64
+  action : String
+  target_type : String
+  target_id : Int64
+  details : String
+  created_at : Int64
+}
+
+///|
+pub fn staff_log_model() -> @repo.ModelDef[StaffLog] {
+  @repo.ModelDef::new(
+    "staff_logs",
+    "id",
+    [
+      "id",
+      "actor_id",
+      "action",
+      "target_type",
+      "target_id",
+      "details",
+      "created_at",
+    ],
+    fn(row) raise @record.DbError {
+      if row.length() < 7 {
+        raise @record.DecodeFailed(message="staff_logs row has fewer than 7 columns")
+      }
+      {
+        id: int_of(row, 0),
+        actor_id: int_of(row, 1),
+        action: text_of(row, 2),
+        target_type: text_of(row, 3),
+        target_id: int_of(row, 4),
+        details: text_of(row, 5),
+        created_at: int_of(row, 6),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("actor_id", @record.Int64(value.actor_id)),
+        ("action", @record.Text(value.action)),
+        ("target_type", @record.Text(value.target_type)),
+        ("target_id", @record.Int64(value.target_id)),
+        ("details", @record.Text(value.details)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("actor_id", @record.Int64(value.actor_id)),
+        ("action", @record.Text(value.action)),
+        ("target_type", @record.Text(value.target_type)),
+        ("target_id", @record.Int64(value.target_id)),
+        ("details", @record.Text(value.details)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}

@@ -16,6 +16,7 @@ pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
     item("groups", "/admin/groups", "Groups"),
     item("badges", "/admin/badges", "Badges"),
     item("emails", "/admin/emails", "Emails"),
+    item("logs", "/admin/logs", "Staff log"),
   ], attrs=[@view.attr_class("tabs")])
 }
 
@@ -318,6 +319,33 @@ pub fn admin_users_page(
     for node in controls {
       controls_node.push(node)
     }
+    let state_label = sanction_state(user, frame.now())
+    if state_label != "active" {
+      badges.push(
+        @view.span([@view.text(state_label)], attrs=[
+          @view.attr_class("topic-flag danger-flag"),
+        ]),
+      )
+    }
+    let sanction_button = fn(action : String, label : String) {
+      @view.button([@view.text(label)], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr("name", "action"),
+        @view.attr("value", action),
+        @view.attr_class("button button-small"),
+      ])
+    }
+    let sanction_buttons : Array[@view.VNode] = []
+    if state_label == "silenced" {
+      sanction_buttons.push(sanction_button("unsilence", "Unsilence"))
+    } else if state_label != "suspended" && state_label != "suspended + silenced" {
+      sanction_buttons.push(sanction_button("silence", "Silence"))
+    }
+    if state_label == "suspended" {
+      sanction_buttons.push(sanction_button("unsuspend", "Unsuspend"))
+    } else {
+      sanction_buttons.push(sanction_button("suspend", "Suspend"))
+    }
     rows.push(
       @view.div([
         @view.a(safe_url(user_path(user)), [
@@ -327,7 +355,33 @@ pub fn admin_users_page(
         @view.span([@view.text(user.email)], attrs=[@view.attr_class("meta")]),
         @view.div(badges, attrs=[@view.attr_class("topic-flags")]),
         @view.div(controls_node, attrs=[@view.attr_class("admin-controls")]),
-      ], attrs=[@view.attr_class("admin-row")]),
+        @view.form_with_csrf(
+          safe_url("/admin/users/" + user.id.to_string() + "/sanction"),
+          frame.csrf_token,
+          [
+            @view.input(attrs=[
+              @view.attr("type", "number"),
+              @view.attr("name", "hours"),
+              @view.attr("value", "24"),
+              @view.attr("min", "1"),
+              @view.attr_class("hours-input"),
+            ]),
+            @view.input(attrs=[
+              @view.attr("type", "text"),
+              @view.attr("name", "reason"),
+              @view.attr("placeholder", "reason"),
+              @view.attr_class("reason-input"),
+            ]),
+            @view.div(sanction_buttons, attrs=[
+              @view.attr_class("sanction-buttons"),
+            ]),
+          ],
+          attrs=[@view.attr_class("inline-form sanction-form")],
+        ),
+      ], attrs=[
+        @view.attr_class("admin-row"),
+        @view.attr_id("user-" + user.id.to_string()),
+      ]),
     )
   }
   admin_page(frame, "users", "Users", [

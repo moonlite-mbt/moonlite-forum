@@ -128,6 +128,8 @@ pub fn signup_action() -> @controller.Action[AppState] {
       notification_prefs: "",
       created_at: now,
       last_seen_at: now,
+      silenced_until: 0L,
+      suspended_until: 0L,
     }
     let created = try {
       state.repo().insert(@model.user_model(), row)
@@ -193,6 +195,9 @@ pub fn login_action() -> @controller.Action[AppState] {
     }
     match matched {
       Some(user) => {
+        if user.suspended_until > state.now_micros() {
+          raise @controller.Forbidden("this account is suspended")
+        }
         sign_in(state, ctx.request(), user.id)
         ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
         ctx.flash().notice("Signed in as @" + user.username + ".")

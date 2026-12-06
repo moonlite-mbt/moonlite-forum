@@ -163,6 +163,8 @@ pub fn edit_post_page(Frame, @model.Topic, PostView, Map[String, Array[String]])
 
 pub fn email_status_label(String) -> String
 
+pub fn ensure_can_post(AppState, @model.User) -> Unit raise @controller.ControllerError
+
 pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
 
 pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -222,6 +224,8 @@ pub async fn load_liked(AppState, @model.User?, Array[@model.Post]) -> Map[Int64
 pub async fn load_post_view(AppState, @model.User?, @model.Post, @model.Topic) -> PostView raise @record.DbError
 
 pub async fn load_topic_cards(AppState, @model.User?, Array[@model.Topic]) -> Array[TopicCard] raise @record.DbError
+
+pub async fn log_staff(AppState, @model.User, String, String, Int64, String) -> Unit
 
 pub fn login_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -337,6 +341,10 @@ pub fn rss_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn safe_url(String) -> @view.SafeUrl
 
+pub fn sanction_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn sanction_state(@model.User, Int64) -> String
+
 pub fn save_draft_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn search_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -368,6 +376,10 @@ pub fn sitemap_action() -> async (@controller.Context[AppState]) -> @http.Respon
 pub fn slug_or(String, String) -> String
 
 pub fn split_tags(String) -> Array[String]
+
+pub fn staff_logs_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn staff_logs_page(Frame, Array[@model.StaffLog], Map[Int64, String], Map[Int64, String]) -> @view.VNode
 
 pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 

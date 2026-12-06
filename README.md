@@ -40,7 +40,7 @@ from queued to real delivery.
 | Discovery | Substring search across titles and bodies, tag pages and a tag directory |
 | Notifications | Reply, quote, mention, like, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
 | Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, staff email log at /admin/emails |
-| Moderation | Flag reasons, a staff review queue, agree (hides the post) or disagree, reviewer audit fields, staff role toggles |
+| Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, staff action log |
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
 | Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
@@ -78,7 +78,8 @@ GET  /notifications.json      GET /notifications/stream (SSE)
 GET  /admin/emails  /admin/emails/:id
 GET  /search?q=               /tags  /tag/:name
 GET  /latest.rss  /top.rss    /sitemap.xml  /robots.txt
-GET  /admin  /admin/categories  /admin/flags  /admin/users
+GET  /admin  /admin/categories  /admin/flags  /admin/users  /admin/logs
+POST /admin/users/:id/sanction (silence, suspend, unsilence, unsuspend)
 GET  /admin/groups  /admin/badges (+ writes)
 GET  /health                  /assets/*path
 ```

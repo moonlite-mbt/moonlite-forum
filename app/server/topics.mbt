@@ -22,6 +22,8 @@ pub fn placeholder_user(id : Int64, username : String) -> @model.User {
     notification_prefs: "",
     created_at: 0L,
     last_seen_at: 0L,
+    silenced_until: 0L,
+    suspended_until: 0L,
   }
 }
 
@@ -621,6 +623,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let user = require_user(state, ctx.request())
+    ensure_can_post(state, user)
     let pairs = ctx.form_pairs()
     let title = form_text(pairs, "title").trim().to_owned()
     let raw = form_text(pairs, "raw").trim().to_owned()
@@ -774,6 +777,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let user = require_user(state, ctx.request())
+    ensure_can_post(state, user)
     let topic = require_topic(state, ctx)
     if topic.closed || topic.archived {
       raise @controller.Forbidden("this topic is closed")
@@ -873,6 +877,7 @@ pub fn moderate_action() -> @controller.Action[AppState] {
       raise @controller.InvalidParam(field="action", message="unknown action")
     }
     ignore(state.repo().execute(statement, [@record.Int64(topic.id)]))
+    log_staff(state, staff, "moderate_" + action, "topic", topic.id, "")
     if action == "delete" {
       ignore(
         state.repo().execute("UPDATE posts SET deleted = 1 WHERE topic_id = ?", [

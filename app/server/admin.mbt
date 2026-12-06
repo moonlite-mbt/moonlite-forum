@@ -436,6 +436,14 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       }
       state.forum().recount() catch { _ => () }
     }
+    log_staff(
+      state,
+      staff,
+      "review_flag",
+      "post",
+      flag.post_id,
+      decision + " · " + status,
+    )
     ctx.flash().notice("Flag " + status + ".")
     ctx.redirect_to("/admin/flags")
   }
@@ -493,6 +501,7 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
       raise @controller.Forbidden("you cannot remove your own admin role")
     }
     ignore(state.repo().execute(statement, [@record.Int64(target.id)]))
+    log_staff(state, staff, role, "user", target.id, "role")
     ctx.flash().notice("Role updated for @" + target.username + ".")
     ctx.redirect_to("/admin/users")
   }

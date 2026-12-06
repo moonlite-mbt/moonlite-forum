@@ -303,6 +303,16 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, admin_email_action()),
     name="admin_email",
   )
+  router.post(
+    "/admin/users/:id<int>/sanction",
+    handle(state, sanction_action()),
+    name="admin_sanction_user",
+  )
+  router.get(
+    "/admin/logs",
+    handle(state, staff_logs_action()),
+    name="admin_logs",
+  )
   router.get(
     "/admin/groups",
     handle(state, admin_groups_action()),

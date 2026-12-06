@@ -228,6 +228,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
     let user = require_user(state, ctx.request())
+    ensure_can_post(state, user)
     let pairs = ctx.form_pairs()
     let recipients_raw = form_text(pairs, "recipients").trim().to_owned()
     let title = form_text(pairs, "title").trim().to_owned()

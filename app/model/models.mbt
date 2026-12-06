@@ -41,6 +41,8 @@ pub(all) struct User {
   notification_prefs : String
   created_at : Int64
   last_seen_at : Int64
+  silenced_until : Int64
+  suspended_until : Int64
 }
 
 ///|
@@ -68,9 +70,11 @@ pub fn user_model() -> @repo.ModelDef[User] {
       "notification_prefs",
       "created_at",
       "last_seen_at",
+      "silenced_until",
+      "suspended_until",
     ],
     fn(row) raise @record.DbError {
-      if row.length() < 19 {
+      if row.length() < 21 {
         raise @record.DecodeFailed(message="users row has fewer than 19 columns")
       }
       {
@@ -93,6 +97,8 @@ pub fn user_model() -> @repo.ModelDef[User] {
         notification_prefs: text_of(row, 16),
         created_at: int_of(row, 17),
         last_seen_at: int_of(row, 18),
+        silenced_until: int_of(row, 19),
+        suspended_until: int_of(row, 20),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -116,6 +122,8 @@ pub fn user_model() -> @repo.ModelDef[User] {
         ("notification_prefs", @record.Text(value.notification_prefs)),
         ("created_at", @record.TimestampUtc(value.created_at)),
         ("last_seen_at", @record.TimestampUtc(value.last_seen_at)),
+        ("silenced_until", @record.Int64(value.silenced_until)),
+        ("suspended_until", @record.Int64(value.suspended_until)),
       ]
     },
     fn(value) {
@@ -138,6 +146,8 @@ pub fn user_model() -> @repo.ModelDef[User] {
         ("notification_prefs", @record.Text(value.notification_prefs)),
         ("created_at", @record.TimestampUtc(value.created_at)),
         ("last_seen_at", @record.TimestampUtc(value.last_seen_at)),
+        ("silenced_until", @record.Int64(value.silenced_until)),
+        ("suspended_until", @record.Int64(value.suspended_until)),
       ]
     },
   )

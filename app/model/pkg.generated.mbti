@@ -43,6 +43,8 @@ pub fn post_model() -> @repo.ModelDef[Post]
 
 pub let post_topic : @repo.Column[Post, Int64]
 
+pub fn staff_log_model() -> @repo.ModelDef[StaffLog]
+
 pub fn tag_model() -> @repo.ModelDef[Tag]
 
 pub fn topic_author() -> @repo.BelongsTo[Topic, User]
@@ -204,6 +206,17 @@ pub(all) struct PostAction {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct StaffLog {
+  id : Int64
+  actor_id : Int64
+  action : String
+  target_type : String
+  target_id : Int64
+  details : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Tag {
   id : Int64
   name : String
@@ -277,6 +290,8 @@ pub(all) struct User {
   notification_prefs : String
   created_at : Int64
   last_seen_at : Int64
+  silenced_until : Int64
+  suspended_until : Int64
 }
 
 #derive(Eq, @debug.Debug)

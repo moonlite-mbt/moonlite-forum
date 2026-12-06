@@ -37,6 +37,8 @@ async fn insert_user(
     notification_prefs: "",
     created_at,
     last_seen_at: created_at,
+    silenced_until: 0L,
+    suspended_until: 0L,
   }
   match repo.insert(@model.user_model(), row) {
     Some(id) => id
