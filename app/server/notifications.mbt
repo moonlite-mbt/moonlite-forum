@@ -1,6 +1,26 @@
 //! Notification fan out and the inbox actions.
 
 ///|
+/// True when `user_id` muted `muted_user_id`, which stops their notifications.
+pub async fn muted_between(
+  state : AppState,
+  user_id : Int64,
+  muted_user_id : Int64,
+) -> Bool {
+  let rows = state.repo().all(
+    @model.muted_user_model(),
+    conditions=[
+      @record.where_eq("user_id", @record.Int64(user_id)),
+      @record.where_eq("muted_user_id", @record.Int64(muted_user_id)),
+    ],
+    limit=Some(1),
+  ) catch {
+    _ => []
+  }
+  !rows.is_empty()
+}
+
+///|
 /// Inserts one notification, skipping self notifications.
 pub async fn notify(
   state : AppState,
@@ -11,6 +31,9 @@ pub async fn notify(
   actor_id : Int64,
 ) -> Unit {
   if user_id == actor_id || user_id == 0L {
+    return
+  }
+  if muted_between(state, user_id, actor_id) {
     return
   }
   let recipients = state.repo().all(

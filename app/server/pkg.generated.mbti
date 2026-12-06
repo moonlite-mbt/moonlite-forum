@@ -188,6 +188,10 @@ pub fn messages_action() -> async (@controller.Context[AppState]) -> @http.Respo
 
 pub fn moderate_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn mute_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn muted_between(AppState, Int64, Int64) -> Bool
+
 pub fn new_message_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -288,6 +292,8 @@ pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn target_user_by_username(AppState, @controller.Context[AppState]) -> @model.User raise @controller.ControllerError
+
 pub fn topic_last_path(@model.Topic) -> String
 
 pub async fn topic_of(AppState, @model.Post) -> @model.Topic raise @controller.ControllerError
@@ -295,6 +301,8 @@ pub async fn topic_of(AppState, @model.Post) -> @model.Topic raise @controller.C
 pub fn topic_path(@model.Topic) -> String
 
 pub async fn touch_presence(AppState, @model.User) -> Unit
+
+pub fn unmute_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn unread_notification_count(AppState, @model.User?) -> Int64
 

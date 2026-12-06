@@ -748,3 +748,55 @@ async test "moderators can restore a deleted topic" {
   )
   ignore(client.get(welcome_path).assert_status(200))
 }
+
+///|
+async test "muting a user stops their reply notifications" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_mute")
+  let client = fixture.client
+  let admins = fixture.state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("admin"))],
+  ) catch {
+    _ => abort("admin query failed")
+  }
+  let admin_id = match admins {
+    [row, ..] => row.id
+    [] => abort("admin missing")
+  }
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/u/moon")
+  ignore(
+    client.post_form("/u/moon/mute", [("_csrf", token)]).assert_status(303),
+  )
+  let before = notification_count(fixture, admin_id)
+  ignore(login(client, "moon", demo_password))
+  let moon_token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/posts", [
+      ("raw", "A muted reply."),
+      ("_csrf", moon_token),
+    ]).assert_status(303),
+  )
+  if notification_count(fixture, admin_id) != before {
+    fail("a muted user must not create notifications")
+  }
+  ignore(login(client, "admin", demo_password))
+  let unmute_token = csrf_from(client, "/u/moon")
+  ignore(
+    client.post_form("/u/moon/mute", [
+      ("_method", "delete"),
+      ("_csrf", unmute_token),
+    ]).assert_status(303),
+  )
+  ignore(login(client, "moon", demo_password))
+  let second_token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/posts", [
+      ("raw", "An unmuted reply."),
+      ("_csrf", second_token),
+    ]).assert_status(303),
+  )
+  if notification_count(fixture, admin_id) <= before {
+    fail("unmuting must restore notifications")
+  }
+}

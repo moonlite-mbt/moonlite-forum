@@ -104,7 +104,7 @@ pub let preference_types : Array[(String, String)]
 
 pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
 
-pub fn profile_page(Frame, AuthorView, ProfileActivity, Array[GroupView], Array[BadgeView], TrustProgress) -> @view.VNode
+pub fn profile_page(Frame, AuthorView, ProfileActivity, Array[GroupView], Array[BadgeView], TrustProgress, muted? : Bool) -> @view.VNode
 
 pub fn safe_url(String) -> @view.SafeUrl
 

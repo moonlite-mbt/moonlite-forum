@@ -583,3 +583,49 @@ pub fn post_revision_model() -> @repo.ModelDef[PostRevision] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct MutedUser {
+  id : Int64
+  user_id : Int64
+  muted_user_id : Int64
+  created_at : Int64
+}
+
+///|
+pub fn muted_user_model() -> @repo.ModelDef[MutedUser] {
+  @repo.ModelDef::new(
+    "muted_users",
+    "id",
+    ["id", "user_id", "muted_user_id", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 4 {
+        raise @record.DecodeFailed(
+          message="muted_users row has fewer than 4 columns",
+        )
+      }
+      {
+        id: int_of(row, 0),
+        user_id: int_of(row, 1),
+        muted_user_id: int_of(row, 2),
+        created_at: int_of(row, 3),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("muted_user_id", @record.Int64(value.muted_user_id)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("muted_user_id", @record.Int64(value.muted_user_id)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}

@@ -122,19 +122,37 @@ fn stat(label : String, value : Int64) -> @view.VNode {
 }
 
 ///|
-fn profile_actions(frame : Frame, user : AuthorView) -> Array[@view.VNode] {
-  let own = match frame.viewer {
-    Some(viewer) => viewer.id == user.id
-    None => false
+fn profile_actions(
+  frame : Frame,
+  user : AuthorView,
+  muted : Bool,
+) -> Array[@view.VNode] {
+  match frame.viewer {
+    None => []
+    Some(viewer) =>
+      if viewer.id == user.id {
+        [
+          @view.a(safe_url("/preferences"), [@view.text("Preferences")], attrs=[
+            @view.attr_class("button"),
+          ]),
+        ]
+      } else {
+        let path = "/u/" + user.username + "/mute"
+        [
+          @view.form_with_csrf(safe_url(path), frame.csrf_token, [
+            @view.button([
+              @view.icon(name="bell", size=16L),
+              @view.text(if muted { "Unmute" } else { "Mute" }),
+            ], attrs=[
+              @view.attr("type", "submit"),
+              @view.attr_class("button muted-button"),
+            ]),
+          ], http_method=if muted { "delete" } else { "post" }, attrs=[
+            @view.attr_class("inline-form"),
+          ]),
+        ]
+      }
   }
-  if !own {
-    return []
-  }
-  [
-    @view.a(safe_url("/preferences"), [@view.text("Preferences")], attrs=[
-      @view.attr_class("button"),
-    ]),
-  ]
 }
 
 ///|
@@ -145,6 +163,7 @@ pub fn profile_page(
   groups : Array[GroupView],
   badges : Array[BadgeView],
   progress : TrustProgress,
+  muted~ : Bool = false,
 ) -> @view.VNode {
   let header : Array[@view.VNode] = [
     avatar(user, size="lg"),
@@ -170,7 +189,7 @@ pub fn profile_page(
       ], attrs=[@view.attr_class("profile-handle")]),
     ], attrs=[@view.attr_class("profile-main")]),
   ]
-  for node in profile_actions(frame, user) {
+  for node in profile_actions(frame, user, muted) {
     header.push(node)
   }
   let about : Array[@view.VNode] = []

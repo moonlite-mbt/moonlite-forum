@@ -303,6 +303,10 @@ pub fn profile_action() -> @controller.Action[AppState] {
     let groups = groups_for_user(state, refreshed)
     let badges = badges_for_user(state, refreshed)
     let progress = @views.trust_progress(view_author(refreshed), state.now_micros())
+    let muted = match viewer {
+      Some(value) => muted_between(state, value.id, refreshed.id)
+      None => false
+    }
     let frame = frame_for(state, ctx, viewer)
     let activity = @views.ProfileActivity::{
       topics: view_topics(topics),
@@ -310,7 +314,15 @@ pub fn profile_action() -> @controller.Action[AppState] {
       topic_titles: titles,
       topics_by_id: view_topic_map(topics_by_id),
     }
-    ctx.html_ok(@views.profile_page(frame, view_author(refreshed), activity, view_groups(groups), view_badges(badges), progress))
+    ctx.html_ok(@views.profile_page(
+      frame,
+      view_author(refreshed),
+      activity,
+      view_groups(groups),
+      view_badges(badges),
+      progress,
+      muted~,
+    ))
   }
 }
 
@@ -381,5 +393,73 @@ pub fn update_preferences_action() -> @controller.Action[AppState] {
     )
     ctx.flash().notice("Preferences saved.")
     ctx.redirect_to("/u/" + user.username)
+  }
+}
+
+///|
+pub async fn target_user_by_username(
+  state : AppState,
+  ctx : @controller.Context[AppState],
+) -> @model.User raise @controller.ControllerError {
+  let username = match ctx.param("username") {
+    Some(value) => value
+    None => raise @controller.NotFound(resource="user")
+  }
+  let rows = state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text(username))],
+    limit=Some(1),
+  ) catch {
+    err => raise @controller.Conflict(@record.DbError::message(err))
+  }
+  match rows {
+    [user, ..] => user
+    [] => raise @controller.NotFound(resource="user")
+  }
+}
+
+///|
+pub fn mute_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = require_user(state, ctx.request())
+    let target = target_user_by_username(state, ctx)
+    if target.id == viewer.id {
+      raise @controller.InvalidParam(
+        field="username",
+        message="you cannot mute yourself",
+      )
+    }
+    let existing = muted_between(state, viewer.id, target.id)
+    if !existing {
+      let row : @model.MutedUser = {
+        id: 0L,
+        user_id: viewer.id,
+        muted_user_id: target.id,
+        created_at: state.now_micros(),
+      }
+      let _inserted = state.repo().insert(@model.muted_user_model(), row) catch {
+        _ => None
+      }
+    }
+    ctx.flash().notice("User muted.")
+    ctx.redirect_to("/u/" + target.username)
+  }
+}
+
+///|
+pub fn unmute_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = require_user(state, ctx.request())
+    let target = target_user_by_username(state, ctx)
+    ignore(
+      state.repo().execute(
+        "DELETE FROM muted_users WHERE user_id = ? AND muted_user_id = ?",
+        [@record.Int64(viewer.id), @record.Int64(target.id)],
+      ),
+    )
+    ctx.flash().notice("User unmuted.")
+    ctx.redirect_to("/u/" + target.username)
   }
 }

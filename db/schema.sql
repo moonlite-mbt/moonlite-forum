@@ -252,3 +252,10 @@ CREATE TABLE post_revisions (
   version INTEGER NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE muted_users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  muted_user_id INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);

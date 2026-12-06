@@ -159,6 +159,16 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="user_card",
   )
   router.get("/u/:username", handle(state, profile_action()), name="profile")
+  router.post(
+    "/u/:username/mute",
+    handle(state, mute_action()),
+    name="mute_user",
+  )
+  router.delete(
+    "/u/:username/mute",
+    handle(state, unmute_action()),
+    name="unmute_user",
+  )
   router.get("/g", handle(state, groups_page_action()), name="groups")
   router.get("/g/:slug", handle(state, group_page_action()), name="group")
   router.post(

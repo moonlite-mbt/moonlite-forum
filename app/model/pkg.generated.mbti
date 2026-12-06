@@ -29,6 +29,8 @@ pub fn group_model() -> @repo.ModelDef[Group]
 
 pub let group_slug : @repo.Column[Group, String]
 
+pub fn muted_user_model() -> @repo.ModelDef[MutedUser]
+
 pub fn notification_actor() -> @repo.BelongsTo[Notification, User]
 
 pub fn notification_model() -> @repo.ModelDef[Notification]
@@ -165,6 +167,14 @@ pub(all) struct GroupMember {
   id : Int64
   group_id : Int64
   user_id : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MutedUser {
+  id : Int64
+  user_id : Int64
+  muted_user_id : Int64
   created_at : Int64
 }
 
