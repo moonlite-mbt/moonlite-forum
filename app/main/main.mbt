@@ -18,6 +18,55 @@ fn keyring(rng : &@core.Rng) -> @security.Keyring {
 }
 
 ///|
+fn base_url() -> String {
+  match @env.get_env_var("MOONLITE_BASE_URL") {
+    Some(value) => {
+      let trimmed = value.trim().to_owned()
+      if trimmed.is_empty() {
+        "http://127.0.0.1:3000"
+      } else if trimmed.has_suffix("/") {
+        trimmed[:trimmed.length() - 1].to_owned()
+      } else {
+        trimmed
+      }
+    }
+    None => "http://127.0.0.1:3000"
+  }
+}
+
+///|
+fn smtp_config() -> @mailer.SmtpConfig? {
+  match @env.get_env_var("SMTP_HOST") {
+    Some(host) =>
+      if host.trim().is_empty() {
+        None
+      } else {
+        Some(
+          @mailer.SmtpConfig::new(
+            host.trim().to_owned(),
+            port=match @env.get_env_var("SMTP_PORT") {
+              Some(value) => try {
+                @string.parse_int64(value).to_int()
+              } catch {
+                _ => 587
+              }
+              None => 587
+            },
+            username=@env.get_env_var("SMTP_USERNAME").unwrap_or(""),
+            password=@env.get_env_var("SMTP_PASSWORD").unwrap_or(""),
+            security=match @env.get_env_var("SMTP_SECURITY") {
+              Some("tls") | Some("implicit") => @mailer.SmtpSecurity::ImplicitTls
+              Some("plain") => @mailer.SmtpSecurity::Plain
+              _ => @mailer.SmtpSecurity::StartTls
+            },
+          ),
+        )
+      }
+    None => None
+  }
+}
+
+///|
 fn database_url() -> String {
   match @env.get_env_var("DATABASE_URL") {
     Some(value) =>
@@ -81,6 +130,8 @@ async fn main {
     assets_root="app/assets",
     secure_cookies=env.is_production(),
     password_cost=if env.is_production() { 12 } else { 4 },
+    base_url=base_url(),
+    smtp=smtp_config(),
   )
   let password_hash = state.hasher().hash(demo_password()) catch {
     err => {

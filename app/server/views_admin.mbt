@@ -13,6 +13,9 @@ pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
     item("categories", "/admin/categories", "Categories"),
     item("review", "/admin/flags", "Review"),
     item("users", "/admin/users", "Users"),
+    item("groups", "/admin/groups", "Groups"),
+    item("badges", "/admin/badges", "Badges"),
+    item("emails", "/admin/emails", "Emails"),
   ], attrs=[@view.attr_class("tabs")])
 }
 

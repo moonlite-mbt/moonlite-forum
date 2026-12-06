@@ -112,6 +112,28 @@
     setInterval(loadNotifications, 60000);
   }
 
+  // Server-Sent Events upgrade the bell to push when the browser supports it.
+  if (bell && "EventSource" in window) {
+    try {
+      const source = new EventSource("/notifications/stream");
+      source.addEventListener("notification", (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (badge) {
+            badge.textContent = payload.unread > 99 ? "99+" : String(payload.unread);
+            badge.dataset.unread = String(payload.unread);
+            badge.classList.toggle("hidden", payload.unread === 0);
+          }
+          if (dropdown && !dropdown.classList.contains("hidden")) {
+            loadNotifications();
+          }
+        } catch (_) {}
+      });
+    } catch (_) {
+      /* polling above remains the fallback */
+    }
+  }
+
   // --- Hover profile card ----------------------------------------------
   let cardTimer = null;
   let cardNode = null;

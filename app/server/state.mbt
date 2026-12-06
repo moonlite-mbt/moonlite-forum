@@ -14,6 +14,9 @@ pub struct AppState {
   secure_cookies : Bool
   site_name : String
   page_size : Int32
+  base_url : String
+  smtp : @mailer.SmtpConfig?
+  broadcaster : @cable.MemoryBroadcaster
 }
 
 ///|
@@ -28,6 +31,8 @@ pub fn AppState::new(
   password_cost~ : Int32 = 4,
   site_name~ : String = "MoonLite Forum",
   page_size~ : Int32 = 20,
+  base_url~ : String = "http://127.0.0.1:3000",
+  smtp~ : @mailer.SmtpConfig? = None,
 ) -> AppState {
   {
     forum,
@@ -47,6 +52,9 @@ pub fn AppState::new(
     secure_cookies,
     site_name,
     page_size,
+    base_url,
+    smtp,
+    broadcaster: @cable.MemoryBroadcaster::new(),
   }
 }
 
@@ -118,4 +126,19 @@ pub fn AppState::page_size(self : AppState) -> Int32 {
 ///|
 pub fn AppState::now_micros(self : AppState) -> Int64 {
   self.clock.now_utc_micros()
+}
+
+///|
+pub fn AppState::base_url(self : AppState) -> String {
+  self.base_url
+}
+
+///|
+pub fn AppState::smtp(self : AppState) -> @mailer.SmtpConfig? {
+  self.smtp
+}
+
+///|
+pub fn AppState::broadcaster(self : AppState) -> @cable.MemoryBroadcaster {
+  self.broadcaster
 }

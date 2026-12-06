@@ -5,11 +5,13 @@ import {
   "moonbitlang/core/json",
   "moonlite/assets",
   "moonlite/auth",
+  "moonlite/cable",
   "moonlite/controller",
   "moonlite/core",
   "moonlite/forum/app/db",
   "moonlite/forum/app/model",
   "moonlite/http",
+  "moonlite/mailer",
   "moonlite/record",
   "moonlite/record/repo",
   "moonlite/router",
@@ -34,6 +36,14 @@ pub fn admin_categories_page(Frame, Array[@model.Category], CategoryValues, Map[
 pub fn admin_category_edit_page(Frame, @model.Category, CategoryValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_dashboard_page(Frame, Int64, Int64, Int64, Int64) -> @view.VNode
+
+pub fn admin_email_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn admin_email_page(Frame, @model.EmailLog) -> @view.VNode
+
+pub fn admin_emails_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn admin_emails_page(Frame, Array[@model.EmailLog]) -> @view.VNode
 
 pub fn admin_flags_page(Frame, Array[FlagEntry], Array[FlagEntry]) -> @view.VNode
 
@@ -147,6 +157,8 @@ pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn edit_post_page(Frame, @model.Topic, PostView, Map[String, Array[String]]) -> @view.VNode
 
+pub fn email_status_label(String) -> String
+
 pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
 
 pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -229,17 +241,25 @@ pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn new_topic_page(Frame, Array[@model.Category], ComposerValues, Map[String, Array[String]]) -> @view.VNode
 
+pub async fn notification_email(AppState, @model.User, String, String, String, String) -> Unit
+
+pub fn notification_email_subject(AppState, String, String, String) -> String
+
 pub fn notification_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn notification_preferences_page(Frame, @model.User, Map[String, Array[String]]) -> @view.VNode
+
+pub fn notification_topic(Int64) -> String
 
 pub fn notifications_json_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn notifications_page(Frame, Array[NotificationEntry]) -> @view.VNode
 
-pub async fn notify(AppState, Int64, String, Int64, Int64, Int64) -> Unit raise @record.DbError
+pub fn notifications_stream_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn notify_reply(AppState, @model.Topic, Int64, @model.User, String, Int64) -> Unit raise @record.DbError
+pub async fn notify(AppState, Int64, String, Int64, Int64, Int64) -> Unit
+
+pub async fn notify_reply(AppState, @model.Topic, Int64, @model.User, String, Int64) -> Unit
 
 pub fn page(Frame, String, Array[@view.VNode]) -> @view.VNode
 
@@ -304,6 +324,8 @@ pub fn save_draft_action() -> async (@controller.Context[AppState]) -> @http.Res
 pub fn search_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn search_page(Frame, String, Array[TopicCard], Array[@model.Category]) -> @view.VNode
+
+pub async fn send_email(AppState, Int64, String, String, String, String) -> Int64
 
 pub fn session_user_id(@http.Request) -> Int64?
 
@@ -399,15 +421,20 @@ pub struct AppState {
   secure_cookies : Bool
   site_name : String
   page_size : Int32
+  base_url : String
+  smtp : @mailer.SmtpConfig?
+  broadcaster : @cable.MemoryBroadcaster
 }
 pub fn AppState::assets(Self) -> @assets.AssetHost
+pub fn AppState::base_url(Self) -> String
+pub fn AppState::broadcaster(Self) -> @cable.MemoryBroadcaster
 pub fn AppState::clock(Self) -> &@core.Clock
 pub fn AppState::csrf(Self) -> @security.CsrfProtection
 pub fn AppState::forum(Self) -> @db.Forum
 pub fn AppState::hasher(Self) -> @auth.PasswordHasher
 pub fn AppState::keyring(Self) -> @security.Keyring
 pub fn AppState::logger(Self) -> &@telemetry.Logger
-pub fn AppState::new(forum~ : @db.Forum, keyring~ : @security.Keyring, &@core.Clock, &@core.Rng, &@telemetry.Logger, assets_root~ : String, secure_cookies? : Bool, password_cost? : Int32, site_name? : String, page_size? : Int32) -> Self
+pub fn AppState::new(forum~ : @db.Forum, keyring~ : @security.Keyring, &@core.Clock, &@core.Rng, &@telemetry.Logger, assets_root~ : String, secure_cookies? : Bool, password_cost? : Int32, site_name? : String, page_size? : Int32, base_url? : String, smtp? : @mailer.SmtpConfig?) -> Self
 pub fn AppState::now_micros(Self) -> Int64
 pub fn AppState::page_size(Self) -> Int32
 pub fn AppState::repo(Self) -> @repo.Repo
@@ -415,6 +442,7 @@ pub fn AppState::rng(Self) -> &@core.Rng
 pub fn AppState::secure_cookies(Self) -> Bool
 pub fn AppState::sessions(Self) -> @security.CookieSessionStore
 pub fn AppState::site_name(Self) -> String
+pub fn AppState::smtp(Self) -> @mailer.SmtpConfig?
 
 pub(all) struct CategoryValues {
   name : String

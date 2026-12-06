@@ -1373,3 +1373,13 @@ kbd {
     flex-direction: column;
   }
 }
+
+.email-body {
+  white-space: pre-wrap;
+  font-size: 0.82rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.8rem;
+  overflow-x: auto;
+}

@@ -3,6 +3,7 @@ import {
   "moonlite/core",
   "moonlite/core/host",
   "moonlite/http",
+  "moonlite/mailer",
   "moonlite/record",
   "moonlite/security",
   "moonlite/telemetry",

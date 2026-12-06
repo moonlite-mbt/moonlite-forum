@@ -9,7 +9,7 @@ pub async fn notify(
   topic_id : Int64,
   post_id : Int64,
   actor_id : Int64,
-) -> Unit raise @record.DbError {
+) -> Unit {
   if user_id == actor_id || user_id == 0L {
     return
   }
@@ -33,7 +33,73 @@ pub async fn notify(
     read: false,
     created_at: state.now_micros(),
   }
-  ignore(state.repo().insert(@model.notification_model(), row))
+  let inserted = state.repo().insert(@model.notification_model(), row) catch {
+    _ => None
+  }
+  let notification_id = match inserted {
+    Some(value) => value
+    None => 0L
+  }
+  // Real time fan out. Failures are never fatal for the write path.
+  let repo = state.repo()
+  let found_actor = repo.find(@model.user_model(), actor_id) catch { _ => None }
+  let actor_name = match found_actor {
+    Some(value) => value.username
+    None => "someone"
+  }
+  let found_topic = repo.find(@model.topic_model(), topic_id) catch { _ => None }
+  let topic_title = match found_topic {
+    Some(value) => value.title
+    None => "a topic"
+  }
+  let href = if topic_id > 0L {
+    "/t/" + @core.slugify(topic_title) + "/" + topic_id.to_string()
+  } else {
+    "/notifications"
+  }
+  let unread = repo.raw_query(
+    @model.count_row_model(),
+    "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read = 0",
+    [@record.Int64(user_id)],
+  ) catch {
+    _ => []
+  }
+  let unread_count = match unread {
+    [count, ..] => count.value
+    [] => 0L
+  }
+  let payload : Array[(String, Json)] = [
+    ("id", Json::number(notification_id.to_double())),
+    ("type", Json::string(notification_type)),
+    ("summary", Json::string(notification_summary_of(row))),
+    ("actor", Json::string(actor_name)),
+    ("href", Json::string(href)),
+    ("unread", Json::number(unread_count.to_double())),
+    ("read", Json::boolean(false)),
+    (
+      "created_at",
+      Json::string(@core.format_utc_timestamp(row.created_at)),
+    ),
+  ]
+  @cable.publish_json(
+    state.broadcaster(),
+    notification_topic(user_id),
+    Json::object(Map(payload)),
+  ) catch {
+    _ => ()
+  }
+  match recipients {
+    [recipient, ..] =>
+      notification_email(
+        state,
+        recipient,
+        notification_type,
+        actor_name,
+        topic_title,
+        href,
+      )
+    [] => ()
+  }
 }
 
 ///|
@@ -85,7 +151,7 @@ pub async fn notify_reply(
   actor : @model.User,
   raw : String,
   reply_to_post_number : Int64,
-) -> Unit raise @record.DbError {
+) -> Unit {
   let repo = state.repo()
   let recipients : Array[Int64] = [topic.user_id]
   if reply_to_post_number > 0L {

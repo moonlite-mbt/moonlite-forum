@@ -218,6 +218,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, notifications_json_action()),
     name="notifications_json",
   )
+  router.get(
+    "/notifications/stream",
+    handle(state, notifications_stream_action()),
+    name="notifications_stream",
+  )
   router.get("/tags", handle(state, tags_action()), name="tags")
   router.get("/tag/:name", handle(state, tag_action()), name="tag")
   // Staff.
@@ -262,6 +267,16 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/admin/users/:id<int>/role",
     handle(state, update_user_role_action()),
     name="admin_user_role",
+  )
+  router.get(
+    "/admin/emails",
+    handle(state, admin_emails_action()),
+    name="admin_emails",
+  )
+  router.get(
+    "/admin/emails/:id<int>",
+    handle(state, admin_email_action()),
+    name="admin_email",
   )
   router.get(
     "/admin/groups",

@@ -323,3 +323,77 @@ pub fn user_badges_many() -> @repo.ManyToMany[User, Badge] {
     child_key=fn(child) { @record.Int64(child.id) },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct EmailLog {
+  id : Int64
+  user_id : Int64
+  recipient : String
+  email_type : String
+  subject : String
+  body : String
+  status : String
+  detail : String
+  created_at : Int64
+}
+
+///|
+pub fn email_log_model() -> @repo.ModelDef[EmailLog] {
+  @repo.ModelDef::new(
+    "email_logs",
+    "id",
+    [
+      "id",
+      "user_id",
+      "recipient",
+      "email_type",
+      "subject",
+      "body",
+      "status",
+      "detail",
+      "created_at",
+    ],
+    fn(row) raise @record.DbError {
+      if row.length() < 9 {
+        raise @record.DecodeFailed(message="email_logs row has fewer than 9 columns")
+      }
+      {
+        id: int_of(row, 0),
+        user_id: int_of(row, 1),
+        recipient: text_of(row, 2),
+        email_type: text_of(row, 3),
+        subject: text_of(row, 4),
+        body: text_of(row, 5),
+        status: text_of(row, 6),
+        detail: text_of(row, 7),
+        created_at: int_of(row, 8),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("recipient", @record.Text(value.recipient)),
+        ("email_type", @record.Text(value.email_type)),
+        ("subject", @record.Text(value.subject)),
+        ("body", @record.Text(value.body)),
+        ("status", @record.Text(value.status)),
+        ("detail", @record.Text(value.detail)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("recipient", @record.Text(value.recipient)),
+        ("email_type", @record.Text(value.email_type)),
+        ("subject", @record.Text(value.subject)),
+        ("body", @record.Text(value.body)),
+        ("status", @record.Text(value.status)),
+        ("detail", @record.Text(value.detail)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}

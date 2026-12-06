@@ -1,6 +1,7 @@
 import {
   "moonlite/auth",
   "moonlite/core",
+  "moonlite/cable",
   "moonlite/record",
   "moonlite/record/pool",
   "moonlite/security",
@@ -11,6 +12,7 @@ import {
   "moonlite/forum/app/server",
   "moonbitlang/async",
   "moonbitlang/async/fs",
+  "moonbitlang/core/encoding/utf8",
 } for "test"
 
 supported_targets = "+native"

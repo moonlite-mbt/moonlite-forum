@@ -24,7 +24,10 @@ seeded with three accounts and five topics:
 
 `MOONLITE_DEMO_PASSWORD` overrides the seeded password,
 `MOONLITE_SECRET_KEY_BASE` must be at least 32 bytes in production and
-`MOONLITE_PORT` moves the listener.
+`MOONLITE_PORT` moves the listener. `MOONLITE_BASE_URL` is used in outgoing
+email links. Setting `SMTP_HOST` (plus `SMTP_PORT`, `SMTP_USERNAME`,
+`SMTP_PASSWORD`, `SMTP_SECURITY=tls|starttls|plain`) switches the email log
+from queued to real delivery.
 
 ## What is implemented
 
@@ -35,7 +38,8 @@ seeded with three accounts and five topics:
 | Topics | Latest / Top / category listings with pinned first ordering, pagination, read tracking with unread badges, bookmark and watch levels, pin/close/archive/delete moderation |
 | Posts | Markdown composers, replies with quotes, likes and unlikes, edit history version bump, soft deletion, per post flags |
 | Discovery | Substring search across titles and bodies, tag pages and a tag directory |
-| Notifications | Reply, quote, mention, like and flag notifications, unread badge in the navbar, mark one or all read |
+| Notifications | Reply, quote, mention, like, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
+| Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, staff email log at /admin/emails |
 | Moderation | Flag reasons, a staff review queue, agree (hides the post) or disagree, reviewer audit fields, staff role toggles |
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
 | Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
@@ -65,6 +69,8 @@ POST /preview                 render Markdown for the composer
 GET  /search/autocomplete     GET /notifications.json
 GET/PATCH /preferences
 GET  /notifications           POST /notifications/read_all  /:id/read
+GET  /notifications.json      GET /notifications/stream (SSE)
+GET  /admin/emails  /admin/emails/:id
 GET  /search?q=               /tags  /tag/:name
 GET  /admin  /admin/categories  /admin/flags  /admin/users
 GET  /admin/groups  /admin/badges (+ writes)

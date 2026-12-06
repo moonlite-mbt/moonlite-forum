@@ -1,6 +1,8 @@
 import {
   "moonlite/assets",
   "moonlite/auth",
+  "moonlite/cable",
+  "moonlite/mailer",
   "moonlite/controller",
   "moonlite/core",
   "moonlite/http",

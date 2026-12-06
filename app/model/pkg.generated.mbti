@@ -17,6 +17,8 @@ pub fn count_row_model() -> @repo.ModelDef[CountRow]
 
 pub fn draft_model() -> @repo.ModelDef[Draft]
 
+pub fn email_log_model() -> @repo.ModelDef[EmailLog]
+
 pub fn flag_model() -> @repo.ModelDef[Flag]
 
 pub fn group_member_model() -> @repo.ModelDef[GroupMember]
@@ -112,6 +114,19 @@ pub(all) struct Draft {
   title : String
   raw : String
   updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmailLog {
+  id : Int64
+  user_id : Int64
+  recipient : String
+  email_type : String
+  subject : String
+  body : String
+  status : String
+  detail : String
+  created_at : Int64
 }
 
 #derive(Eq, @debug.Debug)
