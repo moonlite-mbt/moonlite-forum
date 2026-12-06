@@ -143,7 +143,7 @@ pub fn badge_chip(badge : @model.Badge) -> @view.VNode {
 
 ///|
 fn badge_card(
-  _frame : Frame,
+  _frame : @views.Frame,
   badge : @model.Badge,
   holders : Array[@model.User],
 ) -> @view.VNode {
@@ -153,7 +153,7 @@ fn badge_card(
     if shown >= 8 {
       break
     }
-    faces.push(avatar(user, size="xs"))
+    faces.push(@views.avatar(user, size="xs"))
     shown = shown + 1
   }
   @view.div([
@@ -178,7 +178,7 @@ fn badge_card(
 
 ///|
 pub fn badges_page(
-  frame : Frame,
+  frame : @views.Frame,
   badges : Array[@model.Badge],
   holders : Map[Int64, Array[@model.User]],
 ) -> @view.VNode {
@@ -201,11 +201,11 @@ pub fn badges_page(
   if frame.staff() {
     body.push(
       @view.p([
-        @view.a(safe_url("/admin/badges"), [@view.text("Manage badges")]),
+        @view.a(@views.safe_url("/admin/badges"), [@view.text("Manage badges")]),
       ], attrs=[@view.attr_class("admin-shortcut")]),
     )
   }
-  page(frame, "Badges", body)
+  @views.page(frame, "Badges", body)
 }
 
 ///|
@@ -224,7 +224,7 @@ pub fn badges_action() -> @controller.Action[AppState] {
 
 ///|
 fn admin_badge_row(
-  frame : Frame,
+  frame : @views.Frame,
   badge : @model.Badge,
   holders : Array[@model.User],
 ) -> @view.VNode {
@@ -232,7 +232,7 @@ fn admin_badge_row(
   for user in holders {
     grants.push(
       @view.form_with_csrf(
-        safe_url(
+        @views.safe_url(
           "/admin/badges/" + badge.id.to_string() + "/users/" + user.id.to_string(),
         ),
         frame.csrf_token,
@@ -260,7 +260,7 @@ fn admin_badge_row(
 
 ///|
 pub fn admin_badges_page(
-  frame : Frame,
+  frame : @views.Frame,
   badges : Array[@model.Badge],
   holders : Map[Int64, Array[@model.User]],
   errors : Map[String, Array[String]],
@@ -274,13 +274,13 @@ pub fn admin_badges_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Badges")]),
-      @view.a(safe_url("/admin"), [
+      @view.a(@views.safe_url("/admin"), [
         @view.text("Back to dashboard"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.h2([@view.text("Create a badge")]),
-      @view.form_with_csrf(safe_url("/admin/badges"), frame.csrf_token, [
+      @view.form_with_csrf(@views.safe_url("/admin/badges"), frame.csrf_token, [
         @view.text_field("name", label=Some("Name"), errors~),
         @view.text_field("slug", label=Some("Slug (optional)")),
         @view.text_field("icon", label=Some("Icon (short text)"), value="award"),
@@ -299,7 +299,7 @@ pub fn admin_badges_page(
     ], attrs=[@view.attr_class("panel")]),
     @view.div([
       @view.h2([@view.text("Grant a badge")]),
-      @view.form_with_csrf(safe_url("/admin/badges/grant"), frame.csrf_token, [
+      @view.form_with_csrf(@views.safe_url("/admin/badges/grant"), frame.csrf_token, [
         @view.select_field("badge_id", options, label=Some("Badge")),
         @view.text_field("username", label=Some("Username")),
         @view.button([@view.text("Grant")], attrs=[
@@ -323,7 +323,7 @@ pub fn admin_badges_page(
       ], attrs=[@view.attr_class("table")]),
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, "Badges", body)
+  @views.page(frame, "Badges", body)
 }
 
 ///|
@@ -376,7 +376,7 @@ pub fn create_badge_action() -> @controller.Action[AppState] {
           frame_for(state, ctx, Some(staff)),
           all_badges(state),
           badge_holders(state),
-          errors_map(errors),
+          @views.errors_map(errors),
         ),
       )
     }

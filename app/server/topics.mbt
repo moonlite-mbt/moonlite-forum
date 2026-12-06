@@ -96,7 +96,7 @@ pub async fn load_topic_cards(
   state : AppState,
   viewer : @model.User?,
   topics : Array[@model.Topic],
-) -> Array[TopicCard] raise @record.DbError {
+) -> Array[@views.TopicCard] raise @record.DbError {
   let repo = state.repo()
   let authors = repo.preload_belongs_to(topics, @model.topic_author())
   let categories = repo.preload_belongs_to(topics, @model.topic_category_of())
@@ -122,7 +122,7 @@ pub async fn load_topic_cards(
       }
     None => ()
   }
-  let cards : Array[TopicCard] = []
+  let cards : Array[@views.TopicCard] = []
   for topic in topics {
     let author = match authors.get_one(topic) {
       Some(value) => value
@@ -490,7 +490,7 @@ pub fn listing_action(
     let cards = load_topic_cards(state, viewer, topics)
     let categories = all_categories(state)
     let base_path = match category {
-      Some(value) => category_path(value)
+      Some(value) => @views.category_path(value)
       None => if active_sort == "top" { "/top" } else { "/latest" }
     }
     let extra = if active_sort == "top" && category is Some(_) {
@@ -520,12 +520,12 @@ pub fn listing_action(
       ""
     }
     if ctx.query_param("partial") == Some("1") {
-      return ctx.html_ok(
-        @view.div(topic_list(frame, cards, "No topics here yet."), attrs=[
+      return ctx.fragment([
+        @view.div(@views.topic_list(frame, cards, "No topics here yet."), attrs=[
           @view.attr_id("topic-list"),
           @view.attr("data-next-url", next_url),
         ]),
-      )
+      ])
     }
     let content = listing_page(
       frame,
@@ -659,11 +659,11 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     if !errors.is_empty() {
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        new_topic_page(frame, categories, values, errors_map(errors)),
+        new_topic_page(frame, categories, values, @views.errors_map(errors)),
       )
     }
     let now = state.now_micros()
-    let slug = slug_or(title, "topic")
+    let slug = @views.slug_or(title, "topic")
     let excerpt = @core.truncate(@markdown.plain_text(raw), 180)
     let cooked = @markdown.render_to_string(raw)
     let words = @markdown.word_count(raw).to_int64()
@@ -737,7 +737,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       attach_tag(state, topic_row, tag) catch { _ => () }
     }
     ctx.flash().notice("Topic created.")
-    ctx.redirect_to(topic_path(topic_row))
+    ctx.redirect_to(@views.topic_path(topic_row))
   }
 }
 
@@ -801,7 +801,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
         page=1,
         draft=raw,
         reply_to~,
-        errors=errors_map(errors),
+        errors=@views.errors_map(errors),
         status=@http.Status::unprocessable_entity(),
       )
     }
@@ -850,7 +850,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
     ignore(grant_badge(state, user.id, "first_post") catch { _ => false })
     ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
     ctx.flash().notice("Reply posted.")
-    ctx.redirect_to(topic_path(topic) + "#" + post_anchor(number))
+    ctx.redirect_to(@views.topic_path(topic) + "#" + @views.post_anchor(number))
   }
 }
 
@@ -890,7 +890,7 @@ pub fn moderate_action() -> @controller.Action[AppState] {
     }
     state.forum().recount() catch { _ => () }
     ctx.flash().notice("Topic updated.")
-    ctx.redirect_to(topic_path(topic))
+    ctx.redirect_to(@views.topic_path(topic))
   }
 }
 
@@ -912,7 +912,7 @@ pub fn bookmark_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.redirect_to(topic_path(topic))
+    ctx.redirect_to(@views.topic_path(topic))
   }
 }
 
@@ -934,6 +934,6 @@ pub fn watch_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.redirect_to(topic_path(topic))
+    ctx.redirect_to(@views.topic_path(topic))
   }
 }

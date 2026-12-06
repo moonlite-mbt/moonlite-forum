@@ -106,13 +106,13 @@ pub fn sanction_action() -> @controller.Action[AppState] {
 
 ///|
 fn staff_log_row(
-  frame : Frame,
+  frame : @views.Frame,
   log : @model.StaffLog,
   actor : String,
   target : String,
 ) -> @view.VNode {
   @view.tr([
-    @view.td([@view.text(time_ago(frame.now(), log.created_at))]),
+    @view.td([@view.text(@views.time_ago(frame.now(), log.created_at))]),
     @view.td([@view.text(actor)]),
     @view.td([@view.text(log.action)]),
     @view.td([@view.text(target)]),
@@ -122,7 +122,7 @@ fn staff_log_row(
 
 ///|
 pub fn staff_logs_page(
-  frame : Frame,
+  frame : @views.Frame,
   logs : Array[@model.StaffLog],
   actors : Map[Int64, String],
   targets : Map[Int64, String],
@@ -141,7 +141,7 @@ pub fn staff_logs_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Staff log")]),
-      @view.a(safe_url("/admin"), [
+      @view.a(@views.safe_url("/admin"), [
         @view.text("Back to dashboard"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
@@ -160,7 +160,7 @@ pub fn staff_logs_page(
       ], attrs=[@view.attr_class("table")]),
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, "Staff log", body)
+  @views.page(frame, "Staff log", body)
 }
 
 ///|

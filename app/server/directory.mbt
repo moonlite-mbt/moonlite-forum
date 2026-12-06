@@ -12,7 +12,7 @@ pub fn directory_cutoff(period : String, now_micros : Int64) -> Int64 {
 
 ///|
 fn directory_card(
-  _frame : Frame,
+  _frame : @views.Frame,
   user : @model.User,
   progress : TrustProgress,
   groups : Array[@model.Group],
@@ -25,16 +25,16 @@ fn directory_card(
   let group_bits : Array[@view.VNode] = []
   for group in groups {
     group_bits.push(
-      @view.a(safe_url("/g/" + group.slug), [@view.text(group.name)], attrs=[
+      @view.a(@views.safe_url("/g/" + group.slug), [@view.text(group.name)], attrs=[
         @view.attr_class("group-chip"),
       ]),
     )
   }
   @view.article([
     @view.div([
-      avatar(user, size="lg"),
+      @views.avatar(user, size="lg"),
       @view.div([
-        @view.a(safe_url("/u/" + user.username), [@view.text(user.name)], attrs=[
+        @view.a(@views.safe_url("/u/" + user.username), [@view.text(user.name)], attrs=[
           @view.attr("data-user-card", user.username),
           @view.attr_class("directory-name"),
         ]),
@@ -60,14 +60,14 @@ fn directory_card(
 
 ///|
 fn directory_tab(path : String, label : String, active : Bool) -> @view.VNode {
-  @view.a(safe_url(path), [@view.text(label)], attrs=[
+  @view.a(@views.safe_url(path), [@view.text(label)], attrs=[
     @view.attr_class(if active { "tab tab-active" } else { "tab" }),
   ])
 }
 
 ///|
 pub fn directory_page(
-  frame : Frame,
+  frame : @views.Frame,
   users : Array[@model.User],
   groups : Map[Int64, Array[@model.Group]],
   badges : Map[Int64, Array[@model.Badge]],
@@ -106,7 +106,7 @@ pub fn directory_page(
     ], attrs=[@view.attr_class("tabs directory-tabs")]),
     @view.div(cards, attrs=[@view.attr_class("directory-grid")]),
   ]
-  page(frame, "Members", body)
+  @views.page(frame, "Members", body)
 }
 
 ///|

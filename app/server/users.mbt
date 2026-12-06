@@ -101,7 +101,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, viewer)
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        signup_page(frame, values, errors_map(errors)),
+        signup_page(frame, values, @views.errors_map(errors)),
       )
     }
     let now = state.now_micros()
@@ -135,7 +135,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
       state.repo().insert(@model.user_model(), row)
     } catch {
       @record.UniqueViolation(_) =>
-        raise @controller.UnprocessableEntity(errors=errors_map([
+        raise @controller.UnprocessableEntity(errors=@views.errors_map([
           ("username", "is already taken"),
         ]))
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -153,7 +153,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
           signup_page(
             frame_for(state, ctx, viewer),
             values,
-            errors_map([("username", "could not be stored")]),
+            @views.errors_map([("username", "could not be stored")]),
           ),
         )
     }
@@ -358,7 +358,7 @@ pub fn update_preferences_action() -> @controller.Action[AppState] {
         preferences_page(
           frame_for(state, ctx, viewer),
           values,
-          errors_map(errors),
+          @views.errors_map(errors),
         ),
       )
     }

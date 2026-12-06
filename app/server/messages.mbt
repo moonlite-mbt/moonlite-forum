@@ -57,7 +57,7 @@ async fn message_participants(
 
 ///|
 pub fn messages_page(
-  frame : Frame,
+  frame : @views.Frame,
   entries : Array[(@model.Topic, Array[@model.User], Bool)],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
@@ -72,7 +72,7 @@ pub fn messages_page(
       )
     }
     rows.push(
-      @view.a(safe_url(topic_path(topic)), [
+      @view.a(@views.safe_url(@views.topic_path(topic)), [
         @view.div([
           @view.div([
             @view.text(topic.title),
@@ -85,9 +85,9 @@ pub fn messages_page(
             },
           ], attrs=[@view.attr_class("message-title")]),
           @view.div([
-            @view.span([@view.text(pluralize(topic.reply_count, "reply", "replies"))]),
+            @view.span([@view.text(@views.pluralize(topic.reply_count, "reply", "replies"))]),
             @view.text(" · "),
-            @view.text(time_ago(frame.now(), topic.last_posted_at)),
+            @view.text(@views.time_ago(frame.now(), topic.last_posted_at)),
             @view.text(" · "),
           ], attrs=[@view.attr_class("topic-meta")]),
         ], attrs=[@view.attr_class("message-main")]),
@@ -98,7 +98,7 @@ pub fn messages_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Messages")]),
-      @view.a(safe_url("/my/messages/new"), [
+      @view.a(@views.safe_url("/my/messages/new"), [
         @view.text("New message"),
       ], attrs=[@view.attr_class("button button-primary")]),
     ], attrs=[@view.attr_class("page-header page-header-actions")]),
@@ -111,7 +111,7 @@ pub fn messages_page(
   for row in rows {
     body.push(row)
   }
-  page(frame, "Messages", body)
+  @views.page(frame, "Messages", body)
 }
 
 ///|
@@ -161,7 +161,7 @@ pub fn messages_action() -> @controller.Action[AppState] {
 
 ///|
 pub fn new_message_page(
-  frame : Frame,
+  frame : @views.Frame,
   errors : Map[String, Array[String]],
   recipients : String,
   title : String,
@@ -170,11 +170,11 @@ pub fn new_message_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("New message")]),
-      @view.a(safe_url("/my/messages"), [
+      @view.a(@views.safe_url("/my/messages"), [
         @view.text("Back to messages"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
-    @view.form_with_csrf(safe_url("/my/messages"), frame.csrf_token, [
+    @view.form_with_csrf(@views.safe_url("/my/messages"), frame.csrf_token, [
       @view.text_field(
         "recipients",
         label=Some("Recipients (usernames, space separated)"),
@@ -198,7 +198,7 @@ pub fn new_message_page(
       ]),
     ], attrs=[@view.attr_class("stacked composer-page")]),
   ]
-  page(frame, "New message", body)
+  @views.page(frame, "New message", body)
 }
 
 ///|
@@ -258,7 +258,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(user))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        new_message_page(frame, errors_map(errors), recipients_raw, title, raw),
+        new_message_page(frame, @views.errors_map(errors), recipients_raw, title, raw),
       )
     }
     let now = state.now_micros()

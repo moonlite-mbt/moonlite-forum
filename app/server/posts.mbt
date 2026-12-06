@@ -176,7 +176,7 @@ pub fn like_action() -> @controller.Action[AppState] {
     ignore(liked_now)
     ignore(viewer)
     ctx.flash().notice(if liked_now { "Liked." } else { "Like removed." })
-    ctx.redirect_to(topic_path(topic) + "#" + post_anchor(post.post_number))
+    ctx.redirect_to(@views.topic_path(topic) + "#" + @views.post_anchor(post.post_number))
   }
 }
 
@@ -213,7 +213,7 @@ pub fn update_post_action() -> @controller.Action[AppState] {
       let view = load_post_view(state, viewer, post, topic)
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        edit_post_page(frame, topic, view, errors_map([("raw", "cannot be blank")])),
+        edit_post_page(frame, topic, view, @views.errors_map([("raw", "cannot be blank")])),
       )
     }
     let now = state.now_micros()
@@ -245,7 +245,7 @@ pub fn update_post_action() -> @controller.Action[AppState] {
       )
     }
     ctx.flash().notice("Post updated.")
-    ctx.redirect_to(topic_path(topic) + "#" + post_anchor(post.post_number))
+    ctx.redirect_to(@views.topic_path(topic) + "#" + @views.post_anchor(post.post_number))
   }
 }
 
@@ -288,7 +288,7 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
       ),
     )
     ctx.flash().notice("Post deleted.")
-    ctx.redirect_to(topic_path(topic))
+    ctx.redirect_to(@views.topic_path(topic))
   }
 }
 
@@ -343,6 +343,6 @@ pub fn flag_action() -> @controller.Action[AppState] {
     } else {
       ctx.flash().alert("You already flagged this post.")
     }
-    ctx.redirect_to(topic_path(topic) + "#" + post_anchor(post.post_number))
+    ctx.redirect_to(@views.topic_path(topic) + "#" + @views.post_anchor(post.post_number))
   }
 }

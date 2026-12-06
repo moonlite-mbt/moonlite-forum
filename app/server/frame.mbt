@@ -1,0 +1,47 @@
+//! Request to view projection: the only place that turns `AppState` and the
+//! controller context into the display values views consume.
+
+///|
+pub async fn unread_notification_count(
+  state : AppState,
+  viewer : @model.User?,
+) -> Int64 {
+  match viewer {
+    Some(user) => {
+      let rows = state.repo().raw_query(
+        @model.count_row_model(),
+        "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read = 0",
+        [@record.Int64(user.id)],
+      ) catch {
+        _ => []
+      }
+      match rows {
+        [row, ..] => row.value
+        [] => 0L
+      }
+    }
+    None => 0L
+  }
+}
+
+///|
+pub async fn frame_for(
+  state : AppState,
+  ctx : @controller.Context[AppState],
+  viewer : @model.User?,
+) -> @views.Frame {
+  let token = state.csrf().token(ctx.request()) catch { _ => "" }
+  let unread = unread_notification_count(state, viewer)
+  @views.Frame::new(
+    site_name=state.site_name(),
+    csrf_token=token,
+    viewer~,
+    notice=ctx.flash().notice_message(),
+    alert=ctx.flash().alert_message(),
+    stylesheet=state.assets().url("app.css"),
+    now=state.now_micros(),
+    unread_notifications=unread,
+    path=ctx.request().path(),
+    script=@assets.script_tag(state.assets().manifest(), "app.js"),
+  )
+}

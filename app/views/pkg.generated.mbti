@@ -2,15 +2,104 @@
 package "moonlite/forum/app/views"
 
 import {
+  "moonlite/forum/app/model",
   "moonlite/view",
 }
 
 // Values
 pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode]) -> @view.Page
 
+pub fn about_sidebar(Frame) -> @view.VNode
+
+pub fn avatar(@model.User, size? : String) -> @view.VNode
+
+pub fn avatar_letter(@model.User) -> String
+
+pub fn category_path(@model.Category) -> String
+
+pub fn category_pill(@model.Category) -> @view.VNode
+
+pub fn category_sidebar(Frame, Array[@model.Category]) -> Array[@view.VNode]
+
+pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
+
+pub fn notifications_page(Frame, Array[NotificationEntry]) -> @view.VNode
+
+pub fn page(Frame, String, Array[@view.VNode]) -> @view.VNode
+
+pub fn page_with_sidebar(Frame, String, Array[@view.VNode], Array[@view.VNode]) -> @view.VNode
+
+pub fn pagination(Frame, String, Int32, Bool, extra? : String) -> @view.VNode
+
+pub fn pluralize(Int64, String, String) -> String
+
+pub fn post_anchor(Int64) -> String
+
+pub fn safe_url(String) -> @view.SafeUrl
+
+pub fn search_page(Frame, String, Array[TopicCard], Array[@model.Category]) -> @view.VNode
+
+pub fn slug_or(String, String) -> String
+
+pub fn tag_pill(String) -> @view.VNode
+
+pub fn tags_page(Frame, Array[@model.Tag], Array[@model.Category]) -> @view.VNode
+
+pub fn time_ago(Int64, Int64) -> String
+
+pub fn time_ago_long(Int64, Int64) -> String
+
+pub fn topic_last_path(@model.Topic) -> String
+
+pub fn topic_list(Frame, Array[TopicCard], String) -> Array[@view.VNode]
+
+pub fn topic_path(@model.Topic) -> String
+
+pub fn topic_row(Frame, TopicCard) -> @view.VNode
+
+pub fn user_path(@model.User) -> String
+
 // Errors
 
 // Types and methods
+pub struct Frame {
+  site_name : String
+  csrf_token : String
+  viewer : @model.User?
+  notice : String?
+  alert : String?
+  stylesheet : String?
+  now : Int64
+  unread_notifications : Int64
+  path : String
+  script : @view.VNode?
+}
+pub fn Frame::admin(Self) -> Bool
+pub fn Frame::can_write(Self) -> Bool
+pub fn Frame::csrf_token(Self) -> String
+pub fn Frame::new(site_name~ : String, csrf_token~ : String, viewer~ : @model.User?, notice~ : String?, alert~ : String?, stylesheet~ : String?, now~ : Int64, unread_notifications? : Int64, path~ : String, script~ : @view.VNode?) -> Self
+pub fn Frame::now(Self) -> Int64
+pub fn Frame::site_name(Self) -> String
+pub fn Frame::staff(Self) -> Bool
+pub fn Frame::viewer(Self) -> @model.User?
+pub fn Frame::viewer_id(Self) -> Int64?
+
+pub(all) struct NotificationEntry {
+  notification : @model.Notification
+  actor_name : String
+  topic_title : String
+  href : String
+  summary : String
+}
+
+pub(all) struct TopicCard {
+  topic : @model.Topic
+  author : @model.User
+  category : @model.Category
+  tags : Array[String]
+  unread : Int64
+  bookmarked : Bool
+}
 
 // Type aliases
 

@@ -68,7 +68,7 @@ pub fn save_draft_action() -> @controller.Action[AppState] {
 }
 
 ///|
-pub fn drafts_page(frame : Frame, drafts : Array[@model.Draft]) -> @view.VNode {
+pub fn drafts_page(frame : @views.Frame, drafts : Array[@model.Draft]) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   for draft in drafts {
     let label = if draft.title.trim().is_empty() {
@@ -79,15 +79,15 @@ pub fn drafts_page(frame : Frame, drafts : Array[@model.Draft]) -> @view.VNode {
     rows.push(
       @view.tr([
         @view.td([
-          @view.a(safe_url("/t/new"), [@view.text(label)], attrs=[
+          @view.a(@views.safe_url("/t/new"), [@view.text(label)], attrs=[
             @view.attr_class("draft-title"),
             @view.attr("data-draft-key", draft.draft_key),
           ]),
         ]),
-        @view.td([@view.text(time_ago(frame.now(), draft.updated_at))]),
+        @view.td([@view.text(@views.time_ago(frame.now(), draft.updated_at))]),
         @view.td([
           @view.form_with_csrf(
-            safe_url("/drafts/" + draft.draft_key),
+            @views.safe_url("/drafts/" + draft.draft_key),
             frame.csrf_token,
             [
               @view.button([@view.text("Delete")], attrs=[
@@ -121,7 +121,7 @@ pub fn drafts_page(frame : Frame, drafts : Array[@model.Draft]) -> @view.VNode {
       ], attrs=[@view.attr_class("table")]),
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, "Drafts", body)
+  @views.page(frame, "Drafts", body)
 }
 
 ///|

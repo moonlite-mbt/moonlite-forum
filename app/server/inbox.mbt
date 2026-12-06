@@ -56,7 +56,7 @@ pub fn inbox_action() -> @controller.Action[AppState] {
         post_numbers[post.id] = post.post_number
       }
     }
-    let entries : Array[NotificationEntry] = []
+    let entries : Array[@views.NotificationEntry] = []
     for notification in notifications {
       let actor = match actors.get_one(notification) {
         Some(value) => value
@@ -71,14 +71,14 @@ pub fn inbox_action() -> @controller.Action[AppState] {
         Some(value) => {
           let number = post_numbers.get(notification.post_id).unwrap_or(0L)
           if number > 0L {
-            topic_path(value) + "#" + post_anchor(number)
+            @views.topic_path(value) + "#" + @views.post_anchor(number)
           } else {
-            topic_path(value)
+            @views.topic_path(value)
           }
         }
         None => "/latest"
       }
-      entries.push(NotificationEntry::{
+      entries.push(@views.NotificationEntry::{
         notification,
         actor_name: actor.username,
         topic_title: title,
@@ -87,7 +87,7 @@ pub fn inbox_action() -> @controller.Action[AppState] {
       })
     }
     let frame = frame_for(state, ctx, Some(user))
-    ctx.html_ok(notifications_page(frame, entries))
+    ctx.html_ok(@views.notifications_page(frame, entries))
   }
 }
 
@@ -188,7 +188,7 @@ pub fn search_action() -> @controller.Action[AppState] {
     }
     let cards = load_topic_cards(state, viewer, topics)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(search_page(frame, query, cards, categories))
+    ctx.html_ok(@views.search_page(frame, query, cards, categories))
   }
 }
 
@@ -205,7 +205,7 @@ pub fn tags_action() -> @controller.Action[AppState] {
     )
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(tags_page(frame, tags, categories))
+    ctx.html_ok(@views.tags_page(frame, tags, categories))
   }
 }
 
@@ -250,14 +250,14 @@ pub fn tag_action() -> @controller.Action[AppState] {
     let content : Array[@view.VNode] = [
       @view.h1([@view.text("#" + name.to_lower())]),
       @view.p([
-        @view.text(pluralize(cards.length().to_int64(), "topic", "topics")),
+        @view.text(@views.pluralize(cards.length().to_int64(), "topic", "topics")),
       ], attrs=[@view.attr_class("page-description")]),
     ]
-    for node in topic_list(frame, cards, "No topics carry this tag yet.") {
+    for node in @views.topic_list(frame, cards, "No topics carry this tag yet.") {
       content.push(node)
     }
     ctx.html_ok(
-      page_with_sidebar(frame, "#" + name, content, category_sidebar(frame, categories)),
+      @views.page_with_sidebar(frame, "#" + name, content, @views.category_sidebar(frame, categories)),
     )
   }
 }

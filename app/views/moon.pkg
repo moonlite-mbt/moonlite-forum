@@ -1,5 +1,7 @@
 import {
+  "moonlite/core",
   "moonlite/view",
+  "moonlite/forum/app/model",
 }
 
 supported_targets = "+native"

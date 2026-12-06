@@ -39,7 +39,7 @@ fn email_level_label(level : Int64) -> String {
 
 ///|
 pub fn notification_preferences_page(
-  frame : Frame,
+  frame : @views.Frame,
   user : @model.User,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
@@ -64,12 +64,12 @@ pub fn notification_preferences_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Notifications")]),
-      @view.a(safe_url("/preferences"), [
+      @view.a(@views.safe_url("/preferences"), [
         @view.text("Back to preferences"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(
-      safe_url("/preferences/notifications"),
+      @views.safe_url("/preferences/notifications"),
       frame.csrf_token,
       [
         @view.div([
@@ -105,7 +105,7 @@ pub fn notification_preferences_page(
       attrs=[@view.attr_class("stacked")],
     ),
   ]
-  page(frame, "Notifications", body)
+  @views.page(frame, "Notifications", body)
 }
 
 ///|

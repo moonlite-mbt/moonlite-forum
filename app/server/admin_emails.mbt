@@ -5,20 +5,20 @@
 fn email_row(log : @model.EmailLog, now : Int64) -> @view.VNode {
   @view.tr([
     @view.td([
-      @view.a(safe_url("/admin/emails/" + log.id.to_string()), [
+      @view.a(@views.safe_url("/admin/emails/" + log.id.to_string()), [
         @view.text(log.subject),
       ]),
     ]),
     @view.td([@view.text(log.recipient)],),
     @view.td([@view.text(log.email_type)]),
     @view.td([@view.text(email_status_label(log.status))]),
-    @view.td([@view.text(time_ago(now, log.created_at))]),
+    @view.td([@view.text(@views.time_ago(now, log.created_at))]),
   ])
 }
 
 ///|
 pub fn admin_emails_page(
-  frame : Frame,
+  frame : @views.Frame,
   logs : Array[@model.EmailLog],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
@@ -28,7 +28,7 @@ pub fn admin_emails_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Email log")]),
-      @view.a(safe_url("/admin"), [
+      @view.a(@views.safe_url("/admin"), [
         @view.text("Back to dashboard"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
@@ -54,18 +54,18 @@ pub fn admin_emails_page(
       ], attrs=[@view.attr_class("table")]),
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, "Email log", body)
+  @views.page(frame, "Email log", body)
 }
 
 ///|
 pub fn admin_email_page(
-  frame : Frame,
+  frame : @views.Frame,
   log : @model.EmailLog,
 ) -> @view.VNode {
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text(log.subject)]),
-      @view.a(safe_url("/admin/emails"), [
+      @view.a(@views.safe_url("/admin/emails"), [
         @view.text("Back to the log"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
@@ -85,7 +85,7 @@ pub fn admin_email_page(
       ], attrs=[@view.attr_class("panel")]),
     )
   }
-  page(frame, log.subject, body)
+  @views.page(frame, log.subject, body)
 }
 
 ///|

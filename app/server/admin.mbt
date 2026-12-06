@@ -105,7 +105,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     let color = form_text(pairs, "color").trim().to_owned()
     let description = form_text(pairs, "description").trim().to_owned()
     let position = form_int(pairs, "position").unwrap_or(0L)
-    let slug = slug_or(
+    let slug = @views.slug_or(
       if given_slug.is_empty() { name } else { given_slug },
       "category",
     )
@@ -127,7 +127,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(staff))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        admin_categories_page(frame, all_categories(state), values, errors_map(errors)),
+        admin_categories_page(frame, all_categories(state), values, @views.errors_map(errors)),
       )
     }
     let row : @model.Category = {
@@ -145,7 +145,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       state.repo().insert(@model.category_model(), row)
     } catch {
       @record.UniqueViolation(_) =>
-        raise @controller.UnprocessableEntity(errors=errors_map([
+        raise @controller.UnprocessableEntity(errors=@views.errors_map([
           ("name", "or slug is already used"),
         ]))
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -205,7 +205,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
     let color = form_text(pairs, "color").trim().to_owned()
     let description = form_text(pairs, "description").trim().to_owned()
     let position = form_int(pairs, "position").unwrap_or(category.position)
-    let slug = slug_or(
+    let slug = @views.slug_or(
       if given_slug.is_empty() { name } else { given_slug },
       category.slug,
     )
@@ -227,7 +227,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(staff))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        admin_category_edit_page(frame, category, values, errors_map(errors)),
+        admin_category_edit_page(frame, category, values, @views.errors_map(errors)),
       )
     }
     ignore(

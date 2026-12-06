@@ -35,7 +35,7 @@ fn topic_json(topic : @model.Topic) -> Json {
       "last_posted_at",
       Json::string(@core.format_utc_timestamp(topic.last_posted_at)),
     ),
-    ("url", Json::string(topic_path(topic))),
+    ("url", Json::string(@views.topic_path(topic))),
   ]))
 }
 

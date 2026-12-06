@@ -106,9 +106,9 @@ fn group_visibility_label(visibility : Int64) -> String {
 }
 
 ///|
-fn group_card(_frame : Frame, group : @model.Group) -> @view.VNode {
+fn group_card(_frame : @views.Frame, group : @model.Group) -> @view.VNode {
   @view.a(
-    safe_url("/g/" + group.slug),
+    @views.safe_url("/g/" + group.slug),
     [
       @view.div([
         @view.span([@view.text(group.name)], attrs=[@view.attr_class("group-name")]),
@@ -131,7 +131,7 @@ fn group_card(_frame : Frame, group : @model.Group) -> @view.VNode {
 
 ///|
 pub fn groups_page(
-  frame : Frame,
+  frame : @views.Frame,
   groups : Array[@model.Group],
 ) -> @view.VNode {
   let cards : Array[@view.VNode] = []
@@ -153,21 +153,21 @@ pub fn groups_page(
   if frame.staff() {
     body.push(
       @view.p([
-        @view.a(safe_url("/admin/groups"), [
+        @view.a(@views.safe_url("/admin/groups"), [
           @view.text("Manage groups"),
         ]),
       ], attrs=[@view.attr_class("admin-shortcut")]),
     )
   }
-  page(frame, "Groups", body)
+  @views.page(frame, "Groups", body)
 }
 
 ///|
-fn member_tile(_frame : Frame, user : @model.User) -> @view.VNode {
+fn member_tile(_frame : @views.Frame, user : @model.User) -> @view.VNode {
   @view.div([
-    avatar(user, size="sm"),
+    @views.avatar(user, size="sm"),
     @view.div([
-      @view.a(safe_url("/u/" + user.username), [
+      @view.a(@views.safe_url("/u/" + user.username), [
         @view.text(user.name),
       ], attrs=[@view.attr("data-user-card", user.username)]),
       @view.span([
@@ -180,7 +180,7 @@ fn member_tile(_frame : Frame, user : @model.User) -> @view.VNode {
 
 ///|
 pub fn group_page(
-  frame : Frame,
+  frame : @views.Frame,
   group : @model.Group,
   members : Array[@model.User],
   is_member : Bool,
@@ -195,7 +195,7 @@ pub fn group_page(
     Some(_) =>
       if is_member {
         actions.push(
-          @view.form_with_csrf(safe_url("/g/" + group.slug + "/leave"), frame.csrf_token(), [
+          @view.form_with_csrf(@views.safe_url("/g/" + group.slug + "/leave"), frame.csrf_token(), [
             @view.button([@view.text("Leave group")], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button"),
@@ -204,7 +204,7 @@ pub fn group_page(
         )
       } else if group.visibility == 0L {
         actions.push(
-          @view.form_with_csrf(safe_url("/g/" + group.slug + "/join"), frame.csrf_token(), [
+          @view.form_with_csrf(@views.safe_url("/g/" + group.slug + "/join"), frame.csrf_token(), [
             @view.button([@view.text("Join group")], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button button-primary"),
@@ -230,7 +230,7 @@ pub fn group_page(
     @view.h2([@view.text("Members")]),
     @view.div(tiles, attrs=[@view.attr_class("member-grid")]),
   ]
-  page(frame, group.name, body)
+  @views.page(frame, group.name, body)
 }
 
 ///|
@@ -344,7 +344,7 @@ pub fn leave_group_action() -> @controller.Action[AppState] {
 fn admin_group_row(group : @model.Group) -> @view.VNode {
   @view.tr([
     @view.td([
-      @view.a(safe_url("/g/" + group.slug), [
+      @view.a(@views.safe_url("/g/" + group.slug), [
         @view.text(group.name),
       ]),
     ]),
@@ -352,7 +352,7 @@ fn admin_group_row(group : @model.Group) -> @view.VNode {
     @view.td([@view.text(group_visibility_label(group.visibility))]),
     @view.td([@view.text(group.member_count.to_string())]),
     @view.td([
-      @view.a(safe_url("/admin/groups/" + group.id.to_string()), [
+      @view.a(@views.safe_url("/admin/groups/" + group.id.to_string()), [
         @view.text("Edit"),
       ]),
     ]),
@@ -361,7 +361,7 @@ fn admin_group_row(group : @model.Group) -> @view.VNode {
 
 ///|
 pub fn admin_groups_page(
-  frame : Frame,
+  frame : @views.Frame,
   groups : Array[@model.Group],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
@@ -372,13 +372,13 @@ pub fn admin_groups_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Groups")]),
-      @view.a(safe_url("/admin"), [
+      @view.a(@views.safe_url("/admin"), [
         @view.text("Back to dashboard"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.h2([@view.text("Create a group")]),
-      @view.form_with_csrf(safe_url("/admin/groups"), frame.csrf_token(), [
+      @view.form_with_csrf(@views.safe_url("/admin/groups"), frame.csrf_token(), [
         @view.text_field("name", label=Some("Name"), errors~),
         @view.text_field("slug", label=Some("Slug (optional)")),
         @view.text_field("color", label=Some("Color"), value="0088CC"),
@@ -410,7 +410,7 @@ pub fn admin_groups_page(
       ], attrs=[@view.attr_class("table")]),
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, "Groups", body)
+  @views.page(frame, "Groups", body)
 }
 
 ///|
@@ -472,7 +472,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
         admin_groups_page(
           frame_for(state, ctx, Some(staff)),
           all_groups(state),
-          errors_map(errors),
+          @views.errors_map(errors),
         ),
       )
     }
@@ -530,7 +530,7 @@ pub fn admin_group_page_action() -> @controller.Action[AppState] {
 
 ///|
 pub fn admin_group_page(
-  frame : Frame,
+  frame : @views.Frame,
   group : @model.Group,
   members : Array[@model.User],
   errors : Map[String, Array[String]],
@@ -539,10 +539,10 @@ pub fn admin_group_page(
   for user in members {
     tiles.push(
       @view.form_with_csrf(
-        safe_url("/admin/groups/" + group.id.to_string() + "/members/" + user.id.to_string()),
+        @views.safe_url("/admin/groups/" + group.id.to_string() + "/members/" + user.id.to_string()),
         frame.csrf_token(),
         [
-          @view.a(safe_url("/u/" + user.username), [
+          @view.a(@views.safe_url("/u/" + user.username), [
             @view.text("@" + user.username),
           ]),
           @view.button([@view.text("Remove")], attrs=[
@@ -558,13 +558,13 @@ pub fn admin_group_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Edit " + group.name)]),
-      @view.a(safe_url("/g/" + group.slug), [
+      @view.a(@views.safe_url("/g/" + group.slug), [
         @view.text("View public page"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.form_with_csrf(
-        safe_url("/admin/groups/" + group.id.to_string()),
+        @views.safe_url("/admin/groups/" + group.id.to_string()),
         frame.csrf_token(),
         [
           @view.text_field("name", label=Some("Name"), value=group.name, errors~),
@@ -588,7 +588,7 @@ pub fn admin_group_page(
     @view.div([
       @view.h2([@view.text("Add a member")]),
       @view.form_with_csrf(
-        safe_url("/admin/groups/" + group.id.to_string() + "/members"),
+        @views.safe_url("/admin/groups/" + group.id.to_string() + "/members"),
         frame.csrf_token(),
         [
           @view.text_field("username", label=Some("Username")),
@@ -602,7 +602,7 @@ pub fn admin_group_page(
       @view.div(tiles, attrs=[@view.attr_class("member-grid")]),
     ], attrs=[@view.attr_class("panel")]),
     @view.form_with_csrf(
-      safe_url("/admin/groups/" + group.id.to_string()),
+      @views.safe_url("/admin/groups/" + group.id.to_string()),
       frame.csrf_token(),
       [
         @view.button([@view.text("Delete group")], attrs=[
@@ -613,7 +613,7 @@ pub fn admin_group_page(
       http_method="delete",
     ),
   ]
-  page(frame, "Edit group", body)
+  @views.page(frame, "Edit group", body)
 }
 
 ///|
@@ -641,7 +641,7 @@ pub fn update_group_action() -> @controller.Action[AppState] {
           frame_for(state, ctx, Some(staff)),
           group,
           group_members(state, group.id),
-          errors_map(errors),
+          @views.errors_map(errors),
         ),
       )
     }

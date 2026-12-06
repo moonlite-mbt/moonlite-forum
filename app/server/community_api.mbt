@@ -77,7 +77,7 @@ pub fn autocomplete_action() -> @controller.Action[AppState] {
         limit=Some(5),
       ) {
         items.push(
-          suggestion("topic", topic.title, topic_path(topic)),
+          suggestion("topic", topic.title, @views.topic_path(topic)),
         )
       }
       for tag in repo.all(
@@ -158,7 +158,7 @@ pub fn notifications_json_action() -> @controller.Action[AppState] {
       let href = {
         let found = topics.get(notification.topic_id)
         match found {
-          Some(topic) => topic_path(topic)
+          Some(topic) => @views.topic_path(topic)
           None => "/notifications"
         }
       }
