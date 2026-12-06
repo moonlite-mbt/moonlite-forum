@@ -49,3 +49,15 @@ pub(all) struct GroupView {
   member_count : Int64
   created_at : Int64
 }
+
+///|
+pub(all) struct BadgeView {
+  id : Int64
+  name : String
+  slug : String
+  description : String
+  icon : String
+  color : String
+  badge_type : Int64
+  created_at : Int64
+}

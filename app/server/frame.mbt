@@ -57,6 +57,41 @@ pub fn view_holder_map(
 }
 
 ///|
+pub fn view_badge(badge : @model.Badge) -> @views.BadgeView {
+  {
+    id: badge.id,
+    name: badge.name,
+    slug: badge.slug,
+    description: badge.description,
+    icon: badge.icon,
+    color: badge.color,
+    badge_type: badge.badge_type,
+    created_at: badge.created_at,
+  }
+}
+
+///|
+pub fn view_badges(badges : Array[@model.Badge]) -> Array[@views.BadgeView] {
+  let views : Array[@views.BadgeView] = []
+  for badge in badges {
+    views.push(view_badge(badge))
+  }
+  views
+}
+
+///|
+pub fn view_badge_map(
+  badges : Map[Int64, Array[@model.Badge]],
+) -> Map[Int64, Array[@views.BadgeView]] {
+  let projected : Map[Int64, Array[@views.BadgeView]] = Map([])
+  for pair in badges {
+    let (user_id, values) = pair
+    projected[user_id] = view_badges(values)
+  }
+  projected
+}
+
+///|
 pub fn view_group(group : @model.Group) -> @views.GroupView {
   {
     id: group.id,

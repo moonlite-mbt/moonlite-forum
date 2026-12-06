@@ -143,7 +143,7 @@ pub fn profile_page(
   user : AuthorView,
   activity : ProfileActivity,
   groups : Array[GroupView],
-  badges : Array[@model.Badge],
+  badges : Array[BadgeView],
   progress : TrustProgress,
 ) -> @view.VNode {
   let header : Array[@view.VNode] = [

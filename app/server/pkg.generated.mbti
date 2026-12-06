@@ -316,6 +316,12 @@ pub fn view_author(@model.User) -> @views.AuthorView
 
 pub fn view_authors(Array[@model.User]) -> Array[@views.AuthorView]
 
+pub fn view_badge(@model.Badge) -> @views.BadgeView
+
+pub fn view_badge_map(Map[Int64, Array[@model.Badge]]) -> Map[Int64, Array[@views.BadgeView]]
+
+pub fn view_badges(Array[@model.Badge]) -> Array[@views.BadgeView]
+
 pub fn view_categories(Array[@model.Category]) -> Array[@views.CategoryView]
 
 pub fn view_category(@model.Category) -> @views.CategoryView

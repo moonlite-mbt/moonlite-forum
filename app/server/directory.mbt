@@ -44,7 +44,7 @@ pub fn directory_action() -> @controller.Action[AppState] {
       badges[user.id] = badge_loaded.get(user)
     }
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.directory_page(frame, view_authors(users), view_group_map(groups), badges, period, order))
+    ctx.html_ok(@views.directory_page(frame, view_authors(users), view_group_map(groups), view_badge_map(badges), period, order))
   }
 }
 

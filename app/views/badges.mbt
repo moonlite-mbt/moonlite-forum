@@ -10,7 +10,7 @@ pub fn badge_type_class(badge_type : Int64) -> String {
 }
 
 ///|
-pub fn badge_chip(badge : @model.Badge) -> @view.VNode {
+pub fn badge_chip(badge : BadgeView) -> @view.VNode {
   @view.span([
     @view.text(badge.name),
   ], attrs=[
@@ -31,7 +31,7 @@ pub fn badge_type_label(badge_type : Int64) -> String {
 ///|
 fn badge_card(
   _frame : Frame,
-  badge : @model.Badge,
+  badge : BadgeView,
   holders : Array[AuthorView],
 ) -> @view.VNode {
   let faces : Array[@view.VNode] = []
@@ -66,7 +66,7 @@ fn badge_card(
 ///|
 pub fn badges_page(
   frame : Frame,
-  badges : Array[@model.Badge],
+  badges : Array[BadgeView],
   holders : Map[Int64, Array[AuthorView]],
 ) -> @view.VNode {
   let cards : Array[@view.VNode] = []
@@ -98,7 +98,7 @@ pub fn badges_page(
 ///|
 fn admin_badge_row(
   frame : Frame,
-  badge : @model.Badge,
+  badge : BadgeView,
   holders : Array[AuthorView],
 ) -> @view.VNode {
   let grants : Array[@view.VNode] = []
@@ -134,7 +134,7 @@ fn admin_badge_row(
 ///|
 pub fn admin_badges_page(
   frame : Frame,
-  badges : Array[@model.Badge],
+  badges : Array[BadgeView],
   holders : Map[Int64, Array[AuthorView]],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {

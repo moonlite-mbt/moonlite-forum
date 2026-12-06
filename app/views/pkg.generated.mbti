@@ -11,7 +11,7 @@ pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode])
 
 pub fn about_sidebar(Frame) -> @view.VNode
 
-pub fn admin_badges_page(Frame, Array[@model.Badge], Map[Int64, Array[AuthorView]], Map[String, Array[String]]) -> @view.VNode
+pub fn admin_badges_page(Frame, Array[BadgeView], Map[Int64, Array[AuthorView]], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_categories_page(Frame, Array[CategoryView], CategoryValues, Map[String, Array[String]]) -> @view.VNode
 
@@ -43,13 +43,13 @@ pub fn avatar_letter_of(String, String) -> String
 
 pub fn avatar_viewer(@view.Viewer, size? : String) -> @view.VNode
 
-pub fn badge_chip(@model.Badge) -> @view.VNode
+pub fn badge_chip(BadgeView) -> @view.VNode
 
 pub fn badge_type_class(Int64) -> String
 
 pub fn badge_type_label(Int64) -> String
 
-pub fn badges_page(Frame, Array[@model.Badge], Map[Int64, Array[AuthorView]]) -> @view.VNode
+pub fn badges_page(Frame, Array[BadgeView], Map[Int64, Array[AuthorView]]) -> @view.VNode
 
 pub fn category_path(CategoryView) -> String
 
@@ -57,7 +57,7 @@ pub fn category_pill(CategoryView) -> @view.VNode
 
 pub fn category_sidebar(Frame, Array[CategoryView]) -> Array[@view.VNode]
 
-pub fn directory_page(Frame, Array[AuthorView], Map[Int64, Array[GroupView]], Map[Int64, Array[@model.Badge]], String, String) -> @view.VNode
+pub fn directory_page(Frame, Array[AuthorView], Map[Int64, Array[GroupView]], Map[Int64, Array[BadgeView]], String, String) -> @view.VNode
 
 pub fn disabled_types(String) -> Array[String]
 
@@ -103,7 +103,7 @@ pub let preference_types : Array[(String, String)]
 
 pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
 
-pub fn profile_page(Frame, AuthorView, ProfileActivity, Array[GroupView], Array[@model.Badge], TrustProgress) -> @view.VNode
+pub fn profile_page(Frame, AuthorView, ProfileActivity, Array[GroupView], Array[BadgeView], TrustProgress) -> @view.VNode
 
 pub fn safe_url(String) -> @view.SafeUrl
 
@@ -169,6 +169,17 @@ pub(all) struct AuthorView {
   last_seen_at : Int64
   silenced_until : Int64
   suspended_until : Int64
+}
+
+pub(all) struct BadgeView {
+  id : Int64
+  name : String
+  slug : String
+  description : String
+  icon : String
+  color : String
+  badge_type : Int64
+  created_at : Int64
 }
 
 pub(all) struct CategoryValues {

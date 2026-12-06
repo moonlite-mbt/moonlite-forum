@@ -6,7 +6,7 @@ fn directory_card(
   user : AuthorView,
   progress : TrustProgress,
   groups : Array[GroupView],
-  badges : Array[@model.Badge],
+  badges : Array[BadgeView],
 ) -> @view.VNode {
   let chips : Array[@view.VNode] = []
   for badge in badges {
@@ -60,7 +60,7 @@ pub fn directory_page(
   frame : Frame,
   users : Array[AuthorView],
   groups : Map[Int64, Array[GroupView]],
-  badges : Map[Int64, Array[@model.Badge]],
+  badges : Map[Int64, Array[BadgeView]],
   period : String,
   order : String,
 ) -> @view.VNode {
