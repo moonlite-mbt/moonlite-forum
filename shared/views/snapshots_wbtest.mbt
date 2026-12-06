@@ -65,6 +65,7 @@ fn sample_topic() -> TopicView {
     deleted: false,
     excerpt: "Hello from the snapshot",
     archetype: "regular",
+    slow_mode_seconds: 0L,
   }
 }
 

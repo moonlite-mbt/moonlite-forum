@@ -187,6 +187,7 @@ async fn publish_topic(
     deleted: false,
     excerpt,
     archetype: "regular",
+    slow_mode_seconds: 0L,
   }
   let topic_id = match repo.insert(@model.topic_model(), topic) {
     Some(id) => id

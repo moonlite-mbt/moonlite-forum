@@ -269,6 +269,7 @@ pub(all) struct Topic {
   deleted : Bool
   excerpt : String
   archetype : String
+  slow_mode_seconds : Int64
 }
 
 ///|
@@ -296,10 +297,11 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
       "deleted",
       "excerpt",
       "archetype",
+      "slow_mode_seconds",
     ],
     fn(row) raise @record.DbError {
-      if row.length() < 19 {
-        raise @record.DecodeFailed(message="topics row has fewer than 19 columns")
+      if row.length() < 20 {
+        raise @record.DecodeFailed(message="topics row has fewer than 20 columns")
       }
       {
         id: int_of(row, 0),
@@ -321,6 +323,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         deleted: bool_of(row, 16),
         excerpt: text_of(row, 17),
         archetype: text_of(row, 18),
+        slow_mode_seconds: int_of(row, 19),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -344,6 +347,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         ("deleted", @record.Bool(value.deleted)),
         ("excerpt", @record.Text(value.excerpt)),
         ("archetype", @record.Text(value.archetype)),
+        ("slow_mode_seconds", @record.Int64(value.slow_mode_seconds)),
       ]
     },
     fn(value) {
@@ -366,6 +370,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         ("deleted", @record.Bool(value.deleted)),
         ("excerpt", @record.Text(value.excerpt)),
         ("archetype", @record.Text(value.archetype)),
+        ("slow_mode_seconds", @record.Int64(value.slow_mode_seconds)),
       ]
     },
   )

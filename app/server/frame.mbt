@@ -68,6 +68,7 @@ pub fn view_topic(topic : @model.Topic) -> @views.TopicView {
     updated_at: topic.updated_at, pinned: topic.pinned, closed: topic.closed,
     archived: topic.archived, deleted: topic.deleted, excerpt: topic.excerpt,
     archetype: topic.archetype,
+    slow_mode_seconds: topic.slow_mode_seconds,
   }
 }
 

@@ -150,6 +150,7 @@ pub(all) struct TopicView {
   deleted : Bool
   excerpt : String
   archetype : String
+  slow_mode_seconds : Int64
 }
 
 ///|

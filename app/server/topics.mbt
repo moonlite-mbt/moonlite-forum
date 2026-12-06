@@ -735,6 +735,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       deleted: false,
       excerpt,
       archetype: "regular",
+      slow_mode_seconds: 0L,
     }
     for tag in split_tags(tags_text) {
       attach_tag(state, topic_row, tag) catch { _ => () }
@@ -784,6 +785,14 @@ pub fn reply_action() -> @controller.Action[AppState] {
     let topic = require_topic(state, ctx)
     if topic.closed || topic.archived {
       raise @controller.Forbidden("this topic is closed")
+    }
+    if topic.slow_mode_seconds > 0L &&
+      !user.admin &&
+      !user.moderator &&
+      topic.last_posted_at + topic.slow_mode_seconds * 1000000L > state.now_micros() {
+      raise @controller.Conflict(
+        "slow mode is on: wait " + topic.slow_mode_seconds.to_string() + "s between replies",
+      )
     }
     let pairs = ctx.form_pairs()
     let raw = form_text(pairs, "raw").trim().to_owned()
@@ -863,9 +872,20 @@ pub fn moderate_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let staff = require_staff(state, ctx.request())
     ignore(staff)
-    let topic = require_topic(state, ctx)
     let pairs = ctx.form_pairs()
     let action = form_text(pairs, "action")
+    let topic = if action == "restore" {
+      let id = ctx.param_int("id").to_int64()
+      let found = state.repo().find(@model.topic_model(), id) catch {
+        err => raise @controller.Conflict(@record.DbError::message(err))
+      }
+      match found {
+        Some(topic) => topic
+        None => raise @controller.NotFound(resource="topic")
+      }
+    } else {
+      require_topic(state, ctx)
+    }
     let statement = match action {
       "pin" =>
         "UPDATE topics SET pinned = CASE WHEN pinned = 1 THEN 0 ELSE 1 END WHERE id = ?"
@@ -874,13 +894,40 @@ pub fn moderate_action() -> @controller.Action[AppState] {
       "archive" =>
         "UPDATE topics SET archived = CASE WHEN archived = 1 THEN 0 ELSE 1 END WHERE id = ?"
       "delete" => "UPDATE topics SET deleted = 1 WHERE id = ?"
+      "restore" => "UPDATE topics SET deleted = 0 WHERE id = ?"
+      "slow" => ""
       _ => ""
+    }
+    if action == "slow" {
+      let seconds = form_int(pairs, "seconds").unwrap_or(0L)
+      if seconds < 0L || seconds > 3600L {
+        raise @controller.InvalidParam(
+          field="seconds",
+          message="slow mode must be between 0 and 3600 seconds",
+        )
+      }
+      ignore(
+        state.repo().execute(
+          "UPDATE topics SET slow_mode_seconds = ? WHERE id = ?",
+          [@record.Int64(seconds), @record.Int64(topic.id)],
+        ),
+      )
+      log_staff(state, staff, "moderate_slow", "topic", topic.id, seconds.to_string())
+      ctx.flash().notice("Slow mode set.")
+      return ctx.redirect_to(topic_path(topic))
     }
     if statement.is_empty() {
       raise @controller.InvalidParam(field="action", message="unknown action")
     }
     ignore(state.repo().execute(statement, [@record.Int64(topic.id)]))
     log_staff(state, staff, "moderate_" + action, "topic", topic.id, "")
+    if action == "restore" {
+      ignore(
+        state.repo().execute("UPDATE posts SET deleted = 0 WHERE topic_id = ?", [
+          @record.Int64(topic.id),
+        ]),
+      )
+    }
     if action == "delete" {
       ignore(
         state.repo().execute("UPDATE posts SET deleted = 1 WHERE topic_id = ?", [

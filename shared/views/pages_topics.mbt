@@ -254,11 +254,28 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
       ]),
     ], attrs=[@view.attr_class("inline-form")])
   }
+  let slow_mode = @view.form_with_csrf(safe_url(path), frame.csrf_token, [
+    @view.input(attrs=[
+      @view.attr("type", "number"),
+      @view.attr("name", "seconds"),
+      @view.attr("min", "0"),
+      @view.attr("max", "3600"),
+      @view.attr("value", topic.slow_mode_seconds.to_string()),
+      @view.attr_class("slow-mode-input"),
+      @view.attr("aria-label", "Slow mode seconds"),
+    ]),
+    @view.button([@view.text("Slow mode")], attrs=[
+      @view.attr("type", "submit"),
+      @view.attr_class("action-button"),
+    ]),
+  ], attrs=[@view.attr_class("inline-form slow-mode-form")])
   @view.div([
     toggle("pin", if topic.pinned { "Unpin" } else { "Pin" }),
     toggle("close", if topic.closed { "Open" } else { "Close" }),
     toggle("archive", if topic.archived { "Unarchive" } else { "Archive" }),
+    toggle("restore", "Restore"),
     toggle("delete", "Delete"),
+    slow_mode,
   ], attrs=[@view.attr_class("moderation-bar")])
 }
 

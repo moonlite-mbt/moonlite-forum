@@ -668,3 +668,83 @@ async test "editing a post records a revision and renders its history" {
     fail("edited posts must link their history")
   }
 }
+
+///|
+async test "slow mode blocks non staff replies until the window passes" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_slow_mode")
+  let client = fixture.client
+  ignore(login(client, "moon", demo_password))
+  let token = csrf_from(client, welcome_path)
+  let baseline = client.post_form(welcome_path + "/posts", [
+    ("raw", "Baseline reply."),
+    ("_csrf", token),
+  ])
+  if baseline.status_code() != 303 {
+    fail("baseline reply returned " + baseline.status_code().to_string())
+  }
+  ignore(
+    fixture.state.repo().execute(
+      "UPDATE topics SET slow_mode_seconds = 60 WHERE id = 1",
+      [],
+    ),
+  )
+  let users = fixture.state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("moon"))],
+  ) catch {
+    _ => []
+  }
+  let moon = match users {
+    [user, ..] => user
+    [] => fail("moon is missing")
+  }
+  if moon.admin || moon.moderator {
+    fail("moon is staff in the seed")
+  }
+  let inspected = fixture.state.repo().find(@model.topic_model(), 1L) catch {
+    _ => None
+  }
+  match inspected {
+    Some(t) =>
+      if t.slow_mode_seconds != 60L || t.last_posted_at + 60000000L <= fixture.state.now_micros() {
+        fail(
+          "window missing slow=" +
+          t.slow_mode_seconds.to_string() +
+          " last=" +
+          t.last_posted_at.to_string(),
+        )
+      }
+    None => fail("topic missing")
+  }
+  let moon_token = csrf_from(client, welcome_path)
+  let blocked = client.post_form(welcome_path + "/posts", [
+    ("raw", "Too soon."),
+    ("_csrf", moon_token),
+  ])
+  let code = blocked.status_code()
+  if code != 409 {
+    fail("slow mode returned " + code.to_string() + " instead of 409")
+  }
+}
+
+async test "moderators can restore a deleted topic" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_restore")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/moderate", [
+      ("action", "delete"),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  ignore(client.get(welcome_path).assert_status(404))
+  let restore_token = csrf_from(client, "/latest")
+  ignore(
+    client.post_form(welcome_path + "/moderate", [
+      ("action", "restore"),
+      ("_csrf", restore_token),
+    ]).assert_status(303),
+  )
+  ignore(client.get(welcome_path).assert_status(200))
+}

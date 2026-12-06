@@ -53,7 +53,8 @@ CREATE TABLE topics (
   closed              BOOLEAN NOT NULL DEFAULT 0,
   archived            BOOLEAN NOT NULL DEFAULT 0,
   deleted             BOOLEAN NOT NULL DEFAULT 0,
-  excerpt             TEXT NOT NULL DEFAULT ''
+  excerpt             TEXT NOT NULL DEFAULT '',
+  slow_mode_seconds   INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX topics_listing_idx ON topics (deleted, pinned, last_posted_at);

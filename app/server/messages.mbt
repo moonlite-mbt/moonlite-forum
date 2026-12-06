@@ -222,6 +222,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       deleted: false,
       excerpt,
       archetype: "private_message",
+      slow_mode_seconds: 0L,
     }
     let inserted_topic = repo.insert(@model.topic_model(), topic) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
