@@ -59,17 +59,42 @@ pub fn listing_page(
   base_path : String,
   next_url : String,
 ) -> @view.VNode {
-  let heading : Array[@view.VNode] = [
-    @view.h1([@view.text(title)]),
-  ]
+  let heading : Array[@view.VNode] = []
   match category {
-    Some(value) => heading.push(category_pill(value))
-    None => ()
-  }
-  if !description.is_empty() {
-    heading.push(@view.p([@view.text(description)], attrs=[
-      @view.attr_class("page-description"),
-    ]))
+    Some(value) => {
+      let banner_head : Array[@view.VNode] = [
+        @view.span([], attrs=[
+          @view.attr_class("category-banner-color"),
+          @view.attr("style", "background-color: #" + value.color),
+        ]),
+        @view.h1([@view.text(value.name)], attrs=[
+          @view.attr_class("category-banner-title"),
+        ]),
+        @view.span([@view.text(value.topic_count.to_string() + " topics")], attrs=[
+          @view.attr_class("category-banner-count"),
+        ]),
+      ]
+      let banner : Array[@view.VNode] = [
+        @view.div(banner_head, attrs=[@view.attr_class("category-banner-head")]),
+      ]
+      if !value.description.is_empty() {
+        banner.push(@view.p([@view.text(value.description)], attrs=[
+          @view.attr_class("category-banner-description"),
+        ]))
+      }
+      heading.push(@view.div(banner, attrs=[
+        @view.attr_class("category-banner"),
+        @view.attr("style", "border-top: 3px solid #" + value.color),
+      ]))
+    }
+    None => {
+      heading.push(@view.h1([@view.text(title)]))
+      if !description.is_empty() {
+        heading.push(@view.p([@view.text(description)], attrs=[
+          @view.attr_class("page-description"),
+        ]))
+      }
+    }
   }
   let content : Array[@view.VNode] = [
     @view.div(heading, attrs=[@view.attr_class("page-header")]),
@@ -373,7 +398,7 @@ pub fn topic_page(
   if topic.archetype != "private_message" {
     heading.push(category_pill(options.category))
   }
-  heading.push(@view.h1([@view.text(topic.title)]))
+  heading.push(@view.h1([@view.text(topic.title)], attrs=[@view.attr_class("topic-title")]))
   let tag_nodes : Array[@view.VNode] = []
   for tag in options.tags {
     tag_nodes.push(tag_pill(tag))
@@ -412,12 +437,12 @@ pub fn topic_page(
   }
   let content : Array[@view.VNode] = [
     @view.div([
-      @view.div(heading, attrs=[@view.attr_class("topic-heading-main")]),
+      @view.div(heading, attrs=[@view.attr_class("topic-header-main")]),
       @view.div([
         @view.div(tag_nodes, attrs=[@view.attr_class("topic-tags")]),
         @view.div(subscribe, attrs=[@view.attr_class("topic-subscribe")]),
-      ], attrs=[@view.attr_class("topic-heading-side")]),
-    ], attrs=[@view.attr_class("topic-heading")]),
+      ], attrs=[@view.attr_class("topic-header-side")]),
+    ], attrs=[@view.attr_class("topic-header")]),
     @view.div([
       @view.span([@view.text("started by ")]),
       @view.a(safe_url(author_path(options.author)), [
@@ -428,9 +453,11 @@ pub fn topic_page(
     ], attrs=[@view.attr_class("topic-submeta")]),
     topic_admin_bar(frame, topic, options),
   ]
+  let posts : Array[@view.VNode] = []
   for view in options.posts {
-    content.push(post_card(frame, topic, view))
+    posts.push(post_card(frame, topic, view))
   }
+  content.push(@view.div(posts, attrs=[@view.attr_id("topic-posts")]))
   content.push(post_pager(frame, topic, options.page, options.page_count))
   content.push(composer(frame, topic, options))
   page(frame, topic.title, content)

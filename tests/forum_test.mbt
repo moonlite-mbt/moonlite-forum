@@ -1034,3 +1034,21 @@ async test "the category directory groups topics into cards" {
     }
   }
 }
+
+///|
+async test "topic pages render the discourse header and post stream" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_topic_header")
+  let client = fixture.client
+  let page = client.get(welcome_path).assert_status(200).text()
+  for needle in ["topic-header", "topic-title", "id=\"topic-posts\"", "post-header"] {
+    if !page.contains(needle) {
+      fail("topic page is missing " + needle)
+    }
+  }
+  let category = client.get("/c/announcements").assert_status(200).text()
+  for needle in ["category-banner", "category-banner-title", "category-banner-color"] {
+    if !category.contains(needle) {
+      fail("category page is missing " + needle)
+    }
+  }
+}

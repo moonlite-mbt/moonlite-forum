@@ -282,8 +282,10 @@ pub fn profile_page(
     badge_bits.push(badge_chip(badge))
   }
   let content : Array[@view.VNode] = [
-    @view.div(header, attrs=[@view.attr_class("profile-header")]),
-    @view.div(stats, attrs=[@view.attr_class("stats")]),
+    @view.div([
+      @view.div(header, attrs=[@view.attr_class("profile-hero-inner")]),
+    ], attrs=[@view.attr_class("profile-hero")]),
+    @view.div(stats, attrs=[@view.attr_class("stats profile-stats")]),
     @view.div([
       @view.h3([@view.text("Trust")]),
       @view.div(trust_progress_nodes(progress), attrs=[
