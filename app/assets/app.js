@@ -425,6 +425,86 @@
     }
   }
 
+  // --- Markdown editors ---------------------------------------------------
+  const initEditors = () => {
+    $$("[data-editor]").forEach((editor) => {
+      const input = $("[data-editor-input]", editor);
+      const preview = $("[data-editor-preview]", editor);
+      const count = $("[data-editor-count]", editor);
+      if (!input) return;
+      const syncCount = () => {
+        if (count) count.textContent = String(input.value.length);
+      };
+      syncCount();
+      input.addEventListener("input", syncCount);
+      const wrap = (before, after, fallback) => {
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const value = input.value;
+        const selected = value.slice(start, end) || fallback;
+        input.value = value.slice(0, start) + before + selected + after + value.slice(end);
+        input.focus();
+        const cursor = start + before.length + selected.length;
+        input.setSelectionRange(cursor, cursor);
+        syncCount();
+      };
+      const commands = {
+        bold: () => wrap("**", "**", "bold text"),
+        italic: () => wrap("_", "_", "italic text"),
+        heading: () => wrap("## ", "", "Heading"),
+        link: () => wrap("[", "](https://)", "link text"),
+        quote: () => wrap("> ", "", "quote"),
+        code: () => wrap("`", "`", "code"),
+        list: () => wrap("- ", "", "item"),
+        ordered: () => wrap("1. ", "", "item"),
+      };
+      $$("[data-md]", editor).forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.preventDefault();
+          const command = commands[button.dataset.md];
+          if (command) command();
+        });
+      });
+      input.addEventListener("keydown", (event) => {
+        if (!(event.metaKey || event.ctrlKey)) return;
+        const key = event.key.toLowerCase();
+        const shortcut =
+          key === "b" ? commands.bold : key === "i" ? commands.italic : key === "k" ? commands.link : null;
+        if (shortcut) {
+          event.preventDefault();
+          shortcut();
+        }
+      });
+      const tabs = $$("[data-editor-tab]", editor);
+      const showPreview = async () => {
+        if (!preview) return;
+        const response = await POST(
+          "/preview",
+          { raw: input.value, _csrf: csrfToken() },
+          { "x-csrf-token": csrfToken() },
+        );
+        if (!response.ok) return;
+        const payload = await response.json();
+        preview.innerHTML = payload.cooked || "";
+      };
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", async () => {
+          const mode = tab.dataset.editorTab;
+          tabs.forEach((other) => other.classList.toggle("ui-tab-active", other === tab));
+          if (mode === "preview") {
+            await showPreview();
+            if (preview) preview.classList.remove("hidden");
+            input.classList.add("hidden");
+          } else {
+            if (preview) preview.classList.add("hidden");
+            input.classList.remove("hidden");
+          }
+        });
+      });
+    });
+  };
+  initEditors();
+
   // --- Keyboard shortcuts ----------------------------------------------
   const help = document.createElement("div");
   help.className = "shortcut-help hidden";

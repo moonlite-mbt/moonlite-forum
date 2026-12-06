@@ -326,43 +326,13 @@ fn composer(frame : Frame, topic : TopicView, options : TopicPageOptions) -> @vi
       let children : Array[@view.VNode] = [
         avatar_viewer(user, size="sm"),
         @view.div([
-          @view.textarea_field(
-            "raw",
-            label=None,
+          markdown_editor(
             value=options.draft,
+            draft_key="topic_" + topic.id.to_string(),
             errors=options.errors,
-            attrs=[
-              @view.attr_class("composer-input"),
-              @view.attr("data-draft-key", "topic_" + topic.id.to_string()),
-            ],
+            rows="8",
+            upload_url="/uploads",
           ),
-          @view.div([
-            @view.button([@view.text("Preview")], attrs=[
-              @view.attr("type", "button"),
-              @view.attr_class("button button-small"),
-              @view.attr("data-preview", "raw"),
-            ]),
-            @view.span([], attrs=[
-              @view.attr_id("draft-status"),
-              @view.attr_class("draft-status"),
-            ]),
-          ], attrs=[@view.attr_class("composer-tools")]),
-          @view.div([], attrs=[
-            @view.attr_id("preview-raw"),
-            @view.attr_class("preview-panel hidden"),
-          ]),
-          @view.div([
-            @view.input(attrs=[
-              @view.attr("type", "file"),
-              @view.attr("name", "file"),
-              @view.attr("accept", "image/png,image/jpeg,image/gif,image/webp"),
-              @view.attr("data-upload", "/uploads"),
-              @view.attr_class("upload-input"),
-            ]),
-            @view.span([@view.text("Attach an image (max 1 MB)")], attrs=[
-              @view.attr_class("upload-hint"),
-            ]),
-          ], attrs=[@view.attr_class("upload-tools")]),
         ], attrs=[@view.attr_class("composer-main")]),
         @view.div([
           @view.input(attrs=[
@@ -509,43 +479,13 @@ pub fn new_topic_page(
         value=values.tags,
         errors~,
       ),
-      @view.textarea_field(
-        "raw",
-        label=Some("Body"),
+      markdown_editor(
         value=values.raw,
+        draft_key="new_topic",
         errors~,
-        attrs=[
-          @view.attr_class("composer-input tall"),
-          @view.attr("data-draft-key", "new_topic"),
-        ],
+        rows="12",
+        upload_url="/uploads",
       ),
-      @view.div([
-        @view.button([@view.text("Preview")], attrs=[
-          @view.attr("type", "button"),
-          @view.attr_class("button button-small"),
-          @view.attr("data-preview", "raw"),
-        ]),
-        @view.span([], attrs=[
-          @view.attr_id("draft-status"),
-          @view.attr_class("draft-status"),
-        ]),
-      ], attrs=[@view.attr_class("composer-tools")]),
-      @view.div([], attrs=[
-        @view.attr_id("preview-raw"),
-        @view.attr_class("preview-panel hidden"),
-      ]),
-      @view.div([
-        @view.input(attrs=[
-          @view.attr("type", "file"),
-          @view.attr("name", "file"),
-          @view.attr("accept", "image/png,image/jpeg,image/gif,image/webp"),
-          @view.attr("data-upload", "/uploads"),
-          @view.attr_class("upload-input"),
-        ]),
-        @view.span([@view.text("Attach an image (max 1 MB)")], attrs=[
-          @view.attr_class("upload-hint"),
-        ]),
-      ], attrs=[@view.attr_class("upload-tools")]),
       @view.button([@view.text("Create topic")], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
@@ -571,12 +511,11 @@ pub fn edit_post_page(
       safe_url("/posts/" + view.post.id.to_string()),
       frame.csrf_token,
       [
-        @view.textarea_field(
-          "raw",
-          label=Some("Body"),
+        markdown_editor(
           value=view.post.raw,
           errors~,
-          attrs=[@view.attr_class("composer-input tall")],
+          rows="12",
+          upload_url="/uploads",
         ),
         @view.button([@view.text("Save changes")], attrs=[
           @view.attr("type", "submit"),

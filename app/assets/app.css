@@ -1882,3 +1882,83 @@ kbd {
   font-size: 0.75rem;
   font-weight: 600;
 }
+/* ============================================================
+   Markdown editor (ml-editor): toolbar, write/preview tabs,
+   status bar and upload affordance.
+   ============================================================ */
+
+.ml-editor {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.ml-editor-tabs {
+  padding: 0.35rem 0.5rem 0;
+  align-items: center;
+}
+.ml-editor-tab {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ml-editor-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
+  text-transform: uppercase;
+}
+.ml-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--secondary) / 0.35);
+}
+.ml-editor-tool {
+  width: 1.9rem;
+  height: 1.9rem;
+  color: hsl(var(--muted-foreground));
+}
+.ml-editor-tool:hover {
+  color: hsl(var(--foreground));
+  background: hsl(var(--secondary));
+}
+.ml-editor-body { position: relative; }
+.ml-editor-input {
+  border: 0;
+  border-radius: 0;
+  min-height: 12rem;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  background: transparent;
+  padding: 0.75rem 1rem;
+}
+.ml-editor-input:focus-visible { box-shadow: none; }
+.ml-editor-preview {
+  padding: 1rem;
+  min-height: 12rem;
+  font-size: 0.9375rem;
+}
+.ml-editor-preview > :first-child { margin-top: 0; }
+.ml-editor-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+.ml-editor-hint { margin-left: auto; }
+.ml-editor-upload {
+  margin-left: 0.5rem;
+  cursor: pointer;
+}
+.ml-editor-file { display: none; }

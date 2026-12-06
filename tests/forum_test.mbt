@@ -986,3 +986,32 @@ async test "the interface follows Accept-Language, ?lang and the locale cookie h
     fail("?lang=en must restore english")
   }
 }
+
+///|
+async test "the markdown editor ships a toolbar, tabs and a preview endpoint" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_editor")
+  let client = fixture.client
+  ignore(login(client, "moon", demo_password))
+  let page = client.get("/t/new").assert_status(200).text()
+  for needle in [
+    "data-editor",
+    "data-md=\"bold\"",
+    "data-editor-tab=\"preview\"",
+    "name=\"raw\"",
+    "data-upload=\"/uploads\"",
+    "Markdown",
+  ] {
+    if !page.contains(needle) {
+      fail("editor is missing " + needle)
+    }
+  }
+  let token = csrf_from(client, "/t/new")
+  let preview = client.post_form("/preview", [
+    ("raw", "**bold** and _italic_"),
+    ("_csrf", token),
+  ])
+  ignore(preview.assert_status(200))
+  if !preview.text().contains("<strong>bold</strong>") {
+    fail("the preview endpoint must render markdown")
+  }
+}

@@ -82,6 +82,8 @@ pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView]
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
+pub fn markdown_editor(value? : String, draft_key? : String, errors? : Map[String, Array[String]], rows? : String, upload_url? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
 pub fn messages_page(Frame, Array[(TopicView, Array[AuthorView], Bool)]) -> @view.VNode
 
 pub fn new_message_page(Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
