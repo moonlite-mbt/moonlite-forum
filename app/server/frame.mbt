@@ -57,6 +57,30 @@ pub fn view_holder_map(
 }
 
 ///|
+pub fn view_email_log(log : @model.EmailLog) -> @views.EmailLogView {
+  {
+    id: log.id,
+    user_id: log.user_id,
+    recipient: log.recipient,
+    email_type: log.email_type,
+    subject: log.subject,
+    body: log.body,
+    status: log.status,
+    detail: log.detail,
+    created_at: log.created_at,
+  }
+}
+
+///|
+pub fn view_email_logs(logs : Array[@model.EmailLog]) -> Array[@views.EmailLogView] {
+  let views : Array[@views.EmailLogView] = []
+  for log in logs {
+    views.push(view_email_log(log))
+  }
+  views
+}
+
+///|
 pub fn view_draft(draft : @model.Draft) -> @views.DraftView {
   {
     id: draft.id,

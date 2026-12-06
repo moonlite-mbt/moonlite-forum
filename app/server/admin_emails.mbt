@@ -13,7 +13,7 @@ pub fn admin_emails_action() -> @controller.Action[AppState] {
       limit=Some(100),
     )
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.admin_emails_page(frame, logs))
+    ctx.html_ok(@views.admin_emails_page(frame, view_email_logs(logs)))
   }
 }
 
@@ -30,6 +30,6 @@ pub fn admin_email_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="email")
     }
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.admin_email_page(frame, log))
+    ctx.html_ok(@views.admin_email_page(frame, view_email_log(log)))
   }
 }

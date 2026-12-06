@@ -330,6 +330,10 @@ pub fn view_draft(@model.Draft) -> @views.DraftView
 
 pub fn view_drafts(Array[@model.Draft]) -> Array[@views.DraftView]
 
+pub fn view_email_log(@model.EmailLog) -> @views.EmailLogView
+
+pub fn view_email_logs(Array[@model.EmailLog]) -> Array[@views.EmailLogView]
+
 pub fn view_group(@model.Group) -> @views.GroupView
 
 pub fn view_group_map(Map[Int64, Array[@model.Group]]) -> Map[Int64, Array[@views.GroupView]]

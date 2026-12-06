@@ -3,7 +3,7 @@
 
 
 ///|
-fn email_row(log : @model.EmailLog, now : Int64) -> @view.VNode {
+fn email_row(log : EmailLogView, now : Int64) -> @view.VNode {
   @view.tr([
     @view.td([
       @view.a(safe_url("/admin/emails/" + log.id.to_string()), [
@@ -20,7 +20,7 @@ fn email_row(log : @model.EmailLog, now : Int64) -> @view.VNode {
 ///|
 pub fn admin_emails_page(
   frame : Frame,
-  logs : Array[@model.EmailLog],
+  logs : Array[EmailLogView],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   for log in logs {
@@ -61,7 +61,7 @@ pub fn admin_emails_page(
 ///|
 pub fn admin_email_page(
   frame : Frame,
-  log : @model.EmailLog,
+  log : EmailLogView,
 ) -> @view.VNode {
   let body : Array[@view.VNode] = [
     @view.div([

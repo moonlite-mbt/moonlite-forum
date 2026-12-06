@@ -19,9 +19,9 @@ pub fn admin_category_edit_page(Frame, CategoryView, CategoryValues, Map[String,
 
 pub fn admin_dashboard_page(Frame, Int64, Int64, Int64, Int64) -> @view.VNode
 
-pub fn admin_email_page(Frame, @model.EmailLog) -> @view.VNode
+pub fn admin_email_page(Frame, EmailLogView) -> @view.VNode
 
-pub fn admin_emails_page(Frame, Array[@model.EmailLog]) -> @view.VNode
+pub fn admin_emails_page(Frame, Array[EmailLogView]) -> @view.VNode
 
 pub fn admin_flags_page(Frame, Array[FlagEntry], Array[FlagEntry]) -> @view.VNode
 
@@ -216,6 +216,18 @@ pub(all) struct DraftView {
   raw : String
   created_at : Int64
   updated_at : Int64
+}
+
+pub(all) struct EmailLogView {
+  id : Int64
+  user_id : Int64
+  recipient : String
+  email_type : String
+  subject : String
+  body : String
+  status : String
+  detail : String
+  created_at : Int64
 }
 
 pub(all) struct FlagEntry {

@@ -72,3 +72,16 @@ pub(all) struct DraftView {
   created_at : Int64
   updated_at : Int64
 }
+
+///|
+pub(all) struct EmailLogView {
+  id : Int64
+  user_id : Int64
+  recipient : String
+  email_type : String
+  subject : String
+  body : String
+  status : String
+  detail : String
+  created_at : Int64
+}
