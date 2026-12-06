@@ -1,0 +1,19 @@
+import {
+  "moonlite/assets",
+  "moonlite/auth",
+  "moonlite/controller",
+  "moonlite/core",
+  "moonlite/http",
+  "moonlite/markdown",
+  "moonlite/record",
+  "moonlite/record/repo",
+  "moonlite/router",
+  "moonlite/security",
+  "moonlite/telemetry",
+  "moonlite/view",
+  "moonlite/forum/app/db",
+  "moonlite/forum/app/model",
+  "moonbitlang/core/string",
+}
+
+supported_targets = "+native"

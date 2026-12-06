@@ -1,0 +1,146 @@
+-- Snapshot of db/migrations/sqlite/001_create_forum.up.sql.
+-- The migration is the source of truth; this file documents the shape.
+
+CREATE TABLE users (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  username      TEXT NOT NULL UNIQUE,
+  email         TEXT NOT NULL UNIQUE,
+  name          TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL,
+  bio           TEXT NOT NULL DEFAULT '',
+  location      TEXT NOT NULL DEFAULT '',
+  website       TEXT NOT NULL DEFAULT '',
+  admin         BOOLEAN NOT NULL DEFAULT 0,
+  moderator     BOOLEAN NOT NULL DEFAULT 0,
+  trust_level   INTEGER NOT NULL DEFAULT 0,
+  topic_count   INTEGER NOT NULL DEFAULT 0,
+  post_count    INTEGER NOT NULL DEFAULT 0,
+  likes_given   INTEGER NOT NULL DEFAULT 0,
+  likes_received INTEGER NOT NULL DEFAULT 0,
+  created_at    INTEGER NOT NULL,
+  last_seen_at  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX users_created_idx ON users (created_at);
+
+CREATE TABLE categories (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL UNIQUE,
+  slug        TEXT NOT NULL UNIQUE,
+  color       TEXT NOT NULL DEFAULT '0088CC',
+  description TEXT NOT NULL DEFAULT '',
+  position    INTEGER NOT NULL DEFAULT 0,
+  topic_count INTEGER NOT NULL DEFAULT 0,
+  post_count  INTEGER NOT NULL DEFAULT 0,
+  created_at  INTEGER NOT NULL
+);
+
+CREATE TABLE topics (
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  title               TEXT NOT NULL,
+  slug                TEXT NOT NULL,
+  category_id         INTEGER NOT NULL REFERENCES categories (id),
+  user_id             INTEGER NOT NULL REFERENCES users (id),
+  posts_count         INTEGER NOT NULL DEFAULT 0,
+  reply_count         INTEGER NOT NULL DEFAULT 0,
+  like_count          INTEGER NOT NULL DEFAULT 0,
+  views               INTEGER NOT NULL DEFAULT 0,
+  highest_post_number INTEGER NOT NULL DEFAULT 0,
+  last_posted_at      INTEGER NOT NULL,
+  created_at          INTEGER NOT NULL,
+  updated_at          INTEGER NOT NULL,
+  pinned              BOOLEAN NOT NULL DEFAULT 0,
+  closed              BOOLEAN NOT NULL DEFAULT 0,
+  archived            BOOLEAN NOT NULL DEFAULT 0,
+  deleted             BOOLEAN NOT NULL DEFAULT 0,
+  excerpt             TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX topics_listing_idx ON topics (deleted, pinned, last_posted_at);
+CREATE INDEX topics_category_idx ON topics (category_id, deleted, last_posted_at);
+CREATE INDEX topics_author_idx ON topics (user_id, id);
+
+CREATE TABLE posts (
+  id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+  topic_id              INTEGER NOT NULL REFERENCES topics (id) ON DELETE CASCADE,
+  user_id               INTEGER NOT NULL REFERENCES users (id),
+  post_number           INTEGER NOT NULL,
+  raw                   TEXT NOT NULL,
+  cooked                TEXT NOT NULL,
+  reply_to_post_number  INTEGER NOT NULL DEFAULT 0,
+  like_count            INTEGER NOT NULL DEFAULT 0,
+  reads                 INTEGER NOT NULL DEFAULT 0,
+  word_count            INTEGER NOT NULL DEFAULT 0,
+  version               INTEGER NOT NULL DEFAULT 1,
+  deleted               BOOLEAN NOT NULL DEFAULT 0,
+  created_at            INTEGER NOT NULL,
+  updated_at            INTEGER NOT NULL
+);
+
+CREATE INDEX posts_topic_idx ON posts (topic_id, post_number);
+CREATE INDEX posts_author_idx ON posts (user_id, id);
+
+CREATE TABLE topic_users (
+  id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+  topic_id              INTEGER NOT NULL REFERENCES topics (id) ON DELETE CASCADE,
+  user_id               INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  last_read_post_number INTEGER NOT NULL DEFAULT 0,
+  notification_level    INTEGER NOT NULL DEFAULT 1,
+  bookmarked            BOOLEAN NOT NULL DEFAULT 0,
+  created_at            INTEGER NOT NULL,
+  updated_at            INTEGER NOT NULL,
+  UNIQUE (topic_id, user_id)
+);
+
+CREATE INDEX topic_users_user_idx ON topic_users (user_id, bookmarked);
+
+CREATE TABLE post_actions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id     INTEGER NOT NULL REFERENCES posts (id) ON DELETE CASCADE,
+  user_id     INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  action_type TEXT NOT NULL,
+  created_at  INTEGER NOT NULL,
+  UNIQUE (post_id, user_id, action_type)
+);
+
+CREATE INDEX post_actions_user_idx ON post_actions (user_id, action_type);
+
+CREATE TABLE flags (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id    INTEGER NOT NULL REFERENCES posts (id) ON DELETE CASCADE,
+  user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  reason     TEXT NOT NULL,
+  message    TEXT NOT NULL DEFAULT '',
+  status     TEXT NOT NULL DEFAULT 'pending',
+  handled_by INTEGER NOT NULL DEFAULT 0,
+  handled_at INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  UNIQUE (post_id, user_id)
+);
+
+CREATE INDEX flags_status_idx ON flags (status, id);
+
+CREATE TABLE notifications (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id           INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  notification_type TEXT NOT NULL,
+  topic_id          INTEGER NOT NULL DEFAULT 0,
+  post_id           INTEGER NOT NULL DEFAULT 0,
+  actor_id          INTEGER NOT NULL DEFAULT 0,
+  read              BOOLEAN NOT NULL DEFAULT 0,
+  created_at        INTEGER NOT NULL
+);
+
+CREATE INDEX notifications_user_idx ON notifications (user_id, read, id);
+
+CREATE TABLE tags (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL UNIQUE,
+  topic_count INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE topic_tags (
+  topic_id INTEGER NOT NULL REFERENCES topics (id) ON DELETE CASCADE,
+  tag_id   INTEGER NOT NULL REFERENCES tags (id) ON DELETE CASCADE,
+  PRIMARY KEY (topic_id, tag_id)
+);

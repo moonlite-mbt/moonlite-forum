@@ -1,0 +1,393 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonlite/forum/app/server"
+
+import {
+  "moonlite/assets",
+  "moonlite/auth",
+  "moonlite/controller",
+  "moonlite/core",
+  "moonlite/forum/app/db",
+  "moonlite/forum/app/model",
+  "moonlite/http",
+  "moonlite/record",
+  "moonlite/record/repo",
+  "moonlite/router",
+  "moonlite/security",
+  "moonlite/telemetry",
+  "moonlite/view",
+}
+
+// Values
+pub fn about_sidebar(Frame) -> @view.VNode
+
+pub fn admin_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn admin_categories_page(Frame, Array[@model.Category], CategoryValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn admin_category_edit_page(Frame, @model.Category, CategoryValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn admin_dashboard_page(Frame, Int64, Int64, Int64, Int64) -> @view.VNode
+
+pub fn admin_flags_page(Frame, Array[FlagEntry], Array[FlagEntry]) -> @view.VNode
+
+pub fn admin_nav(Frame, String) -> @view.VNode
+
+pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
+
+pub fn admin_users_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn admin_users_page(Frame, Array[@model.User]) -> @view.VNode
+
+pub async fn all_categories(AppState) -> Array[@model.Category] raise @record.DbError
+
+pub async fn attach_tag(AppState, @model.Topic, String) -> Unit raise @record.DbError
+
+pub fn avatar(@model.User, size? : String) -> @view.VNode
+
+pub fn avatar_letter(@model.User) -> String
+
+pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn can_edit_post(@model.User?, @model.Post) -> Bool
+
+pub async fn category_by_slug(AppState, String) -> @model.Category? raise @record.DbError
+
+pub fn category_path(@model.Category) -> String
+
+pub fn category_pill(@model.Category) -> @view.VNode
+
+pub fn category_sidebar(Frame, Array[@model.Category]) -> Array[@view.VNode]
+
+pub fn create_category_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn create_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn current_user(AppState, @http.Request) -> @model.User? raise @record.DbError
+
+pub async fn current_viewer(AppState, @http.Request) -> @model.User?
+
+pub fn dashboard_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn delete_category_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn delete_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn edit_category_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn edit_post_page(Frame, @model.Topic, PostView, Map[String, Array[String]]) -> @view.VNode
+
+pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
+
+pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn flags_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn form_checkbox(Array[(String, String)], String) -> Bool
+
+pub fn form_int(Array[(String, String)], String) -> Int64?
+
+pub fn form_text(Array[(String, String)], String) -> String
+
+pub fn form_value(Array[(String, String)], String) -> String?
+
+pub async fn frame_for(AppState, @controller.Context[AppState], @model.User?) -> Frame
+
+pub fn inbox_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn like_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn like_term(String) -> String
+
+pub fn liked_post_ids(Array[@model.PostAction]) -> Map[Int64, Bool]
+
+pub fn listing_action(String, String?) -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn listing_page(Frame, String, String, Array[TopicCard], Array[@model.Category], @model.Category?, String, Int32, Bool, String) -> @view.VNode
+
+pub async fn load_liked(AppState, @model.User?, Array[@model.Post]) -> Map[Int64, Bool] raise @record.DbError
+
+pub async fn load_post_view(AppState, @model.User?, @model.Post, @model.Topic) -> PostView raise @record.DbError
+
+pub async fn load_topic_cards(AppState, @model.User?, Array[@model.Topic]) -> Array[TopicCard] raise @record.DbError
+
+pub fn login_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn login_form_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn login_page(Frame, String, String, Bool) -> @view.VNode
+
+pub fn logout_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn mark_all_read_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn mark_notification_read_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn mark_read(AppState, @model.User, @model.Topic, Int64) -> Unit raise @record.DbError
+
+pub fn mentioned_usernames(String) -> Array[String]
+
+pub fn moderate_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn new_topic_page(Frame, Array[@model.Category], ComposerValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn notifications_page(Frame, Array[NotificationEntry]) -> @view.VNode
+
+pub async fn notify(AppState, Int64, String, Int64, Int64, Int64) -> Unit raise @record.DbError
+
+pub async fn notify_reply(AppState, @model.Topic, Int64, @model.User, String, Int64) -> Unit raise @record.DbError
+
+pub fn page(Frame, String, Array[@view.VNode]) -> @view.VNode
+
+pub fn page_param(@controller.Context[AppState]) -> Int32
+
+pub fn page_with_sidebar(Frame, String, Array[@view.VNode], Array[@view.VNode]) -> @view.VNode
+
+pub fn pagination(Frame, String, Int32, Bool, extra? : String) -> @view.VNode
+
+pub fn parse_int64(String) -> Int64?
+
+pub fn placeholder_user(Int64, String) -> @model.User
+
+pub fn pluralize(Int64, String, String) -> String
+
+pub fn post_anchor(Int64) -> String
+
+pub fn post_views(Array[@model.Post], @repo.Loaded[@model.Post, @model.User], Map[Int64, Bool], @model.User?, @model.Topic) -> Array[PostView]
+
+pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn profile_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn profile_page(Frame, @model.User, ProfileActivity) -> @view.VNode
+
+pub fn reply_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn require_admin(AppState, @http.Request) -> @model.User raise @controller.ControllerError
+
+pub async fn require_post(AppState, @controller.Context[AppState], name? : String) -> @model.Post raise @controller.ControllerError
+
+pub async fn require_staff(AppState, @http.Request) -> @model.User raise @controller.ControllerError
+
+pub async fn require_topic(AppState, @controller.Context[AppState]) -> @model.Topic raise @controller.ControllerError
+
+pub async fn require_user(AppState, @http.Request) -> @model.User raise @controller.ControllerError
+
+pub fn review_flag_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn router(AppState) -> @router.Router raise
+
+pub fn safe_url(String) -> @view.SafeUrl
+
+pub fn search_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn search_page(Frame, String, Array[TopicCard], Array[@model.Category]) -> @view.VNode
+
+pub fn session_user_id(@http.Request) -> Int64?
+
+pub let session_user_key : String
+
+pub fn show_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn sign_in(AppState, @http.Request, Int64) -> Unit
+
+pub fn sign_out(@http.Request) -> Unit
+
+pub fn signup_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn signup_form_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn slug_or(String, String) -> String
+
+pub fn split_tags(String) -> Array[String]
+
+pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn tag_pill(String) -> @view.VNode
+
+pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn tags_page(Frame, Array[@model.Tag], Array[@model.Category]) -> @view.VNode
+
+pub fn time_ago(Int64, Int64) -> String
+
+pub fn time_ago_long(Int64, Int64) -> String
+
+pub fn topic_last_path(@model.Topic) -> String
+
+pub fn topic_list(Frame, Array[TopicCard], String) -> Array[@view.VNode]
+
+pub async fn topic_of(AppState, @model.Post) -> @model.Topic raise @controller.ControllerError
+
+pub fn topic_page(Frame, @model.Topic, TopicPageOptions) -> @view.VNode
+
+pub fn topic_path(@model.Topic) -> String
+
+pub fn topic_row(Frame, TopicCard) -> @view.VNode
+
+pub async fn touch_presence(AppState, @model.User) -> Unit
+
+pub async fn unread_notification_count(AppState, @model.User?) -> Int64
+
+pub fn update_category_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn update_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn update_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn update_user_role_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn user_by_username(AppState, String) -> @model.User? raise @record.DbError
+
+pub fn user_path(@model.User) -> String
+
+pub fn watch_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+// Errors
+
+// Types and methods
+pub struct AppState {
+  forum : @db.Forum
+  keyring : @security.Keyring
+  csrf : @security.CsrfProtection
+  sessions : @security.CookieSessionStore
+  hasher : @auth.PasswordHasher
+  clock : &@core.Clock
+  rng : &@core.Rng
+  assets : @assets.AssetHost
+  logger : &@telemetry.Logger
+  secure_cookies : Bool
+  site_name : String
+  page_size : Int32
+}
+pub fn AppState::assets(Self) -> @assets.AssetHost
+pub fn AppState::clock(Self) -> &@core.Clock
+pub fn AppState::csrf(Self) -> @security.CsrfProtection
+pub fn AppState::forum(Self) -> @db.Forum
+pub fn AppState::hasher(Self) -> @auth.PasswordHasher
+pub fn AppState::keyring(Self) -> @security.Keyring
+pub fn AppState::logger(Self) -> &@telemetry.Logger
+pub fn AppState::new(forum~ : @db.Forum, keyring~ : @security.Keyring, &@core.Clock, &@core.Rng, &@telemetry.Logger, assets_root~ : String, secure_cookies? : Bool, password_cost? : Int32, site_name? : String, page_size? : Int32) -> Self
+pub fn AppState::now_micros(Self) -> Int64
+pub fn AppState::page_size(Self) -> Int32
+pub fn AppState::repo(Self) -> @repo.Repo
+pub fn AppState::rng(Self) -> &@core.Rng
+pub fn AppState::secure_cookies(Self) -> Bool
+pub fn AppState::sessions(Self) -> @security.CookieSessionStore
+pub fn AppState::site_name(Self) -> String
+
+pub(all) struct CategoryValues {
+  name : String
+  slug : String
+  color : String
+  description : String
+  position : String
+}
+
+pub(all) struct ComposerValues {
+  title : String
+  raw : String
+  category_id : Int64
+  tags : String
+}
+
+pub(all) struct FlagEntry {
+  flag : @model.Flag
+  topic : @model.Topic
+  post : @model.Post
+  reporter : String
+  author : String
+}
+
+pub struct Frame {
+  site_name : String
+  csrf_token : String
+  viewer : @model.User?
+  notice : String?
+  alert : String?
+  stylesheet : String?
+  now : Int64
+  unread_notifications : Int64
+  path : String
+}
+pub fn Frame::admin(Self) -> Bool
+pub fn Frame::can_write(Self) -> Bool
+pub fn Frame::csrf_token(Self) -> String
+pub fn Frame::new(AppState, @controller.Context[AppState], @model.User?, unread_notifications? : Int64) -> Self
+pub fn Frame::now(Self) -> Int64
+pub fn Frame::site_name(Self) -> String
+pub fn Frame::staff(Self) -> Bool
+pub fn Frame::viewer(Self) -> @model.User?
+pub fn Frame::viewer_id(Self) -> Int64?
+
+pub(all) struct NotificationEntry {
+  notification : @model.Notification
+  actor_name : String
+  topic_title : String
+  href : String
+  summary : String
+}
+
+pub(all) struct PostView {
+  post : @model.Post
+  author : @model.User
+  liked : Bool
+  can_edit : Bool
+  can_flag : Bool
+}
+
+pub(all) struct PreferenceValues {
+  name : String
+  bio : String
+  location : String
+  website : String
+}
+
+pub(all) struct ProfileActivity {
+  topics : Array[@model.Topic]
+  posts : Array[@model.Post]
+  topic_titles : Map[Int64, String]
+  topics_by_id : Map[Int64, @model.Topic]
+}
+
+pub(all) struct SignupValues {
+  username : String
+  email : String
+  name : String
+}
+
+pub(all) struct TopicCard {
+  topic : @model.Topic
+  author : @model.User
+  category : @model.Category
+  tags : Array[String]
+  unread : Int64
+  bookmarked : Bool
+}
+
+pub(all) struct TopicPageOptions {
+  author : @model.User
+  category : @model.Category
+  tags : Array[String]
+  posts : Array[PostView]
+  page : Int32
+  page_count : Int32
+  bookmarked : Bool
+  watching : Bool
+  can_moderate : Bool
+  can_reply : Bool
+  draft : String
+  reply_to : Int64
+  errors : Map[String, Array[String]]
+}
+
+// Type aliases
+
+// Traits

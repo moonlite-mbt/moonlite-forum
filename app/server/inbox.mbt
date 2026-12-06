@@ -1,0 +1,260 @@
+//! Notification inbox, search and tag pages.
+
+///|
+fn notification_summary(notification : @model.Notification) -> String {
+  match notification.notification_type {
+    "replied" => "replied to a topic you follow"
+    "mentioned" => "mentioned you"
+    "liked" => "liked your post"
+    "flagged" => "flagged a post for review"
+    _ => "sent you a notification"
+  }
+}
+
+///|
+pub fn inbox_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let repo = state.repo()
+    let notifications = repo.all(
+      @model.notification_model(),
+      conditions=[@record.where_eq("user_id", @record.Int64(user.id))],
+      order=Some("id"),
+      direction=@record.Desc,
+      limit=Some(50),
+    )
+    let actors = repo.preload_belongs_to(notifications, @model.notification_actor())
+    let topic_ids : Array[@record.SqlValue] = []
+    let post_ids : Array[@record.SqlValue] = []
+    for notification in notifications {
+      if notification.topic_id > 0L &&
+        !topic_ids.contains(@record.Int64(notification.topic_id)) {
+        topic_ids.push(@record.Int64(notification.topic_id))
+      }
+      if notification.post_id > 0L &&
+        !post_ids.contains(@record.Int64(notification.post_id)) {
+        post_ids.push(@record.Int64(notification.post_id))
+      }
+    }
+    let topics : Map[Int64, @model.Topic] = Map([])
+    if !topic_ids.is_empty() {
+      for topic in repo.all(
+        @model.topic_model(),
+        conditions=[@record.where_in("id", topic_ids)],
+      ) {
+        topics[topic.id] = topic
+      }
+    }
+    let post_numbers : Map[Int64, Int64] = Map([])
+    if !post_ids.is_empty() {
+      for post in repo.all(
+        @model.post_model(),
+        conditions=[@record.where_in("id", post_ids)],
+      ) {
+        post_numbers[post.id] = post.post_number
+      }
+    }
+    let entries : Array[NotificationEntry] = []
+    for notification in notifications {
+      let actor = match actors.get_one(notification) {
+        Some(value) => value
+        None => placeholder_user(notification.actor_id, "someone")
+      }
+      let topic = topics.get(notification.topic_id)
+      let title = match topic {
+        Some(value) => value.title
+        None => "a deleted topic"
+      }
+      let href = match topic {
+        Some(value) => {
+          let number = post_numbers.get(notification.post_id).unwrap_or(0L)
+          if number > 0L {
+            topic_path(value) + "#" + post_anchor(number)
+          } else {
+            topic_path(value)
+          }
+        }
+        None => "/latest"
+      }
+      entries.push(NotificationEntry::{
+        notification,
+        actor_name: actor.username,
+        topic_title: title,
+        href,
+        summary: notification_summary(notification),
+      })
+    }
+    let frame = frame_for(state, ctx, Some(user))
+    ctx.html_ok(notifications_page(frame, entries))
+  }
+}
+
+///|
+pub fn mark_notification_read_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let raw = ctx.param_required("id")
+    let id = match parse_int64(raw) {
+      Some(value) => value
+      None => raise @controller.InvalidParam(field="id", message="not an id")
+    }
+    ignore(
+      state.repo().execute(
+        "UPDATE notifications SET read = 1 WHERE id = ? AND user_id = ?",
+        [@record.Int64(id), @record.Int64(user.id)],
+      ),
+    )
+    ctx.redirect_to("/notifications")
+  }
+}
+
+///|
+pub fn mark_all_read_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    ignore(
+      state.repo().execute(
+        "UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0",
+        [@record.Int64(user.id)],
+      ),
+    )
+    ctx.flash().notice("All notifications marked read.")
+    ctx.redirect_to("/notifications")
+  }
+}
+
+///|
+pub fn search_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let query = ctx.query_param("q").unwrap_or("").trim().to_owned()
+    let repo = state.repo()
+    let categories = all_categories(state)
+    let topic_ids : Array[Int64] = []
+    if !query.is_empty() {
+      let pattern = like_term(query)
+      let by_title = repo.all(
+        @model.topic_model(),
+        conditions=[
+          @record.where_eq("deleted", @record.Bool(false)),
+          @record.where_like("title", pattern),
+        ],
+        order_expr=Some("last_posted_at DESC"),
+        limit=Some(30),
+      )
+      for topic in by_title {
+        if !topic_ids.contains(topic.id) {
+          topic_ids.push(topic.id)
+        }
+      }
+      let by_body = repo.all(
+        @model.post_model(),
+        conditions=[
+          @record.where_eq("deleted", @record.Bool(false)),
+          @record.where_like("raw", pattern),
+        ],
+        order_expr=Some("created_at DESC"),
+        limit=Some(50),
+      )
+      for post in by_body {
+        if !topic_ids.contains(post.topic_id) && topic_ids.length() < 30 {
+          topic_ids.push(post.topic_id)
+        }
+      }
+    }
+    let topics : Array[@model.Topic] = []
+    if !topic_ids.is_empty() {
+      let values : Array[@record.SqlValue] = []
+      for id in topic_ids {
+        values.push(@record.Int64(id))
+      }
+      let found = repo.all(
+        @model.topic_model(),
+        conditions=[
+          @record.where_in("id", values),
+          @record.where_eq("deleted", @record.Bool(false)),
+        ],
+        order_expr=Some("last_posted_at DESC"),
+      )
+      for topic in found {
+        topics.push(topic)
+      }
+    }
+    let cards = load_topic_cards(state, viewer, topics)
+    let frame = frame_for(state, ctx, viewer)
+    ctx.html_ok(search_page(frame, query, cards, categories))
+  }
+}
+
+///|
+pub fn tags_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let tags = state.repo().all(
+      @model.tag_model(),
+      order=Some("topic_count"),
+      direction=@record.Desc,
+      limit=Some(60),
+    )
+    let categories = all_categories(state)
+    let frame = frame_for(state, ctx, viewer)
+    ctx.html_ok(tags_page(frame, tags, categories))
+  }
+}
+
+///|
+pub fn tag_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let name = ctx.param_required("name") catch {
+      _ => raise @controller.InvalidParam(field="name", message="is required")
+    }
+    let rows = state.repo().raw_query(
+      @model.count_row_model(),
+      "SELECT topic_tags.topic_id AS value FROM topic_tags JOIN tags ON tags.id = topic_tags.tag_id WHERE tags.name = ?",
+      [@record.Text(name.to_lower())],
+    ) catch {
+      err => raise @controller.Conflict(@record.DbError::message(err))
+    }
+    let topics : Array[@model.Topic] = []
+    if !rows.is_empty() {
+      let values : Array[@record.SqlValue] = []
+      for row in rows {
+        values.push(@record.Int64(row.value))
+      }
+      let found = state.repo().all(
+        @model.topic_model(),
+        conditions=[
+          @record.where_in("id", values),
+          @record.where_eq("deleted", @record.Bool(false)),
+        ],
+        order_expr=Some("pinned DESC, last_posted_at DESC"),
+        limit=Some(state.page_size()),
+      )
+      for topic in found {
+        topics.push(topic)
+      }
+    }
+    let cards = load_topic_cards(state, viewer, topics)
+    let categories = all_categories(state)
+    let frame = frame_for(state, ctx, viewer)
+    let content : Array[@view.VNode] = [
+      @view.h1([@view.text("#" + name.to_lower())]),
+      @view.p([
+        @view.text(pluralize(cards.length().to_int64(), "topic", "topics")),
+      ], attrs=[@view.attr_class("page-description")]),
+    ]
+    for node in topic_list(frame, cards, "No topics carry this tag yet.") {
+      content.push(node)
+    }
+    ctx.html_ok(
+      page_with_sidebar(frame, "#" + name, content, category_sidebar(frame, categories)),
+    )
+  }
+}

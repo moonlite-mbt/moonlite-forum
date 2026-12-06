@@ -1,0 +1,94 @@
+# MoonLite Forum
+
+A community forum modelled on [Discourse](https://www.discourse.org), built end
+to end with the MoonLite framework for MoonBit. The server is a single native
+binary: server rendered pages, a cookie session store, CSRF protected forms,
+SQLite persistence and a small moderation workflow.
+
+## Quick start
+
+```bash
+cd moonlite.run          # the workspace also mounts ../moonlite
+moon run app/main        # http://127.0.0.1:3000
+moon test                # framework + forum end to end tests
+```
+
+On the first boot the database (`db/forum.db`, or `DATABASE_URL`) is migrated and
+seeded with three accounts and five topics:
+
+| Account | Email | Role | Password |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin@forum.local` | administrator | `moonlite-demo` |
+| `ruby` | `ruby@forum.local` | moderator | `moonlite-demo` |
+| `moon` | `moon@forum.local` | member | `moonlite-demo` |
+
+`MOONLITE_DEMO_PASSWORD` overrides the seeded password,
+`MOONLITE_SECRET_KEY_BASE` must be at least 32 bytes in production and
+`MOONLITE_PORT` moves the listener.
+
+## What is implemented
+
+| Area | Behaviour |
+| :--- | :--- |
+| Accounts | Signup with username/email/password validation, login by username or email, logout, bcrypt hashing, throttled presence, editable profile (name, bio, location, website) |
+| Categories | Colour coded categories with descriptions and ordering, topic and post counters, admin CRUD, category pages |
+| Topics | Latest / Top / category listings with pinned first ordering, pagination, read tracking with unread badges, bookmark and watch levels, pin/close/archive/delete moderation |
+| Posts | Markdown composers, replies with quotes, likes and unlikes, edit history version bump, soft deletion, per post flags |
+| Discovery | Substring search across titles and bodies, tag pages and a tag directory |
+| Notifications | Reply, quote, mention, like and flag notifications, unread badge in the navbar, mark one or all read |
+| Moderation | Flag reasons, a staff review queue, agree (hides the post) or disagree, reviewer audit fields, staff role toggles |
+| Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
+
+## Routes
+
+```
+GET  /                        /latest  /top  /c/:slug
+GET  /t/:slug/:id             topic detail (?page=N, ?quote=N)
+GET  /t/new   POST /t         create a topic
+POST /t/:slug/:id/posts       reply (optionally quoting a post number)
+POST /t/:slug/:id/posts/:post_id/like
+POST /t/:slug/:id/bookmark    /watch  /moderate
+GET  /posts/:post_id/edit     PATCH/DELETE /posts/:post_id
+POST /posts/:post_id/flag
+GET  /signup  POST /users     GET /login  POST /login  DELETE /logout
+GET  /u/:username             GET/PATCH /preferences
+GET  /notifications           POST /notifications/read_all  /:id/read
+GET  /search?q=               /tags  /tag/:name
+GET  /admin  /admin/categories  /admin/flags  /admin/users (+ writes)
+GET  /health                  /assets/*path
+```
+
+## Layout
+
+```
+app/main      native entry point (env, keyring, database, server)
+app/db        migrations, seed data, denormalised counter recount
+app/model     row structs, ModelDefs, associations, scalar count model
+app/server    state, sessions, actions, views and the router
+app/assets    the stylesheet
+db            schema snapshot and SQLite migrations
+tests         end to end assertions through the real router and database
+```
+
+## Framework pieces added while building this
+
+Two gaps were closed inside the framework rather than worked around here:
+
+- `moonlite/markdown`: an escaped CommonMark subset renderer (headings, fences,
+  quotes, lists, inline emphasis, links and images with scheme restrictions,
+  plain text and CJK aware word counts) used for every post body, bio and
+  excerpt.
+- `@core.slugify` and `SelectBuilder::order_by_expr` / `Repo::all(order_expr~=)`
+  for URL slugs and multi term orderings such as
+  `pinned DESC, last_posted_at DESC`.
+
+## Verification
+
+```bash
+moon check --deny-warn   # 0 warnings, 0 errors
+moon test                # framework suite plus 11 forum tests
+```
+
+The end to end tests create a throwaway SQLite directory per test, drive the
+real middleware stack (sessions, CSRF, rate limiting), and assert persistence
+through the repository.

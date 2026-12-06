@@ -1,0 +1,193 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonlite/forum/app/model"
+
+import {
+  "moonbitlang/core/debug",
+  "moonlite/record/repo",
+}
+
+// Values
+pub fn category_model() -> @repo.ModelDef[Category]
+
+pub let category_slug : @repo.Column[Category, String]
+
+pub fn count_row_model() -> @repo.ModelDef[CountRow]
+
+pub fn flag_model() -> @repo.ModelDef[Flag]
+
+pub fn notification_actor() -> @repo.BelongsTo[Notification, User]
+
+pub fn notification_model() -> @repo.ModelDef[Notification]
+
+pub fn post_action_model() -> @repo.ModelDef[PostAction]
+
+pub fn post_author() -> @repo.BelongsTo[Post, User]
+
+pub let post_deleted : @repo.Column[Post, Bool]
+
+pub fn post_model() -> @repo.ModelDef[Post]
+
+pub let post_topic : @repo.Column[Post, Int64]
+
+pub fn tag_model() -> @repo.ModelDef[Tag]
+
+pub fn topic_author() -> @repo.BelongsTo[Topic, User]
+
+pub let topic_category : @repo.Column[Topic, Int64]
+
+pub fn topic_category_of() -> @repo.BelongsTo[Topic, Category]
+
+pub let topic_deleted : @repo.Column[Topic, Bool]
+
+pub fn topic_model() -> @repo.ModelDef[Topic]
+
+pub fn topic_posts() -> @repo.HasMany[Topic, Post]
+
+pub fn topic_tags() -> @repo.ManyToMany[Topic, Tag]
+
+pub fn topic_user_model() -> @repo.ModelDef[TopicUser]
+
+pub let user_email : @repo.Column[User, String]
+
+pub fn user_model() -> @repo.ModelDef[User]
+
+pub let user_username : @repo.Column[User, String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Category {
+  id : Int64
+  name : String
+  slug : String
+  color : String
+  description : String
+  position : Int64
+  topic_count : Int64
+  post_count : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CountRow {
+  value : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Flag {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  reason : String
+  message : String
+  status : String
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Notification {
+  id : Int64
+  user_id : Int64
+  notification_type : String
+  topic_id : Int64
+  post_id : Int64
+  actor_id : Int64
+  read : Bool
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Post {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  post_number : Int64
+  raw : String
+  cooked : String
+  reply_to_post_number : Int64
+  like_count : Int64
+  reads : Int64
+  word_count : Int64
+  version : Int64
+  deleted : Bool
+  created_at : Int64
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PostAction {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  action_type : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Tag {
+  id : Int64
+  name : String
+  topic_count : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Topic {
+  id : Int64
+  title : String
+  slug : String
+  category_id : Int64
+  user_id : Int64
+  posts_count : Int64
+  reply_count : Int64
+  like_count : Int64
+  views : Int64
+  highest_post_number : Int64
+  last_posted_at : Int64
+  created_at : Int64
+  updated_at : Int64
+  pinned : Bool
+  closed : Bool
+  archived : Bool
+  deleted : Bool
+  excerpt : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TopicUser {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  last_read_post_number : Int64
+  notification_level : Int64
+  bookmarked : Bool
+  created_at : Int64
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct User {
+  id : Int64
+  username : String
+  email : String
+  name : String
+  password_hash : String
+  bio : String
+  location : String
+  website : String
+  admin : Bool
+  moderator : Bool
+  trust_level : Int64
+  topic_count : Int64
+  post_count : Int64
+  likes_given : Int64
+  likes_received : Int64
+  created_at : Int64
+  last_seen_at : Int64
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,289 @@
+//! Authentication forms and profile pages.
+
+///|
+pub(all) struct SignupValues {
+  username : String
+  email : String
+  name : String
+}
+
+///|
+pub fn login_page(
+  frame : Frame,
+  identity : String,
+  next : String,
+  failed : Bool,
+) -> @view.VNode {
+  let body : Array[@view.VNode] = [
+    @view.h1([@view.text("Log in")]),
+  ]
+  if failed {
+    body.push(@view.div([@view.text("That username or password is not right.")], attrs=[
+      @view.attr_class("flash flash-alert"),
+    ]))
+  }
+  body.push(
+    @view.form_with_csrf(safe_url("/login"), frame.csrf_token, [
+      @view.input(attrs=[
+        @view.attr("type", "hidden"),
+        @view.attr("name", "next"),
+        @view.attr("value", next),
+      ]),
+      @view.text_field(
+        "identity",
+        label=Some("Username or email"),
+        value=identity,
+        required=true,
+      ),
+      @view.text_field(
+        "password",
+        label=Some("Password"),
+        attrs=[@view.attr("type", "password")],
+      ),
+      @view.button([@view.text("Log in")], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("button button-primary"),
+      ]),
+    ], attrs=[@view.attr_class("stacked auth-form")]),
+  )
+  body.push(
+    @view.p([
+      @view.text("No account yet? "),
+      @view.a(safe_url("/signup"), [@view.text("Sign up")]),
+    ], attrs=[@view.attr_class("meta")]),
+  )
+  page(frame, "Log in", body)
+}
+
+///|
+pub fn signup_page(
+  frame : Frame,
+  values : SignupValues,
+  errors : Map[String, Array[String]],
+) -> @view.VNode {
+  let content : Array[@view.VNode] = [
+    @view.h1([@view.text("Sign up")]),
+    @view.p([
+      @view.text("Accounts are free. Pick a username, an email and a password."),
+    ], attrs=[@view.attr_class("page-description")]),
+    @view.form_with_csrf(safe_url("/users"), frame.csrf_token, [
+      @view.text_field(
+        "username",
+        label=Some("Username"),
+        value=values.username,
+        errors~,
+        required=true,
+      ),
+      @view.text_field(
+        "name",
+        label=Some("Full name (optional)"),
+        value=values.name,
+        errors~,
+      ),
+      @view.text_field(
+        "email",
+        label=Some("Email"),
+        value=values.email,
+        errors~,
+        required=true,
+        attrs=[@view.attr("type", "email")],
+      ),
+      @view.text_field(
+        "password",
+        label=Some("Password (at least 8 characters)"),
+        errors~,
+        attrs=[@view.attr("type", "password")],
+      ),
+      @view.button([@view.text("Create account")], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("button button-primary"),
+      ]),
+    ], attrs=[@view.attr_class("stacked auth-form")]),
+  ]
+  page(frame, "Sign up", content)
+}
+
+///|
+pub(all) struct ProfileActivity {
+  topics : Array[@model.Topic]
+  posts : Array[@model.Post]
+  topic_titles : Map[Int64, String]
+  topics_by_id : Map[Int64, @model.Topic]
+}
+
+///|
+fn stat(label : String, value : Int64) -> @view.VNode {
+  @view.div([
+    @view.div([@view.text(value.to_string())], attrs=[
+      @view.attr_class("stat-value"),
+    ]),
+    @view.div([@view.text(label)], attrs=[@view.attr_class("stat-label")]),
+  ], attrs=[@view.attr_class("stat")])
+}
+
+///|
+fn profile_actions(frame : Frame, user : @model.User) -> Array[@view.VNode] {
+  let own = match frame.viewer {
+    Some(viewer) => viewer.id == user.id
+    None => false
+  }
+  if !own {
+    return []
+  }
+  [
+    @view.a(safe_url("/preferences"), [@view.text("Preferences")], attrs=[
+      @view.attr_class("button"),
+    ]),
+  ]
+}
+
+///|
+pub fn profile_page(
+  frame : Frame,
+  user : @model.User,
+  activity : ProfileActivity,
+) -> @view.VNode {
+  let header : Array[@view.VNode] = [
+    avatar(user, size="lg"),
+    @view.div([
+      @view.h1([@view.text(user.name)]),
+      @view.div([
+        @view.text("@" + user.username),
+        if user.admin {
+          @view.span([@view.text("admin")], attrs=[@view.attr_class("topic-flag")])
+        } else if user.moderator {
+          @view.span([@view.text("moderator")], attrs=[@view.attr_class("topic-flag")])
+        } else {
+          @view.VNode::Empty
+        },
+        @view.span([@view.text(" · joined " + time_ago_long(frame.now(), user.created_at))]),
+        @view.span([@view.text(" · seen " + time_ago_long(frame.now(), user.last_seen_at))]),
+      ], attrs=[@view.attr_class("profile-handle")]),
+    ], attrs=[@view.attr_class("profile-main")]),
+  ]
+  for node in profile_actions(frame, user) {
+    header.push(node)
+  }
+  let about : Array[@view.VNode] = []
+  if !user.bio.is_empty() {
+    about.push(@view.div([@view.raw(@view.SafeHtml::trusted(@markdown.render_to_string(user.bio)))], attrs=[
+      @view.attr_class("profile-bio"),
+    ]))
+  }
+  if !user.location.is_empty() {
+    about.push(@view.p([@view.text("Location: " + user.location)], attrs=[
+      @view.attr_class("meta"),
+    ]))
+  }
+  if !user.website.is_empty() {
+    about.push(
+      @view.p([
+        @view.a(safe_url(user.website), [@view.text(user.website)], attrs=[
+          @view.attr("rel", "nofollow noopener"),
+        ]),
+      ], attrs=[@view.attr_class("meta")]),
+    )
+  }
+  let stats : Array[@view.VNode] = [
+    stat("topics", user.topic_count),
+    stat("posts", user.post_count),
+    stat("likes given", user.likes_given),
+    stat("likes received", user.likes_received),
+  ]
+  let topics : Array[@view.VNode] = [
+    @view.h2([@view.text("Recent topics")]),
+  ]
+  if activity.topics.is_empty() {
+    topics.push(@view.p([@view.text("No topics started yet.")], attrs=[
+      @view.attr_class("empty-state"),
+    ]))
+  }
+  for topic in activity.topics {
+    topics.push(
+      @view.div([
+        @view.a(safe_url(topic_path(topic)), [@view.text(topic.title)]),
+        @view.span([@view.text(" · " + time_ago(frame.now(), topic.created_at))], attrs=[
+          @view.attr_class("topic-age"),
+        ]),
+      ], attrs=[@view.attr_class("activity-row")]),
+    )
+  }
+  let posts : Array[@view.VNode] = [
+    @view.h2([@view.text("Recent replies")]),
+  ]
+  if activity.posts.is_empty() {
+    posts.push(@view.p([@view.text("No replies yet.")], attrs=[
+      @view.attr_class("empty-state"),
+    ]))
+  }
+  for post in activity.posts {
+    let title = activity.topic_titles.get(post.topic_id).unwrap_or("a deleted topic")
+    let href = match activity.topics_by_id.get(post.topic_id) {
+      Some(topic) =>
+        topic_path(topic) + "#" + post_anchor(post.post_number)
+      None => "/latest"
+    }
+    posts.push(
+      @view.div([
+        @view.a(safe_url(href), [@view.text(title)]),
+        @view.span([@view.text(" · " + time_ago(frame.now(), post.created_at))], attrs=[
+          @view.attr_class("topic-age"),
+        ]),
+      ], attrs=[@view.attr_class("activity-row")]),
+    )
+  }
+  let content : Array[@view.VNode] = [
+    @view.div(header, attrs=[@view.attr_class("profile-header")]),
+    @view.div(stats, attrs=[@view.attr_class("stats")]),
+  ]
+  for node in about {
+    content.push(node)
+  }
+  for node in topics {
+    content.push(node)
+  }
+  for node in posts {
+    content.push(node)
+  }
+  page(frame, user.username, content)
+}
+
+///|
+pub(all) struct PreferenceValues {
+  name : String
+  bio : String
+  location : String
+  website : String
+}
+
+///|
+pub fn preferences_page(
+  frame : Frame,
+  values : PreferenceValues,
+  errors : Map[String, Array[String]],
+) -> @view.VNode {
+  let content : Array[@view.VNode] = [
+    @view.h1([@view.text("Preferences")]),
+    @view.form_with_csrf(safe_url("/preferences"), frame.csrf_token, [
+      @view.text_field("name", label=Some("Full name"), value=values.name, errors~),
+      @view.textarea_field(
+        "bio",
+        label=Some("Bio (Markdown)"),
+        value=values.bio,
+        errors~,
+      ),
+      @view.text_field(
+        "location",
+        label=Some("Location"),
+        value=values.location,
+        errors~,
+      ),
+      @view.text_field("website", label=Some("Website"), value=values.website, errors~),
+      @view.button([@view.text("Save")], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("button button-primary"),
+      ]),
+    ], http_method="patch", attrs=[@view.attr_class("stacked")]),
+  ]
+  page(frame, "Preferences", content)
+}

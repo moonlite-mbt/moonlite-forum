@@ -1,0 +1,16 @@
+import {
+  "moonlite/auth",
+  "moonlite/core",
+  "moonlite/record",
+  "moonlite/record/pool",
+  "moonlite/security",
+  "moonlite/telemetry",
+  "moonlite/test",
+  "moonlite/forum/app/db",
+  "moonlite/forum/app/model",
+  "moonlite/forum/app/server",
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+} for "test"
+
+supported_targets = "+native"

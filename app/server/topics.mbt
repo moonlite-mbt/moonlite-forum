@@ -1,0 +1,891 @@
+//! Topic listings, the topic detail page and topic level actions.
+
+///|
+pub fn placeholder_user(id : Int64, username : String) -> @model.User {
+  {
+    id,
+    username,
+    email: "",
+    name: username,
+    password_hash: "",
+    bio: "",
+    location: "",
+    website: "",
+    admin: false,
+    moderator: false,
+    trust_level: 0L,
+    topic_count: 0L,
+    post_count: 0L,
+    likes_given: 0L,
+    likes_received: 0L,
+    created_at: 0L,
+    last_seen_at: 0L,
+  }
+}
+
+///|
+pub async fn all_categories(
+  state : AppState,
+) -> Array[@model.Category] raise @record.DbError {
+  state.repo().all(@model.category_model(), order=Some("position"))
+}
+
+///|
+pub async fn category_by_slug(
+  state : AppState,
+  slug : String,
+) -> @model.Category? raise @record.DbError {
+  let rows = state.repo().all(
+    @model.category_model(),
+    conditions=[@record.where_eq("slug", @record.Text(slug))],
+    limit=Some(1),
+  )
+  match rows {
+    [category, ..] => Some(category)
+    [] => None
+  }
+}
+
+///|
+pub fn page_param(ctx : @controller.Context[AppState]) -> Int32 {
+  match ctx.query_param("page") {
+    Some(raw) =>
+      match parse_int64(raw) {
+        Some(value) =>
+          if value < 1L {
+            1
+          } else if value > 1000L {
+            1000
+          } else {
+            value.to_int()
+          }
+        None => 1
+      }
+    None => 1
+  }
+}
+
+///|
+fn category_option(found : @model.Category?) -> @model.Category {
+  match found {
+    Some(value) => value
+    None => {
+      id: 0L,
+      name: "Uncategorized",
+      slug: "uncategorized",
+      color: "777777",
+      description: "",
+      position: 0L,
+      topic_count: 0L,
+      post_count: 0L,
+      created_at: 0L,
+    }
+  }
+}
+
+///|
+pub async fn load_topic_cards(
+  state : AppState,
+  viewer : @model.User?,
+  topics : Array[@model.Topic],
+) -> Array[TopicCard] raise @record.DbError {
+  let repo = state.repo()
+  let authors = repo.preload_belongs_to(topics, @model.topic_author())
+  let categories = repo.preload_belongs_to(topics, @model.topic_category_of())
+  let tags = repo.preload_many_to_many(topics, @model.topic_tags())
+  let read : Map[Int64, @model.TopicUser] = Map([])
+  match viewer {
+    Some(user) =>
+      if !topics.is_empty() {
+        let ids : Array[@record.SqlValue] = []
+        for topic in topics {
+          ids.push(@record.Int64(topic.id))
+        }
+        let rows = repo.all(
+          @model.topic_user_model(),
+          conditions=[
+            @record.where_eq("user_id", @record.Int64(user.id)),
+            @record.where_in("topic_id", ids),
+          ],
+        )
+        for row in rows {
+          read[row.topic_id] = row
+        }
+      }
+    None => ()
+  }
+  let cards : Array[TopicCard] = []
+  for topic in topics {
+    let author = match authors.get_one(topic) {
+      Some(value) => value
+      None => placeholder_user(topic.user_id, "deleted")
+    }
+    let category = category_option(categories.get_one(topic))
+    let tag_names : Array[String] = []
+    for tag in tags.get(topic) {
+      tag_names.push(tag.name)
+    }
+    let mut unread = 0L
+    let mut bookmarked = false
+    match read.get(topic.id) {
+      Some(entry) => {
+        bookmarked = entry.bookmarked
+        let diff = topic.highest_post_number - entry.last_read_post_number
+        unread = if diff > 0L { diff } else { 0L }
+      }
+      None =>
+        if viewer is Some(_) {
+          unread = topic.highest_post_number
+        }
+    }
+    cards.push({ topic, author, category, tags: tag_names, unread, bookmarked })
+  }
+  cards
+}
+
+///|
+pub fn liked_post_ids(
+  actions : Array[@model.PostAction],
+) -> Map[Int64, Bool] {
+  let likes : Map[Int64, Bool] = Map([])
+  for action in actions {
+    if action.action_type == "like" {
+      likes[action.post_id] = true
+    }
+  }
+  likes
+}
+
+///|
+pub async fn load_liked(
+  state : AppState,
+  viewer : @model.User?,
+  posts : Array[@model.Post],
+) -> Map[Int64, Bool] raise @record.DbError {
+  match viewer {
+    Some(user) =>
+      if posts.is_empty() {
+        Map([])
+      } else {
+        let ids : Array[@record.SqlValue] = []
+        for post in posts {
+          ids.push(@record.Int64(post.id))
+        }
+        let actions = state.repo().all(
+          @model.post_action_model(),
+          conditions=[
+            @record.where_eq("user_id", @record.Int64(user.id)),
+            @record.where_eq("action_type", @record.Text("like")),
+            @record.where_in("post_id", ids),
+          ],
+        )
+        liked_post_ids(actions)
+      }
+    None => Map([])
+  }
+}
+
+///|
+pub fn post_views(
+  posts : Array[@model.Post],
+  authors : @repo.Loaded[@model.Post, @model.User],
+  likes : Map[Int64, Bool],
+  viewer : @model.User?,
+  topic : @model.Topic,
+) -> Array[PostView] {
+  let views : Array[PostView] = []
+  for post in posts {
+    let author = match authors.get_one(post) {
+      Some(value) => value
+      None => placeholder_user(post.user_id, "deleted")
+    }
+    let can_edit = match viewer {
+      Some(user) =>
+        (user.id == post.user_id || user.admin || user.moderator) && !topic.archived
+      None => false
+    }
+    let can_flag = match viewer {
+      Some(user) => user.id != post.user_id && post.post_number > 1L
+      None => false
+    }
+    views.push(PostView::{
+      post,
+      author,
+      liked: likes.get(post.id).unwrap_or(false),
+      can_edit,
+      can_flag,
+    })
+  }
+  views
+}
+
+///|
+pub async fn require_topic(
+  state : AppState,
+  ctx : @controller.Context[AppState],
+) -> @model.Topic raise @controller.ControllerError {
+  let id = ctx.param_int("id").to_int64()
+  let found = state.repo().find(@model.topic_model(), id) catch {
+    err => raise @controller.Conflict(@record.DbError::message(err))
+  }
+  match found {
+    Some(topic) =>
+      if topic.deleted {
+        raise @controller.NotFound(resource="topic")
+      } else {
+        topic
+      }
+    None => raise @controller.NotFound(resource="topic")
+  }
+}
+
+///|
+/// Last read marker write. The update keeps the highest number seen.
+pub async fn mark_read(
+  state : AppState,
+  viewer : @model.User,
+  topic : @model.Topic,
+  last_number : Int64,
+) -> Unit raise @record.DbError {
+  let now = state.now_micros()
+  ignore(
+    state.repo().execute(
+      "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, ?, 1, 0, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET last_read_post_number = CASE WHEN excluded.last_read_post_number > topic_users.last_read_post_number THEN excluded.last_read_post_number ELSE topic_users.last_read_post_number END, updated_at = excluded.updated_at",
+      [
+        @record.Int64(topic.id),
+        @record.Int64(viewer.id),
+        @record.Int64(last_number),
+        @record.TimestampUtc(now),
+        @record.TimestampUtc(now),
+      ],
+    ),
+  )
+}
+
+///|
+async fn topic_user_row(
+  state : AppState,
+  viewer : @model.User?,
+  topic : @model.Topic,
+) -> @model.TopicUser? raise @record.DbError {
+  match viewer {
+    Some(user) => {
+      let rows = state.repo().all(
+        @model.topic_user_model(),
+        conditions=[
+          @record.where_eq("topic_id", @record.Int64(topic.id)),
+          @record.where_eq("user_id", @record.Int64(user.id)),
+        ],
+        limit=Some(1),
+      )
+      match rows {
+        [row, ..] => Some(row)
+        [] => None
+      }
+    }
+    None => None
+  }
+}
+
+///|
+async fn quote_draft(
+  state : AppState,
+  topic : @model.Topic,
+  number : Int64,
+) -> String raise @record.DbError {
+  let rows = state.repo().all(
+    @model.post_model(),
+    conditions=[
+      @record.where_eq("topic_id", @record.Int64(topic.id)),
+      @record.where_eq("post_number", @record.Int64(number)),
+    ],
+    limit=Some(1),
+  )
+  match rows {
+    [post, ..] => {
+      let out = StringBuilder()
+      let mut lines = 0
+      for line in post.raw.split("\n") {
+        if lines >= 6 {
+          break
+        }
+        out.write_string("> ")
+        out.write_string(line.to_owned())
+        out.write_char('\n')
+        lines = lines + 1
+      }
+      out.write_char('\n')
+      out.to_string()
+    }
+    [] => ""
+  }
+}
+
+///|
+async fn render_topic(
+  state : AppState,
+  ctx : @controller.Context[AppState],
+  viewer : @model.User?,
+  topic : @model.Topic,
+  page~ : Int32,
+  draft~ : String,
+  reply_to~ : Int64,
+  errors~ : Map[String, Array[String]],
+  status~ : @http.Status,
+) -> @http.Response {
+  let repo = state.repo()
+  let page_size = state.page_size()
+  let conditions = [
+    @record.where_eq("topic_id", @record.Int64(topic.id)),
+    @record.where_eq("deleted", @record.Bool(false)),
+  ]
+  let total = repo.count(@model.post_model(), conditions~)
+  let page_count = if total <= 0L {
+    1
+  } else {
+    ((total + page_size.to_int64() - 1L) / page_size.to_int64()).to_int()
+  }
+  let current = if page > page_count { page_count } else if page < 1 { 1 } else { page }
+  let offset = (current - 1) * page_size
+  let posts = repo.all(
+    @model.post_model(),
+    conditions~,
+    order=Some("post_number"),
+    limit=Some(page_size),
+    offset=Some(offset),
+  )
+  let authors = repo.preload_belongs_to(posts, @model.post_author())
+  let likes = load_liked(state, viewer, posts)
+  let views = post_views(posts, authors, likes, viewer, topic)
+  let authors_of_topic = repo.preload_belongs_to([topic], @model.topic_author())
+  let categories = repo.preload_belongs_to([topic], @model.topic_category_of())
+  let tags = repo.preload_many_to_many([topic], @model.topic_tags())
+  let author = match authors_of_topic.get_one(topic) {
+    Some(value) => value
+    None => placeholder_user(topic.user_id, "deleted")
+  }
+  let category = category_option(categories.get_one(topic))
+  let tag_names : Array[String] = []
+  for tag in tags.get(topic) {
+    tag_names.push(tag.name)
+  }
+  let mut bookmarked = false
+  let mut watching = false
+  match viewer {
+    Some(user) => {
+      let last_on_page = if views.is_empty() {
+        topic.highest_post_number
+      } else {
+        match views[views.length() - 1] {
+          view => view.post.post_number
+        }
+      }
+      let relevant = if last_on_page > topic.highest_post_number {
+        topic.highest_post_number
+      } else {
+        last_on_page
+      }
+      mark_read(state, user, topic, relevant)
+      match topic_user_row(state, viewer, topic) {
+        Some(row) => {
+          bookmarked = row.bookmarked
+          watching = row.notification_level >= 2L
+        }
+        None => ()
+      }
+    }
+    None => ()
+  }
+  let can_moderate = match viewer {
+    Some(user) => user.admin || user.moderator
+    None => false
+  }
+  let frame = frame_for(state, ctx, viewer)
+  let options = TopicPageOptions::{
+    author,
+    category,
+    tags: tag_names,
+    posts: views,
+    page: current,
+    page_count,
+    bookmarked,
+    watching,
+    can_moderate,
+    can_reply: viewer is Some(_) && !topic.closed && !topic.archived,
+    draft,
+    reply_to,
+    errors,
+  }
+  ctx.html(status, topic_page(frame, topic, options))
+}
+
+///|
+pub fn listing_action(
+  sort : String,
+  category_slug : String?,
+) -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let category = match category_slug {
+      Some(slug) =>
+        match category_by_slug(state, slug) {
+          Some(value) => Some(value)
+          None => raise @controller.NotFound(resource="category")
+        }
+      None => None
+    }
+    let requested = match ctx.query_param("sort") {
+      Some(value) => value
+      None => sort
+    }
+    let active_sort = if requested == "top" { "top" } else { "latest" }
+    let page = page_param(ctx)
+    let page_size = state.page_size()
+    let conditions : Array[@record.Condition] = [
+      @record.where_eq("deleted", @record.Bool(false)),
+    ]
+    match category {
+      Some(value) => conditions.push(
+        @record.where_eq("category_id", @record.Int64(value.id)),
+      )
+      None => ()
+    }
+    let order_expr = if active_sort == "top" {
+      "pinned DESC, like_count DESC, last_posted_at DESC"
+    } else {
+      "pinned DESC, last_posted_at DESC"
+    }
+    let offset = (page - 1) * page_size
+    let rows = state.repo().all(
+      @model.topic_model(),
+      conditions~,
+      order_expr=Some(order_expr),
+      limit=Some(page_size + 1),
+      offset=Some(offset),
+    )
+    let has_more = rows.length() > page_size
+    let topics = if has_more {
+      rows[:page_size].to_owned()
+    } else {
+      rows
+    }
+    let cards = load_topic_cards(state, viewer, topics)
+    let categories = all_categories(state)
+    let base_path = match category {
+      Some(value) => category_path(value)
+      None => if active_sort == "top" { "/top" } else { "/latest" }
+    }
+    let extra = if active_sort == "top" && category is Some(_) {
+      "sort=top"
+    } else {
+      ""
+    }
+    let title = match category {
+      Some(value) => value.name
+      None => if active_sort == "top" { "Top" } else { "Latest" }
+    }
+    let description = match category {
+      Some(value) => value.description
+      None =>
+        if active_sort == "top" {
+          "The most liked topics in the community."
+        } else {
+          "Recent public conversations."
+        }
+    }
+    let frame = frame_for(state, ctx, viewer)
+    let content = listing_page(
+      frame,
+      title,
+      description,
+      cards,
+      categories,
+      category,
+      active_sort,
+      page,
+      has_more,
+      base_path,
+    )
+    // The pagination inside `listing_page` is rebuilt there; keep the extra
+    // query string on category top listings by using the same page links.
+    ignore(extra)
+    ctx.html_ok(content)
+  }
+}
+
+///|
+pub fn show_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let topic = require_topic(state, ctx)
+    let page = page_param(ctx)
+    let mut draft = ""
+    let mut reply_to = 0L
+    match ctx.query_param("quote") {
+      Some(raw) =>
+        match parse_int64(raw) {
+          Some(number) => {
+            reply_to = number
+            draft = quote_draft(state, topic, number) catch { _ => "" }
+          }
+          None => ()
+        }
+      None => ()
+    }
+    ignore(
+      state.repo().execute("UPDATE topics SET views = views + 1 WHERE id = ?", [
+        @record.Int64(topic.id),
+      ]) catch { _ => @record.ExecResult::new(0) },
+    )
+    render_topic(
+      state,
+      ctx,
+      viewer,
+      topic,
+      page~,
+      draft~,
+      reply_to~,
+      errors=Map([]),
+      status=@http.Status::ok(),
+    )
+  }
+}
+
+///|
+pub fn new_topic_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let user = require_user(state, ctx.request())
+    ignore(user)
+    let categories = all_categories(state)
+    let values = ComposerValues::{
+      title: "",
+      raw: "",
+      category_id: match categories {
+        [first, ..] => first.id
+        [] => 0L
+      },
+      tags: "",
+    }
+    let frame = frame_for(state, ctx, viewer)
+    ctx.html_ok(new_topic_page(frame, categories, values, Map([])))
+  }
+}
+
+///|
+pub fn create_topic_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let user = require_user(state, ctx.request())
+    let pairs = ctx.form_pairs()
+    let title = form_text(pairs, "title").trim().to_owned()
+    let raw = form_text(pairs, "raw").trim().to_owned()
+    let tags_text = form_text(pairs, "tags").trim().to_owned()
+    let category_id = form_int(pairs, "category_id").unwrap_or(0L)
+    let categories = all_categories(state)
+    let frame = frame_for(state, ctx, viewer)
+    let errors : Array[(String, String)] = []
+    if title.length() < 8 {
+      errors.push(("title", "must be at least 8 characters"))
+    }
+    if title.length() > 200 {
+      errors.push(("title", "must be at most 200 characters"))
+    }
+    if raw.length() < 15 {
+      errors.push(("raw", "must be at least 15 characters"))
+    }
+    let mut category = None
+    for candidate in categories {
+      if candidate.id == category_id {
+        category = Some(candidate)
+      }
+    }
+    if category is None {
+      errors.push(("category_id", "choose a category"))
+    }
+    let values = ComposerValues::{
+      title,
+      raw,
+      category_id,
+      tags: tags_text,
+    }
+    if !errors.is_empty() {
+      return ctx.html(
+        @http.Status::unprocessable_entity(),
+        new_topic_page(frame, categories, values, errors_map(errors)),
+      )
+    }
+    let now = state.now_micros()
+    let slug = slug_or(title, "topic")
+    let excerpt = @core.truncate(@markdown.plain_text(raw), 180)
+    let cooked = @markdown.render_to_string(raw)
+    let words = @markdown.word_count(raw).to_int64()
+    let topic_id = state.repo().transaction(
+      async fn(tx) -> Int64 raise @record.DbError {
+        let inserted = tx.execute(
+          "INSERT INTO topics (title, slug, category_id, user_id, posts_count, reply_count, like_count, views, highest_post_number, last_posted_at, created_at, updated_at, pinned, closed, archived, deleted, excerpt) VALUES (?, ?, ?, ?, 1, 0, 0, 0, 1, ?, ?, ?, 0, 0, 0, 0, ?)",
+          [
+            @record.Text(title),
+            @record.Text(slug),
+            @record.Int64(category_id),
+            @record.Int64(user.id),
+            @record.TimestampUtc(now),
+            @record.TimestampUtc(now),
+            @record.TimestampUtc(now),
+            @record.Text(excerpt),
+          ],
+        )
+        let id = inserted.last_insert_id().unwrap_or(0L)
+        ignore(
+          tx.execute(
+            "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, 1, ?, ?, 0, 0, 0, ?, 1, 0, ?, ?)",
+            [
+              @record.Int64(id),
+              @record.Int64(user.id),
+              @record.Text(raw),
+              @record.Text(cooked),
+              @record.Int64(words),
+              @record.TimestampUtc(now),
+              @record.TimestampUtc(now),
+            ],
+          ),
+        )
+        ignore(
+          tx.execute(
+            "UPDATE users SET topic_count = topic_count + 1, post_count = post_count + 1 WHERE id = ?",
+            [@record.Int64(user.id)],
+          ),
+        )
+        ignore(
+          tx.execute(
+            "UPDATE categories SET topic_count = topic_count + 1, post_count = post_count + 1 WHERE id = ?",
+            [@record.Int64(category_id)],
+          ),
+        )
+        id
+      },
+    )
+    let topic_row : @model.Topic = {
+      id: topic_id,
+      title,
+      slug,
+      category_id,
+      user_id: user.id,
+      posts_count: 1L,
+      reply_count: 0L,
+      like_count: 0L,
+      views: 0L,
+      highest_post_number: 1L,
+      last_posted_at: now,
+      created_at: now,
+      updated_at: now,
+      pinned: false,
+      closed: false,
+      archived: false,
+      deleted: false,
+      excerpt,
+    }
+    for tag in split_tags(tags_text) {
+      attach_tag(state, topic_row, tag) catch { _ => () }
+    }
+    ctx.flash().notice("Topic created.")
+    ctx.redirect_to(topic_path(topic_row))
+  }
+}
+
+///|
+pub async fn attach_tag(
+  state : AppState,
+  topic : @model.Topic,
+  name : String,
+) -> Unit raise @record.DbError {
+  let repo = state.repo()
+  let rows = repo.all(
+    @model.tag_model(),
+    conditions=[@record.where_eq("name", @record.Text(name))],
+    limit=Some(1),
+  )
+  let tag = match rows {
+    [found, ..] => found
+    [] => {
+      let created : @model.Tag = { id: 0L, name, topic_count: 0L }
+      match repo.insert(@model.tag_model(), created) {
+        Some(id) => { ..created, id: id, }
+        None => raise @record.DecodeFailed(message="could not create a tag")
+      }
+    }
+  }
+  repo.attach(@model.topic_tags(), topic, tag)
+  ignore(
+    repo.execute("UPDATE tags SET topic_count = topic_count + 1 WHERE id = ?", [
+      @record.Int64(tag.id),
+    ]),
+  )
+}
+
+///|
+pub fn reply_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let user = require_user(state, ctx.request())
+    let topic = require_topic(state, ctx)
+    if topic.closed || topic.archived {
+      raise @controller.Forbidden("this topic is closed")
+    }
+    let pairs = ctx.form_pairs()
+    let raw = form_text(pairs, "raw").trim().to_owned()
+    let reply_to = form_int(pairs, "reply_to").unwrap_or(0L)
+    let errors : Array[(String, String)] = []
+    if raw.length() < 2 {
+      errors.push(("raw", "cannot be blank"))
+    }
+    if reply_to > topic.highest_post_number {
+      errors.push(("raw", "the quoted post does not exist"))
+    }
+    if !errors.is_empty() {
+      return render_topic(
+        state,
+        ctx,
+        viewer,
+        topic,
+        page=1,
+        draft=raw,
+        reply_to~,
+        errors=errors_map(errors),
+        status=@http.Status::unprocessable_entity(),
+      )
+    }
+    let now = state.now_micros()
+    let cooked = @markdown.render_to_string(raw)
+    let words = @markdown.word_count(raw).to_int64()
+    let number = topic.highest_post_number + 1L
+    let post_id = state.repo().transaction(
+      async fn(tx) -> Int64 raise @record.DbError {
+        let inserted = tx.execute(
+          "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 1, 0, ?, ?)",
+          [
+            @record.Int64(topic.id),
+            @record.Int64(user.id),
+            @record.Int64(number),
+            @record.Text(raw),
+            @record.Text(cooked),
+            @record.Int64(reply_to),
+            @record.Int64(words),
+            @record.TimestampUtc(now),
+            @record.TimestampUtc(now),
+          ],
+        )
+        let id = inserted.last_insert_id().unwrap_or(0L)
+        ignore(
+          tx.execute(
+            "UPDATE topics SET posts_count = posts_count + 1, reply_count = reply_count + 1, highest_post_number = ?, last_posted_at = ?, updated_at = ? WHERE id = ?",
+            [
+              @record.Int64(number),
+              @record.TimestampUtc(now),
+              @record.TimestampUtc(now),
+              @record.Int64(topic.id),
+            ],
+          ),
+        )
+        ignore(
+          tx.execute(
+            "UPDATE users SET post_count = post_count + 1 WHERE id = ?",
+            [@record.Int64(user.id)],
+          ),
+        )
+        id
+      },
+    )
+    notify_reply(state, topic, post_id, user, raw, reply_to) catch { _ => () }
+    ctx.flash().notice("Reply posted.")
+    ctx.redirect_to(topic_path(topic) + "#" + post_anchor(number))
+  }
+}
+
+///|
+pub fn moderate_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let staff = require_staff(state, ctx.request())
+    ignore(staff)
+    let topic = require_topic(state, ctx)
+    let pairs = ctx.form_pairs()
+    let action = form_text(pairs, "action")
+    let statement = match action {
+      "pin" =>
+        "UPDATE topics SET pinned = CASE WHEN pinned = 1 THEN 0 ELSE 1 END WHERE id = ?"
+      "close" =>
+        "UPDATE topics SET closed = CASE WHEN closed = 1 THEN 0 ELSE 1 END WHERE id = ?"
+      "archive" =>
+        "UPDATE topics SET archived = CASE WHEN archived = 1 THEN 0 ELSE 1 END WHERE id = ?"
+      "delete" => "UPDATE topics SET deleted = 1 WHERE id = ?"
+      _ => ""
+    }
+    if statement.is_empty() {
+      raise @controller.InvalidParam(field="action", message="unknown action")
+    }
+    ignore(state.repo().execute(statement, [@record.Int64(topic.id)]))
+    if action == "delete" {
+      ignore(
+        state.repo().execute("UPDATE posts SET deleted = 1 WHERE topic_id = ?", [
+          @record.Int64(topic.id),
+        ]),
+      )
+      state.forum().recount() catch { _ => () }
+      ctx.flash().notice("Topic removed.")
+      return ctx.redirect_to("/latest")
+    }
+    state.forum().recount() catch { _ => () }
+    ctx.flash().notice("Topic updated.")
+    ctx.redirect_to(topic_path(topic))
+  }
+}
+
+///|
+pub fn bookmark_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let topic = require_topic(state, ctx)
+    let now = state.now_micros()
+    ignore(
+      state.repo().execute(
+        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 1, 1, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET bookmarked = CASE WHEN topic_users.bookmarked = 1 THEN 0 ELSE 1 END, updated_at = excluded.updated_at",
+        [
+          @record.Int64(topic.id),
+          @record.Int64(user.id),
+          @record.TimestampUtc(now),
+          @record.TimestampUtc(now),
+        ],
+      ),
+    )
+    ctx.redirect_to(topic_path(topic))
+  }
+}
+
+///|
+pub fn watch_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let topic = require_topic(state, ctx)
+    let now = state.now_micros()
+    ignore(
+      state.repo().execute(
+        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 3, 0, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET notification_level = CASE WHEN topic_users.notification_level >= 2 THEN 1 ELSE 3 END, updated_at = excluded.updated_at",
+        [
+          @record.Int64(topic.id),
+          @record.Int64(user.id),
+          @record.TimestampUtc(now),
+          @record.TimestampUtc(now),
+        ],
+      ),
+    )
+    ctx.redirect_to(topic_path(topic))
+  }
+}

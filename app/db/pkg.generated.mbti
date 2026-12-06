@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonlite/forum/app/db"
+
+import {
+  "moonlite/bootstrap",
+  "moonlite/record",
+  "moonlite/record/pool",
+  "moonlite/record/repo",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Forum {
+  database : @bootstrap.Database
+  repo : @repo.Repo
+}
+pub fn Forum::database(Self) -> @bootstrap.Database
+pub fn Forum::dialect(Self) -> @record.Dialect
+pub async fn Forum::open(url~ : String, migrations_dir? : String?, pool_config? : @pool.PoolConfig) -> Self raise @record.DbError
+pub async fn Forum::recount(Self) -> Unit raise @record.DbError
+pub fn Forum::repo(Self) -> @repo.Repo
+pub async fn Forum::seed(Self, password_hash~ : String, now_micros~ : Int64) -> Bool raise @record.DbError
+
+pub(all) struct PublishedTopic {
+  topic_id : Int64
+  post_ids : Array[Int64]
+}
+
+// Type aliases
+
+// Traits

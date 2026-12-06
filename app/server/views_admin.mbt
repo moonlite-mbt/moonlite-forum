@@ -1,0 +1,333 @@
+//! Staff dashboard, category management, review queue and user roles.
+
+///|
+pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
+  let item = fn(name : String, path : String, label : String) {
+    @view.a(safe_url(path), [@view.text(label)], attrs=[
+      @view.attr_class(if active == name { "tab tab-active" } else { "tab" }),
+    ])
+  }
+  ignore(frame)
+  @view.nav([
+    item("dashboard", "/admin", "Dashboard"),
+    item("categories", "/admin/categories", "Categories"),
+    item("review", "/admin/flags", "Review"),
+    item("users", "/admin/users", "Users"),
+  ], attrs=[@view.attr_class("tabs")])
+}
+
+///|
+pub fn admin_page(
+  frame : Frame,
+  active : String,
+  title : String,
+  content : Array[@view.VNode],
+) -> @view.VNode {
+  let body : Array[@view.VNode] = [
+    @view.h1([@view.text(title)]),
+    admin_nav(frame, active),
+  ]
+  for node in content {
+    body.push(node)
+  }
+  page(frame, title, body)
+}
+
+///|
+pub fn admin_dashboard_page(
+  frame : Frame,
+  users : Int64,
+  topics : Int64,
+  posts : Int64,
+  pending_flags : Int64,
+) -> @view.VNode {
+  let cards : Array[@view.VNode] = []
+  let card = fn(label : String, value : Int64, href : String) {
+    @view.a(safe_url(href), [
+      @view.div([@view.text(value.to_string())], attrs=[
+        @view.attr_class("stat-value"),
+      ]),
+      @view.div([@view.text(label)], attrs=[@view.attr_class("stat-label")]),
+    ], attrs=[@view.attr_class("stat admin-stat")])
+  }
+  cards.push(card("users", users, "/admin/users"))
+  cards.push(card("topics", topics, "/latest"))
+  cards.push(card("posts", posts, "/latest"))
+  cards.push(card("pending flags", pending_flags, "/admin/flags"))
+  admin_page(frame, "dashboard", "Admin", [
+    @view.div(cards, attrs=[@view.attr_class("stats")]),
+    @view.p([
+      @view.text(
+        "Moderation is deliberately small: review flagged posts, pin or close topics from the topic page, and manage categories here.",
+      ),
+    ], attrs=[@view.attr_class("meta")]),
+  ])
+}
+
+///|
+pub(all) struct CategoryValues {
+  name : String
+  slug : String
+  color : String
+  description : String
+  position : String
+}
+
+///|
+fn category_form(
+  frame : Frame,
+  action : String,
+  values : CategoryValues,
+  errors : Map[String, Array[String]],
+  verb : String,
+  submit : String,
+) -> @view.VNode {
+  ignore(frame)
+  @view.form_with_csrf(safe_url(action), frame.csrf_token, [
+    @view.text_field("name", label=Some("Name"), value=values.name, errors~),
+    @view.text_field("slug", label=Some("Slug"), value=values.slug, errors~),
+    @view.text_field("color", label=Some("Colour (hex, no #)"), value=values.color, errors~),
+    @view.textarea_field(
+      "description",
+      label=Some("Description"),
+      value=values.description,
+      errors~,
+    ),
+    @view.text_field(
+      "position",
+      label=Some("Position"),
+      value=values.position,
+      errors~,
+    ),
+    @view.button([@view.text(submit)], attrs=[
+      @view.attr("type", "submit"),
+      @view.attr_class("button button-primary"),
+    ]),
+  ], http_method=verb, attrs=[@view.attr_class("stacked")])
+}
+
+///|
+pub fn admin_categories_page(
+  frame : Frame,
+  categories : Array[@model.Category],
+  values : CategoryValues,
+  errors : Map[String, Array[String]],
+) -> @view.VNode {
+  let rows : Array[@view.VNode] = []
+  for category in categories {
+    rows.push(
+      @view.div([
+        category_pill(category),
+        @view.span([@view.text("/c/" + category.slug)], attrs=[
+          @view.attr_class("meta"),
+        ]),
+        @view.span([
+          @view.text(
+            category.topic_count.to_string() + " topics · " + category.description,
+          ),
+        ], attrs=[@view.attr_class("meta")]),
+        @view.a(safe_url("/admin/categories/" + category.id.to_string() + "/edit"), [
+          @view.text("Edit"),
+        ], attrs=[@view.attr_class("link-button")]),
+      ], attrs=[@view.attr_class("admin-row")]),
+    )
+  }
+  admin_page(frame, "categories", "Categories", [
+    @view.div(rows, attrs=[@view.attr_class("admin-list")]),
+    @view.h2([@view.text("New category")]),
+    category_form(frame, "/admin/categories", values, errors, "post", "Create category"),
+  ])
+}
+
+///|
+pub fn admin_category_edit_page(
+  frame : Frame,
+  category : @model.Category,
+  values : CategoryValues,
+  errors : Map[String, Array[String]],
+) -> @view.VNode {
+  admin_page(frame, "categories", "Edit " + category.name, [
+    category_form(
+      frame,
+      "/admin/categories/" + category.id.to_string(),
+      values,
+      errors,
+      "patch",
+      "Save category",
+    ),
+    @view.form_with_csrf(
+      safe_url("/admin/categories/" + category.id.to_string()),
+      frame.csrf_token,
+      [
+        @view.button([@view.text("Delete category")], attrs=[
+          @view.attr("type", "submit"),
+          @view.attr_class("danger"),
+        ]),
+      ],
+      http_method="delete",
+      attrs=[@view.attr_class("inline-form")],
+    ),
+  ])
+}
+
+///|
+pub(all) struct FlagEntry {
+  flag : @model.Flag
+  topic : @model.Topic
+  post : @model.Post
+  reporter : String
+  author : String
+}
+
+///|
+pub fn admin_flags_page(
+  frame : Frame,
+  entries : Array[FlagEntry],
+  handled : Array[FlagEntry],
+) -> @view.VNode {
+  let rows : Array[@view.VNode] = []
+  if entries.is_empty() {
+    rows.push(@view.p([@view.text("Nothing to review.")], attrs=[
+      @view.attr_class("empty-state"),
+    ]))
+  }
+  for entry in entries {
+    let flag = entry.flag
+    rows.push(
+      @view.div([
+        @view.div([
+          @view.strong([@view.text("post #" + entry.post.post_number.to_string())]),
+          @view.span([@view.text(" by " + entry.author)]),
+          @view.span([@view.text(" · reported by " + entry.reporter + " as " + flag.reason)]),
+          @view.span([@view.text(" · " + time_ago(frame.now(), flag.created_at))], attrs=[
+            @view.attr_class("topic-age"),
+          ]),
+        ], attrs=[@view.attr_class("review-head")]),
+        @view.div([
+          @view.a(safe_url(topic_path(entry.topic)), [@view.text(entry.topic.title)]),
+        ], attrs=[@view.attr_class("review-topic")]),
+        @view.div([
+          @view.raw(@view.SafeHtml::trusted(entry.post.cooked)),
+        ], attrs=[@view.attr_class("post-body review-body")]),
+        @view.div([
+          @view.form_with_csrf(
+            safe_url("/admin/flags/" + flag.id.to_string()),
+            frame.csrf_token,
+            [
+              @view.input(attrs=[
+                @view.attr("type", "hidden"),
+                @view.attr("name", "decision"),
+                @view.attr("value", "agree"),
+              ]),
+              @view.button([@view.text("Agree and hide post")], attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("button"),
+              ]),
+            ],
+            attrs=[@view.attr_class("inline-form")],
+          ),
+          @view.form_with_csrf(
+            safe_url("/admin/flags/" + flag.id.to_string()),
+            frame.csrf_token,
+            [
+              @view.input(attrs=[
+                @view.attr("type", "hidden"),
+                @view.attr("name", "decision"),
+                @view.attr("value", "disagree"),
+              ]),
+              @view.button([@view.text("Disagree")], attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("action-button"),
+              ]),
+            ],
+            attrs=[@view.attr_class("inline-form")],
+          ),
+        ], attrs=[@view.attr_class("review-actions")]),
+      ], attrs=[@view.attr_class("review-item")]),
+    )
+  }
+  let recent : Array[@view.VNode] = [
+    @view.h2([@view.text("Recently handled")]),
+  ]
+  if handled.is_empty() {
+    recent.push(@view.p([@view.text("No handled flags yet.")], attrs=[
+      @view.attr_class("meta"),
+    ]))
+  }
+  for entry in handled {
+    recent.push(
+      @view.div([
+        @view.span([@view.text(entry.flag.status + " · ")]),
+        @view.a(safe_url(topic_path(entry.topic)), [@view.text(entry.topic.title)]),
+      ], attrs=[@view.attr_class("admin-row")]),
+    )
+  }
+  admin_page(frame, "review", "Review queue", [
+    @view.div(rows, attrs=[@view.attr_class("review-list")]),
+    @view.div(recent, attrs=[@view.attr_class("admin-list")]),
+  ])
+}
+
+///|
+pub fn admin_users_page(
+  frame : Frame,
+  users : Array[@model.User],
+) -> @view.VNode {
+  let rows : Array[@view.VNode] = []
+  for user in users {
+    let badges : Array[@view.VNode] = []
+    if user.admin {
+      badges.push(@view.span([@view.text("admin")], attrs=[@view.attr_class("topic-flag")]))
+    }
+    if user.moderator {
+      badges.push(@view.span([@view.text("moderator")], attrs=[@view.attr_class("topic-flag")]))
+    }
+    let controls : Array[@view.VNode] = []
+    let toggle = fn(action : String, label : String) {
+      @view.form_with_csrf(
+        safe_url("/admin/users/" + user.id.to_string() + "/role"),
+        frame.csrf_token,
+        [
+          @view.input(attrs=[
+            @view.attr("type", "hidden"),
+            @view.attr("name", "role"),
+            @view.attr("value", action),
+          ]),
+          @view.button([@view.text(label)], attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("link-button"),
+          ]),
+        ],
+        attrs=[@view.attr_class("inline-form")],
+      )
+    }
+    if user.admin {
+      controls.push(toggle("demote_admin", "Remove admin"))
+    } else {
+      controls.push(toggle("promote_admin", "Make admin"))
+    }
+    if user.moderator {
+      controls.push(toggle("demote_moderator", "Remove moderator"))
+    } else {
+      controls.push(toggle("promote_moderator", "Make moderator"))
+    }
+    let controls_node : Array[@view.VNode] = []
+    for node in controls {
+      controls_node.push(node)
+    }
+    rows.push(
+      @view.div([
+        @view.a(safe_url(user_path(user)), [
+          avatar(user, size="sm"),
+          @view.span([@view.text(user.username)]),
+        ], attrs=[@view.attr_class("admin-user")]),
+        @view.span([@view.text(user.email)], attrs=[@view.attr_class("meta")]),
+        @view.div(badges, attrs=[@view.attr_class("topic-flags")]),
+        @view.div(controls_node, attrs=[@view.attr_class("admin-controls")]),
+      ], attrs=[@view.attr_class("admin-row")]),
+    )
+  }
+  admin_page(frame, "users", "Users", [
+    @view.div(rows, attrs=[@view.attr_class("admin-list")]),
+  ])
+}

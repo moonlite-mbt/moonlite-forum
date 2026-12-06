@@ -1,0 +1,121 @@
+///|
+let default_secret : String = "moonlite-forum-development-secret-rotate-me"
+
+///|
+fn keyring(rng : &@core.Rng) -> @security.Keyring {
+  let secret = match @env.get_env_var("MOONLITE_SECRET_KEY_BASE") {
+    Some(value) =>
+      if value.length() >= 32 {
+        value
+      } else {
+        default_secret
+      }
+    None => default_secret
+  }
+  @security.Keyring::from_secret(@security.string_to_bytes(secret), rng) catch {
+    _ => abort("MOONLITE_SECRET_KEY_BASE must be at least 32 bytes")
+  }
+}
+
+///|
+fn database_url() -> String {
+  match @env.get_env_var("DATABASE_URL") {
+    Some(value) =>
+      if value.trim().is_empty() {
+        "sqlite:db/forum.db"
+      } else {
+        value
+      }
+    None => "sqlite:db/forum.db"
+  }
+}
+
+///|
+fn port_from_env() -> Int32 {
+  match @env.get_env_var("MOONLITE_PORT") {
+    Some(value) =>
+      try {
+        @string.parse_int(value)
+      } catch {
+        _ => 3000
+      }
+    None => 3000
+  }
+}
+
+///|
+fn demo_password() -> String {
+  match @env.get_env_var("MOONLITE_DEMO_PASSWORD") {
+    Some(value) => value
+    None => "moonlite-demo"
+  }
+}
+
+///|
+async fn main {
+  let env = @core.Env::from_optional(@env.get_env_var("MOONLITE_ENV"))
+  let system_clock = @host.SystemClock::new()
+  let system_rng = @host.SystemRng::new()
+  let clock : &@core.Clock = system_clock
+  let rng : &@core.Rng = system_rng
+  let logger : &@telemetry.Logger = @telemetry.ConsoleLogger::new(
+    clock,
+    min_level=@telemetry.Info,
+    format=@telemetry.Text,
+  )
+  @fs.mkdir("db", recursive=true, allow_exist=true) catch { _ => () }
+  let url = database_url()
+  println("database: " + url)
+  let forum = @db.Forum::open(url~) catch {
+    err => {
+      println("cannot open the database: " + @record.DbError::message(err))
+      return
+    }
+  }
+  let state = @server.AppState::new(
+    forum~,
+    keyring=keyring(rng),
+    clock,
+    rng,
+    logger,
+    assets_root="app/assets",
+    secure_cookies=env.is_production(),
+    password_cost=if env.is_production() { 12 } else { 4 },
+  )
+  let password_hash = state.hasher().hash(demo_password()) catch {
+    err => {
+      println("cannot hash the demo password: " + @auth.AuthError::message(err))
+      return
+    }
+  }
+  let seeded = forum.seed(
+    password_hash~,
+    now_micros=clock.now_utc_micros(),
+  ) catch {
+    err => {
+      println("cannot seed the demo data: " + @record.DbError::message(err))
+      return
+    }
+  }
+  if seeded {
+    println("demo accounts: admin, ruby, moon (password: " + demo_password() + ")")
+  }
+  let router = @server.router(state) catch {
+    err => {
+      println("cannot build the routes: " + @core.error_message(err))
+      return
+    }
+  }
+  println("routes:")
+  for info in router.routes() {
+    println("  " + info.verb().to_string() + " " + info.pattern())
+  }
+  let port = port_from_env()
+  println("MoonLite forum listening on http://127.0.0.1:" + port.to_string())
+  @http.serve(
+    router.to_handler(),
+    @http.ServerConfig::new(host="127.0.0.1", port~),
+  ) catch {
+    err => println("server stopped: " + @core.error_message(err))
+  }
+}

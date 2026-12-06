@@ -1,0 +1,6 @@
+import {
+  "moonlite/record",
+  "moonlite/record/repo",
+}
+
+supported_targets = "+native"

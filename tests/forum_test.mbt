@@ -1,0 +1,613 @@
+//! End to end tests drive the real router, middleware stack, sessions, CSRF
+//! and database through `TestClient`.
+
+///|
+struct Fixture {
+  client : @test.TestClient
+  state : @server.AppState
+}
+
+///|
+let fixture_secret : String = "forum-test-secret-key-32-bytes-minimum"
+
+///|
+let fixed_now : Int64 = 1764547200000000L
+
+///|
+let demo_password : String = "moonlite-demo"
+
+///|
+let architecture_path : String = "/t/how-do-you-structure-a-moonlite-app/2"
+
+///|
+let welcome_path : String = "/t/welcome-to-the-moonlite-forum/1"
+
+///|
+fn extract_after(html : String, marker : String) -> String? {
+  match html.find(marker) {
+    Some(index) => {
+      let rest = html[index.to_int() + marker.length():]
+      match rest.find("\"") {
+        Some(end) => Some(rest[:end.to_int()].to_owned())
+        None => None
+      }
+    }
+    None => None
+  }
+}
+
+///|
+fn csrf_of(html : String) -> String {
+  match extract_after(html, "name=\"_csrf\" value=\"") {
+    Some(token) => token
+    None => abort("page does not contain a csrf field")
+  }
+}
+
+///|
+async fn open_fixture(dir : String) -> Fixture {
+  @fs.rmdir(dir, recursive=true, allow_missing=true) catch { _ => () }
+  @fs.mkdir(dir, recursive=true, allow_exist=true) catch {
+    err => abort("mkdir: " + @core.error_message(err))
+  }
+  let forum = @db.Forum::open(
+    url="sqlite:" + dir + "/forum.db",
+    migrations_dir=Some("db/migrations/sqlite"),
+    pool_config=@pool.PoolConfig::new(min_idle=1, max_size=2),
+  ) catch {
+    err => abort("open forum: " + @record.DbError::message(err))
+  }
+  let clock : &@core.Clock = @core.FixedClock::new(fixed_now)
+  let rng : &@core.Rng = @core.SeededRng::from_label("forum-test")
+  let keyring = @security.Keyring::from_secret(
+    @security.string_to_bytes(fixture_secret),
+    rng,
+  ) catch {
+    err => abort("keyring: " + @security.SecurityError::message(err))
+  }
+  let logger : &@telemetry.Logger = @telemetry.NullLogger::new()
+  let state = @server.AppState::new(
+    forum~,
+    keyring~,
+    clock,
+    rng,
+    logger,
+    assets_root="app/assets",
+    secure_cookies=false,
+    password_cost=4,
+  )
+  let password_hash = state.hasher().hash(demo_password) catch {
+    err => abort("hash: " + @auth.AuthError::message(err))
+  }
+  ignore(
+    forum.seed(password_hash~, now_micros=fixed_now) catch {
+      err => abort("seed: " + @record.DbError::message(err))
+    },
+  )
+  let router = @server.router(state) catch {
+    err => abort("router: " + @core.error_message(err))
+  }
+  { client: @test.TestClient::new(router.to_handler()), state }
+}
+
+///|
+async fn login(client : @test.TestClient, identity : String, password : String) -> @test.TestResponse {
+  let page = client.get("/login")
+  let token = csrf_of(page.text())
+  client.post_form("/login", [
+    ("identity", identity),
+    ("password", password),
+    ("_csrf", token),
+    ("next", "/latest"),
+  ])
+}
+
+///|
+async fn csrf_from(client : @test.TestClient, path : String) -> String {
+  let page = client.get(path)
+  csrf_of(page.text())
+}
+
+///|
+async fn post_id_of(
+  fixture : Fixture,
+  topic_id : Int64,
+  number : Int64,
+) -> Int64 {
+  let rows = fixture.state.repo().all(
+    @model.post_model(),
+    conditions=[
+      @record.where_eq("topic_id", @record.Int64(topic_id)),
+      @record.where_eq("post_number", @record.Int64(number)),
+    ],
+    limit=Some(1),
+  ) catch {
+    err => abort("post lookup: " + @record.DbError::message(err))
+  }
+  match rows {
+    [post, ..] => post.id
+    [] => abort("post not found")
+  }
+}
+
+///|
+async fn topic_row(fixture : Fixture, id : Int64) -> @model.Topic {
+  let found = fixture.state.repo().find(@model.topic_model(), id) catch {
+    err => abort("topic: " + @record.DbError::message(err))
+  }
+  match found {
+    Some(topic) => topic
+    None => abort("topic not found")
+  }
+}
+
+///|
+async fn notification_count(fixture : Fixture, user_id : Int64) -> Int64 {
+  let rows = fixture.state.repo().raw_query(
+    @model.count_row_model(),
+    "SELECT COUNT(*) FROM notifications WHERE user_id = ?",
+    [@record.Int64(user_id)],
+  ) catch {
+    err => abort("notifications: " + @record.DbError::message(err))
+  }
+  match rows {
+    [row, ..] => row.value
+    [] => 0L
+  }
+}
+
+///|
+async test "anonymous visitors see seeded categories and rendered topics" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_home")
+  let client = fixture.client
+  let home = client.get("/latest").assert_status(200)
+  let html = home.text()
+  for needle in ["Welcome to the MoonLite forum", "Announcements", "General", "Categories"] {
+    if !html.contains(needle) {
+      fail("home page is missing " + needle)
+    }
+  }
+  if html.contains("Create a topic") {
+    fail("anonymous visitors must not get the composer shortcut")
+  }
+  if html.contains("Log out") {
+    fail("anonymous visitors must not get the account menu")
+  }
+  let topic = client.get(architecture_path).assert_status(200)
+  let topic_html = topic.text()
+  for needle in ["<strong>policies</strong>", "post-1", "started by", "Log in"] {
+    if !topic_html.contains(needle) {
+      fail("topic page is missing " + needle)
+    }
+  }
+  if topic_html.contains("Like ·") {
+    fail("anonymous visitors cannot like posts")
+  }
+  ignore(client.get("/t/missing-title/999").assert_status(404))
+  ignore(client.get("/c/unknown").assert_status(404))
+}
+
+///|
+async test "signup, login and logout flow through sessions and csrf" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_auth")
+  let client = fixture.client
+  let signup_page = client.get("/signup").assert_status(200)
+  let token = csrf_of(signup_page.text())
+  let created = client.post_form("/users", [
+    ("username", "newuser"),
+    ("name", "New User"),
+    ("email", "new@forum.local"),
+    ("password", "super-secret-1"),
+    ("_csrf", token),
+  ])
+  ignore(created.assert_status(303).assert_header("location", "/latest"))
+  let home = client.get("/latest").assert_status(200)
+  if !home.text().contains("/u/newuser") {
+    fail("signup must sign the visitor in")
+  }
+  let short = client.post_form("/users", [
+    ("username", "ab"),
+    ("email", "nope"),
+    ("password", "1"),
+    ("_csrf", token),
+  ])
+  ignore(short.assert_status(422).assert_text_contains("at least 8 characters"))
+  // Wrong password keeps the visitor anonymous.
+  let unknown = login(client, "newuser", "wrong-password")
+  ignore(unknown.assert_status(401))
+  let ok = login(client, "new@forum.local", "super-secret-1")
+  ignore(ok.assert_status(303).assert_header("location", "/latest"))
+  let logout = client.post_form("/logout", [("_method", "delete"), ("_csrf", token)])
+  ignore(logout.assert_status(303))
+  ignore(client.get("/latest").assert_status(200))
+}
+
+///|
+async test "creating a topic validates the form and renders the body" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_create_topic")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/t/new")
+  let invalid = client.post_form("/t", [
+    ("title", "short"),
+    ("raw", "tiny"),
+    ("category_id", "2"),
+    ("_csrf", token),
+  ])
+  ignore(invalid.assert_status(422).assert_text_contains("at least 8 characters"))
+  let valid = client.post_form("/t", [
+    ("title", "Offline support for the forum"),
+    ("raw", "We should discuss **offline drafts** and a `service worker`."),
+    ("category_id", "2"),
+    ("tags", "pwa design"),
+    ("_csrf", token),
+  ])
+  ignore(valid.assert_status(303))
+  let location = match valid.header("location") {
+    Some(value) => value
+    None => abort("missing location")
+  }
+  if !location.has_prefix("/t/offline-support-for-the-forum/") {
+    fail("unexpected topic location: " + location)
+  }
+  let page = client.get(location).assert_status(200).text()
+  for needle in ["Offline support for the forum", "<strong>offline drafts</strong>", "pwa"] {
+    if !page.contains(needle) {
+      fail("created topic is missing " + needle)
+    }
+  }
+  let topics = fixture.state.repo().all(
+    @model.topic_model(),
+    conditions=[@record.where_eq("title", @record.Text("Offline support for the forum"))],
+  ) catch {
+    err => abort("topic: " + @record.DbError::message(err))
+  }
+  if topics.length() != 1 {
+    fail("the topic must be persisted once")
+  }
+  let categories = fixture.state.repo().all(
+    @model.category_model(),
+    conditions=[@record.where_eq("slug", @record.Text("general"))],
+  ) catch {
+    err => abort("category: " + @record.DbError::message(err))
+  }
+  if categories[0].topic_count != 3L {
+    fail("the category counter must count the new topic")
+  }
+}
+
+///|
+async test "replies bump counters, notify the author and clear unread state" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_reply")
+  let client = fixture.client
+  ignore(login(client, "ruby", demo_password))
+  let token = csrf_from(client, welcome_path)
+  let reply = client.post_form(welcome_path + "/posts", [
+    ("raw", "A reply from the **test suite**."),
+    ("reply_to", "1"),
+    ("_csrf", token),
+  ])
+  ignore(reply.assert_status(303).assert_header(
+    "location",
+    welcome_path + "#post-4",
+  ))
+  let topic = topic_row(fixture, 1L)
+  if topic.posts_count != 4L || topic.highest_post_number != 4L {
+    fail("reply counters must advance")
+  }
+  let admin = fixture.state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("admin"))],
+  ) catch {
+    err => abort("admin: " + @record.DbError::message(err))
+  }
+  if notification_count(fixture, admin[0].id) < 3L {
+    fail("the topic author must be notified")
+  }
+  // The quoted notice is rendered on the new post.
+  let page = client.get(welcome_path).assert_status(200).text()
+  if !page.contains("replying to post #1") {
+    fail("quote metadata must render")
+  }
+  // Visiting the topic marks every post on the page read for the viewer.
+  let ruby = fixture.state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("ruby"))],
+  ) catch {
+    err => abort("ruby: " + @record.DbError::message(err))
+  }
+  let read = fixture.state.repo().all(
+    @model.topic_user_model(),
+    conditions=[
+      @record.where_eq("topic_id", @record.Int64(1L)),
+      @record.where_eq("user_id", @record.Int64(ruby[0].id)),
+    ],
+  ) catch {
+    err => abort("topic users: " + @record.DbError::message(err))
+  }
+  if read.length() != 1 || read[0].last_read_post_number != 4L {
+    fail("reading the topic must persist the read marker")
+  }
+}
+
+///|
+async test "likes toggle, notify and update counters" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_like")
+  let client = fixture.client
+  ignore(login(client, "ruby", demo_password))
+  let post_id = post_id_of(fixture, 2L, 1L)
+  let token = csrf_from(client, architecture_path)
+  let liked = client.post_form(
+    architecture_path + "/posts/" + post_id.to_string() + "/like",
+    [("_csrf", token)],
+  )
+  ignore(liked.assert_status(303))
+  let found_post = fixture.state.repo().find(@model.post_model(), post_id) catch {
+    err => abort("post: " + @record.DbError::message(err))
+  }
+  let post = match found_post {
+    Some(value) => value
+    None => abort("post missing")
+  }
+  if post.like_count != 1L {
+    fail("like counter must increment")
+  }
+  let found_author = fixture.state.repo().find(@model.user_model(), post.user_id) catch {
+    err => abort("author: " + @record.DbError::message(err))
+  }
+  let author = match found_author {
+    Some(value) => value
+    None => abort("author missing")
+  }
+  if notification_count(fixture, author.id) < 1L {
+    fail("the post author must be notified about the like")
+  }
+  let unliked = client.post_form(
+    architecture_path + "/posts/" + post_id.to_string() + "/like",
+    [("_csrf", token)],
+  )
+  ignore(unliked.assert_status(303))
+  let found_again = fixture.state.repo().find(@model.post_model(), post_id) catch {
+    err => abort("post: " + @record.DbError::message(err))
+  }
+  let reread = match found_again {
+    Some(value) => value
+    None => abort("post missing")
+  }
+  if reread.like_count != 0L {
+    fail("unlike must decrement the counter")
+  }
+}
+
+///|
+async test "csrf blocks state changing requests without a token" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_csrf")
+  let client = fixture.client
+  ignore(login(client, "moon", demo_password))
+  let response = client.post_form(architecture_path + "/posts", [
+    ("raw", "no token here"),
+  ])
+  ignore(response.assert_status(403))
+}
+
+///|
+async test "moderators pin and close topics and closed topics reject replies" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_moderate")
+  let client = fixture.client
+  ignore(login(client, "ruby", demo_password))
+  let token = csrf_from(client, architecture_path)
+  let pinned = client.post_form(architecture_path + "/moderate", [
+    ("action", "pin"),
+    ("_csrf", token),
+  ])
+  ignore(pinned.assert_status(303))
+  if !(topic_row(fixture, 2L).pinned) {
+    fail("pin must persist")
+  }
+  ignore(
+    client.post_form(architecture_path + "/moderate", [
+      ("action", "close"),
+      ("_csrf", token),
+    ]),
+  )
+  if !(topic_row(fixture, 2L).closed) {
+    fail("close must persist")
+  }
+  let rejected = client.post_form(architecture_path + "/posts", [
+    ("raw", "too late"),
+    ("_csrf", token),
+  ])
+  ignore(rejected.assert_status(403))
+  // Non staff cannot pin.
+  let outsider = open_fixture(".test_tmp/forum_e2e_moderate_outsider")
+  ignore(login(outsider.client, "moon", demo_password))
+  let outsider_token = csrf_from(outsider.client, architecture_path)
+  let forbidden = outsider.client.post_form(architecture_path + "/moderate", [
+    ("action", "pin"),
+    ("_csrf", outsider_token),
+  ])
+  ignore(forbidden.assert_status(403))
+}
+
+///|
+async test "flags reach the review queue and agreeing hides the post" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_flags")
+  let client = fixture.client
+  ignore(login(client, "moon", demo_password))
+  let target = post_id_of(fixture, 1L, 2L)
+  let token = csrf_from(client, welcome_path)
+  ignore(client.post_form("/posts/" + target.to_string() + "/flag", [
+    ("reason", "spam"),
+    ("_csrf", token),
+  ]).assert_status(303))
+  let flags = fixture.state.repo().all(@model.flag_model()) catch {
+    err => abort("flags: " + @record.DbError::message(err))
+  }
+  if flags.length() != 1 || flags[0].status != "pending" {
+    fail("flag must be queued for review")
+  }
+  ignore(login(client, "admin", demo_password))
+  let queue = client.get("/admin/flags").assert_status(200).text()
+  if !queue.contains("reported by moon") {
+    fail("the review queue must show the reporter")
+  }
+  let review_token = csrf_of(queue)
+  let review = client.post_form("/admin/flags/" + flags[0].id.to_string(), [
+    ("decision", "agree"),
+    ("_csrf", review_token),
+  ])
+  ignore(review.assert_status(303))
+  let page = client.get(welcome_path).assert_status(200).text()
+  if page.contains("Happy to be here") {
+    fail("an agreed flag must hide the post")
+  }
+}
+
+///|
+async test "bookmarks, watches, search, tags and profiles respond" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_discovery")
+  let client = fixture.client
+  ignore(login(client, "moon", demo_password))
+  let token = csrf_from(client, architecture_path)
+  ignore(
+    client.post_form(architecture_path + "/bookmark", [("_csrf", token)]).assert_status(303),
+  )
+  ignore(
+    client.post_form(architecture_path + "/watch", [("_csrf", token)]).assert_status(303),
+  )
+  let topic_page = client.get(architecture_path).assert_status(200).text()
+  if !topic_page.contains(">Bookmarked<") || !topic_page.contains(">Watching<") {
+    fail("bookmark and watch must render as active")
+  }
+  let bookmarked = fixture.state.repo().all(
+    @model.topic_user_model(),
+    conditions=[@record.where_eq("topic_id", @record.Int64(2L))],
+  ) catch {
+    err => abort("topic users: " + @record.DbError::message(err))
+  }
+  if bookmarked.length() != 1 || !bookmarked[0].bookmarked ||
+    bookmarked[0].notification_level < 2L {
+    fail("bookmark and watch must persist")
+  }
+  ignore(client.get("/search?q=MoonBit").assert_status(200).assert_text_contains("topic-row"))
+  ignore(client.get("/tags").assert_status(200).assert_text_contains("tag-card"))
+  ignore(client.get("/tag/moonbit").assert_status(200).assert_text_contains("topic-row"))
+  let profile = client.get("/u/ruby").assert_status(200).text()
+  for needle in ["@ruby", "Recent topics", "Recent replies"] {
+    if !profile.contains(needle) {
+      fail("profile is missing " + needle)
+    }
+  }
+  ignore(client.get("/notifications").assert_status(200))
+  ignore(client.get("/u/missing").assert_status(404))
+}
+
+///|
+fn expect_status(
+  label : String,
+  response : @test.TestResponse,
+  code : Int32,
+) -> Unit {
+  let actual = response.status_code()
+  if actual != code {
+    abort(label + ": expected " + code.to_string() + ", got " + actual.to_string())
+  }
+}
+
+///|
+async test "administrators manage categories and roles" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_admin")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/admin/categories")
+  let created = client.post_form("/admin/categories", [
+    ("name", "Meta"),
+    ("slug", "meta"),
+    ("color", "336699"),
+    ("description", "Forum meta discussion"),
+    ("position", "9"),
+    ("_csrf", token),
+  ])
+  expect_status("create category", created, 303)
+  let categories = fixture.state.repo().all(@model.category_model()) catch {
+    err => abort("categories: " + @record.DbError::message(err))
+  }
+  let mut meta : Int64 = 0L
+  for category in categories {
+    if category.slug == "meta" {
+      meta = category.id
+    }
+  }
+  if meta == 0L {
+    fail("category must be created")
+  }
+  let edit_page = client.get("/admin/categories/" + meta.to_string() + "/edit")
+  expect_status("edit form", edit_page, 200)
+  let edit_token = csrf_of(edit_page.text())
+  let updated = client.post_form("/admin/categories/" + meta.to_string(), [
+    ("_method", "patch"),
+    ("name", "Meta talk"),
+    ("slug", "meta"),
+    ("color", "445566"),
+    ("description", "Renamed"),
+    ("position", "9"),
+    ("_csrf", edit_token),
+  ])
+  expect_status("update category", updated, 303)
+  let found_category = fixture.state.repo().find(@model.category_model(), meta) catch {
+    err => abort("category: " + @record.DbError::message(err))
+  }
+  let renamed = match found_category {
+    Some(value) => value
+    None => abort("category missing")
+  }
+  if renamed.name != "Meta talk" {
+    fail("category edit must persist")
+  }
+  let deleted = client.post_form("/admin/categories/" + meta.to_string(), [
+    ("_method", "delete"),
+    ("_csrf", edit_token),
+  ])
+  expect_status("delete category", deleted, 303)
+  let remaining = fixture.state.repo().all(@model.category_model()) catch {
+    err => abort("categories: " + @record.DbError::message(err))
+  }
+  if remaining.length() != 4 {
+    fail("category delete must remove the row")
+  }
+  let users = fixture.state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("moon"))],
+  ) catch {
+    err => abort("users: " + @record.DbError::message(err))
+  }
+  let promote_token = csrf_from(client, "/admin/users")
+  let promoted_response = client.post_form(
+    "/admin/users/" + users[0].id.to_string() + "/role",
+    [
+      ("role", "promote_moderator"),
+      ("_csrf", promote_token),
+    ],
+  )
+  expect_status("promote role", promoted_response, 303)
+  let found_user = fixture.state.repo().find(@model.user_model(), users[0].id) catch {
+    err => abort("user: " + @record.DbError::message(err))
+  }
+  let promoted = match found_user {
+    Some(value) => value
+    None => abort("user missing")
+  }
+  if !promoted.moderator {
+    fail("role change must persist")
+  }
+  let dashboard = client.get("/admin")
+  expect_status("dashboard", dashboard, 200)
+  if !dashboard.text().contains("pending flags") {
+    fail("dashboard must show the review counter")
+  }
+  let user_list = client.get("/admin/users")
+  expect_status("user list", user_list, 200)
+  if !user_list.text().contains(">moon<") {
+    fail("the user list must include moon")
+  }
+}

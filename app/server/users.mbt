@@ -1,0 +1,362 @@
+//! Signup, login, logout and profile actions.
+
+///|
+fn valid_username(value : String) -> Bool {
+  if value.length() < 3 || value.length() > 20 {
+    return false
+  }
+  let mut ok = true
+  for ch in value {
+    match ch {
+      'a'..<='z' | '0'..<='9' | '_' | '-' => ()
+      _ => ok = false
+    }
+  }
+  ok
+}
+
+///|
+fn valid_email(value : String) -> Bool {
+  let at = value.find("@")
+  match at {
+    Some(index) =>
+      index.to_int() > 0 &&
+      value.contains(".") &&
+      index.to_int() < value.length() - 1
+    None => false
+  }
+}
+
+///|
+/// Only same site paths are accepted as a post login target.
+fn safe_next(value : String) -> String {
+  if value.has_prefix("/") && !value.has_prefix("//") && !value.contains("\\") {
+    value
+  } else {
+    "/latest"
+  }
+}
+
+///|
+async fn lookup_login(
+  state : AppState,
+  identity : String,
+) -> @model.User? raise @record.DbError {
+  let value = identity.trim().to_lower().to_owned()
+  let repo = state.repo()
+  let rows = repo.all(
+    @model.user_model(),
+    conditions=[@model.user_username.eq(@record.Text(value))],
+    limit=Some(1),
+  )
+  match rows {
+    [user, ..] => Some(user)
+    [] => {
+      let by_email = repo.all(
+        @model.user_model(),
+        conditions=[@record.where_eq("email", @record.Text(value))],
+        limit=Some(1),
+      )
+      match by_email {
+        [user, ..] => Some(user)
+        [] => None
+      }
+    }
+  }
+}
+
+///|
+pub fn signup_form_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let frame = frame_for(state, ctx, viewer)
+    let values = SignupValues::{ username: "", email: "", name: "" }
+    ctx.html_ok(signup_page(frame, values, Map([])))
+  }
+}
+
+///|
+pub fn signup_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let pairs = ctx.form_pairs()
+    let username = form_text(pairs, "username").trim().to_lower().to_owned()
+    let email = form_text(pairs, "email").trim().to_lower().to_owned()
+    let name = form_text(pairs, "name").trim().to_owned()
+    let password = form_text(pairs, "password")
+    let values = SignupValues::{ username, email, name }
+    let errors : Array[(String, String)] = []
+    if !valid_username(username) {
+      errors.push(("username", "use 3-20 characters: a-z, 0-9, _ or -"))
+    }
+    if !valid_email(email) {
+      errors.push(("email", "does not look like an email address"))
+    }
+    if password.length() < 8 {
+      errors.push(("password", "must be at least 8 characters"))
+    }
+    if !errors.is_empty() {
+      let frame = frame_for(state, ctx, viewer)
+      return ctx.html(
+        @http.Status::unprocessable_entity(),
+        signup_page(frame, values, errors_map(errors)),
+      )
+    }
+    let now = state.now_micros()
+    let hashed = state.hasher().hash(password) catch {
+      err => raise @controller.Conflict(@auth.AuthError::message(err))
+    }
+    let row : @model.User = {
+      id: 0L,
+      username,
+      email,
+      name: if name.is_empty() { username } else { name },
+      password_hash: hashed,
+      bio: "",
+      location: "",
+      website: "",
+      admin: false,
+      moderator: false,
+      trust_level: 0L,
+      topic_count: 0L,
+      post_count: 0L,
+      likes_given: 0L,
+      likes_received: 0L,
+      created_at: now,
+      last_seen_at: now,
+    }
+    let created = try {
+      state.repo().insert(@model.user_model(), row)
+    } catch {
+      @record.UniqueViolation(_) =>
+        raise @controller.UnprocessableEntity(errors=errors_map([
+          ("username", "is already taken"),
+        ]))
+      err => raise @controller.Conflict(@record.DbError::message(err))
+    }
+    match created {
+      Some(id) => {
+        sign_in(state, ctx.request(), id)
+        ctx.flash().notice("Welcome to the community!")
+        ctx.redirect_to("/latest")
+      }
+      None =>
+        ctx.html(
+          @http.Status::unprocessable_entity(),
+          signup_page(
+            frame_for(state, ctx, viewer),
+            values,
+            errors_map([("username", "could not be stored")]),
+          ),
+        )
+    }
+  }
+}
+
+///|
+pub fn login_form_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let next = safe_next(ctx.query_param("next").unwrap_or("/latest"))
+    let frame = frame_for(state, ctx, viewer)
+    ctx.html_ok(login_page(frame, next, next, false))
+  }
+}
+
+///|
+pub fn login_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let pairs = ctx.form_pairs()
+    let identity = form_text(pairs, "identity").trim().to_owned()
+    let password = form_text(pairs, "password")
+    let next = safe_next(form_text(pairs, "next"))
+    let found = lookup_login(state, identity) catch { _ => None }
+    let matched = match found {
+      Some(user) =>
+        if state.hasher().verify_or_dummy(password, Some(user.password_hash)) {
+          Some(user)
+        } else {
+          None
+        }
+      None => {
+        ignore(state.hasher().verify_or_dummy(password, None))
+        None
+      }
+    }
+    match matched {
+      Some(user) => {
+        sign_in(state, ctx.request(), user.id)
+        ctx.flash().notice("Signed in as @" + user.username + ".")
+        ctx.redirect_to(next)
+      }
+      None => {
+        let frame = frame_for(state, ctx, viewer)
+        ctx.html(
+          @http.Status::unauthorized(),
+          login_page(frame, identity, next, true),
+        )
+      }
+    }
+  }
+}
+
+///|
+pub fn logout_action() -> @controller.Action[AppState] {
+  fn(ctx) {
+    let state = ctx.state()
+    sign_out(ctx.request())
+    ctx.flash().notice("Signed out.")
+    ignore(state)
+    ctx.redirect_to("/latest")
+  }
+}
+
+///|
+pub async fn user_by_username(
+  state : AppState,
+  username : String,
+) -> @model.User? raise @record.DbError {
+  let rows = state.repo().all(
+    @model.user_model(),
+    conditions=[@model.user_username.eq(@record.Text(username.to_lower()))],
+    limit=Some(1),
+  )
+  match rows {
+    [user, ..] => Some(user)
+    [] => None
+  }
+}
+
+///|
+pub fn profile_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let username = ctx.param_required("username") catch {
+      _ => raise @controller.InvalidParam(field="username", message="is required")
+    }
+    let user = user_by_username(state, username) catch {
+      err => raise @controller.Conflict(@record.DbError::message(err))
+    }
+    let user = match user {
+      Some(value) => value
+      None => raise @controller.NotFound(resource="user")
+    }
+    let topics = state.repo().all(
+      @model.topic_model(),
+      conditions=[
+        @record.where_eq("user_id", @record.Int64(user.id)),
+        @record.where_eq("deleted", @record.Bool(false)),
+      ],
+      order=Some("created_at"),
+      direction=@record.Desc,
+      limit=Some(5),
+    )
+    let posts = state.repo().all(
+      @model.post_model(),
+      conditions=[
+        @record.where_eq("user_id", @record.Int64(user.id)),
+        @record.where_eq("deleted", @record.Bool(false)),
+      ],
+      order=Some("created_at"),
+      direction=@record.Desc,
+      limit=Some(8),
+    )
+    let topic_ids : Array[@record.SqlValue] = []
+    for post in posts {
+      if !topic_ids.contains(@record.Int64(post.topic_id)) {
+        topic_ids.push(@record.Int64(post.topic_id))
+      }
+    }
+    let titles : Map[Int64, String] = Map([])
+    let topics_by_id : Map[Int64, @model.Topic] = Map([])
+    if !topic_ids.is_empty() {
+      let related = state.repo().all(
+        @model.topic_model(),
+        conditions=[@record.where_in("id", topic_ids)],
+      )
+      for topic in related {
+        titles[topic.id] = topic.title
+        topics_by_id[topic.id] = topic
+      }
+    }
+    let frame = frame_for(state, ctx, viewer)
+    let activity = ProfileActivity::{ topics, posts, topic_titles: titles, topics_by_id }
+    ctx.html_ok(profile_page(frame, user, activity))
+  }
+}
+
+///|
+pub fn preferences_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let viewer = Some(user)
+    let frame = frame_for(state, ctx, viewer)
+    let values = PreferenceValues::{
+      name: user.name,
+      bio: user.bio,
+      location: user.location,
+      website: user.website,
+    }
+    ctx.html_ok(preferences_page(frame, values, Map([])))
+  }
+}
+
+///|
+pub fn update_preferences_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let viewer = Some(user)
+    let pairs = ctx.form_pairs()
+    let name = form_text(pairs, "name").trim().to_owned()
+    let bio = form_text(pairs, "bio").trim().to_owned()
+    let location = form_text(pairs, "location").trim().to_owned()
+    let mut website = form_text(pairs, "website").trim().to_owned()
+    if !website.is_empty() && !website.has_prefix("http://") &&
+      !website.has_prefix("https://") {
+      website = "https://" + website
+    }
+    let errors : Array[(String, String)] = []
+    if website.length() > 300 {
+      errors.push(("website", "must be at most 300 characters"))
+    }
+    if bio.length() > 2000 {
+      errors.push(("bio", "must be at most 2000 characters"))
+    }
+    if name.length() > 80 {
+      errors.push(("name", "must be at most 80 characters"))
+    }
+    let values = PreferenceValues::{ name, bio, location, website }
+    if !errors.is_empty() {
+      return ctx.html(
+        @http.Status::unprocessable_entity(),
+        preferences_page(
+          frame_for(state, ctx, viewer),
+          values,
+          errors_map(errors),
+        ),
+      )
+    }
+    ignore(
+      state.repo().execute(
+        "UPDATE users SET name = ?, bio = ?, location = ?, website = ? WHERE id = ?",
+        [
+          @record.Text(if name.is_empty() { user.username } else { name }),
+          @record.Text(bio),
+          @record.Text(location),
+          @record.Text(website),
+          @record.Int64(user.id),
+        ],
+      ),
+    )
+    ctx.flash().notice("Preferences saved.")
+    ctx.redirect_to("/u/" + user.username)
+  }
+}
