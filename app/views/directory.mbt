@@ -5,7 +5,7 @@ fn directory_card(
   _frame : Frame,
   user : AuthorView,
   progress : TrustProgress,
-  groups : Array[@model.Group],
+  groups : Array[GroupView],
   badges : Array[@model.Badge],
 ) -> @view.VNode {
   let chips : Array[@view.VNode] = []
@@ -59,7 +59,7 @@ fn directory_tab(path : String, label : String, active : Bool) -> @view.VNode {
 pub fn directory_page(
   frame : Frame,
   users : Array[AuthorView],
-  groups : Map[Int64, Array[@model.Group]],
+  groups : Map[Int64, Array[GroupView]],
   badges : Map[Int64, Array[@model.Badge]],
   period : String,
   order : String,

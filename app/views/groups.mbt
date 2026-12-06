@@ -10,7 +10,7 @@ fn group_visibility_label(visibility : Int64) -> String {
 }
 
 ///|
-fn group_card(_frame : Frame, group : @model.Group) -> @view.VNode {
+fn group_card(_frame : Frame, group : GroupView) -> @view.VNode {
   @view.a(
     safe_url("/g/" + group.slug),
     [
@@ -36,7 +36,7 @@ fn group_card(_frame : Frame, group : @model.Group) -> @view.VNode {
 ///|
 pub fn groups_page(
   frame : Frame,
-  groups : Array[@model.Group],
+  groups : Array[GroupView],
 ) -> @view.VNode {
   let cards : Array[@view.VNode] = []
   for group in groups {
@@ -85,7 +85,7 @@ fn member_tile(_frame : Frame, user : AuthorView) -> @view.VNode {
 ///|
 pub fn group_page(
   frame : Frame,
-  group : @model.Group,
+  group : GroupView,
   members : Array[AuthorView],
   is_member : Bool,
   viewer : AuthorView?,
@@ -138,7 +138,7 @@ pub fn group_page(
 }
 
 ///|
-fn admin_group_row(group : @model.Group) -> @view.VNode {
+fn admin_group_row(group : GroupView) -> @view.VNode {
   @view.tr([
     @view.td([
       @view.a(safe_url("/g/" + group.slug), [
@@ -159,7 +159,7 @@ fn admin_group_row(group : @model.Group) -> @view.VNode {
 ///|
 pub fn admin_groups_page(
   frame : Frame,
-  groups : Array[@model.Group],
+  groups : Array[GroupView],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []

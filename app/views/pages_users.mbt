@@ -142,7 +142,7 @@ pub fn profile_page(
   frame : Frame,
   user : AuthorView,
   activity : ProfileActivity,
-  groups : Array[@model.Group],
+  groups : Array[GroupView],
   badges : Array[@model.Badge],
   progress : TrustProgress,
 ) -> @view.VNode {

@@ -320,6 +320,12 @@ pub fn view_categories(Array[@model.Category]) -> Array[@views.CategoryView]
 
 pub fn view_category(@model.Category) -> @views.CategoryView
 
+pub fn view_group(@model.Group) -> @views.GroupView
+
+pub fn view_group_map(Map[Int64, Array[@model.Group]]) -> Map[Int64, Array[@views.GroupView]]
+
+pub fn view_groups(Array[@model.Group]) -> Array[@views.GroupView]
+
 pub fn view_holder_map(Map[Int64, Array[@model.User]]) -> Map[Int64, Array[@views.AuthorView]]
 
 pub fn view_viewer(@model.User?) -> @views.AuthorView?

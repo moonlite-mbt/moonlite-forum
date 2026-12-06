@@ -37,3 +37,15 @@ pub(all) struct AuthorView {
   silenced_until : Int64
   suspended_until : Int64
 }
+
+///|
+pub(all) struct GroupView {
+  id : Int64
+  name : String
+  slug : String
+  color : String
+  bio : String
+  visibility : Int64
+  member_count : Int64
+  created_at : Int64
+}

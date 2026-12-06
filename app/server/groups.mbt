@@ -122,7 +122,7 @@ pub fn group_page_action() -> @controller.Action[AppState] {
     }
     let members = group_members(state, group.id)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.group_page(frame, group, view_authors(members), is_member, view_viewer(viewer)))
+    ctx.html_ok(@views.group_page(frame, view_group(group), view_authors(members), is_member, view_viewer(viewer)))
   }
 }
 
@@ -147,7 +147,7 @@ pub fn groups_page_action() -> @controller.Action[AppState] {
       }
     }
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.groups_page(frame, visible))
+    ctx.html_ok(@views.groups_page(frame, view_groups(visible)))
   }
 }
 
@@ -210,7 +210,7 @@ pub fn admin_groups_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let groups = all_groups(state)
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.admin_groups_page(frame, groups, Map([])))
+    ctx.html_ok(@views.admin_groups_page(frame, view_groups(groups), Map([])))
   }
 }
 
@@ -261,7 +261,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
         @http.Status::unprocessable_entity(),
         @views.admin_groups_page(
           frame_for(state, ctx, Some(staff)),
-          all_groups(state),
+          view_groups(all_groups(state)),
           @views.errors_map(errors),
         ),
       )

@@ -57,6 +57,41 @@ pub fn view_holder_map(
 }
 
 ///|
+pub fn view_group(group : @model.Group) -> @views.GroupView {
+  {
+    id: group.id,
+    name: group.name,
+    slug: group.slug,
+    color: group.color,
+    bio: group.bio,
+    visibility: group.visibility,
+    member_count: group.member_count,
+    created_at: group.created_at,
+  }
+}
+
+///|
+pub fn view_groups(groups : Array[@model.Group]) -> Array[@views.GroupView] {
+  let views : Array[@views.GroupView] = []
+  for group in groups {
+    views.push(view_group(group))
+  }
+  views
+}
+
+///|
+pub fn view_group_map(
+  groups : Map[Int64, Array[@model.Group]],
+) -> Map[Int64, Array[@views.GroupView]] {
+  let projected : Map[Int64, Array[@views.GroupView]] = Map([])
+  for pair in groups {
+    let (user_id, values) = pair
+    projected[user_id] = view_groups(values)
+  }
+  projected
+}
+
+///|
 pub fn view_category(category : @model.Category) -> @views.CategoryView {
   {
     id: category.id,
