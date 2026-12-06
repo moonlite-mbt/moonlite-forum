@@ -457,8 +457,27 @@ pub fn topic_page(
   for view in options.posts {
     posts.push(post_card(frame, topic, view))
   }
-  content.push(@view.div(posts, attrs=[@view.attr_id("topic-posts")]))
-  content.push(post_pager(frame, topic, options.page, options.page_count))
+  let posts_column : Array[@view.VNode] = [
+    @view.div(posts, attrs=[@view.attr_id("topic-posts")]),
+    post_pager(frame, topic, options.page, options.page_count),
+  ]
+  let timeline : Array[@view.VNode] = [
+    @view.div([
+      @view.strong([@view.text(topic.posts_count.to_string())]),
+      @view.text(" posts"),
+    ], attrs=[@view.attr_class("timeline-count")]),
+    ui_progress(options.posts.length().to_int64(), max=topic.posts_count),
+    @view.a(safe_url("#reply"), [@view.text("Reply")], attrs=[
+      @view.attr_class("timeline-reply"),
+    ]),
+    @view.a(safe_url("#topic-posts"), [@view.text("Back to top")], attrs=[
+      @view.attr_class("timeline-top"),
+    ]),
+  ]
+  content.push(@view.div([
+    @view.div(posts_column, attrs=[@view.attr_class("topic-main-col")]),
+    @view.div(timeline, attrs=[@view.attr_class("topic-timeline")]),
+  ], attrs=[@view.attr_class("topic-layout")]))
   content.push(composer(frame, topic, options))
   page(frame, topic.title, content)
 }

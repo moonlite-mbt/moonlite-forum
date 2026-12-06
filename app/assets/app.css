@@ -2284,3 +2284,39 @@ body { font-size: 15px; line-height: 1.5; }
 }
 .nav-user-link { display: inline-flex; align-items: center; gap: 0.4rem; color: inherit; text-decoration: none; }
 .nav-user-link:hover { text-decoration: none; }
+
+/* Topic timeline and hover-only post actions. */
+.topic-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 1rem;
+  align-items: start;
+}
+.topic-timeline {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  box-shadow: var(--shadow);
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+}
+.timeline-count strong { color: hsl(var(--foreground)); font-size: 1.15rem; }
+.timeline-reply, .timeline-top { color: hsl(var(--primary)); font-size: 0.8rem; }
+
+.post-header-actions { opacity: 0; transition: opacity 0.12s; }
+.post:hover .post-header-actions,
+.post:focus-within .post-header-actions { opacity: 1; }
+@media (hover: none) {
+  .post-header-actions { opacity: 1; }
+}
+@media (max-width: 1000px) {
+  .topic-layout { grid-template-columns: 1fr; }
+  .topic-timeline { display: none; }
+}
+.navbar .ui-dropdown summary .nav-link { cursor: pointer; }

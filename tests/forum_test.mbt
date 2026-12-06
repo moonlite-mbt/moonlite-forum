@@ -1052,3 +1052,22 @@ async test "topic pages render the discourse header and post stream" {
     }
   }
 }
+
+///|
+async test "topic pages carry a timeline and the top bar groups more links" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_timeline")
+  let client = fixture.client
+  let topic = client.get(welcome_path).assert_status(200).text()
+  for needle in ["topic-layout", "topic-timeline", "timeline-count", "Back to top"] {
+    if !topic.contains(needle) {
+      fail("timeline is missing " + needle)
+    }
+  }
+  ignore(login(client, "moon", demo_password))
+  let home = client.get("/latest").assert_status(200).text()
+  for needle in ["ui-dropdown", "More", "Members", "Groups"] {
+    if !home.contains(needle) {
+      fail("top bar is missing " + needle)
+    }
+  }
+}

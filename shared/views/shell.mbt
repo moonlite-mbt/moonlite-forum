@@ -215,10 +215,25 @@ pub fn page(
     nav_link(frame, "/latest", frame.t("nav.latest"), "latest"),
     nav_link(frame, "/top", frame.t("nav.top"), "top"),
     nav_link(frame, "/categories", "Categories", "categories"),
-    nav_link(frame, "/tags", frame.t("nav.tags"), "tags"),
-    nav_link(frame, "/u", "Members", "members"),
-    nav_link(frame, "/g", "Groups", "groups"),
-    nav_link(frame, "/badges", "Badges", "badges"),
+    ui_dropdown([
+      @view.span([
+        @view.text("More"),
+        @view.icon(name="chevron-right", size=12L),
+      ], attrs=[@view.attr_class("nav-link")]),
+    ], [
+      @view.a(safe_url("/tags"), [@view.text(frame.t("nav.tags"))], attrs=[
+        @view.attr_class("ui-dropdown-item"),
+      ]),
+      @view.a(safe_url("/u"), [@view.text("Members")], attrs=[
+        @view.attr_class("ui-dropdown-item"),
+      ]),
+      @view.a(safe_url("/g"), [@view.text("Groups")], attrs=[
+        @view.attr_class("ui-dropdown-item"),
+      ]),
+      @view.a(safe_url("/badges"), [@view.text("Badges")], attrs=[
+        @view.attr_class("ui-dropdown-item"),
+      ]),
+    ]),
     search_form(frame),
   ]
   for node in viewer_menu(frame) {
