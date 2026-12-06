@@ -258,6 +258,7 @@ pub(all) struct Topic {
   archived : Bool
   deleted : Bool
   excerpt : String
+  archetype : String
 }
 
 ///|
@@ -284,10 +285,11 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
       "archived",
       "deleted",
       "excerpt",
+      "archetype",
     ],
     fn(row) raise @record.DbError {
-      if row.length() < 18 {
-        raise @record.DecodeFailed(message="topics row has fewer than 18 columns")
+      if row.length() < 19 {
+        raise @record.DecodeFailed(message="topics row has fewer than 19 columns")
       }
       {
         id: int_of(row, 0),
@@ -308,6 +310,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         archived: bool_of(row, 15),
         deleted: bool_of(row, 16),
         excerpt: text_of(row, 17),
+        archetype: text_of(row, 18),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -330,6 +333,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         ("archived", @record.Bool(value.archived)),
         ("deleted", @record.Bool(value.deleted)),
         ("excerpt", @record.Text(value.excerpt)),
+        ("archetype", @record.Text(value.archetype)),
       ]
     },
     fn(value) {
@@ -351,6 +355,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         ("archived", @record.Bool(value.archived)),
         ("deleted", @record.Bool(value.deleted)),
         ("excerpt", @record.Text(value.excerpt)),
+        ("archetype", @record.Text(value.archetype)),
       ]
     },
   )

@@ -163,6 +163,21 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="group_leave",
   )
   router.get("/badges", handle(state, badges_action()), name="badges")
+  router.get(
+    "/my/messages",
+    handle(state, messages_action()),
+    name="messages",
+  )
+  router.get(
+    "/my/messages/new",
+    handle(state, new_message_action()),
+    name="new_message",
+  )
+  router.post(
+    "/my/messages",
+    handle(state, create_message_action()),
+    name="create_message",
+  )
   router.get("/drafts", handle(state, drafts_action()), name="drafts")
   router.post(
     "/drafts",

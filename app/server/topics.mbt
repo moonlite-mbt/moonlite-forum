@@ -29,7 +29,11 @@ pub fn placeholder_user(id : Int64, username : String) -> @model.User {
 pub async fn all_categories(
   state : AppState,
 ) -> Array[@model.Category] raise @record.DbError {
-  state.repo().all(@model.category_model(), order=Some("position"))
+  state.repo().all(
+    @model.category_model(),
+    conditions=[@record.where_ne("slug", @record.Text("messages"))],
+    order=Some("position"),
+  )
 }
 
 ///|
@@ -230,7 +234,7 @@ pub async fn require_topic(
   let found = state.repo().find(@model.topic_model(), id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
   }
-  match found {
+  let topic = match found {
     Some(topic) =>
       if topic.deleted {
         raise @controller.NotFound(resource="topic")
@@ -239,6 +243,14 @@ pub async fn require_topic(
       }
     None => raise @controller.NotFound(resource="topic")
   }
+  if topic.archetype == "private_message" {
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let visible = can_view_private_topic(state, viewer, topic) catch { _ => false }
+    if !visible {
+      raise @controller.NotFound(resource="topic")
+    }
+  }
+  topic
 }
 
 ///|
@@ -446,6 +458,7 @@ pub fn listing_action(
     let page_size = state.page_size()
     let conditions : Array[@record.Condition] = [
       @record.where_eq("deleted", @record.Bool(false)),
+      @record.where_ne("archetype", @record.Text("private_message")),
     ]
     match category {
       Some(value) => conditions.push(
@@ -715,6 +728,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       archived: false,
       deleted: false,
       excerpt,
+      archetype: "regular",
     }
     for tag in split_tags(tags_text) {
       attach_tag(state, topic_row, tag) catch { _ => () }

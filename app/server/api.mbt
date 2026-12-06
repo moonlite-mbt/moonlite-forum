@@ -103,6 +103,7 @@ pub fn api_topics_action() -> @controller.Action[AppState] {
     let sort = ctx.query_param("sort").unwrap_or("latest")
     let conditions : Array[@record.Condition] = [
       @record.where_eq("deleted", @record.Bool(false)),
+      @record.where_ne("archetype", @record.Text("private_message")),
     ]
     match ctx.query_param("category") {
       Some(slug) =>

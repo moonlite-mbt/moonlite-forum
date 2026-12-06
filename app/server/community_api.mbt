@@ -105,6 +105,7 @@ fn notification_summary_of(notification : @model.Notification) -> String {
     "liked" => "liked your post"
     "flagged" => "flagged a post for review"
     "badge_granted" => "granted you a badge"
+    "private_message" => "sent you a private message"
     _ => "sent you a notification"
   }
 }

@@ -360,10 +360,16 @@ pub fn topic_page(
   topic : @model.Topic,
   options : TopicPageOptions,
 ) -> @view.VNode {
-  let heading : Array[@view.VNode] = [
-    category_pill(options.category),
-    @view.h1([@view.text(topic.title)]),
-  ]
+  let heading : Array[@view.VNode] = []
+  if topic.archetype == "private_message" {
+    heading.push(@view.span([@view.text("Private message")], attrs=[
+      @view.attr_class("topic-flag"),
+    ]))
+  }
+  if topic.archetype != "private_message" {
+    heading.push(category_pill(options.category))
+  }
+  heading.push(@view.h1([@view.text(topic.title)]))
   let tag_nodes : Array[@view.VNode] = []
   for tag in options.tags {
     tag_nodes.push(tag_pill(tag))

@@ -43,6 +43,7 @@ from queued to real delivery.
 | Moderation | Flag reasons, a staff review queue, agree (hides the post) or disagree, reviewer audit fields, staff role toggles |
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
 | Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
+| Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
 | Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
 | Front end | Dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles |
@@ -68,6 +69,7 @@ GET  /preferences/notifications
 POST /preview                 render Markdown for the composer
 GET  /search/autocomplete     GET /notifications.json
 GET/PATCH /preferences
+GET  /my/messages             GET /my/messages/new  POST /my/messages
 GET  /notifications           POST /notifications/read_all  /:id/read
 GET  /notifications.json      GET /notifications/stream (SSE)
 GET  /admin/emails  /admin/emails/:id

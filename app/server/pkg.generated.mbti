@@ -107,6 +107,8 @@ pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Respo
 
 pub fn can_edit_post(@model.User?, @model.Post) -> Bool
 
+pub async fn can_view_private_topic(AppState, @model.User?, @model.Topic) -> Bool raise @record.DbError
+
 pub async fn category_by_slug(AppState, String) -> @model.Category? raise @record.DbError
 
 pub fn category_path(@model.Category) -> String
@@ -120,6 +122,8 @@ pub fn create_badge_action() -> async (@controller.Context[AppState]) -> @http.R
 pub fn create_category_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn create_group_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn create_message_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn create_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -235,7 +239,15 @@ pub async fn mark_read(AppState, @model.User, @model.Topic, Int64) -> Unit raise
 
 pub fn mentioned_usernames(String) -> Array[String]
 
+pub fn messages_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn messages_page(Frame, Array[(@model.Topic, Array[@model.User], Bool)]) -> @view.VNode
+
 pub fn moderate_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn new_message_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn new_message_page(Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
 pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -288,6 +300,8 @@ pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Re
 pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn preview_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn private_participant(AppState, Int64, Int64) -> Bool raise @record.DbError
 
 pub fn profile_action() -> async (@controller.Context[AppState]) -> @http.Response
 

@@ -572,7 +572,7 @@ async test "administrators manage categories and roles" {
   let remaining = fixture.state.repo().all(@model.category_model()) catch {
     err => abort("categories: " + @record.DbError::message(err))
   }
-  if remaining.length() != 4 {
+  if remaining.length() != 5 {
     fail("category delete must remove the row")
   }
   let users = fixture.state.repo().all(

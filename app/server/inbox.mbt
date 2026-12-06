@@ -7,6 +7,7 @@ fn notification_summary(notification : @model.Notification) -> String {
     "mentioned" => "mentioned you"
     "liked" => "liked your post"
     "flagged" => "flagged a post for review"
+    "private_message" => "sent you a private message"
     _ => "sent you a notification"
   }
 }
@@ -177,6 +178,7 @@ pub fn search_action() -> @controller.Action[AppState] {
         conditions=[
           @record.where_in("id", values),
           @record.where_eq("deleted", @record.Bool(false)),
+          @record.where_ne("archetype", @record.Text("private_message")),
         ],
         order_expr=Some("last_posted_at DESC"),
       )
@@ -233,6 +235,7 @@ pub fn tag_action() -> @controller.Action[AppState] {
         conditions=[
           @record.where_in("id", values),
           @record.where_eq("deleted", @record.Bool(false)),
+          @record.where_ne("archetype", @record.Text("private_message")),
         ],
         order_expr=Some("pinned DESC, last_posted_at DESC"),
         limit=Some(state.page_size()),

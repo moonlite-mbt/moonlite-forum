@@ -184,6 +184,7 @@ async fn publish_topic(
     archived: false,
     deleted: false,
     excerpt,
+    archetype: "regular",
   }
   let topic_id = match repo.insert(@model.topic_model(), topic) {
     Some(id) => id
@@ -339,6 +340,16 @@ pub async fn Forum::seed(
     position=3L,
     created_at=now_micros - 30L * day,
   )
+  let messages = insert_category(
+    repo,
+    name="Messages",
+    slug="messages",
+    color="6B7280",
+    description="Private message container (hidden).",
+    position=99L,
+    created_at=now_micros - 30L * day,
+  )
+  ignore(messages)
   let welcome = publish_topic(
     repo,
     title="Welcome to the MoonLite forum",

@@ -223,6 +223,9 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
             @view.attr_class("dropdown-panel hidden"),
           ]),
         ], attrs=[@view.attr_class("notification-wrap")]),
+        @view.a(safe_url("/my/messages"), [@view.text("Messages")], attrs=[
+          @view.attr_class("nav-link"),
+        ]),
         @view.a(safe_url("/drafts"), [@view.text("Drafts")], attrs=[
           @view.attr_class("nav-link"),
         ]),

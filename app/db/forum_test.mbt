@@ -52,8 +52,8 @@ async test "migrations, seed and counters round trip" {
   let categories = repo.all(@model.category_model(), order=Some("position")) catch {
     err => abort("categories: " + @record.DbError::message(err))
   }
-  if categories.length() != 4 {
-    fail("expected 4 categories")
+  if categories.length() != 5 {
+    fail("expected 5 categories (including the hidden Messages one)")
   }
   let announcements = categories[0]
   if announcements.topic_count != 1L {

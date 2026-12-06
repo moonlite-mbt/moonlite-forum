@@ -15,6 +15,7 @@ pub fn notification_email_subject(
     "liked" => prefix + actor_name + " liked your post in \"" + topic_title + "\""
     "flagged" => prefix + "A post in \"" + topic_title + "\" was flagged"
     "badge_granted" => prefix + "You earned a badge"
+    "private_message" => prefix + actor_name + " sent you a private message"
     _ => prefix + "New notification"
   }
 }
@@ -35,6 +36,7 @@ fn notification_email_body(
     "liked" => actor_name + " liked your post in \"" + topic_title + "\""
     "flagged" => "A post in \"" + topic_title + "\" was flagged for review"
     "badge_granted" => "You earned a badge"
+    "private_message" => actor_name + " sent you a private message: \"" + topic_title + "\""
     _ => "You have a new notification"
   }
   "Hi " + user.name + ",\n\n" + action + ".\n\n" + url + "\n\n" +

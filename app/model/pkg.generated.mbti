@@ -228,6 +228,7 @@ pub(all) struct Topic {
   archived : Bool
   deleted : Bool
   excerpt : String
+  archetype : String
 }
 
 #derive(Eq, @debug.Debug)

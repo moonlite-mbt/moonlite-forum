@@ -8,6 +8,7 @@ pub let preference_types : Array[(String, String)] = [
   ("liked", "When someone likes your post"),
   ("flagged", "When a post you follow is flagged"),
   ("badge_granted", "When you earn a badge"),
+  ("private_message", "Private messages"),
 ]
 
 ///|

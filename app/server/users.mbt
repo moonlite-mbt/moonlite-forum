@@ -256,6 +256,7 @@ pub fn profile_action() -> @controller.Action[AppState] {
       conditions=[
         @record.where_eq("user_id", @record.Int64(user.id)),
         @record.where_eq("deleted", @record.Bool(false)),
+        @record.where_ne("archetype", @record.Text("private_message")),
       ],
       order=Some("created_at"),
       direction=@record.Desc,
