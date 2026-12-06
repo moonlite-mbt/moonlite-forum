@@ -12,7 +12,7 @@ pub(all) struct PostView {
 ///|
 pub(all) struct TopicPageOptions {
   author : @model.User
-  category : @model.Category
+  category : CategoryView
   tags : Array[String]
   posts : Array[PostView]
   page : Int32
@@ -27,7 +27,7 @@ pub(all) struct TopicPageOptions {
 }
 
 ///|
-fn listing_tabs(frame : Frame, category : @model.Category?, sort : String) -> @view.VNode {
+fn listing_tabs(frame : Frame, category : CategoryView?, sort : String) -> @view.VNode {
   let base = match category {
     Some(value) => category_path(value)
     None => "/latest"
@@ -51,8 +51,8 @@ pub fn listing_page(
   title : String,
   description : String,
   cards : Array[TopicCard],
-  categories : Array[@model.Category],
-  category : @model.Category?,
+  categories : Array[CategoryView],
+  category : CategoryView?,
   sort : String,
   page : Int32,
   has_more : Bool,
@@ -455,7 +455,7 @@ pub(all) struct ComposerValues {
 ///|
 pub fn new_topic_page(
   frame : Frame,
-  categories : Array[@model.Category],
+  categories : Array[CategoryView],
   values : ComposerValues,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {

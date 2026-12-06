@@ -89,7 +89,7 @@ pub fn admin_categories_action() -> @controller.Action[AppState] {
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, Some(staff))
     ctx.html_ok(
-      @views.admin_categories_page(frame, categories, category_values(None), Map([])),
+      @views.admin_categories_page(frame, view_categories(categories), category_values(None), Map([])),
     )
   }
 }
@@ -127,7 +127,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(staff))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        @views.admin_categories_page(frame, all_categories(state), values, @views.errors_map(errors)),
+        @views.admin_categories_page(frame, view_categories(all_categories(state)), values, @views.errors_map(errors)),
       )
     }
     let row : @model.Category = {
@@ -185,7 +185,7 @@ pub fn edit_category_action() -> @controller.Action[AppState] {
     ctx.html_ok(
       @views.admin_category_edit_page(
         frame,
-        category,
+        view_category(category),
         category_values(Some(category)),
         Map([]),
       ),
@@ -227,7 +227,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(staff))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        @views.admin_category_edit_page(frame, category, values, @views.errors_map(errors)),
+        @views.admin_category_edit_page(frame, view_category(category), values, @views.errors_map(errors)),
       )
     }
     ignore(

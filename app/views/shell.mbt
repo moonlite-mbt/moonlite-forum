@@ -21,7 +21,7 @@ pub fn avatar_viewer(viewer : @view.Viewer, size~ : String = "md") -> @view.VNod
 }
 
 ///|
-pub fn category_pill(category : @model.Category) -> @view.VNode {
+pub fn category_pill(category : CategoryView) -> @view.VNode {
   let style = "background-color: #" + category.color + ";"
   @view.span([@view.text(category.name)], attrs=[
     @view.attr_class("category-pill"),
@@ -249,7 +249,7 @@ pub fn page_with_sidebar(
 pub(all) struct TopicCard {
   topic : @model.Topic
   author : @model.User
-  category : @model.Category
+  category : CategoryView
   tags : Array[String]
   unread : Int64
   bookmarked : Bool
@@ -407,7 +407,7 @@ pub fn pagination(
 //! Sidebar.
 
 ///|
-pub fn category_sidebar(frame : Frame, categories : Array[@model.Category]) -> Array[@view.VNode] {
+pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = [
     @view.h3([@view.text("Categories")]),
   ]
@@ -541,7 +541,7 @@ pub fn search_page(
   frame : Frame,
   query : String,
   cards : Array[TopicCard],
-  categories : Array[@model.Category],
+  categories : Array[CategoryView],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
     @view.h1([@view.text("Search")]),
@@ -582,7 +582,7 @@ pub fn search_page(
 pub fn tags_page(
   frame : Frame,
   tags : Array[@model.Tag],
-  categories : Array[@model.Category],
+  categories : Array[CategoryView],
 ) -> @view.VNode {
   let pills : Array[@view.VNode] = []
   for tag in tags {

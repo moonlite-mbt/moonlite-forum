@@ -13,9 +13,9 @@ pub fn about_sidebar(Frame) -> @view.VNode
 
 pub fn admin_badges_page(Frame, Array[@model.Badge], Map[Int64, Array[@model.User]], Map[String, Array[String]]) -> @view.VNode
 
-pub fn admin_categories_page(Frame, Array[@model.Category], CategoryValues, Map[String, Array[String]]) -> @view.VNode
+pub fn admin_categories_page(Frame, Array[CategoryView], CategoryValues, Map[String, Array[String]]) -> @view.VNode
 
-pub fn admin_category_edit_page(Frame, @model.Category, CategoryValues, Map[String, Array[String]]) -> @view.VNode
+pub fn admin_category_edit_page(Frame, CategoryView, CategoryValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_dashboard_page(Frame, Int64, Int64, Int64, Int64) -> @view.VNode
 
@@ -49,11 +49,11 @@ pub fn badge_type_label(Int64) -> String
 
 pub fn badges_page(Frame, Array[@model.Badge], Map[Int64, Array[@model.User]]) -> @view.VNode
 
-pub fn category_path(@model.Category) -> String
+pub fn category_path(CategoryView) -> String
 
-pub fn category_pill(@model.Category) -> @view.VNode
+pub fn category_pill(CategoryView) -> @view.VNode
 
-pub fn category_sidebar(Frame, Array[@model.Category]) -> Array[@view.VNode]
+pub fn category_sidebar(Frame, Array[CategoryView]) -> Array[@view.VNode]
 
 pub fn directory_page(Frame, Array[@model.User], Map[Int64, Array[@model.Group]], Map[Int64, Array[@model.Badge]], String, String) -> @view.VNode
 
@@ -71,7 +71,7 @@ pub fn group_page(Frame, @model.Group, Array[@model.User], Bool, @model.User?) -
 
 pub fn groups_page(Frame, Array[@model.Group]) -> @view.VNode
 
-pub fn listing_page(Frame, String, String, Array[TopicCard], Array[@model.Category], @model.Category?, String, Int32, Bool, String, String) -> @view.VNode
+pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String) -> @view.VNode
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
@@ -79,7 +79,7 @@ pub fn messages_page(Frame, Array[(@model.Topic, Array[@model.User], Bool)]) -> 
 
 pub fn new_message_page(Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
-pub fn new_topic_page(Frame, Array[@model.Category], ComposerValues, Map[String, Array[String]]) -> @view.VNode
+pub fn new_topic_page(Frame, Array[CategoryView], ComposerValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn notification_preferences_page(Frame, @model.User, Map[String, Array[String]]) -> @view.VNode
 
@@ -107,7 +107,7 @@ pub fn safe_url(String) -> @view.SafeUrl
 
 pub fn sanction_state(@model.User, Int64) -> String
 
-pub fn search_page(Frame, String, Array[TopicCard], Array[@model.Category]) -> @view.VNode
+pub fn search_page(Frame, String, Array[TopicCard], Array[CategoryView]) -> @view.VNode
 
 pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
 
@@ -117,7 +117,7 @@ pub fn staff_logs_page(Frame, Array[@model.StaffLog], Map[Int64, String], Map[In
 
 pub fn tag_pill(String) -> @view.VNode
 
-pub fn tags_page(Frame, Array[@model.Tag], Array[@model.Category]) -> @view.VNode
+pub fn tags_page(Frame, Array[@model.Tag], Array[CategoryView]) -> @view.VNode
 
 pub fn time_ago(Int64, Int64) -> String
 
@@ -154,6 +154,17 @@ pub(all) struct CategoryValues {
   color : String
   description : String
   position : String
+}
+
+pub(all) struct CategoryView {
+  id : Int64
+  name : String
+  slug : String
+  color : String
+  description : String
+  position : Int64
+  topic_count : Int64
+  post_count : Int64
 }
 
 pub(all) struct ComposerValues {
@@ -232,7 +243,7 @@ pub(all) struct SignupValues {
 pub(all) struct TopicCard {
   topic : @model.Topic
   author : @model.User
-  category : @model.Category
+  category : CategoryView
   tags : Array[String]
   unread : Int64
   bookmarked : Bool
@@ -240,7 +251,7 @@ pub(all) struct TopicCard {
 
 pub(all) struct TopicPageOptions {
   author : @model.User
-  category : @model.Category
+  category : CategoryView
   tags : Array[String]
   posts : Array[PostView]
   page : Int32

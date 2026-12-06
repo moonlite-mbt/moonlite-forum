@@ -2,6 +2,29 @@
 //! controller context into the display values views consume.
 
 ///|
+pub fn view_category(category : @model.Category) -> @views.CategoryView {
+  {
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    color: category.color,
+    description: category.description,
+    position: category.position,
+    topic_count: category.topic_count,
+    post_count: category.post_count,
+  }
+}
+
+///|
+pub fn view_categories(categories : Array[@model.Category]) -> Array[@views.CategoryView] {
+  let views : Array[@views.CategoryView] = []
+  for category in categories {
+    views.push(view_category(category))
+  }
+  views
+}
+
+///|
 pub async fn unread_notification_count(
   state : AppState,
   viewer : @model.User?,

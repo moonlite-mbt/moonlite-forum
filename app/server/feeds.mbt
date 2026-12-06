@@ -87,7 +87,7 @@ pub fn sitemap_action() -> @controller.Action[AppState] {
     add("/badges")
     let categories = all_categories(state)
     for category in categories {
-      add(@views.category_path(category))
+      add(@views.category_path(view_category(category)))
     }
     let topics = state.repo().all(
       @model.topic_model(),

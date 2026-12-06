@@ -312,6 +312,10 @@ pub fn user_card_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn user_card_json(AppState, @model.User, Array[@model.Group], Array[@model.Badge]) -> @json.Json
 
+pub fn view_categories(Array[@model.Category]) -> Array[@views.CategoryView]
+
+pub fn view_category(@model.Category) -> @views.CategoryView
+
 pub fn watch_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 // Errors

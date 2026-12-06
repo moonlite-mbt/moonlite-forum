@@ -113,7 +113,7 @@ fn category_form(
 ///|
 pub fn admin_categories_page(
   frame : Frame,
-  categories : Array[@model.Category],
+  categories : Array[CategoryView],
   values : CategoryValues,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
@@ -146,7 +146,7 @@ pub fn admin_categories_page(
 ///|
 pub fn admin_category_edit_page(
   frame : Frame,
-  category : @model.Category,
+  category : CategoryView,
   values : CategoryValues,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {

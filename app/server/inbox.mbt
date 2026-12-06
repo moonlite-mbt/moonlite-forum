@@ -188,7 +188,7 @@ pub fn search_action() -> @controller.Action[AppState] {
     }
     let cards = load_topic_cards(state, viewer, topics)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.search_page(frame, query, cards, categories))
+    ctx.html_ok(@views.search_page(frame, query, cards, view_categories(categories)))
   }
 }
 
@@ -205,7 +205,7 @@ pub fn tags_action() -> @controller.Action[AppState] {
     )
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.tags_page(frame, tags, categories))
+    ctx.html_ok(@views.tags_page(frame, tags, view_categories(categories)))
   }
 }
 
@@ -257,7 +257,7 @@ pub fn tag_action() -> @controller.Action[AppState] {
       content.push(node)
     }
     ctx.html_ok(
-      @views.page_with_sidebar(frame, "#" + name, content, @views.category_sidebar(frame, categories)),
+      @views.page_with_sidebar(frame, "#" + name, content, @views.category_sidebar(frame, view_categories(categories))),
     )
   }
 }

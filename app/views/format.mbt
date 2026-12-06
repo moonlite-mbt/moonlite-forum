@@ -27,7 +27,7 @@ pub fn topic_last_path(topic : @model.Topic) -> String {
 }
 
 ///|
-pub fn category_path(category : @model.Category) -> String {
+pub fn category_path(category : CategoryView) -> String {
   "/c/" + category.slug
 }
 

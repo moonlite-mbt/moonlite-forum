@@ -146,7 +146,7 @@ pub async fn load_topic_cards(
           unread = topic.highest_post_number
         }
     }
-    cards.push({ topic, author, category, tags: tag_names, unread, bookmarked })
+    cards.push({ topic, author, category: view_category(category), tags: tag_names, unread, bookmarked })
   }
   cards
 }
@@ -419,7 +419,7 @@ async fn render_topic(
   let frame = frame_for(state, ctx, viewer)
   let options = @views.TopicPageOptions::{
     author,
-    category,
+    category: view_category(category),
     tags: tag_names,
     posts: views,
     page: current,
@@ -490,7 +490,7 @@ pub fn listing_action(
     let cards = load_topic_cards(state, viewer, topics)
     let categories = all_categories(state)
     let base_path = match category {
-      Some(value) => @views.category_path(value)
+      Some(value) => @views.category_path(view_category(value))
       None => if active_sort == "top" { "/top" } else { "/latest" }
     }
     let extra = if active_sort == "top" && category is Some(_) {
@@ -532,8 +532,11 @@ pub fn listing_action(
       title,
       description,
       cards,
-      categories,
-      category,
+      view_categories(categories),
+      match category {
+        Some(value) => Some(view_category(value))
+        None => None
+      },
       active_sort,
       page,
       has_more,
@@ -613,7 +616,7 @@ pub fn new_topic_action() -> @controller.Action[AppState] {
       tags: "",
     }
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.new_topic_page(frame, categories, values, Map([])))
+    ctx.html_ok(@views.new_topic_page(frame, view_categories(categories), values, Map([])))
   }
 }
 
@@ -659,7 +662,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     if !errors.is_empty() {
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        @views.new_topic_page(frame, categories, values, @views.errors_map(errors)),
+        @views.new_topic_page(frame, view_categories(categories), values, @views.errors_map(errors)),
       )
     }
     let now = state.now_micros()
