@@ -286,7 +286,11 @@ pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn topic_last_path(@model.Topic) -> String
+
 pub async fn topic_of(AppState, @model.Post) -> @model.Topic raise @controller.ControllerError
+
+pub fn topic_path(@model.Topic) -> String
 
 pub async fn touch_presence(AppState, @model.User) -> Unit
 
@@ -346,6 +350,10 @@ pub fn view_holder_map(Map[Int64, Array[@model.User]]) -> Map[Int64, Array[@view
 
 pub fn view_notification(@model.Notification) -> @views.NotificationView
 
+pub fn view_post(@model.Post) -> @views.PostRowView
+
+pub fn view_posts(Array[@model.Post]) -> Array[@views.PostRowView]
+
 pub fn view_staff_log(@model.StaffLog) -> @views.StaffLogView
 
 pub fn view_staff_logs(Array[@model.StaffLog]) -> Array[@views.StaffLogView]
@@ -353,6 +361,12 @@ pub fn view_staff_logs(Array[@model.StaffLog]) -> Array[@views.StaffLogView]
 pub fn view_tag(@model.Tag) -> @views.TagView
 
 pub fn view_tags(Array[@model.Tag]) -> Array[@views.TagView]
+
+pub fn view_topic(@model.Topic) -> @views.TopicView
+
+pub fn view_topic_map(Map[Int64, @model.Topic]) -> Map[Int64, @views.TopicView]
+
+pub fn view_topics(Array[@model.Topic]) -> Array[@views.TopicView]
 
 pub fn view_viewer(@model.User?) -> @views.AuthorView?
 

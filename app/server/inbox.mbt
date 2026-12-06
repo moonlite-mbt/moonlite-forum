@@ -71,9 +71,9 @@ pub fn inbox_action() -> @controller.Action[AppState] {
         Some(value) => {
           let number = post_numbers.get(notification.post_id).unwrap_or(0L)
           if number > 0L {
-            @views.topic_path(value) + "#" + @views.post_anchor(number)
+            topic_path(value) + "#" + @views.post_anchor(number)
           } else {
-            @views.topic_path(value)
+            topic_path(value)
           }
         }
         None => "/latest"

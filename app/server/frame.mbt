@@ -57,6 +57,64 @@ pub fn view_holder_map(
 }
 
 ///|
+pub fn view_topic(topic : @model.Topic) -> @views.TopicView {
+  {
+    id: topic.id, title: topic.title, slug: topic.slug,
+    category_id: topic.category_id, user_id: topic.user_id,
+    posts_count: topic.posts_count, reply_count: topic.reply_count,
+    like_count: topic.like_count, views: topic.views,
+    highest_post_number: topic.highest_post_number,
+    last_posted_at: topic.last_posted_at, created_at: topic.created_at,
+    updated_at: topic.updated_at, pinned: topic.pinned, closed: topic.closed,
+    archived: topic.archived, deleted: topic.deleted, excerpt: topic.excerpt,
+    archetype: topic.archetype,
+  }
+}
+
+///|
+pub fn view_topics(topics : Array[@model.Topic]) -> Array[@views.TopicView] {
+  let views : Array[@views.TopicView] = []
+  for topic in topics {
+    views.push(view_topic(topic))
+  }
+  views
+}
+
+///|
+pub fn view_topic_map(
+  topics : Map[Int64, @model.Topic],
+) -> Map[Int64, @views.TopicView] {
+  let projected : Map[Int64, @views.TopicView] = Map([])
+  for pair in topics {
+    let (id, topic) = pair
+    projected[id] = view_topic(topic)
+  }
+  projected
+}
+
+///|
+pub fn view_post(post : @model.Post) -> @views.PostRowView {
+  {
+    id: post.id, topic_id: post.topic_id, user_id: post.user_id,
+    post_number: post.post_number, raw: post.raw, cooked: post.cooked,
+    reply_to_post_number: post.reply_to_post_number,
+    like_count: post.like_count, reads: post.reads,
+    word_count: post.word_count, version: post.version,
+    deleted: post.deleted, created_at: post.created_at,
+    updated_at: post.updated_at,
+  }
+}
+
+///|
+pub fn view_posts(posts : Array[@model.Post]) -> Array[@views.PostRowView] {
+  let views : Array[@views.PostRowView] = []
+  for post in posts {
+    views.push(view_post(post))
+  }
+  views
+}
+
+///|
 pub fn view_flag(flag : @model.Flag) -> @views.FlagView {
   {
     id: flag.id,

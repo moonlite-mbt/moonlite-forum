@@ -105,10 +105,10 @@ pub fn signup_page(
 
 ///|
 pub(all) struct ProfileActivity {
-  topics : Array[@model.Topic]
-  posts : Array[@model.Post]
+  topics : Array[TopicView]
+  posts : Array[PostRowView]
   topic_titles : Map[Int64, String]
-  topics_by_id : Map[Int64, @model.Topic]
+  topics_by_id : Map[Int64, TopicView]
 }
 
 ///|
@@ -210,7 +210,7 @@ pub fn profile_page(
   for topic in activity.topics {
     topics.push(
       @view.div([
-        @view.a(safe_url(topic_path(topic)), [@view.text(topic.title)]),
+        @view.a(safe_url(topic_path_view(topic)), [@view.text(topic.title)]),
         @view.span([@view.text(" · " + time_ago(frame.now(), topic.created_at))], attrs=[
           @view.attr_class("topic-age"),
         ]),
@@ -229,7 +229,7 @@ pub fn profile_page(
     let title = activity.topic_titles.get(post.topic_id).unwrap_or("a deleted topic")
     let href = match activity.topics_by_id.get(post.topic_id) {
       Some(topic) =>
-        topic_path(topic) + "#" + post_anchor(post.post_number)
+        topic_path_view(topic) + "#" + post_anchor(post.post_number)
       None => "/latest"
     }
     posts.push(

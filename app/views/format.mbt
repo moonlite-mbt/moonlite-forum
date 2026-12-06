@@ -17,18 +17,19 @@ pub fn slug_or(value : String, fallback : String) -> String {
 }
 
 ///|
-pub fn topic_path(topic : @model.Topic) -> String {
-  "/t/" + slug_or(topic.slug, "topic") + "/" + topic.id.to_string()
-}
-
-///|
-pub fn topic_last_path(topic : @model.Topic) -> String {
-  topic_path(topic) + "#post-" + topic.highest_post_number.to_string()
-}
-
-///|
 pub fn category_path(category : CategoryView) -> String {
   "/c/" + category.slug
+}
+
+///|
+pub fn topic_path_view(topic : TopicView) -> String {
+  "/t/" + (if topic.slug.is_empty() { "topic" } else { topic.slug }) + "/" +
+  topic.id.to_string()
+}
+
+///|
+pub fn topic_last_path_view(topic : TopicView) -> String {
+  topic_path_view(topic) + "#post-" + topic.highest_post_number.to_string()
 }
 
 ///|

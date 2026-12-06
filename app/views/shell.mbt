@@ -247,7 +247,7 @@ pub fn page_with_sidebar(
 
 ///|
 pub(all) struct TopicCard {
-  topic : @model.Topic
+  topic : TopicView
   author : AuthorView
   category : CategoryView
   tags : Array[String]
@@ -327,7 +327,7 @@ pub fn topic_row(frame : Frame, card : TopicCard) -> @view.VNode {
       @view.div([
         @view.div([
           @view.h3([
-            @view.a(safe_url(topic_path(topic)), title_children),
+            @view.a(safe_url(topic_path_view(topic)), title_children),
           ]),
         ], attrs=[@view.attr_class("topic-title-row")]),
         @view.div(meta, attrs=[@view.attr_class("topic-meta")]),

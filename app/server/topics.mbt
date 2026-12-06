@@ -146,7 +146,7 @@ pub async fn load_topic_cards(
           unread = topic.highest_post_number
         }
     }
-    cards.push({ topic, author: view_author(author), category: view_category(category), tags: tag_names, unread, bookmarked })
+    cards.push({ topic: view_topic(topic), author: view_author(author), category: view_category(category), tags: tag_names, unread, bookmarked })
   }
   cards
 }
@@ -217,7 +217,7 @@ pub fn post_views(
       None => false
     }
     views.push(@views.PostView::{
-      post,
+      post: view_post(post),
       author: view_author(author),
       liked: likes.get(post.id).unwrap_or(false),
       can_edit,
@@ -432,7 +432,7 @@ async fn render_topic(
     reply_to,
     errors,
   }
-  ctx.html(status, @views.topic_page(frame, topic, options))
+  ctx.html(status, @views.topic_page(frame, view_topic(topic), options))
 }
 
 ///|
@@ -740,7 +740,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       attach_tag(state, topic_row, tag) catch { _ => () }
     }
     ctx.flash().notice("Topic created.")
-    ctx.redirect_to(@views.topic_path(topic_row))
+    ctx.redirect_to(topic_path(topic_row))
   }
 }
 
@@ -853,7 +853,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
     ignore(grant_badge(state, user.id, "first_post") catch { _ => false })
     ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
     ctx.flash().notice("Reply posted.")
-    ctx.redirect_to(@views.topic_path(topic) + "#" + @views.post_anchor(number))
+    ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(number))
   }
 }
 
@@ -893,7 +893,7 @@ pub fn moderate_action() -> @controller.Action[AppState] {
     }
     state.forum().recount() catch { _ => () }
     ctx.flash().notice("Topic updated.")
-    ctx.redirect_to(@views.topic_path(topic))
+    ctx.redirect_to(topic_path(topic))
   }
 }
 
@@ -915,7 +915,7 @@ pub fn bookmark_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.redirect_to(@views.topic_path(topic))
+    ctx.redirect_to(topic_path(topic))
   }
 }
 
@@ -937,6 +937,6 @@ pub fn watch_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.redirect_to(@views.topic_path(topic))
+    ctx.redirect_to(topic_path(topic))
   }
 }

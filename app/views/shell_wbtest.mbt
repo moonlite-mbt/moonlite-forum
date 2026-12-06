@@ -52,7 +52,7 @@ test "relative time and pluralisation stay pure" {
 
 ///|
 test "topic and category paths are derived from ids and slugs" {
-  let topic : @model.Topic = {
+  let topic : TopicView = {
     id: 7L,
     title: "Hello",
     slug: "hello",
@@ -73,10 +73,10 @@ test "topic and category paths are derived from ids and slugs" {
     excerpt: "",
     archetype: "regular",
   }
-  if topic_path(topic) != "/t/hello/7" {
+  if topic_path_view(topic) != "/t/hello/7" {
     fail("topic paths use the slug and id")
   }
-  if topic_last_path(topic) != "/t/hello/7#post-1" {
+  if topic_last_path_view(topic) != "/t/hello/7#post-1" {
     fail("last post links anchor the highest post number")
   }
 }

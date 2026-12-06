@@ -41,7 +41,7 @@ pub fn rss_action() -> @controller.Action[AppState] {
     let base = state.base_url()
     let items = StringBuilder()
     for topic in topics {
-      let link = base + @views.topic_path(topic)
+      let link = base + topic_path(topic)
       items.write_string("<item>")
       items.write_string("<title>" + xml_escape(topic.title) + "</title>")
       items.write_string("<link>" + xml_escape(link) + "</link>")
@@ -99,7 +99,7 @@ pub fn sitemap_action() -> @controller.Action[AppState] {
       limit=Some(1000),
     )
     for topic in topics {
-      add(@views.topic_path(topic))
+      add(topic_path(topic))
     }
     let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
       "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" +

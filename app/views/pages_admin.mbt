@@ -177,8 +177,8 @@ pub fn admin_category_edit_page(
 ///|
 pub(all) struct FlagEntry {
   flag : FlagView
-  topic : @model.Topic
-  post : @model.Post
+  topic : TopicView
+  post : PostRowView
   reporter : String
   author : String
 }
@@ -208,7 +208,7 @@ pub fn admin_flags_page(
           ]),
         ], attrs=[@view.attr_class("review-head")]),
         @view.div([
-          @view.a(safe_url(topic_path(entry.topic)), [@view.text(entry.topic.title)]),
+          @view.a(safe_url(topic_path_view(entry.topic)), [@view.text(entry.topic.title)]),
         ], attrs=[@view.attr_class("review-topic")]),
         @view.div([
           @view.raw(@view.SafeHtml::trusted(entry.post.cooked)),
@@ -262,7 +262,7 @@ pub fn admin_flags_page(
     recent.push(
       @view.div([
         @view.span([@view.text(entry.flag.status + " · ")]),
-        @view.a(safe_url(topic_path(entry.topic)), [@view.text(entry.topic.title)]),
+        @view.a(safe_url(topic_path_view(entry.topic)), [@view.text(entry.topic.title)]),
       ], attrs=[@view.attr_class("admin-row")]),
     )
   }

@@ -2,7 +2,7 @@
 
 ///|
 pub(all) struct PostView {
-  post : @model.Post
+  post : PostRowView
   author : AuthorView
   liked : Bool
   can_edit : Bool
@@ -118,7 +118,7 @@ fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
 }
 
 ///|
-fn post_action_forms(frame : Frame, topic : @model.Topic, view : PostView) -> @view.VNode {
+fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view.VNode {
   let post = view.post
   let nodes : Array[@view.VNode] = []
   match frame.viewer {
@@ -130,7 +130,7 @@ fn post_action_forms(frame : Frame, topic : @model.Topic, view : PostView) -> @v
       }
       nodes.push(
         @view.form_with_csrf(
-          safe_url(topic_path(topic) + "/posts/" + post.id.to_string() + "/like"),
+          safe_url(topic_path_view(topic) + "/posts/" + post.id.to_string() + "/like"),
           frame.csrf_token,
           [
             @view.button([@view.text(label)], attrs=[
@@ -143,7 +143,7 @@ fn post_action_forms(frame : Frame, topic : @model.Topic, view : PostView) -> @v
       )
       nodes.push(
         @view.a(
-          safe_url(topic_path(topic) + "?quote=" + post.post_number.to_string() + "#reply"),
+          safe_url(topic_path_view(topic) + "?quote=" + post.post_number.to_string() + "#reply"),
           [@view.text("Quote")],
           attrs=[@view.attr_class("action-button")],
         ),
@@ -197,7 +197,7 @@ fn reply_notice(view : PostView) -> Array[@view.VNode] {
 }
 
 ///|
-fn post_card(frame : Frame, topic : @model.Topic, view : PostView) -> @view.VNode {
+fn post_card(frame : Frame, topic : TopicView, view : PostView) -> @view.VNode {
   let body : Array[@view.VNode] = [
     @view.div([
       @view.a(safe_url(author_path(view.author)), [avatar(view.author)], attrs=[
@@ -231,11 +231,11 @@ fn post_card(frame : Frame, topic : @model.Topic, view : PostView) -> @view.VNod
 }
 
 ///|
-fn topic_admin_bar(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> @view.VNode {
+fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions) -> @view.VNode {
   if !options.can_moderate {
     return @view.VNode::Empty
   }
-  let path = topic_path(topic) + "/moderate"
+  let path = topic_path_view(topic) + "/moderate"
   let toggle = fn(action : String, label : String) {
     @view.form_with_csrf(safe_url(path), frame.csrf_token, [
       @view.input(attrs=[
@@ -258,14 +258,14 @@ fn topic_admin_bar(frame : Frame, topic : @model.Topic, options : TopicPageOptio
 }
 
 ///|
-fn post_pager(frame : Frame, topic : @model.Topic, page : Int32, page_count : Int32) -> @view.VNode {
+fn post_pager(frame : Frame, topic : TopicView, page : Int32, page_count : Int32) -> @view.VNode {
   if page_count <= 1 {
     return @view.VNode::Empty
   }
   let nodes : Array[@view.VNode] = []
   if page > 1 {
     nodes.push(
-      @view.a(safe_url(topic_path(topic) + "?page=" + (page - 1).to_string()), [
+      @view.a(safe_url(topic_path_view(topic) + "?page=" + (page - 1).to_string()), [
         @view.text("Previous"),
       ], attrs=[@view.attr_class("button")]),
     )
@@ -275,7 +275,7 @@ fn post_pager(frame : Frame, topic : @model.Topic, page : Int32, page_count : In
   ]))
   if page < page_count {
     nodes.push(
-      @view.a(safe_url(topic_path(topic) + "?page=" + (page + 1).to_string()), [
+      @view.a(safe_url(topic_path_view(topic) + "?page=" + (page + 1).to_string()), [
         @view.text("Next"),
       ], attrs=[@view.attr_class("button")]),
     )
@@ -285,7 +285,7 @@ fn post_pager(frame : Frame, topic : @model.Topic, page : Int32, page_count : In
 }
 
 ///|
-fn composer(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> @view.VNode {
+fn composer(frame : Frame, topic : TopicView, options : TopicPageOptions) -> @view.VNode {
   if !options.can_reply {
     return @view.div([
       @view.text("This topic is closed. Ask a moderator to reopen it."),
@@ -295,7 +295,7 @@ fn composer(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> 
     None =>
       @view.div([
         @view.text("Join the discussion: "),
-        @view.a(safe_url("/login?next=" + topic_path(topic)), [@view.text("log in")]),
+        @view.a(safe_url("/login?next=" + topic_path_view(topic)), [@view.text("log in")]),
         @view.text(" or "),
         @view.a(safe_url("/signup"), [@view.text("sign up")]),
         @view.text(" to reply."),
@@ -356,7 +356,7 @@ fn composer(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> 
       ]
       @view.div([
         @view.form_with_csrf(
-          safe_url(topic_path(topic) + "/posts"),
+          safe_url(topic_path_view(topic) + "/posts"),
           frame.csrf_token,
           children,
           attrs=[@view.attr_id("reply"), @view.attr_class("composer")],
@@ -369,7 +369,7 @@ fn composer(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> 
 ///|
 pub fn topic_page(
   frame : Frame,
-  topic : @model.Topic,
+  topic : TopicView,
   options : TopicPageOptions,
 ) -> @view.VNode {
   let heading : Array[@view.VNode] = []
@@ -391,7 +391,7 @@ pub fn topic_page(
     Some(_) => {
       subscribe.push(
         @view.form_with_csrf(
-          safe_url(topic_path(topic) + "/bookmark"),
+          safe_url(topic_path_view(topic) + "/bookmark"),
           frame.csrf_token,
           [
             @view.button([@view.text(if options.bookmarked { "Bookmarked" } else { "Bookmark" })], attrs=[
@@ -404,7 +404,7 @@ pub fn topic_page(
       )
       subscribe.push(
         @view.form_with_csrf(
-          safe_url(topic_path(topic) + "/watch"),
+          safe_url(topic_path_view(topic) + "/watch"),
           frame.csrf_token,
           [
             @view.button([@view.text(if options.watching { "Watching" } else { "Watch" })], attrs=[
@@ -536,14 +536,14 @@ pub fn new_topic_page(
 ///|
 pub fn edit_post_page(
   frame : Frame,
-  topic : @model.Topic,
+  topic : TopicView,
   view : PostView,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
     @view.h1([@view.text("Edit post #" + view.post.post_number.to_string())]),
     @view.p([
-      @view.a(safe_url(topic_path(topic)), [@view.text("Back to " + topic.title)]),
+      @view.a(safe_url(topic_path_view(topic)), [@view.text("Back to " + topic.title)]),
     ], attrs=[@view.attr_class("breadcrumb")]),
     @view.form_with_csrf(
       safe_url("/posts/" + view.post.id.to_string()),

@@ -128,3 +128,44 @@ pub(all) struct StaffLogView {
   details : String
   created_at : Int64
 }
+
+///|
+pub(all) struct TopicView {
+  id : Int64
+  title : String
+  slug : String
+  category_id : Int64
+  user_id : Int64
+  posts_count : Int64
+  reply_count : Int64
+  like_count : Int64
+  views : Int64
+  highest_post_number : Int64
+  last_posted_at : Int64
+  created_at : Int64
+  updated_at : Int64
+  pinned : Bool
+  closed : Bool
+  archived : Bool
+  deleted : Bool
+  excerpt : String
+  archetype : String
+}
+
+///|
+pub(all) struct PostRowView {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  post_number : Int64
+  raw : String
+  cooked : String
+  reply_to_post_number : Int64
+  like_count : Int64
+  reads : Int64
+  word_count : Int64
+  version : Int64
+  deleted : Bool
+  created_at : Int64
+  updated_at : Int64
+}

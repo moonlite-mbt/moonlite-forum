@@ -2,7 +2,6 @@
 package "moonlite/forum/app/views"
 
 import {
-  "moonlite/forum/app/model",
   "moonlite/view",
 }
 
@@ -63,7 +62,7 @@ pub fn disabled_types(String) -> Array[String]
 
 pub fn drafts_page(Frame, Array[DraftView]) -> @view.VNode
 
-pub fn edit_post_page(Frame, @model.Topic, PostView, Map[String, Array[String]]) -> @view.VNode
+pub fn edit_post_page(Frame, TopicView, PostView, Map[String, Array[String]]) -> @view.VNode
 
 pub fn email_status_label(String) -> String
 
@@ -77,7 +76,7 @@ pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView]
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
-pub fn messages_page(Frame, Array[(@model.Topic, Array[AuthorView], Bool)]) -> @view.VNode
+pub fn messages_page(Frame, Array[(TopicView, Array[AuthorView], Bool)]) -> @view.VNode
 
 pub fn new_message_page(Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
@@ -125,13 +124,13 @@ pub fn time_ago(Int64, Int64) -> String
 
 pub fn time_ago_long(Int64, Int64) -> String
 
-pub fn topic_last_path(@model.Topic) -> String
+pub fn topic_last_path_view(TopicView) -> String
 
 pub fn topic_list(Frame, Array[TopicCard], String) -> Array[@view.VNode]
 
-pub fn topic_page(Frame, @model.Topic, TopicPageOptions) -> @view.VNode
+pub fn topic_page(Frame, TopicView, TopicPageOptions) -> @view.VNode
 
-pub fn topic_path(@model.Topic) -> String
+pub fn topic_path_view(TopicView) -> String
 
 pub fn topic_row(Frame, TopicCard) -> @view.VNode
 
@@ -232,8 +231,8 @@ pub(all) struct EmailLogView {
 
 pub(all) struct FlagEntry {
   flag : FlagView
-  topic : @model.Topic
-  post : @model.Post
+  topic : TopicView
+  post : PostRowView
   reporter : String
   author : String
 }
@@ -302,8 +301,25 @@ pub(all) struct NotificationView {
   created_at : Int64
 }
 
+pub(all) struct PostRowView {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  post_number : Int64
+  raw : String
+  cooked : String
+  reply_to_post_number : Int64
+  like_count : Int64
+  reads : Int64
+  word_count : Int64
+  version : Int64
+  deleted : Bool
+  created_at : Int64
+  updated_at : Int64
+}
+
 pub(all) struct PostView {
-  post : @model.Post
+  post : PostRowView
   author : AuthorView
   liked : Bool
   can_edit : Bool
@@ -318,10 +334,10 @@ pub(all) struct PreferenceValues {
 }
 
 pub(all) struct ProfileActivity {
-  topics : Array[@model.Topic]
-  posts : Array[@model.Post]
+  topics : Array[TopicView]
+  posts : Array[PostRowView]
   topic_titles : Map[Int64, String]
-  topics_by_id : Map[Int64, @model.Topic]
+  topics_by_id : Map[Int64, TopicView]
 }
 
 pub(all) struct SignupValues {
@@ -347,7 +363,7 @@ pub(all) struct TagView {
 }
 
 pub(all) struct TopicCard {
-  topic : @model.Topic
+  topic : TopicView
   author : AuthorView
   category : CategoryView
   tags : Array[String]
@@ -369,6 +385,28 @@ pub(all) struct TopicPageOptions {
   draft : String
   reply_to : Int64
   errors : Map[String, Array[String]]
+}
+
+pub(all) struct TopicView {
+  id : Int64
+  title : String
+  slug : String
+  category_id : Int64
+  user_id : Int64
+  posts_count : Int64
+  reply_count : Int64
+  like_count : Int64
+  views : Int64
+  highest_post_number : Int64
+  last_posted_at : Int64
+  created_at : Int64
+  updated_at : Int64
+  pinned : Bool
+  closed : Bool
+  archived : Bool
+  deleted : Bool
+  excerpt : String
+  archetype : String
 }
 
 pub(all) struct TrustProgress {
