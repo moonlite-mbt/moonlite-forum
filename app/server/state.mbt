@@ -17,6 +17,7 @@ pub struct AppState {
   base_url : String
   smtp : @mailer.SmtpConfig?
   broadcaster : @cable.MemoryBroadcaster
+  uploads_dir : String
 }
 
 ///|
@@ -33,6 +34,7 @@ pub fn AppState::new(
   page_size~ : Int32 = 20,
   base_url~ : String = "http://127.0.0.1:3000",
   smtp~ : @mailer.SmtpConfig? = None,
+  uploads_dir~ : String = "data/uploads",
 ) -> AppState {
   {
     forum,
@@ -55,6 +57,7 @@ pub fn AppState::new(
     base_url,
     smtp,
     broadcaster: @cable.MemoryBroadcaster::new(),
+    uploads_dir,
   }
 }
 
@@ -141,4 +144,9 @@ pub fn AppState::smtp(self : AppState) -> @mailer.SmtpConfig? {
 ///|
 pub fn AppState::broadcaster(self : AppState) -> @cable.MemoryBroadcaster {
   self.broadcaster
+}
+
+///|
+pub fn AppState::uploads_dir(self : AppState) -> String {
+  self.uploads_dir
 }

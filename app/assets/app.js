@@ -374,6 +374,36 @@
         }).catch(() => {});
       });
     }
+    const uploader = $("[data-upload]", form || document);
+    if (uploader) {
+      uploader.addEventListener("change", async () => {
+        const file = uploader.files && uploader.files[0];
+        if (!file) return;
+        const statusLabel = $("#draft-status");
+        if (statusLabel) statusLabel.textContent = "Uploading…";
+        try {
+          const data = new FormData();
+          data.append("file", file);
+          const response = await fetch(uploader.dataset.upload, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "x-csrf-token": csrfToken() },
+            body: data,
+          });
+          if (!response.ok) throw new Error(String(response.status));
+          const payload = await response.json();
+          const start = textarea.selectionStart || textarea.value.length;
+          const end = textarea.selectionEnd || start;
+          textarea.setRangeText(payload.markdown, start, end, "end");
+          textarea.dispatchEvent(new Event("input"));
+          if (statusLabel) statusLabel.textContent = "Image attached";
+        } catch (_) {
+          if (statusLabel) statusLabel.textContent = "Upload failed";
+        } finally {
+          uploader.value = "";
+        }
+      });
+    }
     const previewButton = $("[data-preview]", form || document);
     if (previewButton && preview) {
       previewButton.addEventListener("click", async () => {

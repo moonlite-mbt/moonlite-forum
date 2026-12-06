@@ -75,6 +75,7 @@ async fn open_fixture(dir : String) -> Fixture {
     assets_root="app/assets",
     secure_cookies=false,
     password_cost=4,
+    uploads_dir=dir + "/uploads",
   )
   let password_hash = state.hasher().hash(demo_password) catch {
     err => abort("hash: " + @auth.AuthError::message(err))

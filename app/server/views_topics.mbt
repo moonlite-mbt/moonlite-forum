@@ -329,6 +329,18 @@ fn composer(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> 
             @view.attr_id("preview-raw"),
             @view.attr_class("preview-panel hidden"),
           ]),
+          @view.div([
+            @view.input(attrs=[
+              @view.attr("type", "file"),
+              @view.attr("name", "file"),
+              @view.attr("accept", "image/png,image/jpeg,image/gif,image/webp"),
+              @view.attr("data-upload", "/uploads"),
+              @view.attr_class("upload-input"),
+            ]),
+            @view.span([@view.text("Attach an image (max 1 MB)")], attrs=[
+              @view.attr_class("upload-hint"),
+            ]),
+          ], attrs=[@view.attr_class("upload-tools")]),
         ], attrs=[@view.attr_class("composer-main")]),
         @view.div([
           @view.input(attrs=[
@@ -500,6 +512,18 @@ pub fn new_topic_page(
         @view.attr_id("preview-raw"),
         @view.attr_class("preview-panel hidden"),
       ]),
+      @view.div([
+        @view.input(attrs=[
+          @view.attr("type", "file"),
+          @view.attr("name", "file"),
+          @view.attr("accept", "image/png,image/jpeg,image/gif,image/webp"),
+          @view.attr("data-upload", "/uploads"),
+          @view.attr_class("upload-input"),
+        ]),
+        @view.span([@view.text("Attach an image (max 1 MB)")], attrs=[
+          @view.attr_class("upload-hint"),
+        ]),
+      ], attrs=[@view.attr_class("upload-tools")]),
       @view.button([@view.text("Create topic")], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),

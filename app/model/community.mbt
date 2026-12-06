@@ -397,3 +397,67 @@ pub fn email_log_model() -> @repo.ModelDef[EmailLog] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Upload {
+  id : Int64
+  user_id : Int64
+  file_name : String
+  content_type : String
+  byte_size : Int64
+  storage_key : String
+  created_at : Int64
+}
+
+///|
+pub fn upload_model() -> @repo.ModelDef[Upload] {
+  @repo.ModelDef::new(
+    "uploads",
+    "id",
+    [
+      "id",
+      "user_id",
+      "file_name",
+      "content_type",
+      "byte_size",
+      "storage_key",
+      "created_at",
+    ],
+    fn(row) raise @record.DbError {
+      if row.length() < 7 {
+        raise @record.DecodeFailed(message="uploads row has fewer than 7 columns")
+      }
+      {
+        id: int_of(row, 0),
+        user_id: int_of(row, 1),
+        file_name: text_of(row, 2),
+        content_type: text_of(row, 3),
+        byte_size: int_of(row, 4),
+        storage_key: text_of(row, 5),
+        created_at: int_of(row, 6),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("file_name", @record.Text(value.file_name)),
+        ("content_type", @record.Text(value.content_type)),
+        ("byte_size", @record.Int64(value.byte_size)),
+        ("storage_key", @record.Text(value.storage_key)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("file_name", @record.Text(value.file_name)),
+        ("content_type", @record.Text(value.content_type)),
+        ("byte_size", @record.Int64(value.byte_size)),
+        ("storage_key", @record.Text(value.storage_key)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}

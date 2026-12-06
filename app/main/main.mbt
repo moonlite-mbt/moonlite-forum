@@ -35,6 +35,19 @@ fn base_url() -> String {
 }
 
 ///|
+fn uploads_dir() -> String {
+  match @env.get_env_var("MOONLITE_UPLOADS_DIR") {
+    Some(value) =>
+      if value.trim().is_empty() {
+        "data/uploads"
+      } else {
+        value.trim().to_owned()
+      }
+    None => "data/uploads"
+  }
+}
+
+///|
 fn smtp_config() -> @mailer.SmtpConfig? {
   match @env.get_env_var("SMTP_HOST") {
     Some(host) =>
@@ -132,6 +145,7 @@ async fn main {
     password_cost=if env.is_production() { 12 } else { 4 },
     base_url=base_url(),
     smtp=smtp_config(),
+    uploads_dir=uploads_dir(),
   )
   let password_hash = state.hasher().hash(demo_password()) catch {
     err => {

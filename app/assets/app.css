@@ -1383,3 +1383,19 @@ kbd {
   padding: 0.8rem;
   overflow-x: auto;
 }
+
+.upload-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+
+.upload-input {
+  font-size: 0.78rem;
+}
+
+.upload-hint {
+  color: var(--muted);
+  font-size: 0.75rem;
+}

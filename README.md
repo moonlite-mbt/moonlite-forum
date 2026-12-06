@@ -44,6 +44,7 @@ from queued to real delivery.
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
 | Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
+| Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
 | Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
 | Front end | Dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles |
@@ -67,6 +68,8 @@ GET  /badges                  badge directory
 GET  /drafts  POST /drafts    DELETE /drafts/:key
 GET  /preferences/notifications
 POST /preview                 render Markdown for the composer
+POST /uploads                 multipart image upload (1 MB cap)
+GET  /uploads/:id             immutable image bytes
 GET  /search/autocomplete     GET /notifications.json
 GET/PATCH /preferences
 GET  /my/messages             GET /my/messages/new  POST /my/messages

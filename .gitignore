@@ -6,3 +6,4 @@ db/*.db-wal
 db/*.db-shm
 forum_e2e_*/
 scaffold_probe_*/
+data/

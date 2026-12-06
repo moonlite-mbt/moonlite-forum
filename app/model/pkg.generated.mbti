@@ -61,6 +61,8 @@ pub fn topic_tags() -> @repo.ManyToMany[Topic, Tag]
 
 pub fn topic_user_model() -> @repo.ModelDef[TopicUser]
 
+pub fn upload_model() -> @repo.ModelDef[Upload]
+
 pub fn user_badge_model() -> @repo.ModelDef[UserBadge]
 
 pub fn user_badges_many() -> @repo.ManyToMany[User, Badge]
@@ -241,6 +243,17 @@ pub(all) struct TopicUser {
   bookmarked : Bool
   created_at : Int64
   updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Upload {
+  id : Int64
+  user_id : Int64
+  file_name : String
+  content_type : String
+  byte_size : Int64
+  storage_key : String
+  created_at : Int64
 }
 
 #derive(Eq, @debug.Debug)

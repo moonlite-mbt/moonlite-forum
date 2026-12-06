@@ -1,6 +1,7 @@
 import {
   "moonlite/auth",
   "moonlite/core",
+  "moonlite/http",
   "moonlite/cable",
   "moonlite/record",
   "moonlite/record/pool",

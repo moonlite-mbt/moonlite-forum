@@ -200,3 +200,30 @@ CREATE TABLE drafts (
   updated_at INTEGER NOT NULL,
   UNIQUE (user_id, draft_key)
 );
+CREATE TABLE email_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL DEFAULT 0,
+  recipient TEXT NOT NULL,
+  email_type TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'logged',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX email_logs_user_idx ON email_logs (user_id, created_at);
+ALTER TABLE topics ADD COLUMN archetype TEXT NOT NULL DEFAULT 'regular';
+
+CREATE INDEX topics_archetype_idx ON topics (archetype);
+CREATE TABLE uploads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  file_name TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  byte_size INTEGER NOT NULL,
+  storage_key TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX uploads_user_idx ON uploads (user_id, created_at);

@@ -16,6 +16,7 @@ import {
   "moonlite/forum/app/db",
   "moonlite/forum/app/model",
   "moonbitlang/core/string",
+  "moonbitlang/async/fs",
 }
 
 supported_targets = "+native"
