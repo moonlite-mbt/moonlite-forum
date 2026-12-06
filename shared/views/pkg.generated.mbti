@@ -264,7 +264,7 @@ pub struct Frame {
 pub fn Frame::admin(Self) -> Bool
 pub fn Frame::can_write(Self) -> Bool
 pub fn Frame::csrf_token(Self) -> String
-pub fn Frame::new(site_name~ : String, csrf_token~ : String, viewer~ : @view.Viewer?, notice~ : String?, alert~ : String?, stylesheet~ : String?, now~ : Int64, unread_notifications? : Int64, path~ : String, script~ : @view.VNode?) -> Self
+pub fn Frame::new(site_name? : String, csrf_token? : String, viewer? : @view.Viewer?, notice? : String?, alert? : String?, stylesheet? : String?, now? : Int64, unread_notifications? : Int64, path? : String, script? : @view.VNode?) -> Self
 pub fn Frame::now(Self) -> Int64
 pub fn Frame::site_name(Self) -> String
 pub fn Frame::staff(Self) -> Bool

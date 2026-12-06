@@ -1,0 +1,8 @@
+import {
+  "moonlite/view",
+  "moonlite/forum/shared/views",
+}
+
+supported_targets = "+wasm-gc"
+
+pkgtype(kind: "foreign_library")

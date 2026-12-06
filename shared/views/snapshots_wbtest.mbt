@@ -1,16 +1,6 @@
 ///|
 fn sample_frame(viewer : @view.Viewer?) -> Frame {
-  Frame::new(
-    site_name="MoonLite",
-    csrf_token="token",
-    viewer~,
-    notice=None,
-    alert=None,
-    stylesheet=None,
-    now=1000000000000L,
-    path="/t/hello/7",
-    script=None,
-  )
+  Frame::new(site_name="MoonLite", viewer~, now=1000000000000L, path="/t/hello/7")
 }
 
 ///|
@@ -169,6 +159,65 @@ test "group pages list members and the join state" {
   for needle in ["Designers", "Interface talk", "@moon", "@ruby", "Leave group"] {
     if !html.contains(needle) {
       fail("group page snapshot is missing " + needle)
+    }
+  }
+}
+
+///|
+test "profile pages render trust, groups and badges" {
+  let user = sample_author("moon")
+  let activity : ProfileActivity = {
+    topics: [],
+    posts: [],
+    topic_titles: Map([]),
+    topics_by_id: Map([]),
+  }
+  let group : GroupView = {
+    id: 5L,
+    name: "Designers",
+    slug: "designers",
+    color: "0088CC",
+    bio: "",
+    visibility: 0L,
+    member_count: 1L,
+    created_at: 0L,
+  }
+  let badge : BadgeView = {
+    id: 9L,
+    name: "Welcome",
+    slug: "welcome",
+    description: "Joined the community.",
+    icon: "sparkles",
+    color: "E45735",
+    badge_type: 3L,
+    created_at: 0L,
+  }
+  let progress : TrustProgress = {
+    level: 2L,
+    posts: 3L,
+    likes: 1L,
+    days: 2L,
+    next_level: 3L,
+    posts_needed: 12L,
+    likes_needed: 4L,
+    days_needed: 28L,
+  }
+  let html = @view.render(
+    profile_page(sample_frame(None), user, activity, [group], [badge], progress),
+  )
+  for needle in [
+    "@moon",
+    "TL2",
+    "Member",
+    "Trust",
+    "Groups",
+    "Designers",
+    "Badges",
+    "Welcome",
+    "Next: Regular",
+  ] {
+    if !html.contains(needle) {
+      fail("profile page snapshot is missing " + needle)
     }
   }
 }

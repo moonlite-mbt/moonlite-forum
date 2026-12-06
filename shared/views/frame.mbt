@@ -17,16 +17,16 @@ pub struct Frame {
 
 ///|
 pub fn Frame::new(
-  site_name~ : String,
-  csrf_token~ : String,
-  viewer~ : @view.Viewer?,
-  notice~ : String?,
-  alert~ : String?,
-  stylesheet~ : String?,
-  now~ : Int64,
+  site_name~ : String = "",
+  csrf_token~ : String = "",
+  viewer~ : @view.Viewer? = None,
+  notice~ : String? = None,
+  alert~ : String? = None,
+  stylesheet~ : String? = None,
+  now~ : Int64 = 0L,
   unread_notifications~ : Int64 = 0L,
-  path~ : String,
-  script~ : @view.VNode?,
+  path~ : String = "",
+  script~ : @view.VNode? = None,
 ) -> Frame {
   {
     site_name,
