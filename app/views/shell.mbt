@@ -1,10 +1,23 @@
 //! Shared page shell and the components every list view reuses.
 
 ///|
-pub fn avatar(user : @model.User, size~ : String = "md") -> @view.VNode {
-  @view.div([@view.text(avatar_letter(user))], attrs=[
+fn avatar_letters(display : String, username : String, size : String) -> @view.VNode {
+  @view.div([@view.text(avatar_letter_of(display, username))], attrs=[
     @view.attr_class("avatar avatar-" + size),
   ])
+}
+
+///|
+pub fn avatar(user : @model.User, size~ : String = "md") -> @view.VNode {
+  avatar_letters(user.name, user.username, size)
+}
+
+///|
+pub fn avatar_viewer(viewer : @view.Viewer, size~ : String = "md") -> @view.VNode {
+  match viewer.name {
+    Some(name) => avatar_letters(name, viewer.label, size)
+    None => avatar_letters("", viewer.label, size)
+  }
 }
 
 ///|
@@ -112,9 +125,9 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
           @view.attr("type", "button"),
           @view.attr("aria-label", "Toggle dark mode"),
         ]),
-        @view.a(safe_url(user_path(user)), [
-          avatar(user, size="sm"),
-          @view.span([@view.text(user.username)]),
+        @view.a(safe_url(user_path_name(user.label)), [
+          avatar_viewer(user, size="sm"),
+          @view.span([@view.text(user.label)]),
         ], attrs=[@view.attr_class("nav-user")]),
         if frame.staff() {
           @view.a(safe_url("/admin"), [@view.text("Admin")], attrs=[

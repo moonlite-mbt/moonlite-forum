@@ -37,6 +37,10 @@ pub fn avatar(@model.User, size? : String) -> @view.VNode
 
 pub fn avatar_letter(@model.User) -> String
 
+pub fn avatar_letter_of(String, String) -> String
+
+pub fn avatar_viewer(@view.Viewer, size? : String) -> @view.VNode
+
 pub fn badge_chip(@model.Badge) -> @view.VNode
 
 pub fn badge_type_class(Int64) -> String
@@ -139,6 +143,8 @@ pub fn trust_progress_nodes(TrustProgress) -> Array[@view.VNode]
 
 pub fn user_path(@model.User) -> String
 
+pub fn user_path_name(String) -> String
+
 // Errors
 
 // Types and methods
@@ -168,7 +174,7 @@ pub(all) struct FlagEntry {
 pub struct Frame {
   site_name : String
   csrf_token : String
-  viewer : @model.User?
+  viewer : @view.Viewer?
   notice : String?
   alert : String?
   stylesheet : String?
@@ -180,11 +186,11 @@ pub struct Frame {
 pub fn Frame::admin(Self) -> Bool
 pub fn Frame::can_write(Self) -> Bool
 pub fn Frame::csrf_token(Self) -> String
-pub fn Frame::new(site_name~ : String, csrf_token~ : String, viewer~ : @model.User?, notice~ : String?, alert~ : String?, stylesheet~ : String?, now~ : Int64, unread_notifications? : Int64, path~ : String, script~ : @view.VNode?) -> Self
+pub fn Frame::new(site_name~ : String, csrf_token~ : String, viewer~ : @view.Viewer?, notice~ : String?, alert~ : String?, stylesheet~ : String?, now~ : Int64, unread_notifications? : Int64, path~ : String, script~ : @view.VNode?) -> Self
 pub fn Frame::now(Self) -> Int64
 pub fn Frame::site_name(Self) -> String
 pub fn Frame::staff(Self) -> Bool
-pub fn Frame::viewer(Self) -> @model.User?
+pub fn Frame::viewer(Self) -> @view.Viewer?
 pub fn Frame::viewer_id(Self) -> Int64?
 
 pub(all) struct NotificationEntry {

@@ -32,10 +32,23 @@ pub async fn frame_for(
 ) -> @views.Frame {
   let token = state.csrf().token(ctx.request()) catch { _ => "" }
   let unread = unread_notification_count(state, viewer)
+  let projected = match viewer {
+    Some(user) =>
+      Some(
+        @view.Viewer::new(
+          user.username,
+          id=user.id,
+          name=Some(user.name),
+          admin=user.admin,
+          moderator=user.moderator,
+        ),
+      )
+    None => None
+  }
   @views.Frame::new(
     site_name=state.site_name(),
     csrf_token=token,
-    viewer~,
+    viewer=projected,
     notice=ctx.flash().notice_message(),
     alert=ctx.flash().alert_message(),
     stylesheet=state.assets().url("app.css"),

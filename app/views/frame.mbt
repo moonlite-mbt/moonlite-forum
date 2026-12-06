@@ -5,7 +5,7 @@
 pub struct Frame {
   site_name : String
   csrf_token : String
-  viewer : @model.User?
+  viewer : @view.Viewer?
   notice : String?
   alert : String?
   stylesheet : String?
@@ -19,7 +19,7 @@ pub struct Frame {
 pub fn Frame::new(
   site_name~ : String,
   csrf_token~ : String,
-  viewer~ : @model.User?,
+  viewer~ : @view.Viewer?,
   notice~ : String?,
   alert~ : String?,
   stylesheet~ : String?,
@@ -48,7 +48,7 @@ pub fn Frame::csrf_token(self : Frame) -> String {
 }
 
 ///|
-pub fn Frame::viewer(self : Frame) -> @model.User? {
+pub fn Frame::viewer(self : Frame) -> @view.Viewer? {
   self.viewer
 }
 
@@ -65,7 +65,7 @@ pub fn Frame::site_name(self : Frame) -> String {
 ///|
 pub fn Frame::staff(self : Frame) -> Bool {
   match self.viewer {
-    Some(user) => user.admin || user.moderator
+    Some(viewer) => viewer.admin || viewer.moderator
     None => false
   }
 }
@@ -73,7 +73,7 @@ pub fn Frame::staff(self : Frame) -> Bool {
 ///|
 pub fn Frame::admin(self : Frame) -> Bool {
   match self.viewer {
-    Some(user) => user.admin
+    Some(viewer) => viewer.admin
     None => false
   }
 }
@@ -82,7 +82,7 @@ pub fn Frame::admin(self : Frame) -> Bool {
 /// Signed in user id, or `None` for anonymous visitors.
 pub fn Frame::viewer_id(self : Frame) -> Int64? {
   match self.viewer {
-    Some(user) => Some(user.id)
+    Some(viewer) => if viewer.id > 0L { Some(viewer.id) } else { None }
     None => None
   }
 }

@@ -94,9 +94,19 @@ pub fn pluralize(count : Int64, singular : String, plural : String) -> String {
 ///|
 /// Author letter shown when no uploaded avatar exists.
 pub fn avatar_letter(user : @model.User) -> String {
-  let source = if user.name.is_empty() { user.username } else { user.name }
+  avatar_letter_of(user.name, user.username)
+}
+
+///|
+pub fn avatar_letter_of(display : String, username : String) -> String {
+  let source = if display.is_empty() { username } else { display }
   match source.get_char(0) {
     Some(ch) => ch.to_ascii_uppercase().to_string()
     None => "?"
   }
+}
+
+///|
+pub fn user_path_name(username : String) -> String {
+  "/u/" + username
 }

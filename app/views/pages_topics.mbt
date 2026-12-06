@@ -302,7 +302,7 @@ fn composer(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> 
       ], attrs=[@view.attr_class("join-notice")])
     Some(user) => {
       let children : Array[@view.VNode] = [
-        avatar(user, size="sm"),
+        avatar_viewer(user, size="sm"),
         @view.div([
           @view.textarea_field(
             "raw",
