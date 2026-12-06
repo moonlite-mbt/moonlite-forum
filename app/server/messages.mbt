@@ -56,65 +56,6 @@ async fn message_participants(
 }
 
 ///|
-pub fn messages_page(
-  frame : @views.Frame,
-  entries : Array[(@model.Topic, Array[@model.User], Bool)],
-) -> @view.VNode {
-  let rows : Array[@view.VNode] = []
-  for entry in entries {
-    let (topic, participants, unread) = entry
-    let names : Array[@view.VNode] = []
-    for user in participants {
-      names.push(
-        @view.span([@view.text(user.username)], attrs=[
-          @view.attr_class("participant-chip"),
-        ]),
-      )
-    }
-    rows.push(
-      @view.a(@views.safe_url(@views.topic_path(topic)), [
-        @view.div([
-          @view.div([
-            @view.text(topic.title),
-            if unread {
-              @view.span([@view.text("new")], attrs=[
-                @view.attr_class("unread-badge"),
-              ])
-            } else {
-              @view.VNode::Empty
-            },
-          ], attrs=[@view.attr_class("message-title")]),
-          @view.div([
-            @view.span([@view.text(@views.pluralize(topic.reply_count, "reply", "replies"))]),
-            @view.text(" · "),
-            @view.text(@views.time_ago(frame.now(), topic.last_posted_at)),
-            @view.text(" · "),
-          ], attrs=[@view.attr_class("topic-meta")]),
-        ], attrs=[@view.attr_class("message-main")]),
-        @view.div(names, attrs=[@view.attr_class("participants")]),
-      ], attrs=[@view.attr_class("message-row")]),
-    )
-  }
-  let body : Array[@view.VNode] = [
-    @view.div([
-      @view.h1([@view.text("Messages")]),
-      @view.a(@views.safe_url("/my/messages/new"), [
-        @view.text("New message"),
-      ], attrs=[@view.attr_class("button button-primary")]),
-    ], attrs=[@view.attr_class("page-header page-header-actions")]),
-  ]
-  if rows.is_empty() {
-    body.push(@view.p([@view.text("No private messages yet.")], attrs=[
-      @view.attr_class("empty-state"),
-    ]))
-  }
-  for row in rows {
-    body.push(row)
-  }
-  @views.page(frame, "Messages", body)
-}
-
-///|
 pub fn messages_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
@@ -155,50 +96,8 @@ pub fn messages_action() -> @controller.Action[AppState] {
       entries.push((topic, participants, read < topic.highest_post_number))
     }
     let frame = frame_for(state, ctx, Some(user))
-    ctx.html_ok(messages_page(frame, entries))
+    ctx.html_ok(@views.messages_page(frame, entries))
   }
-}
-
-///|
-pub fn new_message_page(
-  frame : @views.Frame,
-  errors : Map[String, Array[String]],
-  recipients : String,
-  title : String,
-  raw : String,
-) -> @view.VNode {
-  let body : Array[@view.VNode] = [
-    @view.div([
-      @view.h1([@view.text("New message")]),
-      @view.a(@views.safe_url("/my/messages"), [
-        @view.text("Back to messages"),
-      ], attrs=[@view.attr_class("muted-link")]),
-    ], attrs=[@view.attr_class("page-header")]),
-    @view.form_with_csrf(@views.safe_url("/my/messages"), frame.csrf_token, [
-      @view.text_field(
-        "recipients",
-        label=Some("Recipients (usernames, space separated)"),
-        value=recipients,
-        errors~,
-      ),
-      @view.text_field("title", label=Some("Title"), value=title, errors~),
-      @view.textarea_field(
-        "raw",
-        label=Some("Message"),
-        value=raw,
-        errors~,
-        attrs=[
-          @view.attr_class("composer-input tall"),
-          @view.attr("data-draft-key", "new_message"),
-        ],
-      ),
-      @view.button([@view.text("Send message")], attrs=[
-        @view.attr("type", "submit"),
-        @view.attr_class("button button-primary"),
-      ]),
-    ], attrs=[@view.attr_class("stacked composer-page")]),
-  ]
-  @views.page(frame, "New message", body)
 }
 
 ///|
@@ -207,7 +106,7 @@ pub fn new_message_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let user = require_user(state, ctx.request())
     let frame = frame_for(state, ctx, Some(user))
-    ctx.html_ok(new_message_page(frame, Map([]), "", "", ""))
+    ctx.html_ok(@views.new_message_page(frame, Map([]), "", "", ""))
   }
 }
 
@@ -258,7 +157,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(user))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        new_message_page(frame, @views.errors_map(errors), recipients_raw, title, raw),
+        @views.new_message_page(frame, @views.errors_map(errors), recipients_raw, title, raw),
       )
     }
     let now = state.now_micros()

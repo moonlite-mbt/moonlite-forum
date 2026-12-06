@@ -19,7 +19,7 @@ pub async fn notify(
     limit=Some(1),
   )
   for recipient in recipients {
-    if pref_disabled(recipient.notification_prefs, notification_type) {
+    if @views.pref_disabled(recipient.notification_prefs, notification_type) {
       return
     }
   }

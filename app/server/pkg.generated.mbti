@@ -28,25 +28,17 @@ pub fn add_group_member_action() -> async (@controller.Context[AppState]) -> @ht
 
 pub fn admin_badges_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn admin_badges_page(@views.Frame, Array[@model.Badge], Map[Int64, Array[@model.User]], Map[String, Array[String]]) -> @view.VNode
-
 pub fn admin_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn admin_email_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn admin_email_page(@views.Frame, @model.EmailLog) -> @view.VNode
-
 pub fn admin_emails_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn admin_emails_page(@views.Frame, Array[@model.EmailLog]) -> @view.VNode
 
 pub fn admin_group_page(@views.Frame, @model.Group, Array[@model.User], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_group_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn admin_groups_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn admin_groups_page(@views.Frame, Array[@model.Group], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_users_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -74,13 +66,9 @@ pub async fn badge_by_slug(AppState, String) -> @model.Badge? raise @record.DbEr
 
 pub async fn badge_holders(AppState) -> Map[Int64, Array[@model.User]] raise @record.DbError
 
-pub fn badge_type_label(Int64) -> String
-
 pub fn badges_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn badges_for_user(AppState, @model.User) -> Array[@model.Badge] raise @record.DbError
-
-pub fn badges_page(@views.Frame, Array[@model.Badge], Map[Int64, Array[@model.User]]) -> @view.VNode
 
 pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -118,21 +106,13 @@ pub fn directory_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn directory_cutoff(String, Int64) -> Int64
 
-pub fn directory_page(@views.Frame, Array[@model.User], Map[Int64, Array[@model.Group]], Map[Int64, Array[@model.Badge]], String, String) -> @view.VNode
-
-pub fn disabled_types(String) -> Array[String]
-
 pub async fn draft_for(AppState, Int64, String) -> @model.Draft? raise @record.DbError
 
 pub fn drafts_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn drafts_page(@views.Frame, Array[@model.Draft]) -> @view.VNode
-
 pub fn edit_category_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn email_status_label(String) -> String
 
 pub fn ensure_can_post(AppState, @model.User) -> Unit raise @controller.ControllerError
 
@@ -162,13 +142,9 @@ pub async fn group_member(AppState, Int64, Int64) -> Bool raise @record.DbError
 
 pub async fn group_members(AppState, Int64, limit? : Int32) -> Array[@model.User] raise @record.DbError
 
-pub fn group_page(@views.Frame, @model.Group, Array[@model.User], Bool, @model.User?) -> @view.VNode
-
 pub fn group_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn groups_for_user(AppState, @model.User) -> Array[@model.Group] raise @record.DbError
-
-pub fn groups_page(@views.Frame, Array[@model.Group]) -> @view.VNode
 
 pub fn groups_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -210,13 +186,9 @@ pub fn mentioned_usernames(String) -> Array[String]
 
 pub fn messages_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn messages_page(@views.Frame, Array[(@model.Topic, Array[@model.User], Bool)]) -> @view.VNode
-
 pub fn moderate_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn new_message_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn new_message_page(@views.Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
 pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -225,8 +197,6 @@ pub async fn notification_email(AppState, @model.User, String, String, String, S
 pub fn notification_email_subject(AppState, String, String, String) -> String
 
 pub fn notification_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn notification_preferences_page(@views.Frame, @model.User, Map[String, Array[String]]) -> @view.VNode
 
 pub fn notification_topic(Int64) -> String
 
@@ -245,10 +215,6 @@ pub fn parse_int64(String) -> Int64?
 pub fn placeholder_user(Int64, String) -> @model.User
 
 pub fn post_views(Array[@model.Post], @repo.Loaded[@model.Post, @model.User], Map[Int64, Bool], @model.User?, @model.Topic) -> Array[@views.PostView]
-
-pub fn pref_disabled(String, String) -> Bool
-
-pub let preference_types : Array[(String, String)]
 
 pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -316,8 +282,6 @@ pub fn split_tags(String) -> Array[String]
 
 pub fn staff_logs_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn staff_logs_page(@views.Frame, Array[@model.StaffLog], Map[Int64, String], Map[Int64, String]) -> @view.VNode
-
 pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -325,8 +289,6 @@ pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 pub async fn topic_of(AppState, @model.Post) -> @model.Topic raise @controller.ControllerError
 
 pub async fn touch_presence(AppState, @model.User) -> Unit
-
-pub fn trust_progress(@model.User, Int64) -> @views.TrustProgress
 
 pub async fn unread_notification_count(AppState, @model.User?) -> Int64
 

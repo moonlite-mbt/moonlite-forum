@@ -302,7 +302,7 @@ pub fn profile_action() -> @controller.Action[AppState] {
     }
     let groups = groups_for_user(state, refreshed)
     let badges = badges_for_user(state, refreshed)
-    let progress = trust_progress(refreshed, state.now_micros())
+    let progress = @views.trust_progress(refreshed, state.now_micros())
     let frame = frame_for(state, ctx, viewer)
     let activity = @views.ProfileActivity::{ topics, posts, topic_titles: titles, topics_by_id }
     ctx.html_ok(@views.profile_page(frame, refreshed, activity, groups, badges, progress))

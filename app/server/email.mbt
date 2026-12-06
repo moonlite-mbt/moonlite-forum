@@ -149,11 +149,3 @@ pub fn notification_topic(user_id : Int64) -> String {
   "user:" + user_id.to_string()
 }
 
-///|
-pub fn email_status_label(status : String) -> String {
-  match status {
-    "sent" => "Delivered"
-    "failed" => "Failed"
-    _ => "Logged (no SMTP configured)"
-  }
-}
