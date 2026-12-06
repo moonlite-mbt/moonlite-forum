@@ -1,14 +1,48 @@
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --border: #e3e6eb;
-  --text: #1f2329;
-  --muted: #6b7280;
-  --accent: #3d7bd6;
-  --accent-dark: #2c5fa8;
-  --danger: #c0392b;
-  --radius: 10px;
+  --bg: hsl(var(--background));
+  --surface: hsl(var(--card));
+  --border: hsl(var(--border));
+  --text: hsl(var(--foreground));
+  --muted: hsl(var(--muted-foreground));
+  --accent: hsl(var(--primary));
+  --accent-dark: hsl(var(--primary) / 0.85);
+  --danger: hsl(var(--destructive));
+  --radius: 0.625rem;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.04);
+
+  /* shadcn/ui compatible design tokens (HSL triples). Aliases above map the
+     forum styles onto them, so a Tailwind/shadcn theme can replace the palette
+     without touching the view code. */
+  --background: 220 23% 97%;
+  --foreground: 222 12% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 12% 14%;
+  --primary: 217 61% 54%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 220 14% 93%;
+  --secondary-foreground: 222 12% 14%;
+  --muted-foreground: 220 9% 46%;
+  --border: 220 14% 91%;
+  --input: 220 14% 91%;
+  --ring: 217 61% 54%;
+  --destructive: 4 64% 47%;
+}
+
+[data-theme="dark"] {
+  --background: 222 18% 9%;
+  --foreground: 210 20% 96%;
+  --card: 222 16% 12%;
+  --card-foreground: 210 20% 96%;
+  --primary: 217 71% 62%;
+  --primary-foreground: 222 18% 9%;
+  --secondary: 222 12% 18%;
+  --secondary-foreground: 210 20% 96%;
+  --muted-foreground: 220 10% 62%;
+  --border: 222 12% 20%;
+  --input: 222 12% 20%;
+  --ring: 217 71% 62%;
+  --destructive: 4 72% 58%;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 * {
