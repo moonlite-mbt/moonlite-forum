@@ -38,6 +38,9 @@ seeded with three accounts and five topics:
 | Notifications | Reply, quote, mention, like and flag notifications, unread badge in the navbar, mark one or all read |
 | Moderation | Flag reasons, a staff review queue, agree (hides the post) or disagree, reviewer audit fields, staff role toggles |
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
+| Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
+| Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
+| Front end | Dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles |
 
 ## Routes
@@ -52,10 +55,19 @@ POST /t/:slug/:id/bookmark    /watch  /moderate
 GET  /posts/:post_id/edit     PATCH/DELETE /posts/:post_id
 POST /posts/:post_id/flag
 GET  /signup  POST /users     GET /login  POST /login  DELETE /logout
-GET  /u/:username             GET/PATCH /preferences
+GET  /u                       member directory (?period=&order=)
+GET  /u/:username             GET /u/:username/card.json
+GET  /g  /g/:slug             join/leave a group
+GET  /badges                  badge directory
+GET  /drafts  POST /drafts    DELETE /drafts/:key
+GET  /preferences/notifications
+POST /preview                 render Markdown for the composer
+GET  /search/autocomplete     GET /notifications.json
+GET/PATCH /preferences
 GET  /notifications           POST /notifications/read_all  /:id/read
 GET  /search?q=               /tags  /tag/:name
-GET  /admin  /admin/categories  /admin/flags  /admin/users (+ writes)
+GET  /admin  /admin/categories  /admin/flags  /admin/users
+GET  /admin/groups  /admin/badges (+ writes)
 GET  /health                  /assets/*path
 ```
 
@@ -75,7 +87,8 @@ app/main      native entry point (env, keyring, database, server)
 app/db        migrations, seed data, denormalised counter recount
 app/model     row structs, ModelDefs, associations, scalar count model
 app/server    state, sessions, actions, views and the router
-app/assets    the stylesheet
+app/assets    the stylesheet and the progressive enhancement script
+docs          the Discourse parity matrix
 db            schema snapshot and SQLite migrations
 tests         end to end assertions through the real router and database
 ```
