@@ -81,7 +81,6 @@ fn sample_topic() -> TopicView {
 ///|
 test "topic pages render the post, author, category and actions" {
   let author = sample_author("moon")
-  let viewer = sample_author("ruby")
   let post : PostRowView = {
     id: 11L,
     topic_id: 7L,
