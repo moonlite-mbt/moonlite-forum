@@ -800,3 +800,56 @@ async test "muting a user stops their reply notifications" {
     fail("unmuting must restore notifications")
   }
 }
+
+///|
+async test "invites are created by staff and consumed by signup" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_invites")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/admin/invites")
+  ignore(
+    client.post_form("/admin/invites", [
+      ("email", ""),
+      ("uses", "1"),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  let invites = fixture.state.repo().all(@model.invite_model(), limit=Some(1)) catch {
+    _ => []
+  }
+  let code = match invites {
+    [invite, ..] => invite.code
+    [] => fail("invite was not created")
+  }
+  let signup_token = csrf_from(client, "/signup")
+  ignore(
+    client.post_form("/users", [
+      ("username", "invited"),
+      ("email", "invited@forum.local"),
+      ("name", "Invited User"),
+      ("password", "invited-password"),
+      ("invite", code),
+      ("_csrf", signup_token),
+    ]).assert_status(303),
+  )
+  let after = fixture.state.repo().all(@model.invite_model(), limit=Some(1)) catch {
+    _ => []
+  }
+  match after {
+    [invite, ..] =>
+      if invite.uses_left != 0L {
+        fail("signup must consume the invite")
+      }
+    [] => fail("invite disappeared")
+  }
+  let second_token = csrf_from(client, "/signup")
+  ignore(
+    client.post_form("/users", [
+      ("username", "second"),
+      ("email", "second@forum.local"),
+      ("password", "second-password"),
+      ("invite", code),
+      ("_csrf", second_token),
+    ]).assert_status(422),
+  )
+}

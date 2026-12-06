@@ -629,3 +629,55 @@ pub fn muted_user_model() -> @repo.ModelDef[MutedUser] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Invite {
+  id : Int64
+  code : String
+  created_by : Int64
+  email : String
+  uses_left : Int64
+  created_at : Int64
+}
+
+///|
+pub fn invite_model() -> @repo.ModelDef[Invite] {
+  @repo.ModelDef::new(
+    "invites",
+    "id",
+    ["id", "code", "created_by", "email", "uses_left", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 6 {
+        raise @record.DecodeFailed(message="invites row has fewer than 6 columns")
+      }
+      {
+        id: int_of(row, 0),
+        code: text_of(row, 1),
+        created_by: int_of(row, 2),
+        email: text_of(row, 3),
+        uses_left: int_of(row, 4),
+        created_at: int_of(row, 5),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("code", @record.Text(value.code)),
+        ("created_by", @record.Int64(value.created_by)),
+        ("email", @record.Text(value.email)),
+        ("uses_left", @record.Int64(value.uses_left)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("code", @record.Text(value.code)),
+        ("created_by", @record.Int64(value.created_by)),
+        ("email", @record.Text(value.email)),
+        ("uses_left", @record.Int64(value.uses_left)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}

@@ -330,6 +330,16 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="admin_logs",
   )
   router.get(
+    "/admin/invites",
+    handle(state, invites_page_action()),
+    name="admin_invites",
+  )
+  router.post(
+    "/admin/invites",
+    handle(state, create_invite_action()),
+    name="admin_create_invite",
+  )
+  router.get(
     "/admin/groups",
     handle(state, admin_groups_action()),
     name="admin_groups",

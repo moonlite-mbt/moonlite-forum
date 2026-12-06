@@ -26,6 +26,8 @@ pub fn admin_flags_page(Frame, Array[FlagEntry], Array[FlagEntry]) -> @view.VNod
 
 pub fn admin_groups_page(Frame, Array[GroupView], Map[String, Array[String]]) -> @view.VNode
 
+pub fn admin_invites_page(Frame, Array[InviteEntry], Map[String, Array[String]]) -> @view.VNode
+
 pub fn admin_nav(Frame, String) -> @view.VNode
 
 pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
@@ -284,6 +286,14 @@ pub(all) struct GroupView {
   created_at : Int64
 }
 
+pub(all) struct InviteEntry {
+  code : String
+  email : String
+  uses_left : Int64
+  created_at : Int64
+  creator : AuthorView?
+}
+
 pub(all) struct NotificationEntry {
   notification : NotificationView
   actor_name : String
@@ -353,6 +363,7 @@ pub(all) struct SignupValues {
   username : String
   email : String
   name : String
+  invite : String
 }
 
 pub(all) struct StaffLogView {

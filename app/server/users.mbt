@@ -71,7 +71,12 @@ pub fn signup_form_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let frame = frame_for(state, ctx, viewer)
-    let values = @views.SignupValues::{ username: "", email: "", name: "" }
+    let values = @views.SignupValues::{
+      username: "",
+      email: "",
+      name: "",
+      invite: "",
+    }
     ctx.html_ok(@views.signup_page(frame, values, Map([])))
   }
 }
@@ -86,8 +91,26 @@ pub fn signup_action() -> @controller.Action[AppState] {
     let email = form_text(pairs, "email").trim().to_lower().to_owned()
     let name = form_text(pairs, "name").trim().to_owned()
     let password = form_text(pairs, "password")
-    let values = @views.SignupValues::{ username, email, name }
+    let invite_code = form_text(pairs, "invite").trim().to_owned()
+    let values = @views.SignupValues::{ username, email, name, invite: invite_code }
     let errors : Array[(String, String)] = []
+    let mut invite_ok = true
+    if !invite_code.is_empty() {
+      let found = state.repo().all(
+        @model.invite_model(),
+        conditions=[@record.where_eq("code", @record.Text(invite_code))],
+        limit=Some(1),
+      ) catch {
+        _ => []
+      }
+      invite_ok = match found {
+        [invite, ..] => invite.uses_left > 0L
+        [] => false
+      }
+      if !invite_ok {
+        errors.push(("invite", "is not a valid invite code"))
+      }
+    }
     if !valid_username(username) {
       errors.push(("username", "use 3-20 characters: a-z, 0-9, _ or -"))
     }
@@ -142,6 +165,14 @@ pub fn signup_action() -> @controller.Action[AppState] {
     }
     match created {
       Some(id) => {
+        if !invite_code.is_empty() && invite_ok {
+          ignore(
+            state.repo().execute(
+              "UPDATE invites SET uses_left = uses_left - 1 WHERE code = ?",
+              [@record.Text(invite_code)],
+            ),
+          )
+        }
         sign_in(state, ctx.request(), id)
         ignore(grant_badge(state, id, "welcome") catch { _ => false })
         ctx.flash().notice("Welcome to the community!")

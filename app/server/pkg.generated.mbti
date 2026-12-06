@@ -84,6 +84,8 @@ pub fn create_category_action() -> async (@controller.Context[AppState]) -> @htt
 
 pub fn create_group_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn create_invite_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn create_message_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn create_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -149,6 +151,8 @@ pub async fn groups_for_user(AppState, @model.User) -> Array[@model.Group] raise
 pub fn groups_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn inbox_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn invites_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn join_group_action() -> async (@controller.Context[AppState]) -> @http.Response
 

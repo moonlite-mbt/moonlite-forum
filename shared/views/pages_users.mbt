@@ -5,6 +5,7 @@ pub(all) struct SignupValues {
   username : String
   email : String
   name : String
+  invite : String
 }
 
 ///|
@@ -93,6 +94,12 @@ pub fn signup_page(
         label=Some("Password (at least 8 characters)"),
         errors~,
         attrs=[@view.attr("type", "password")],
+      ),
+      @view.text_field(
+        "invite",
+        label=Some("Invite code (optional)"),
+        value=values.invite,
+        errors~,
       ),
       @view.button([@view.text("Create account")], attrs=[
         @view.attr("type", "submit"),
