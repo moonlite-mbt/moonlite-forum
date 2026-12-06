@@ -611,3 +611,34 @@ async test "administrators manage categories and roles" {
     fail("the user list must include moon")
   }
 }
+
+///|
+async test "json api serves categories, topics, posts and users" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_api")
+  let client = fixture.client
+  let categories = client.get("/api/v1/categories").assert_status(200)
+  for needle in ["\"categories\"", "Announcements", "general"] {
+    if !categories.text().contains(needle) {
+      fail("categories api is missing " + needle)
+    }
+  }
+  let topics = client.get("/api/v1/topics?sort=top").assert_status(200)
+  for needle in ["\"topics\"", "Welcome to the MoonLite forum", "\"has_more\""] {
+    if !topics.text().contains(needle) {
+      fail("topics api is missing " + needle)
+    }
+  }
+  let topic = client.get("/api/v1/topics/2").assert_status(200)
+  for needle in ["\"posts\"", "\"author\":\"ruby\"", "\"tags\"", "<strong>policies</strong>"] {
+    if !topic.text().contains(needle) {
+      fail("topic api is missing " + needle)
+    }
+  }
+  let user = client.get("/api/v1/users/ruby").assert_status(200)
+  if !user.text().contains("\"username\":\"ruby\"") ||
+    !user.text().contains("\"moderator\":true") {
+    fail("user api must expose the profile flags")
+  }
+  ignore(client.get("/api/v1/topics/999").assert_status(404))
+  ignore(client.get("/api/v1/users/missing").assert_status(404))
+}

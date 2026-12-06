@@ -40,6 +40,14 @@ pub fn admin_users_page(Frame, Array[@model.User]) -> @view.VNode
 
 pub async fn all_categories(AppState) -> Array[@model.Category] raise @record.DbError
 
+pub fn api_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_topics_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_user_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn attach_tag(AppState, @model.Topic, String) -> Unit raise @record.DbError
 
 pub fn avatar(@model.User, size? : String) -> @view.VNode

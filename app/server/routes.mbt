@@ -50,6 +50,21 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="category",
   )
   router.get("/health", health_handler(), name="health")
+  let api : (@router.Router) -> Unit raise Error = api => {
+    api.get(
+      "/categories",
+      handle(state, api_categories_action()),
+      name="api_categories",
+    )
+    api.get("/topics", handle(state, api_topics_action()), name="api_topics")
+    api.get(
+      "/topics/:id<int>",
+      handle(state, api_topic_action()),
+      name="api_topic",
+    )
+    api.get("/users/:username", handle(state, api_user_action()), name="api_user")
+  }
+  router.scope("/api/v1", api)
   router.get(
     "/assets/*path",
     fn(request) { state.assets().serve(request) },

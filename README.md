@@ -38,6 +38,7 @@ seeded with three accounts and five topics:
 | Notifications | Reply, quote, mention, like and flag notifications, unread badge in the navbar, mark one or all read |
 | Moderation | Flag reasons, a staff review queue, agree (hides the post) or disagree, reviewer audit fields, staff role toggles |
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
+| API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles |
 
 ## Routes
 
@@ -56,6 +57,15 @@ GET  /notifications           POST /notifications/read_all  /:id/read
 GET  /search?q=               /tags  /tag/:name
 GET  /admin  /admin/categories  /admin/flags  /admin/users (+ writes)
 GET  /health                  /assets/*path
+```
+
+The read only JSON API mirrors the pages for integrations:
+
+```
+GET /api/v1/categories             all categories with counters
+GET /api/v1/topics?sort=&category=&page=
+GET /api/v1/topics/:id             topic plus its posts, tags and author
+GET /api/v1/users/:username        public profile
 ```
 
 ## Layout
@@ -86,7 +96,7 @@ Two gaps were closed inside the framework rather than worked around here:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # framework suite plus 11 forum tests
+moon test                # framework suite plus 12 forum tests
 ```
 
 The end to end tests create a throwaway SQLite directory per test, drive the
