@@ -899,3 +899,58 @@ async test "api keys authenticate bearer requests and can be revoked" {
   ignore(client.set_header("authorization", "Bearer " + key))
   ignore(client.get("/api/v1/me").assert_status(401))
 }
+
+///|
+async test "categories bound to a group are hidden from outsiders" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_category_groups")
+  let client = fixture.client
+  let repo = fixture.state.repo()
+  let group_row : @model.Group = {
+    id: 0L,
+    name: "Insiders",
+    slug: "insiders",
+    color: "0088CC",
+    bio: "",
+    visibility: 0L,
+    member_count: 1L,
+    created_at: fixed_now,
+  }
+  let group_id = match repo.insert(@model.group_model(), group_row) {
+    Some(id) => id
+    None => fail("group insert failed")
+  }
+  let moons = repo.all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("moon"))],
+  ) catch {
+    _ => []
+  }
+  let moon_id = match moons {
+    [user, ..] => user.id
+    [] => fail("moon missing")
+  }
+  let membership : @model.GroupMember = {
+    id: 0L,
+    group_id,
+    user_id: moon_id,
+    created_at: fixed_now,
+  }
+  ignore(repo.insert(@model.group_member_model(), membership))
+  let binding : @model.CategoryGroup = {
+    id: 0L,
+    category_id: 1L,
+    group_id,
+  }
+  ignore(repo.insert(@model.category_group_model(), binding))
+  let anonymous = client.get("/latest").assert_status(200).text()
+  if anonymous.contains("Announcements") {
+    fail("outsiders must not see a bound category")
+  }
+  ignore(client.get(welcome_path).assert_status(404))
+  ignore(login(client, "moon", demo_password))
+  let insider = client.get("/latest").assert_status(200).text()
+  if !insider.contains("Announcements") {
+    fail("group members must see their category")
+  }
+  ignore(client.get(welcome_path).assert_status(200))
+}

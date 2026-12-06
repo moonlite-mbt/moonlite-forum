@@ -11,6 +11,8 @@ pub fn api_key_model() -> @repo.ModelDef[ApiKey]
 
 pub fn badge_model() -> @repo.ModelDef[Badge]
 
+pub fn category_group_model() -> @repo.ModelDef[CategoryGroup]
+
 pub fn category_model() -> @repo.ModelDef[Category]
 
 pub let category_slug : @repo.Column[Category, String]
@@ -124,6 +126,13 @@ pub(all) struct Category {
   topic_count : Int64
   post_count : Int64
   created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CategoryGroup {
+  id : Int64
+  category_id : Int64
+  group_id : Int64
 }
 
 #derive(Eq, @debug.Debug)

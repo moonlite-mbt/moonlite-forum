@@ -45,6 +45,75 @@ pub fn dashboard_action() -> @controller.Action[AppState] {
 }
 
 ///|
+async fn category_group_slugs(state : AppState, category_id : Int64) -> String {
+  let bindings = state.repo().all(
+    @model.category_group_model(),
+    conditions=[@record.where_eq("category_id", @record.Int64(category_id))],
+  ) catch {
+    _ => []
+  }
+  let out = StringBuilder()
+  let mut first = true
+  for binding in bindings {
+    let group = state.repo().find(@model.group_model(), binding.group_id) catch {
+      _ => None
+    }
+    match group {
+      Some(value) => {
+        if !first {
+          out.write_char(',')
+        }
+        out.write_string(value.slug)
+        first = false
+      }
+      None => ()
+    }
+  }
+  out.to_string()
+}
+
+///|
+async fn save_category_groups(
+  state : AppState,
+  category_id : Int64,
+  text : String,
+) -> Unit {
+  ignore(
+    state.repo().execute("DELETE FROM category_groups WHERE category_id = ?", [
+      @record.Int64(category_id),
+    ]),
+  )
+  for part in text.split(",") {
+    let slug = part.trim()
+    if slug.is_empty() {
+      continue
+    }
+    let groups = state.repo().all(
+      @model.group_model(),
+      conditions=[@record.where_eq("slug", @record.Text(slug.to_owned()))],
+      limit=Some(1),
+    ) catch {
+      _ => []
+    }
+    match groups {
+      [group, ..] => {
+        let row : @model.CategoryGroup = {
+          id: 0L,
+          category_id,
+          group_id: group.id,
+        }
+        ignore(
+          state.repo().insert(@model.category_group_model(), row) catch {
+            _ => None
+          },
+        )
+      }
+      [] => ()
+    }
+  }
+}
+
+///|
 fn category_values(category : @model.Category?) -> @views.CategoryValues {
   match category {
     Some(value) =>
@@ -54,10 +123,12 @@ fn category_values(category : @model.Category?) -> @views.CategoryValues {
         color: value.color,
         description: value.description,
         position: value.position.to_string(),
+        groups: "",
       }
     None =>
       @views.CategoryValues::{
         name: "",
+        groups: "",
         slug: "",
         color: "0088CC",
         description: "",
@@ -115,6 +186,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       color,
       description,
       position: position.to_string(),
+      groups: form_text(pairs, "groups").trim().to_owned(),
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
@@ -182,11 +254,20 @@ pub fn edit_category_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let category = require_category_id(state, ctx)
     let frame = frame_for(state, ctx, Some(staff))
+    let base = category_values(Some(category))
+    let values = @views.CategoryValues::{
+      name: base.name,
+      slug: base.slug,
+      color: base.color,
+      description: base.description,
+      position: base.position,
+      groups: category_group_slugs(state, category.id),
+    }
     ctx.html_ok(
       @views.admin_category_edit_page(
         frame,
         view_category(category),
-        category_values(Some(category)),
+        values,
         Map([]),
       ),
     )
@@ -215,6 +296,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       color,
       description,
       position: position.to_string(),
+      groups: form_text(pairs, "groups").trim().to_owned(),
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
@@ -243,6 +325,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
         ],
       ),
     )
+    save_category_groups(state, category.id, form_text(pairs, "groups").trim().to_owned())
     ctx.flash().notice("Category updated.")
     ctx.redirect_to("/admin/categories")
   }

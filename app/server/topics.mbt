@@ -451,6 +451,14 @@ pub fn listing_action(
         }
       None => None
     }
+    let hidden = hidden_category_ids(state, viewer)
+    match category {
+      Some(value) =>
+        if hidden.contains(value.id) {
+          raise @controller.NotFound(resource="category")
+        }
+      None => ()
+    }
     let requested = match ctx.query_param("sort") {
       Some(value) => value
       None => sort
@@ -467,6 +475,9 @@ pub fn listing_action(
         @record.where_eq("category_id", @record.Int64(value.id)),
       )
       None => ()
+    }
+    for id in hidden {
+      conditions.push(@record.where_ne("category_id", @record.Int64(id)))
     }
     let order_expr = if active_sort == "top" {
       "pinned DESC, like_count DESC, last_posted_at DESC"
@@ -488,7 +499,12 @@ pub fn listing_action(
       rows
     }
     let cards = load_topic_cards(state, viewer, topics)
-    let categories = all_categories(state)
+    let categories : Array[@model.Category] = []
+    for value in all_categories(state) {
+      if !hidden.contains(value.id) {
+        categories.push(value)
+      }
+    }
     let base_path = match category {
       Some(value) => @views.category_path(view_category(value))
       None => if active_sort == "top" { "/top" } else { "/latest" }
@@ -556,6 +572,9 @@ pub fn show_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let topic = require_topic(state, ctx)
+    if hidden_category_ids(state, viewer).contains(topic.category_id) {
+      raise @controller.NotFound(resource="topic")
+    }
     let page = page_param(ctx)
     let mut draft = ""
     let mut reply_to = 0L

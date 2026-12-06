@@ -204,6 +204,7 @@ pub(all) struct CategoryValues {
   color : String
   description : String
   position : String
+  groups : String
 }
 
 pub(all) struct CategoryView {

@@ -280,3 +280,9 @@ CREATE TABLE api_keys (
   last_used_at INTEGER NOT NULL DEFAULT 0,
   revoked BOOLEAN NOT NULL DEFAULT 0
 );
+
+CREATE TABLE category_groups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category_id INTEGER NOT NULL,
+  group_id INTEGER NOT NULL
+);

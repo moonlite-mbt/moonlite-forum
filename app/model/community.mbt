@@ -757,3 +757,45 @@ pub fn api_key_model() -> @repo.ModelDef[ApiKey] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct CategoryGroup {
+  id : Int64
+  category_id : Int64
+  group_id : Int64
+}
+
+///|
+pub fn category_group_model() -> @repo.ModelDef[CategoryGroup] {
+  @repo.ModelDef::new(
+    "category_groups",
+    "id",
+    ["id", "category_id", "group_id"],
+    fn(row) raise @record.DbError {
+      if row.length() < 3 {
+        raise @record.DecodeFailed(
+          message="category_groups row has fewer than 3 columns",
+        )
+      }
+      {
+        id: int_of(row, 0),
+        category_id: int_of(row, 1),
+        group_id: int_of(row, 2),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("category_id", @record.Int64(value.category_id)),
+        ("group_id", @record.Int64(value.group_id)),
+      ]
+    },
+    fn(value) {
+      [
+        ("category_id", @record.Int64(value.category_id)),
+        ("group_id", @record.Int64(value.group_id)),
+      ]
+    },
+  )
+}

@@ -77,6 +77,7 @@ pub(all) struct CategoryValues {
   color : String
   description : String
   position : String
+  groups : String
 }
 
 ///|
@@ -103,6 +104,12 @@ fn category_form(
       "position",
       label=Some("Position"),
       value=values.position,
+      errors~,
+    ),
+    @view.text_field(
+      "groups",
+      label=Some("Visible groups (slugs, comma separated)"),
+      value=values.groups,
       errors~,
     ),
     @view.button([@view.text(submit)], attrs=[

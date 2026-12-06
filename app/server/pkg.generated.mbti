@@ -158,6 +158,8 @@ pub async fn groups_for_user(AppState, @model.User) -> Array[@model.Group] raise
 
 pub fn groups_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn hidden_category_ids(AppState, @model.User?) -> Array[Int64]
+
 pub fn inbox_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn invites_page_action() -> async (@controller.Context[AppState]) -> @http.Response
