@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn api_key_model() -> @repo.ModelDef[ApiKey]
+
 pub fn badge_model() -> @repo.ModelDef[Badge]
 
 pub fn category_model() -> @repo.ModelDef[Category]
@@ -86,6 +88,19 @@ pub let user_username : @repo.Column[User, String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ApiKey {
+  id : Int64
+  key_hash : String
+  prefix : String
+  user_id : Int64
+  name : String
+  scopes : String
+  created_at : Int64
+  last_used_at : Int64
+  revoked : Bool
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Badge {
   id : Int64

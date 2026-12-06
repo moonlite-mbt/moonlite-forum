@@ -50,6 +50,10 @@ pub async fn all_groups(AppState) -> Array[@model.Group] raise @record.DbError
 
 pub fn api_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn api_keys_page_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_me_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn api_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn api_topics_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -57,6 +61,8 @@ pub fn api_topics_action() -> async (@controller.Context[AppState]) -> @http.Res
 pub fn api_user_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn attach_tag(AppState, @model.Topic, String) -> Unit raise @record.DbError
+
+pub async fn authenticate_api_key(AppState, @http.Request) -> @model.ApiKey?
 
 pub fn autocomplete_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -77,6 +83,8 @@ pub fn can_edit_post(@model.User?, @model.Post) -> Bool
 pub async fn can_view_private_topic(AppState, @model.User?, @model.Topic) -> Bool raise @record.DbError
 
 pub async fn category_by_slug(AppState, String) -> @model.Category? raise @record.DbError
+
+pub fn create_api_key_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn create_badge_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -253,6 +261,8 @@ pub async fn require_topic(AppState, @controller.Context[AppState]) -> @model.To
 pub async fn require_user(AppState, @http.Request) -> @model.User raise @controller.ControllerError
 
 pub fn review_flag_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn revoke_api_key_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn revoke_badge_action() -> async (@controller.Context[AppState]) -> @http.Response
 

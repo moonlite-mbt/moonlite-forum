@@ -681,3 +681,79 @@ pub fn invite_model() -> @repo.ModelDef[Invite] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct ApiKey {
+  id : Int64
+  key_hash : String
+  prefix : String
+  user_id : Int64
+  name : String
+  scopes : String
+  created_at : Int64
+  last_used_at : Int64
+  revoked : Bool
+}
+
+///|
+pub fn api_key_model() -> @repo.ModelDef[ApiKey] {
+  @repo.ModelDef::new(
+    "api_keys",
+    "id",
+    [
+      "id",
+      "key_hash",
+      "prefix",
+      "user_id",
+      "name",
+      "scopes",
+      "created_at",
+      "last_used_at",
+      "revoked",
+    ],
+    fn(row) raise @record.DbError {
+      if row.length() < 9 {
+        raise @record.DecodeFailed(
+          message="api_keys row has fewer than 9 columns",
+        )
+      }
+      {
+        id: int_of(row, 0),
+        key_hash: text_of(row, 1),
+        prefix: text_of(row, 2),
+        user_id: int_of(row, 3),
+        name: text_of(row, 4),
+        scopes: text_of(row, 5),
+        created_at: int_of(row, 6),
+        last_used_at: int_of(row, 7),
+        revoked: bool_of(row, 8),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("key_hash", @record.Text(value.key_hash)),
+        ("prefix", @record.Text(value.prefix)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("name", @record.Text(value.name)),
+        ("scopes", @record.Text(value.scopes)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+        ("last_used_at", @record.TimestampUtc(value.last_used_at)),
+        ("revoked", @record.Bool(value.revoked)),
+      ]
+    },
+    fn(value) {
+      [
+        ("key_hash", @record.Text(value.key_hash)),
+        ("prefix", @record.Text(value.prefix)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("name", @record.Text(value.name)),
+        ("scopes", @record.Text(value.scopes)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+        ("last_used_at", @record.TimestampUtc(value.last_used_at)),
+        ("revoked", @record.Bool(value.revoked)),
+      ]
+    },
+  )
+}

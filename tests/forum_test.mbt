@@ -853,3 +853,49 @@ async test "invites are created by staff and consumed by signup" {
     ]).assert_status(422),
   )
 }
+
+///|
+async test "api keys authenticate bearer requests and can be revoked" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_api_keys")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/admin/api-keys")
+  let created = client.post_form("/admin/api-keys", [
+    ("username", "admin"),
+    ("name", "tests"),
+    ("scopes", "read"),
+    ("_csrf", token),
+  ])
+  let html = created.text()
+  let start = match html.find("ml_") {
+    Some(index) => index.to_int()
+    None => fail("new api key was not shown once")
+  }
+  let rest = html[start:]
+  let key_end = match rest.find("<") {
+    Some(index) => index.to_int()
+    None => rest.length()
+  }
+  let key = rest[:key_end].to_owned()
+  ignore(client.set_header("authorization", "Bearer " + key))
+  let me = client.get("/api/v1/me").assert_status(200)
+  if !me.text().contains("admin") {
+    fail("/api/v1/me must return the key owner")
+  }
+  let keys = fixture.state.repo().all(@model.api_key_model(), limit=Some(1)) catch {
+    _ => []
+  }
+  let key_id = match keys {
+    [row, ..] => row.id
+    [] => fail("api key row missing")
+  }
+  let revoke_token = csrf_from(client, "/admin/api-keys")
+  ignore(
+    client.post_form(
+      "/admin/api-keys/" + key_id.to_string() + "/revoke",
+      [("_csrf", revoke_token)],
+    ).assert_status(303),
+  )
+  ignore(client.set_header("authorization", "Bearer " + key))
+  ignore(client.get("/api/v1/me").assert_status(401))
+}

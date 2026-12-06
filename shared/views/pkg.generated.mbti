@@ -10,6 +10,8 @@ pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode])
 
 pub fn about_sidebar(Frame) -> @view.VNode
 
+pub fn admin_api_keys_page(Frame, Array[ApiKeyEntry], String?, Map[String, Array[String]]) -> @view.VNode
+
 pub fn admin_badges_page(Frame, Array[BadgeView], Map[Int64, Array[AuthorView]], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_categories_page(Frame, Array[CategoryView], CategoryValues, Map[String, Array[String]]) -> @view.VNode
@@ -151,6 +153,17 @@ pub fn user_path_name(String) -> String
 // Errors
 
 // Types and methods
+pub(all) struct ApiKeyEntry {
+  id : Int64
+  prefix : String
+  name : String
+  scopes : String
+  created_at : Int64
+  last_used_at : Int64
+  revoked : Bool
+  owner : AuthorView?
+}
+
 pub(all) struct AuthorView {
   id : Int64
   username : String

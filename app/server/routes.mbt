@@ -67,6 +67,7 @@ pub fn router(state : AppState) -> @router.Router raise Error {
       name="api_topic",
     )
     api.get("/users/:username", handle(state, api_user_action()), name="api_user")
+    api.get("/me", handle(state, api_me_action()), name="api_me")
   }
   router.scope("/api/v1", api)
   router.get(
@@ -328,6 +329,21 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/admin/logs",
     handle(state, staff_logs_action()),
     name="admin_logs",
+  )
+  router.get(
+    "/admin/api-keys",
+    handle(state, api_keys_page_action()),
+    name="admin_api_keys",
+  )
+  router.post(
+    "/admin/api-keys",
+    handle(state, create_api_key_action()),
+    name="admin_create_api_key",
+  )
+  router.post(
+    "/admin/api-keys/:id<int>/revoke",
+    handle(state, revoke_api_key_action()),
+    name="admin_revoke_api_key",
   )
   router.get(
     "/admin/invites",
