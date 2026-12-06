@@ -50,6 +50,10 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="category",
   )
   router.get("/health", health_handler(), name="health")
+  router.get("/latest.rss", handle(state, rss_action()), name="latest_rss")
+  router.get("/top.rss", handle(state, rss_action()), name="top_rss")
+  router.get("/sitemap.xml", handle(state, sitemap_action()), name="sitemap")
+  router.get("/robots.txt", handle(state, robots_action()), name="robots")
   let api : (@router.Router) -> Unit raise Error = api => {
     api.get(
       "/categories",

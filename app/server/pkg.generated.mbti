@@ -329,7 +329,11 @@ pub fn review_flag_action() -> async (@controller.Context[AppState]) -> @http.Re
 
 pub fn revoke_badge_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn robots_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn router(AppState) -> @router.Router raise
+
+pub fn rss_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn safe_url(String) -> @view.SafeUrl
 
@@ -358,6 +362,8 @@ pub fn signup_action() -> async (@controller.Context[AppState]) -> @http.Respons
 pub fn signup_form_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn sitemap_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn slug_or(String, String) -> String
 

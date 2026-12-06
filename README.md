@@ -77,6 +77,7 @@ GET  /notifications           POST /notifications/read_all  /:id/read
 GET  /notifications.json      GET /notifications/stream (SSE)
 GET  /admin/emails  /admin/emails/:id
 GET  /search?q=               /tags  /tag/:name
+GET  /latest.rss  /top.rss    /sitemap.xml  /robots.txt
 GET  /admin  /admin/categories  /admin/flags  /admin/users
 GET  /admin/groups  /admin/badges (+ writes)
 GET  /health                  /assets/*path
