@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonlite/forum/app/views"
+package "moonlite/forum/shared/views"
 
 import {
   "moonlite/view",

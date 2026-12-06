@@ -10,7 +10,7 @@ import {
   "moonlite/core",
   "moonlite/forum/app/db",
   "moonlite/forum/app/model",
-  "moonlite/forum/app/views",
+  "moonlite/forum/shared/views",
   "moonlite/http",
   "moonlite/mailer",
   "moonlite/record",
