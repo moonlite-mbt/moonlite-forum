@@ -1,0 +1,187 @@
+//! Small JSON endpoints used by the progressive front end: composer preview,
+//! search suggestions and the notification bell poller.
+
+///|
+pub fn preview_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let raw = form_text(ctx.form_pairs(), "raw")
+    let cooked = @markdown.render_to_string(raw)
+    ctx.json_response(
+      @http.Status::ok(),
+      Json::object(Map([
+        ("cooked", Json::string(cooked)),
+        (
+          "words",
+          Json::number(@markdown.word_count(raw).to_double()),
+        ),
+      ])),
+    )
+  }
+}
+
+///|
+fn suggestion(kind : String, label : String, href : String) -> Json {
+  Json::object(Map([
+    ("kind", Json::string(kind)),
+    ("label", Json::string(label)),
+    ("href", Json::string(href)),
+  ]))
+}
+
+///|
+pub fn autocomplete_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let query = ctx.query_param("q").unwrap_or("").trim().to_owned()
+    let items : Array[Json] = []
+    if query.length() >= 1 {
+      let pattern = "%" + query + "%"
+      let repo = state.repo()
+      let seen : Array[Int64] = []
+      let users : Array[@model.User] = []
+      for user in repo.all(
+        @model.user_model(),
+        conditions=[@record.where_like("username", pattern)],
+        limit=Some(4),
+      ) {
+        users.push(user)
+        seen.push(user.id)
+      }
+      for user in repo.all(
+        @model.user_model(),
+        conditions=[@record.where_like("name", pattern)],
+        limit=Some(4),
+      ) {
+        if !seen.contains(user.id) {
+          users.push(user)
+          seen.push(user.id)
+        }
+      }
+      for user in users {
+        items.push(
+          suggestion(
+            "user",
+            "@" + user.username,
+            "/u/" + user.username,
+          ),
+        )
+      }
+      for topic in repo.all(
+        @model.topic_model(),
+        conditions=[
+          @record.where_like("title", pattern),
+          @record.where_eq("deleted", @record.Bool(false)),
+        ],
+        order=Some("last_posted_at"),
+        direction=@record.Desc,
+        limit=Some(5),
+      ) {
+        items.push(
+          suggestion("topic", topic.title, topic_path(topic)),
+        )
+      }
+      for tag in repo.all(
+        @model.tag_model(),
+        conditions=[@record.where_like("name", pattern)],
+        order=Some("topic_count"),
+        direction=@record.Desc,
+        limit=Some(3),
+      ) {
+        items.push(suggestion("tag", "#" + tag.name, "/tag/" + tag.name))
+      }
+    }
+    ctx.json_response(
+      @http.Status::ok(),
+      Json::object(Map([("items", Json::array(items))])),
+    )
+  }
+}
+
+///|
+fn notification_summary_of(notification : @model.Notification) -> String {
+  match notification.notification_type {
+    "replied" => "replied to a topic you follow"
+    "mentioned" => "mentioned you"
+    "liked" => "liked your post"
+    "flagged" => "flagged a post for review"
+    "badge_granted" => "granted you a badge"
+    _ => "sent you a notification"
+  }
+}
+
+///|
+pub fn notifications_json_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let repo = state.repo()
+    let unread = repo.raw_query(
+      @model.count_row_model(),
+      "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read = 0",
+      [@record.Int64(user.id)],
+    )
+    let unread_count = match unread {
+      [row, ..] => row.value
+      [] => 0L
+    }
+    let recent = repo.all(
+      @model.notification_model(),
+      conditions=[@record.where_eq("user_id", @record.Int64(user.id))],
+      order=Some("id"),
+      direction=@record.Desc,
+      limit=Some(6),
+    )
+    let actors = repo.preload_belongs_to(recent, @model.notification_actor())
+    let topic_ids : Array[@record.SqlValue] = []
+    for notification in recent {
+      if notification.topic_id > 0L &&
+        !topic_ids.contains(@record.Int64(notification.topic_id)) {
+        topic_ids.push(@record.Int64(notification.topic_id))
+      }
+    }
+    let topics : Map[Int64, @model.Topic] = Map([])
+    if !topic_ids.is_empty() {
+      for topic in repo.all(
+        @model.topic_model(),
+        conditions=[@record.where_in("id", topic_ids)],
+      ) {
+        topics[topic.id] = topic
+      }
+    }
+    let items : Array[Json] = []
+    for notification in recent {
+      let actor = match actors.get_one(notification) {
+        Some(value) => value.username
+        None => "someone"
+      }
+      let href = {
+        let found = topics.get(notification.topic_id)
+        match found {
+          Some(topic) => topic_path(topic)
+          None => "/notifications"
+        }
+      }
+      items.push(
+        Json::object(Map([
+          ("id", Json::number(notification.id.to_double())),
+          ("type", Json::string(notification.notification_type)),
+          ("summary", Json::string(notification_summary_of(notification))),
+          ("actor", Json::string(actor)),
+          ("href", Json::string(href)),
+          ("read", Json::boolean(notification.read)),
+          (
+            "created_at",
+            Json::string(@core.format_utc_timestamp(notification.created_at)),
+          ),
+        ])),
+      )
+    }
+    ctx.json_response(
+      @http.Status::ok(),
+      Json::object(Map([
+        ("unread", Json::number(unread_count.to_double())),
+        ("items", Json::array(items)),
+      ])),
+    )
+  }
+}

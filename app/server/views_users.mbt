@@ -142,6 +142,9 @@ pub fn profile_page(
   frame : Frame,
   user : @model.User,
   activity : ProfileActivity,
+  groups : Array[@model.Group],
+  badges : Array[@model.Badge],
+  progress : TrustProgress,
 ) -> @view.VNode {
   let header : Array[@view.VNode] = [
     avatar(user, size="lg"),
@@ -158,6 +161,12 @@ pub fn profile_page(
         },
         @view.span([@view.text(" · joined " + time_ago_long(frame.now(), user.created_at))]),
         @view.span([@view.text(" · seen " + time_ago_long(frame.now(), user.last_seen_at))]),
+        @view.a(safe_url("/u?order=likes&period=all"), [
+          @view.span([@view.text(trust_level_badge(progress.level))], attrs=[
+            @view.attr_class("trust-pill"),
+            @view.attr("title", trust_level_name(progress.level)),
+          ]),
+        ]),
       ], attrs=[@view.attr_class("profile-handle")]),
     ], attrs=[@view.attr_class("profile-main")]),
   ]
@@ -232,10 +241,44 @@ pub fn profile_page(
       ], attrs=[@view.attr_class("activity-row")]),
     )
   }
+  let member_bits : Array[@view.VNode] = []
+  for group in groups {
+    member_bits.push(
+      @view.a(safe_url("/g/" + group.slug), [@view.text(group.name)], attrs=[
+        @view.attr_class("group-chip"),
+      ]),
+    )
+  }
+  let badge_bits : Array[@view.VNode] = []
+  for badge in badges {
+    badge_bits.push(badge_chip(badge))
+  }
   let content : Array[@view.VNode] = [
     @view.div(header, attrs=[@view.attr_class("profile-header")]),
     @view.div(stats, attrs=[@view.attr_class("stats")]),
+    @view.div([
+      @view.h3([@view.text("Trust")]),
+      @view.div(trust_progress_nodes(progress), attrs=[
+        @view.attr_class("trust-panel"),
+      ]),
+    ], attrs=[@view.attr_class("profile-section")]),
   ]
+  if !member_bits.is_empty() {
+    content.push(
+      @view.div([
+        @view.h3([@view.text("Groups")]),
+        @view.div(member_bits, attrs=[@view.attr_class("directory-groups")]),
+      ], attrs=[@view.attr_class("profile-section")]),
+    )
+  }
+  if !badge_bits.is_empty() {
+    content.push(
+      @view.div([
+        @view.h3([@view.text("Badges")]),
+        @view.div(badge_bits, attrs=[@view.attr_class("badge-faces")]),
+      ], attrs=[@view.attr_class("profile-section")]),
+    )
+  }
   for node in about {
     content.push(node)
   }
@@ -263,7 +306,12 @@ pub fn preferences_page(
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text("Preferences")]),
+    @view.div([
+      @view.h1([@view.text("Preferences")]),
+      @view.a(safe_url("/preferences/notifications"), [
+        @view.text("Notification settings"),
+      ], attrs=[@view.attr_class("muted-link")]),
+    ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(safe_url("/preferences"), frame.csrf_token, [
       @view.text_field("name", label=Some("Full name"), value=values.name, errors~),
       @view.textarea_field(

@@ -152,6 +152,18 @@ pub fn like_action() -> @controller.Action[AppState] {
         notify(state, post.user_id, "liked", topic.id, post.id, user.id) catch {
           _ => ()
         }
+        let authors = repo.all(
+          @model.user_model(),
+          conditions=[@record.where_eq("id", @record.Int64(post.user_id))],
+          limit=Some(1),
+        )
+        for author in authors {
+          if author.likes_received >= 10L {
+            ignore(grant_badge(state, author.id, "appreciated") catch {
+              _ => false
+            })
+          }
+        }
         true
       }
     }

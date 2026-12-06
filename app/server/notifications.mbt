@@ -13,6 +13,16 @@ pub async fn notify(
   if user_id == actor_id || user_id == 0L {
     return
   }
+  let recipients = state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("id", @record.Int64(user_id))],
+    limit=Some(1),
+  )
+  for recipient in recipients {
+    if pref_disabled(recipient.notification_prefs, notification_type) {
+      return
+    }
+  }
   let row : @model.Notification = {
     id: 0L,
     user_id,

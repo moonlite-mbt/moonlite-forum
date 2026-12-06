@@ -124,6 +124,8 @@ pub fn signup_action() -> @controller.Action[AppState] {
       post_count: 0L,
       likes_given: 0L,
       likes_received: 0L,
+      email_level: 1L,
+      notification_prefs: "",
       created_at: now,
       last_seen_at: now,
     }
@@ -139,6 +141,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
     match created {
       Some(id) => {
         sign_in(state, ctx.request(), id)
+        ignore(grant_badge(state, id, "welcome") catch { _ => false })
         ctx.flash().notice("Welcome to the community!")
         ctx.redirect_to("/latest")
       }
@@ -191,6 +194,7 @@ pub fn login_action() -> @controller.Action[AppState] {
     match matched {
       Some(user) => {
         sign_in(state, ctx.request(), user.id)
+        ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
         ctx.flash().notice("Signed in as @" + user.username + ".")
         ctx.redirect_to(next)
       }
@@ -285,9 +289,17 @@ pub fn profile_action() -> @controller.Action[AppState] {
         topics_by_id[topic.id] = topic
       }
     }
+    ignore(refresh_trust_level(state, user))
+    let refreshed = match state.repo().find(@model.user_model(), user.id) {
+      Some(value) => value
+      None => user
+    }
+    let groups = groups_for_user(state, refreshed)
+    let badges = badges_for_user(state, refreshed)
+    let progress = trust_progress(refreshed, state.now_micros())
     let frame = frame_for(state, ctx, viewer)
     let activity = ProfileActivity::{ topics, posts, topic_titles: titles, topics_by_id }
-    ctx.html_ok(profile_page(frame, user, activity))
+    ctx.html_ok(profile_page(frame, refreshed, activity, groups, badges, progress))
   }
 }
 

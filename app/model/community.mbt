@@ -1,0 +1,325 @@
+//! Groups, badges and composer drafts.
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Group {
+  id : Int64
+  name : String
+  slug : String
+  color : String
+  bio : String
+  visibility : Int64
+  member_count : Int64
+  created_at : Int64
+}
+
+///|
+pub fn group_model() -> @repo.ModelDef[Group] {
+  @repo.ModelDef::new(
+    "groups",
+    "id",
+    [
+      "id",
+      "name",
+      "slug",
+      "color",
+      "bio",
+      "visibility",
+      "member_count",
+      "created_at",
+    ],
+    fn(row) raise @record.DbError {
+      if row.length() < 8 {
+        raise @record.DecodeFailed(message="groups row has fewer than 8 columns")
+      }
+      {
+        id: int_of(row, 0),
+        name: text_of(row, 1),
+        slug: text_of(row, 2),
+        color: text_of(row, 3),
+        bio: text_of(row, 4),
+        visibility: int_of(row, 5),
+        member_count: int_of(row, 6),
+        created_at: int_of(row, 7),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("name", @record.Text(value.name)),
+        ("slug", @record.Text(value.slug)),
+        ("color", @record.Text(value.color)),
+        ("bio", @record.Text(value.bio)),
+        ("visibility", @record.Int64(value.visibility)),
+        ("member_count", @record.Int64(value.member_count)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("name", @record.Text(value.name)),
+        ("slug", @record.Text(value.slug)),
+        ("color", @record.Text(value.color)),
+        ("bio", @record.Text(value.bio)),
+        ("visibility", @record.Int64(value.visibility)),
+        ("member_count", @record.Int64(value.member_count)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}
+
+///|
+pub let group_slug : @repo.Column[Group, String] = @repo.Column::new(
+  "groups",
+  "slug",
+)
+
+///|
+#derive(Eq, Debug)
+pub(all) struct GroupMember {
+  id : Int64
+  group_id : Int64
+  user_id : Int64
+  created_at : Int64
+}
+
+///|
+pub fn group_member_model() -> @repo.ModelDef[GroupMember] {
+  @repo.ModelDef::new(
+    "group_members",
+    "id",
+    ["id", "group_id", "user_id", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 4 {
+        raise @record.DecodeFailed(
+          message="group_members row has fewer than 4 columns",
+        )
+      }
+      {
+        id: int_of(row, 0),
+        group_id: int_of(row, 1),
+        user_id: int_of(row, 2),
+        created_at: int_of(row, 3),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("group_id", @record.Int64(value.group_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("group_id", @record.Int64(value.group_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Badge {
+  id : Int64
+  name : String
+  slug : String
+  description : String
+  icon : String
+  color : String
+  badge_type : Int64
+  created_at : Int64
+}
+
+///|
+pub fn badge_model() -> @repo.ModelDef[Badge] {
+  @repo.ModelDef::new(
+    "badges",
+    "id",
+    [
+      "id",
+      "name",
+      "slug",
+      "description",
+      "icon",
+      "color",
+      "badge_type",
+      "created_at",
+    ],
+    fn(row) raise @record.DbError {
+      if row.length() < 8 {
+        raise @record.DecodeFailed(message="badges row has fewer than 8 columns")
+      }
+      {
+        id: int_of(row, 0),
+        name: text_of(row, 1),
+        slug: text_of(row, 2),
+        description: text_of(row, 3),
+        icon: text_of(row, 4),
+        color: text_of(row, 5),
+        badge_type: int_of(row, 6),
+        created_at: int_of(row, 7),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("name", @record.Text(value.name)),
+        ("slug", @record.Text(value.slug)),
+        ("description", @record.Text(value.description)),
+        ("icon", @record.Text(value.icon)),
+        ("color", @record.Text(value.color)),
+        ("badge_type", @record.Int64(value.badge_type)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("name", @record.Text(value.name)),
+        ("slug", @record.Text(value.slug)),
+        ("description", @record.Text(value.description)),
+        ("icon", @record.Text(value.icon)),
+        ("color", @record.Text(value.color)),
+        ("badge_type", @record.Int64(value.badge_type)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct UserBadge {
+  id : Int64
+  badge_id : Int64
+  user_id : Int64
+  granted_at : Int64
+}
+
+///|
+pub fn user_badge_model() -> @repo.ModelDef[UserBadge] {
+  @repo.ModelDef::new(
+    "user_badges",
+    "id",
+    ["id", "badge_id", "user_id", "granted_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 4 {
+        raise @record.DecodeFailed(
+          message="user_badges row has fewer than 4 columns",
+        )
+      }
+      {
+        id: int_of(row, 0),
+        badge_id: int_of(row, 1),
+        user_id: int_of(row, 2),
+        granted_at: int_of(row, 3),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("badge_id", @record.Int64(value.badge_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("granted_at", @record.TimestampUtc(value.granted_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("badge_id", @record.Int64(value.badge_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("granted_at", @record.TimestampUtc(value.granted_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Draft {
+  id : Int64
+  user_id : Int64
+  draft_key : String
+  title : String
+  raw : String
+  updated_at : Int64
+}
+
+///|
+pub fn draft_model() -> @repo.ModelDef[Draft] {
+  @repo.ModelDef::new(
+    "drafts",
+    "id",
+    ["id", "user_id", "draft_key", "title", "raw", "updated_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 6 {
+        raise @record.DecodeFailed(message="drafts row has fewer than 6 columns")
+      }
+      {
+        id: int_of(row, 0),
+        user_id: int_of(row, 1),
+        draft_key: text_of(row, 2),
+        title: text_of(row, 3),
+        raw: text_of(row, 4),
+        updated_at: int_of(row, 5),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("draft_key", @record.Text(value.draft_key)),
+        ("title", @record.Text(value.title)),
+        ("raw", @record.Text(value.raw)),
+        ("updated_at", @record.TimestampUtc(value.updated_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("draft_key", @record.Text(value.draft_key)),
+        ("title", @record.Text(value.title)),
+        ("raw", @record.Text(value.raw)),
+        ("updated_at", @record.TimestampUtc(value.updated_at)),
+      ]
+    },
+  )
+}
+
+//! Associations.
+
+///|
+pub fn group_members_users() -> @repo.BelongsTo[GroupMember, User] {
+  @repo.belongs_to(
+    user_model(),
+    foreign_key="user_id",
+    owner_key=fn(owner) { @record.Int64(owner.id) },
+    child_key=fn(child) { @record.Int64(child.user_id) },
+  )
+}
+
+///|
+pub fn user_groups() -> @repo.ManyToMany[User, Group] {
+  @repo.many_to_many(
+    group_model(),
+    join_table="group_members",
+    parent_column="user_id",
+    child_column="group_id",
+    parent_key=fn(parent) { @record.Int64(parent.id) },
+    child_key=fn(child) { @record.Int64(child.id) },
+  )
+}
+
+///|
+pub fn user_badges_many() -> @repo.ManyToMany[User, Badge] {
+  @repo.many_to_many(
+    badge_model(),
+    join_table="user_badges",
+    parent_column="user_id",
+    child_column="badge_id",
+    parent_key=fn(parent) { @record.Int64(parent.id) },
+    child_key=fn(child) { @record.Int64(child.id) },
+  )
+}

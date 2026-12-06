@@ -143,7 +143,48 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     middlewares=[@security.RateLimiter::new(state.clock(), 10, window_seconds=300L)],
   )
   // People.
+  router.get("/u", handle(state, directory_action()), name="directory")
+  router.get(
+    "/u/:username/card.json",
+    handle(state, user_card_action()),
+    name="user_card",
+  )
   router.get("/u/:username", handle(state, profile_action()), name="profile")
+  router.get("/g", handle(state, groups_page_action()), name="groups")
+  router.get("/g/:slug", handle(state, group_page_action()), name="group")
+  router.post(
+    "/g/:slug/join",
+    handle(state, join_group_action()),
+    name="group_join",
+  )
+  router.delete(
+    "/g/:slug/leave",
+    handle(state, leave_group_action()),
+    name="group_leave",
+  )
+  router.get("/badges", handle(state, badges_action()), name="badges")
+  router.get("/drafts", handle(state, drafts_action()), name="drafts")
+  router.post(
+    "/drafts",
+    handle(state, save_draft_action()),
+    name="draft_save",
+  )
+  router.delete(
+    "/drafts/:key",
+    handle(state, delete_draft_action()),
+    name="draft_delete",
+  )
+  router.get(
+    "/preferences/notifications",
+    handle(state, notification_preferences_action()),
+    name="notification_preferences",
+  )
+  router.patch(
+    "/preferences/notifications",
+    handle(state, update_notification_preferences_action()),
+    name="update_notification_preferences",
+  )
+  router.post("/preview", handle(state, preview_action()), name="preview")
   router.get("/preferences", handle(state, preferences_action()), name="preferences")
   router.patch(
     "/preferences",
@@ -167,6 +208,16 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="notification_read",
   )
   router.get("/search", handle(state, search_action()), name="search")
+  router.get(
+    "/search/autocomplete",
+    handle(state, autocomplete_action()),
+    name="search_autocomplete",
+  )
+  router.get(
+    "/notifications.json",
+    handle(state, notifications_json_action()),
+    name="notifications_json",
+  )
   router.get("/tags", handle(state, tags_action()), name="tags")
   router.get("/tag/:name", handle(state, tag_action()), name="tag")
   // Staff.
@@ -211,6 +262,61 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/admin/users/:id<int>/role",
     handle(state, update_user_role_action()),
     name="admin_user_role",
+  )
+  router.get(
+    "/admin/groups",
+    handle(state, admin_groups_action()),
+    name="admin_groups",
+  )
+  router.post(
+    "/admin/groups",
+    handle(state, create_group_action()),
+    name="admin_create_group",
+  )
+  router.get(
+    "/admin/groups/:id<int>",
+    handle(state, admin_group_page_action()),
+    name="admin_group",
+  )
+  router.patch(
+    "/admin/groups/:id<int>",
+    handle(state, update_group_action()),
+    name="admin_update_group",
+  )
+  router.delete(
+    "/admin/groups/:id<int>",
+    handle(state, delete_group_action()),
+    name="admin_delete_group",
+  )
+  router.post(
+    "/admin/groups/:id<int>/members",
+    handle(state, add_group_member_action()),
+    name="admin_group_add_member",
+  )
+  router.delete(
+    "/admin/groups/:id<int>/members/:user_id<int>",
+    handle(state, remove_group_member_action()),
+    name="admin_group_remove_member",
+  )
+  router.get(
+    "/admin/badges",
+    handle(state, admin_badges_action()),
+    name="admin_badges",
+  )
+  router.post(
+    "/admin/badges",
+    handle(state, create_badge_action()),
+    name="admin_create_badge",
+  )
+  router.post(
+    "/admin/badges/grant",
+    handle(state, grant_badge_action()),
+    name="admin_grant_badge",
+  )
+  router.delete(
+    "/admin/badges/:id<int>/users/:user_id<int>",
+    handle(state, revoke_badge_action()),
+    name="admin_revoke_badge",
   )
   router
 }

@@ -18,6 +18,8 @@ pub fn placeholder_user(id : Int64, username : String) -> @model.User {
     post_count: 0L,
     likes_given: 0L,
     likes_received: 0L,
+    email_level: 1L,
+    notification_prefs: "",
     created_at: 0L,
     last_seen_at: 0L,
   }
@@ -495,6 +497,21 @@ pub fn listing_action(
         }
     }
     let frame = frame_for(state, ctx, viewer)
+    let sort_part = if active_sort == "top" { "sort=top&" } else { "" }
+    let next_url = if has_more {
+      base_path + "?" + sort_part + "page=" + (page + 1).to_string() +
+      "&partial=1"
+    } else {
+      ""
+    }
+    if ctx.query_param("partial") == Some("1") {
+      return ctx.html_ok(
+        @view.div(topic_list(frame, cards, "No topics here yet."), attrs=[
+          @view.attr_id("topic-list"),
+          @view.attr("data-next-url", next_url),
+        ]),
+      )
+    }
     let content = listing_page(
       frame,
       title,
@@ -506,6 +523,7 @@ pub fn listing_action(
       page,
       has_more,
       base_path,
+      next_url,
     )
     // The pagination inside `listing_page` is rebuilt there; keep the extra
     // query string on category top listings by using the same page links.
@@ -561,9 +579,18 @@ pub fn new_topic_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     ignore(user)
     let categories = all_categories(state)
+    let draft = draft_for(state, user.id, "new_topic")
+    let saved_title = match draft {
+      Some(value) => value.title
+      None => ""
+    }
+    let saved_raw = match draft {
+      Some(value) => value.raw
+      None => ""
+    }
     let values = ComposerValues::{
-      title: "",
-      raw: "",
+      title: saved_title,
+      raw: saved_raw,
       category_id: match categories {
         [first, ..] => first.id
         [] => 0L
@@ -802,6 +829,8 @@ pub fn reply_action() -> @controller.Action[AppState] {
       },
     )
     notify_reply(state, topic, post_id, user, raw, reply_to) catch { _ => () }
+    ignore(grant_badge(state, user.id, "first_post") catch { _ => false })
+    ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
     ctx.flash().notice("Reply posted.")
     ctx.redirect_to(topic_path(topic) + "#" + post_anchor(number))
   }

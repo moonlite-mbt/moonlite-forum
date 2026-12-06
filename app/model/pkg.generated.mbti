@@ -7,13 +7,25 @@ import {
 }
 
 // Values
+pub fn badge_model() -> @repo.ModelDef[Badge]
+
 pub fn category_model() -> @repo.ModelDef[Category]
 
 pub let category_slug : @repo.Column[Category, String]
 
 pub fn count_row_model() -> @repo.ModelDef[CountRow]
 
+pub fn draft_model() -> @repo.ModelDef[Draft]
+
 pub fn flag_model() -> @repo.ModelDef[Flag]
+
+pub fn group_member_model() -> @repo.ModelDef[GroupMember]
+
+pub fn group_members_users() -> @repo.BelongsTo[GroupMember, User]
+
+pub fn group_model() -> @repo.ModelDef[Group]
+
+pub let group_slug : @repo.Column[Group, String]
 
 pub fn notification_actor() -> @repo.BelongsTo[Notification, User]
 
@@ -47,7 +59,13 @@ pub fn topic_tags() -> @repo.ManyToMany[Topic, Tag]
 
 pub fn topic_user_model() -> @repo.ModelDef[TopicUser]
 
+pub fn user_badge_model() -> @repo.ModelDef[UserBadge]
+
+pub fn user_badges_many() -> @repo.ManyToMany[User, Badge]
+
 pub let user_email : @repo.Column[User, String]
+
+pub fn user_groups() -> @repo.ManyToMany[User, Group]
 
 pub fn user_model() -> @repo.ModelDef[User]
 
@@ -56,6 +74,18 @@ pub let user_username : @repo.Column[User, String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Badge {
+  id : Int64
+  name : String
+  slug : String
+  description : String
+  icon : String
+  color : String
+  badge_type : Int64
+  created_at : Int64
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Category {
   id : Int64
@@ -75,6 +105,16 @@ pub(all) struct CountRow {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Draft {
+  id : Int64
+  user_id : Int64
+  draft_key : String
+  title : String
+  raw : String
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Flag {
   id : Int64
   post_id : Int64
@@ -84,6 +124,26 @@ pub(all) struct Flag {
   status : String
   handled_by : Int64
   handled_at : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Group {
+  id : Int64
+  name : String
+  slug : String
+  color : String
+  bio : String
+  visibility : Int64
+  member_count : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GroupMember {
+  id : Int64
+  group_id : Int64
+  user_id : Int64
   created_at : Int64
 }
 
@@ -184,8 +244,18 @@ pub(all) struct User {
   post_count : Int64
   likes_given : Int64
   likes_received : Int64
+  email_level : Int64
+  notification_prefs : String
   created_at : Int64
   last_seen_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UserBadge {
+  id : Int64
+  badge_id : Int64
+  user_id : Int64
+  granted_at : Int64
 }
 
 // Type aliases

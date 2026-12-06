@@ -13,6 +13,7 @@ pub struct Frame {
   now : Int64
   unread_notifications : Int64
   path : String
+  script : @view.VNode?
 }
 
 ///|
@@ -33,6 +34,7 @@ pub fn Frame::new(
     now: state.now_micros(),
     unread_notifications,
     path: ctx.request().path(),
+    script: @assets.script_tag(state.assets().manifest(), "app.js"),
   }
 }
 
@@ -163,14 +165,22 @@ fn nav_link(frame : Frame, path : String, label : String, name : String) -> @vie
 ///|
 fn search_form(frame : Frame) -> @view.VNode {
   ignore(frame)
-  @view.form(safe_url("/search"), [
-    @view.input(attrs=[
-      @view.attr("type", "search"),
-      @view.attr("name", "q"),
-      @view.attr("placeholder", "Search"),
-      @view.attr_class("search-input"),
+  @view.div([
+    @view.form(safe_url("/search"), [
+      @view.input(attrs=[
+        @view.attr("type", "search"),
+        @view.attr("name", "q"),
+        @view.attr("placeholder", "Search"),
+        @view.attr_class("search-input"),
+        @view.attr("data-autocomplete", "/search/autocomplete"),
+        @view.attr("autocomplete", "off"),
+      ]),
+    ], http_method="get", attrs=[@view.attr_class("search-form")]),
+    @view.div([], attrs=[
+      @view.attr_id("search-suggestions"),
+      @view.attr_class("suggestions hidden"),
     ]),
-  ], http_method="get", attrs=[@view.attr_class("search-form")])
+  ], attrs=[@view.attr_class("search-wrap")])
 }
 
 ///|
@@ -189,9 +199,42 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
         @view.a(safe_url("/t/new"), [@view.text("New topic")], attrs=[
           @view.attr_class("button button-primary"),
         ]),
-        @view.a(safe_url("/notifications"), [
-          @view.text("Alerts"),
-        ], attrs=[@view.attr_class("nav-link")]),
+        @view.div([
+          @view.button([
+            @view.span([@view.text("Alerts")]),
+            @view.span([], attrs=[
+              @view.attr_id("unread-count"),
+              @view.attr_class(if frame.unread_notifications > 0L {
+                "count-badge"
+              } else {
+                "count-badge hidden"
+              }),
+              @view.attr("data-unread", frame.unread_notifications.to_string()),
+            ]),
+          ], attrs=[
+            @view.attr_id("notification-bell"),
+            @view.attr_class("nav-link bell-button"),
+            @view.attr("type", "button"),
+            @view.attr("data-notifications", "/notifications.json"),
+            @view.attr("aria-label", "Notifications"),
+          ]),
+          @view.div([], attrs=[
+            @view.attr_id("notification-dropdown"),
+            @view.attr_class("dropdown-panel hidden"),
+          ]),
+        ], attrs=[@view.attr_class("notification-wrap")]),
+        @view.a(safe_url("/drafts"), [@view.text("Drafts")], attrs=[
+          @view.attr_class("nav-link"),
+        ]),
+        @view.a(safe_url("/preferences"), [@view.text("Preferences")], attrs=[
+          @view.attr_class("nav-link"),
+        ]),
+        @view.button([@view.text("Dark")], attrs=[
+          @view.attr_id("theme-toggle"),
+          @view.attr_class("nav-link theme-toggle"),
+          @view.attr("type", "button"),
+          @view.attr("aria-label", "Toggle dark mode"),
+        ]),
         @view.a(safe_url(user_path(user)), [
           avatar(user, size="sm"),
           @view.span([@view.text(user.username)]),
@@ -249,6 +292,10 @@ pub fn page(
   body : Array[@view.VNode],
 ) -> @view.VNode {
   let head : Array[@view.VNode] = []
+  match frame.script {
+    Some(node) => head.push(node)
+    None => ()
+  }
   match frame.stylesheet {
     Some(href) =>
       head.push(
@@ -266,6 +313,9 @@ pub fn page(
     nav_link(frame, "/latest", "Latest", "latest"),
     nav_link(frame, "/top", "Top", "top"),
     nav_link(frame, "/tags", "Tags", "tags"),
+    nav_link(frame, "/u", "Members", "members"),
+    nav_link(frame, "/g", "Groups", "groups"),
+    nav_link(frame, "/badges", "Badges", "badges"),
     search_form(frame),
   ]
   for node in viewer_menu(frame) {
@@ -361,6 +411,7 @@ pub fn topic_row(frame : Frame, card : TopicCard) -> @view.VNode {
   let meta : Array[@view.VNode] = [
     @view.span([@view.text(card.author.username)], attrs=[
       @view.attr_class("topic-author"),
+      @view.attr("data-user-card", card.author.username),
     ]),
     @view.span([@view.text("· " + time_ago(frame.now(), topic.last_posted_at))], attrs=[
       @view.attr_class("topic-age"),

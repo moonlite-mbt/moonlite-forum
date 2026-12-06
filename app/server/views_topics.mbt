@@ -57,6 +57,7 @@ pub fn listing_page(
   page : Int32,
   has_more : Bool,
   base_path : String,
+  next_url : String,
 ) -> @view.VNode {
   let heading : Array[@view.VNode] = [
     @view.h1([@view.text(title)]),
@@ -83,9 +84,12 @@ pub fn listing_page(
     )
   }
   content.push(listing_tabs(frame, category, sort))
-  for node in topic_list(frame, cards, "No topics here yet.") {
-    content.push(node)
-  }
+  content.push(
+    @view.div(topic_list(frame, cards, "No topics here yet."), attrs=[
+      @view.attr_id("topic-list"),
+      @view.attr("data-next-url", next_url),
+    ]),
+  )
   content.push(pagination(frame, base_path, page, has_more))
   let sidebar : Array[@view.VNode] = []
   for node in category_sidebar(frame, categories) {
@@ -105,7 +109,7 @@ fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
     @view.span([
       @view.a(safe_url(user_path(view.author)), [
         @view.text(view.author.username),
-      ]),
+      ], attrs=[@view.attr("data-user-card", view.author.username)]),
     ], attrs=[@view.attr_class("post-author")]),
     @view.span([@view.text(time_ago_long(frame.now(), post.created_at))], attrs=[
       @view.attr_class("post-age"),
@@ -305,8 +309,26 @@ fn composer(frame : Frame, topic : @model.Topic, options : TopicPageOptions) -> 
             label=None,
             value=options.draft,
             errors=options.errors,
-            attrs=[@view.attr_class("composer-input")],
+            attrs=[
+              @view.attr_class("composer-input"),
+              @view.attr("data-draft-key", "topic_" + topic.id.to_string()),
+            ],
           ),
+          @view.div([
+            @view.button([@view.text("Preview")], attrs=[
+              @view.attr("type", "button"),
+              @view.attr_class("button button-small"),
+              @view.attr("data-preview", "raw"),
+            ]),
+            @view.span([], attrs=[
+              @view.attr_id("draft-status"),
+              @view.attr_class("draft-status"),
+            ]),
+          ], attrs=[@view.attr_class("composer-tools")]),
+          @view.div([], attrs=[
+            @view.attr_id("preview-raw"),
+            @view.attr_class("preview-panel hidden"),
+          ]),
         ], attrs=[@view.attr_class("composer-main")]),
         @view.div([
           @view.input(attrs=[
@@ -452,8 +474,26 @@ pub fn new_topic_page(
         label=Some("Body"),
         value=values.raw,
         errors~,
-        attrs=[@view.attr_class("composer-input tall")],
+        attrs=[
+          @view.attr_class("composer-input tall"),
+          @view.attr("data-draft-key", "new_topic"),
+        ],
       ),
+      @view.div([
+        @view.button([@view.text("Preview")], attrs=[
+          @view.attr("type", "button"),
+          @view.attr_class("button button-small"),
+          @view.attr("data-preview", "raw"),
+        ]),
+        @view.span([], attrs=[
+          @view.attr_id("draft-status"),
+          @view.attr_class("draft-status"),
+        ]),
+      ], attrs=[@view.attr_class("composer-tools")]),
+      @view.div([], attrs=[
+        @view.attr_id("preview-raw"),
+        @view.attr_class("preview-panel hidden"),
+      ]),
       @view.button([@view.text("Create topic")], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),

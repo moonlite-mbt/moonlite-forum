@@ -33,6 +33,8 @@ async fn insert_user(
     post_count: 0L,
     likes_given: 0L,
     likes_received: 0L,
+    email_level: 1L,
+    notification_prefs: "",
     created_at,
     last_seen_at: created_at,
   }
@@ -492,6 +494,122 @@ pub async fn Forum::seed(
     true,
     now_micros - 6L * day + hour,
   )
+  let team_id = repo.insert(
+    @model.group_model(),
+    {
+      id: 0L,
+      name: "Community Team",
+      slug: "community-team",
+      color: "E45735",
+      bio: "Keeps the forum welcoming, on topic and tidy.",
+      visibility: 2L,
+      member_count: 0L,
+      created_at: now_micros,
+    },
+  ).unwrap_or(0L)
+  let designers_id = repo.insert(
+    @model.group_model(),
+    {
+      id: 0L,
+      name: "Designers",
+      slug: "designers",
+      color: "0088CC",
+      bio: "Interface, accessibility and visual design talks.",
+      visibility: 0L,
+      member_count: 0L,
+      created_at: now_micros,
+    },
+  ).unwrap_or(0L)
+  let readers_id = repo.insert(
+    @model.group_model(),
+    {
+      id: 0L,
+      name: "Readers",
+      slug: "readers",
+      color: "25AA55",
+      bio: "People who follow along and like good posts.",
+      visibility: 0L,
+      member_count: 0L,
+      created_at: now_micros,
+    },
+  ).unwrap_or(0L)
+  let memberships : Array[(Int64, Int64)] = [
+    (team_id, admin_id),
+    (team_id, ruby_id),
+    (designers_id, moon_id),
+    (readers_id, admin_id),
+    (readers_id, ruby_id),
+    (readers_id, moon_id),
+  ]
+  for membership in memberships {
+    let (group_id, user_id) = membership
+    if group_id > 0L {
+      ignore(
+        repo.insert(
+          @model.group_member_model(),
+          {
+            id: 0L,
+            group_id,
+            user_id,
+            created_at: now_micros,
+          },
+        ),
+      )
+    }
+  }
+  let badge_specs : Array[(String, String, String, String, Int64)] = [
+    ("Welcome", "welcome", "Joined the community.", "sparkles", 3L),
+    ("First Post", "first_post", "Wrote a first topic or reply.", "pencil", 3L),
+    ("Appreciated", "appreciated", "Received ten likes.", "heart", 2L),
+    ("Regular", "regular", "Reached trust level 2.", "calendar", 2L),
+    ("Leader", "leader", "Reached trust level 3.", "crown", 1L),
+  ]
+  let badge_ids : Map[String, Int64] = Map([])
+  for spec in badge_specs {
+    let (name, slug, description, icon, badge_type) = spec
+    let id = repo.insert(
+      @model.badge_model(),
+      {
+        id: 0L,
+        name,
+        slug,
+        description,
+        icon,
+        color: "E45735",
+        badge_type,
+        created_at: now_micros,
+      },
+    ).unwrap_or(0L)
+    badge_ids[slug] = id
+  }
+  let buddy : Array[(String, Int64)] = [
+    ("welcome", admin_id),
+    ("welcome", ruby_id),
+    ("welcome", moon_id),
+    ("first_post", admin_id),
+    ("first_post", ruby_id),
+    ("first_post", moon_id),
+    ("appreciated", ruby_id),
+    ("regular", ruby_id),
+    ("leader", admin_id),
+  ]
+  for grant in buddy {
+    let (slug, user_id) = grant
+    let badge_id = badge_ids.get(slug).unwrap_or(0L)
+    if badge_id > 0L {
+      ignore(
+        repo.insert(
+          @model.user_badge_model(),
+          {
+            id: 0L,
+            badge_id,
+            user_id,
+            granted_at: now_micros,
+          },
+        ),
+      )
+    }
+  }
   self.recount()
   true
 }

@@ -37,6 +37,8 @@ pub(all) struct User {
   post_count : Int64
   likes_given : Int64
   likes_received : Int64
+  email_level : Int64
+  notification_prefs : String
   created_at : Int64
   last_seen_at : Int64
 }
@@ -62,12 +64,14 @@ pub fn user_model() -> @repo.ModelDef[User] {
       "post_count",
       "likes_given",
       "likes_received",
+      "email_level",
+      "notification_prefs",
       "created_at",
       "last_seen_at",
     ],
     fn(row) raise @record.DbError {
-      if row.length() < 17 {
-        raise @record.DecodeFailed(message="users row has fewer than 17 columns")
+      if row.length() < 19 {
+        raise @record.DecodeFailed(message="users row has fewer than 19 columns")
       }
       {
         id: int_of(row, 0),
@@ -85,8 +89,10 @@ pub fn user_model() -> @repo.ModelDef[User] {
         post_count: int_of(row, 12),
         likes_given: int_of(row, 13),
         likes_received: int_of(row, 14),
-        created_at: int_of(row, 15),
-        last_seen_at: int_of(row, 16),
+        email_level: int_of(row, 15),
+        notification_prefs: text_of(row, 16),
+        created_at: int_of(row, 17),
+        last_seen_at: int_of(row, 18),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -106,6 +112,8 @@ pub fn user_model() -> @repo.ModelDef[User] {
         ("post_count", @record.Int64(value.post_count)),
         ("likes_given", @record.Int64(value.likes_given)),
         ("likes_received", @record.Int64(value.likes_received)),
+        ("email_level", @record.Int64(value.email_level)),
+        ("notification_prefs", @record.Text(value.notification_prefs)),
         ("created_at", @record.TimestampUtc(value.created_at)),
         ("last_seen_at", @record.TimestampUtc(value.last_seen_at)),
       ]
@@ -126,6 +134,8 @@ pub fn user_model() -> @repo.ModelDef[User] {
         ("post_count", @record.Int64(value.post_count)),
         ("likes_given", @record.Int64(value.likes_given)),
         ("likes_received", @record.Int64(value.likes_received)),
+        ("email_level", @record.Int64(value.email_level)),
+        ("notification_prefs", @record.Text(value.notification_prefs)),
         ("created_at", @record.TimestampUtc(value.created_at)),
         ("last_seen_at", @record.TimestampUtc(value.last_seen_at)),
       ]
