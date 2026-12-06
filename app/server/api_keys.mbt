@@ -146,7 +146,7 @@ pub fn revoke_api_key_action() -> @controller.Action[AppState] {
 fn bearer_token(req : @http.Request) -> String? {
   match req.header("authorization") {
     Some(value) =>
-      if value.starts_with("Bearer ") {
+      if value.has_prefix("Bearer ") {
         Some(value[7:].trim().to_owned())
       } else {
         None
