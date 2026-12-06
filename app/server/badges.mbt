@@ -123,25 +123,6 @@ pub fn badge_type_label(badge_type : Int64) -> String {
 }
 
 ///|
-pub fn badge_type_class(badge_type : Int64) -> String {
-  match badge_type {
-    1 => "badge-gold"
-    2 => "badge-silver"
-    _ => "badge-bronze"
-  }
-}
-
-///|
-pub fn badge_chip(badge : @model.Badge) -> @view.VNode {
-  @view.span([
-    @view.text(badge.name),
-  ], attrs=[
-    @view.attr_class("badge-chip " + badge_type_class(badge.badge_type)),
-    @view.attr("title", badge.description),
-  ])
-}
-
-///|
 fn badge_card(
   _frame : @views.Frame,
   badge : @model.Badge,
@@ -159,7 +140,7 @@ fn badge_card(
   @view.div([
     @view.div([
       @view.span([@view.text(badge.icon)], attrs=[
-        @view.attr_class("badge-icon " + badge_type_class(badge.badge_type)),
+        @view.attr_class("badge-icon " + @views.badge_type_class(badge.badge_type)),
       ]),
       @view.div([
         @view.h3([@view.text(badge.name)]),

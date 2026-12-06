@@ -9,7 +9,7 @@ pub(all) struct SignupValues {
 
 ///|
 pub fn login_page(
-  frame : @views.Frame,
+  frame : Frame,
   identity : String,
   next : String,
   failed : Bool,
@@ -23,7 +23,7 @@ pub fn login_page(
     ]))
   }
   body.push(
-    @view.form_with_csrf(@views.safe_url("/login"), frame.csrf_token, [
+    @view.form_with_csrf(safe_url("/login"), frame.csrf_token, [
       @view.input(attrs=[
         @view.attr("type", "hidden"),
         @view.attr("name", "next"),
@@ -49,15 +49,15 @@ pub fn login_page(
   body.push(
     @view.p([
       @view.text("No account yet? "),
-      @view.a(@views.safe_url("/signup"), [@view.text("Sign up")]),
+      @view.a(safe_url("/signup"), [@view.text("Sign up")]),
     ], attrs=[@view.attr_class("meta")]),
   )
-  @views.page(frame, "Log in", body)
+  page(frame, "Log in", body)
 }
 
 ///|
 pub fn signup_page(
-  frame : @views.Frame,
+  frame : Frame,
   values : SignupValues,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
@@ -66,7 +66,7 @@ pub fn signup_page(
     @view.p([
       @view.text("Accounts are free. Pick a username, an email and a password."),
     ], attrs=[@view.attr_class("page-description")]),
-    @view.form_with_csrf(@views.safe_url("/users"), frame.csrf_token, [
+    @view.form_with_csrf(safe_url("/users"), frame.csrf_token, [
       @view.text_field(
         "username",
         label=Some("Username"),
@@ -100,7 +100,7 @@ pub fn signup_page(
       ]),
     ], attrs=[@view.attr_class("stacked auth-form")]),
   ]
-  @views.page(frame, "Sign up", content)
+  page(frame, "Sign up", content)
 }
 
 ///|
@@ -122,7 +122,7 @@ fn stat(label : String, value : Int64) -> @view.VNode {
 }
 
 ///|
-fn profile_actions(frame : @views.Frame, user : @model.User) -> Array[@view.VNode] {
+fn profile_actions(frame : Frame, user : @model.User) -> Array[@view.VNode] {
   let own = match frame.viewer {
     Some(viewer) => viewer.id == user.id
     None => false
@@ -131,7 +131,7 @@ fn profile_actions(frame : @views.Frame, user : @model.User) -> Array[@view.VNod
     return []
   }
   [
-    @view.a(@views.safe_url("/preferences"), [@view.text("Preferences")], attrs=[
+    @view.a(safe_url("/preferences"), [@view.text("Preferences")], attrs=[
       @view.attr_class("button"),
     ]),
   ]
@@ -139,7 +139,7 @@ fn profile_actions(frame : @views.Frame, user : @model.User) -> Array[@view.VNod
 
 ///|
 pub fn profile_page(
-  frame : @views.Frame,
+  frame : Frame,
   user : @model.User,
   activity : ProfileActivity,
   groups : Array[@model.Group],
@@ -147,7 +147,7 @@ pub fn profile_page(
   progress : TrustProgress,
 ) -> @view.VNode {
   let header : Array[@view.VNode] = [
-    @views.avatar(user, size="lg"),
+    avatar(user, size="lg"),
     @view.div([
       @view.h1([@view.text(user.name)]),
       @view.div([
@@ -159,9 +159,9 @@ pub fn profile_page(
         } else {
           @view.VNode::Empty
         },
-        @view.span([@view.text(" · joined " + @views.time_ago_long(frame.now(), user.created_at))]),
-        @view.span([@view.text(" · seen " + @views.time_ago_long(frame.now(), user.last_seen_at))]),
-        @view.a(@views.safe_url("/u?order=likes&period=all"), [
+        @view.span([@view.text(" · joined " + time_ago_long(frame.now(), user.created_at))]),
+        @view.span([@view.text(" · seen " + time_ago_long(frame.now(), user.last_seen_at))]),
+        @view.a(safe_url("/u?order=likes&period=all"), [
           @view.span([@view.text(trust_level_badge(progress.level))], attrs=[
             @view.attr_class("trust-pill"),
             @view.attr("title", trust_level_name(progress.level)),
@@ -187,7 +187,7 @@ pub fn profile_page(
   if !user.website.is_empty() {
     about.push(
       @view.p([
-        @view.a(@views.safe_url(user.website), [@view.text(user.website)], attrs=[
+        @view.a(safe_url(user.website), [@view.text(user.website)], attrs=[
           @view.attr("rel", "nofollow noopener"),
         ]),
       ], attrs=[@view.attr_class("meta")]),
@@ -210,8 +210,8 @@ pub fn profile_page(
   for topic in activity.topics {
     topics.push(
       @view.div([
-        @view.a(@views.safe_url(@views.topic_path(topic)), [@view.text(topic.title)]),
-        @view.span([@view.text(" · " + @views.time_ago(frame.now(), topic.created_at))], attrs=[
+        @view.a(safe_url(topic_path(topic)), [@view.text(topic.title)]),
+        @view.span([@view.text(" · " + time_ago(frame.now(), topic.created_at))], attrs=[
           @view.attr_class("topic-age"),
         ]),
       ], attrs=[@view.attr_class("activity-row")]),
@@ -229,13 +229,13 @@ pub fn profile_page(
     let title = activity.topic_titles.get(post.topic_id).unwrap_or("a deleted topic")
     let href = match activity.topics_by_id.get(post.topic_id) {
       Some(topic) =>
-        @views.topic_path(topic) + "#" + @views.post_anchor(post.post_number)
+        topic_path(topic) + "#" + post_anchor(post.post_number)
       None => "/latest"
     }
     posts.push(
       @view.div([
-        @view.a(@views.safe_url(href), [@view.text(title)]),
-        @view.span([@view.text(" · " + @views.time_ago(frame.now(), post.created_at))], attrs=[
+        @view.a(safe_url(href), [@view.text(title)]),
+        @view.span([@view.text(" · " + time_ago(frame.now(), post.created_at))], attrs=[
           @view.attr_class("topic-age"),
         ]),
       ], attrs=[@view.attr_class("activity-row")]),
@@ -244,7 +244,7 @@ pub fn profile_page(
   let member_bits : Array[@view.VNode] = []
   for group in groups {
     member_bits.push(
-      @view.a(@views.safe_url("/g/" + group.slug), [@view.text(group.name)], attrs=[
+      @view.a(safe_url("/g/" + group.slug), [@view.text(group.name)], attrs=[
         @view.attr_class("group-chip"),
       ]),
     )
@@ -288,7 +288,7 @@ pub fn profile_page(
   for node in posts {
     content.push(node)
   }
-  @views.page(frame, user.username, content)
+  page(frame, user.username, content)
 }
 
 ///|
@@ -301,18 +301,18 @@ pub(all) struct PreferenceValues {
 
 ///|
 pub fn preferences_page(
-  frame : @views.Frame,
+  frame : Frame,
   values : PreferenceValues,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text("Preferences")]),
-      @view.a(@views.safe_url("/preferences/notifications"), [
+      @view.a(safe_url("/preferences/notifications"), [
         @view.text("Notification settings"),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
-    @view.form_with_csrf(@views.safe_url("/preferences"), frame.csrf_token, [
+    @view.form_with_csrf(safe_url("/preferences"), frame.csrf_token, [
       @view.text_field("name", label=Some("Full name"), value=values.name, errors~),
       @view.textarea_field(
         "bio",
@@ -333,5 +333,5 @@ pub fn preferences_page(
       ]),
     ], http_method="patch", attrs=[@view.attr_class("stacked")]),
   ]
-  @views.page(frame, "Preferences", content)
+  page(frame, "Preferences", content)
 }

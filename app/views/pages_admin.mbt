@@ -1,9 +1,9 @@
 //! Staff dashboard, category management, review queue and user roles.
 
 ///|
-pub fn admin_nav(frame : @views.Frame, active : String) -> @view.VNode {
+pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
   let item = fn(name : String, path : String, label : String) {
-    @view.a(@views.safe_url(path), [@view.text(label)], attrs=[
+    @view.a(safe_url(path), [@view.text(label)], attrs=[
       @view.attr_class(if active == name { "tab tab-active" } else { "tab" }),
     ])
   }
@@ -22,7 +22,7 @@ pub fn admin_nav(frame : @views.Frame, active : String) -> @view.VNode {
 
 ///|
 pub fn admin_page(
-  frame : @views.Frame,
+  frame : Frame,
   active : String,
   title : String,
   content : Array[@view.VNode],
@@ -34,12 +34,12 @@ pub fn admin_page(
   for node in content {
     body.push(node)
   }
-  @views.page(frame, title, body)
+  page(frame, title, body)
 }
 
 ///|
 pub fn admin_dashboard_page(
-  frame : @views.Frame,
+  frame : Frame,
   users : Int64,
   topics : Int64,
   posts : Int64,
@@ -47,7 +47,7 @@ pub fn admin_dashboard_page(
 ) -> @view.VNode {
   let cards : Array[@view.VNode] = []
   let card = fn(label : String, value : Int64, href : String) {
-    @view.a(@views.safe_url(href), [
+    @view.a(safe_url(href), [
       @view.div([@view.text(value.to_string())], attrs=[
         @view.attr_class("stat-value"),
       ]),
@@ -79,7 +79,7 @@ pub(all) struct CategoryValues {
 
 ///|
 fn category_form(
-  frame : @views.Frame,
+  frame : Frame,
   action : String,
   values : CategoryValues,
   errors : Map[String, Array[String]],
@@ -87,7 +87,7 @@ fn category_form(
   submit : String,
 ) -> @view.VNode {
   ignore(frame)
-  @view.form_with_csrf(@views.safe_url(action), frame.csrf_token, [
+  @view.form_with_csrf(safe_url(action), frame.csrf_token, [
     @view.text_field("name", label=Some("Name"), value=values.name, errors~),
     @view.text_field("slug", label=Some("Slug"), value=values.slug, errors~),
     @view.text_field("color", label=Some("Colour (hex, no #)"), value=values.color, errors~),
@@ -112,7 +112,7 @@ fn category_form(
 
 ///|
 pub fn admin_categories_page(
-  frame : @views.Frame,
+  frame : Frame,
   categories : Array[@model.Category],
   values : CategoryValues,
   errors : Map[String, Array[String]],
@@ -121,7 +121,7 @@ pub fn admin_categories_page(
   for category in categories {
     rows.push(
       @view.div([
-        @views.category_pill(category),
+        category_pill(category),
         @view.span([@view.text("/c/" + category.slug)], attrs=[
           @view.attr_class("meta"),
         ]),
@@ -130,7 +130,7 @@ pub fn admin_categories_page(
             category.topic_count.to_string() + " topics · " + category.description,
           ),
         ], attrs=[@view.attr_class("meta")]),
-        @view.a(@views.safe_url("/admin/categories/" + category.id.to_string() + "/edit"), [
+        @view.a(safe_url("/admin/categories/" + category.id.to_string() + "/edit"), [
           @view.text("Edit"),
         ], attrs=[@view.attr_class("link-button")]),
       ], attrs=[@view.attr_class("admin-row")]),
@@ -145,7 +145,7 @@ pub fn admin_categories_page(
 
 ///|
 pub fn admin_category_edit_page(
-  frame : @views.Frame,
+  frame : Frame,
   category : @model.Category,
   values : CategoryValues,
   errors : Map[String, Array[String]],
@@ -160,7 +160,7 @@ pub fn admin_category_edit_page(
       "Save category",
     ),
     @view.form_with_csrf(
-      @views.safe_url("/admin/categories/" + category.id.to_string()),
+      safe_url("/admin/categories/" + category.id.to_string()),
       frame.csrf_token,
       [
         @view.button([@view.text("Delete category")], attrs=[
@@ -185,7 +185,7 @@ pub(all) struct FlagEntry {
 
 ///|
 pub fn admin_flags_page(
-  frame : @views.Frame,
+  frame : Frame,
   entries : Array[FlagEntry],
   handled : Array[FlagEntry],
 ) -> @view.VNode {
@@ -203,19 +203,19 @@ pub fn admin_flags_page(
           @view.strong([@view.text("post #" + entry.post.post_number.to_string())]),
           @view.span([@view.text(" by " + entry.author)]),
           @view.span([@view.text(" · reported by " + entry.reporter + " as " + flag.reason)]),
-          @view.span([@view.text(" · " + @views.time_ago(frame.now(), flag.created_at))], attrs=[
+          @view.span([@view.text(" · " + time_ago(frame.now(), flag.created_at))], attrs=[
             @view.attr_class("topic-age"),
           ]),
         ], attrs=[@view.attr_class("review-head")]),
         @view.div([
-          @view.a(@views.safe_url(@views.topic_path(entry.topic)), [@view.text(entry.topic.title)]),
+          @view.a(safe_url(topic_path(entry.topic)), [@view.text(entry.topic.title)]),
         ], attrs=[@view.attr_class("review-topic")]),
         @view.div([
           @view.raw(@view.SafeHtml::trusted(entry.post.cooked)),
         ], attrs=[@view.attr_class("post-body review-body")]),
         @view.div([
           @view.form_with_csrf(
-            @views.safe_url("/admin/flags/" + flag.id.to_string()),
+            safe_url("/admin/flags/" + flag.id.to_string()),
             frame.csrf_token,
             [
               @view.input(attrs=[
@@ -231,7 +231,7 @@ pub fn admin_flags_page(
             attrs=[@view.attr_class("inline-form")],
           ),
           @view.form_with_csrf(
-            @views.safe_url("/admin/flags/" + flag.id.to_string()),
+            safe_url("/admin/flags/" + flag.id.to_string()),
             frame.csrf_token,
             [
               @view.input(attrs=[
@@ -262,7 +262,7 @@ pub fn admin_flags_page(
     recent.push(
       @view.div([
         @view.span([@view.text(entry.flag.status + " · ")]),
-        @view.a(@views.safe_url(@views.topic_path(entry.topic)), [@view.text(entry.topic.title)]),
+        @view.a(safe_url(topic_path(entry.topic)), [@view.text(entry.topic.title)]),
       ], attrs=[@view.attr_class("admin-row")]),
     )
   }
@@ -274,7 +274,7 @@ pub fn admin_flags_page(
 
 ///|
 pub fn admin_users_page(
-  frame : @views.Frame,
+  frame : Frame,
   users : Array[@model.User],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
@@ -289,7 +289,7 @@ pub fn admin_users_page(
     let controls : Array[@view.VNode] = []
     let toggle = fn(action : String, label : String) {
       @view.form_with_csrf(
-        @views.safe_url("/admin/users/" + user.id.to_string() + "/role"),
+        safe_url("/admin/users/" + user.id.to_string() + "/role"),
         frame.csrf_token,
         [
           @view.input(attrs=[
@@ -348,15 +348,15 @@ pub fn admin_users_page(
     }
     rows.push(
       @view.div([
-        @view.a(@views.safe_url(@views.user_path(user)), [
-          @views.avatar(user, size="sm"),
+        @view.a(safe_url(user_path(user)), [
+          avatar(user, size="sm"),
           @view.span([@view.text(user.username)]),
         ], attrs=[@view.attr_class("admin-user")]),
         @view.span([@view.text(user.email)], attrs=[@view.attr_class("meta")]),
         @view.div(badges, attrs=[@view.attr_class("topic-flags")]),
         @view.div(controls_node, attrs=[@view.attr_class("admin-controls")]),
         @view.form_with_csrf(
-          @views.safe_url("/admin/users/" + user.id.to_string() + "/sanction"),
+          safe_url("/admin/users/" + user.id.to_string() + "/sanction"),
           frame.csrf_token,
           [
             @view.input(attrs=[

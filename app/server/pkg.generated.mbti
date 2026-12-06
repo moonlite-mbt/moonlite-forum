@@ -32,12 +32,6 @@ pub fn admin_badges_page(@views.Frame, Array[@model.Badge], Map[Int64, Array[@mo
 
 pub fn admin_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn admin_categories_page(@views.Frame, Array[@model.Category], CategoryValues, Map[String, Array[String]]) -> @view.VNode
-
-pub fn admin_category_edit_page(@views.Frame, @model.Category, CategoryValues, Map[String, Array[String]]) -> @view.VNode
-
-pub fn admin_dashboard_page(@views.Frame, Int64, Int64, Int64, Int64) -> @view.VNode
-
 pub fn admin_email_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn admin_email_page(@views.Frame, @model.EmailLog) -> @view.VNode
@@ -45,8 +39,6 @@ pub fn admin_email_page(@views.Frame, @model.EmailLog) -> @view.VNode
 pub fn admin_emails_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn admin_emails_page(@views.Frame, Array[@model.EmailLog]) -> @view.VNode
-
-pub fn admin_flags_page(@views.Frame, Array[FlagEntry], Array[FlagEntry]) -> @view.VNode
 
 pub fn admin_group_page(@views.Frame, @model.Group, Array[@model.User], Map[String, Array[String]]) -> @view.VNode
 
@@ -56,13 +48,7 @@ pub fn admin_groups_action() -> async (@controller.Context[AppState]) -> @http.R
 
 pub fn admin_groups_page(@views.Frame, Array[@model.Group], Map[String, Array[String]]) -> @view.VNode
 
-pub fn admin_nav(@views.Frame, String) -> @view.VNode
-
-pub fn admin_page(@views.Frame, String, String, Array[@view.VNode]) -> @view.VNode
-
 pub fn admin_users_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn admin_users_page(@views.Frame, Array[@model.User]) -> @view.VNode
 
 pub async fn all_badges(AppState) -> Array[@model.Badge] raise @record.DbError
 
@@ -86,11 +72,7 @@ pub async fn badge_by_id(AppState, Int64) -> @model.Badge? raise @record.DbError
 
 pub async fn badge_by_slug(AppState, String) -> @model.Badge? raise @record.DbError
 
-pub fn badge_chip(@model.Badge) -> @view.VNode
-
 pub async fn badge_holders(AppState) -> Map[Int64, Array[@model.User]] raise @record.DbError
-
-pub fn badge_type_class(Int64) -> String
 
 pub fn badge_type_label(Int64) -> String
 
@@ -150,8 +132,6 @@ pub fn edit_category_action() -> async (@controller.Context[AppState]) -> @http.
 
 pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn edit_post_page(@views.Frame, @model.Topic, PostView, Map[String, Array[String]]) -> @view.VNode
-
 pub fn email_status_label(String) -> String
 
 pub fn ensure_can_post(AppState, @model.User) -> Unit raise @controller.ControllerError
@@ -206,11 +186,9 @@ pub fn liked_post_ids(Array[@model.PostAction]) -> Map[Int64, Bool]
 
 pub fn listing_action(String, String?) -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn listing_page(@views.Frame, String, String, Array[@views.TopicCard], Array[@model.Category], @model.Category?, String, Int32, Bool, String, String) -> @view.VNode
-
 pub async fn load_liked(AppState, @model.User?, Array[@model.Post]) -> Map[Int64, Bool] raise @record.DbError
 
-pub async fn load_post_view(AppState, @model.User?, @model.Post, @model.Topic) -> PostView raise @record.DbError
+pub async fn load_post_view(AppState, @model.User?, @model.Post, @model.Topic) -> @views.PostView raise @record.DbError
 
 pub async fn load_topic_cards(AppState, @model.User?, Array[@model.Topic]) -> Array[@views.TopicCard] raise @record.DbError
 
@@ -219,8 +197,6 @@ pub async fn log_staff(AppState, @model.User, String, String, Int64, String) -> 
 pub fn login_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn login_form_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn login_page(@views.Frame, String, String, Bool) -> @view.VNode
 
 pub fn logout_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -243,8 +219,6 @@ pub fn new_message_action() -> async (@controller.Context[AppState]) -> @http.Re
 pub fn new_message_page(@views.Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
 pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn new_topic_page(@views.Frame, Array[@model.Category], ComposerValues, Map[String, Array[String]]) -> @view.VNode
 
 pub async fn notification_email(AppState, @model.User, String, String, String, String) -> Unit
 
@@ -270,7 +244,7 @@ pub fn parse_int64(String) -> Int64?
 
 pub fn placeholder_user(Int64, String) -> @model.User
 
-pub fn post_views(Array[@model.Post], @repo.Loaded[@model.Post, @model.User], Map[Int64, Bool], @model.User?, @model.Topic) -> Array[PostView]
+pub fn post_views(Array[@model.Post], @repo.Loaded[@model.Post, @model.User], Map[Int64, Bool], @model.User?, @model.Topic) -> Array[@views.PostView]
 
 pub fn pref_disabled(String, String) -> Bool
 
@@ -278,15 +252,11 @@ pub let preference_types : Array[(String, String)]
 
 pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn preferences_page(@views.Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
-
 pub fn preview_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn private_participant(AppState, Int64, Int64) -> Bool raise @record.DbError
 
 pub fn profile_action() -> async (@controller.Context[AppState]) -> @http.Response
-
-pub fn profile_page(@views.Frame, @model.User, ProfileActivity, Array[@model.Group], Array[@model.Badge], TrustProgress) -> @view.VNode
 
 pub async fn refresh_group_count(AppState, Int64) -> Unit raise @record.DbError
 
@@ -318,8 +288,6 @@ pub fn rss_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn sanction_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn sanction_state(@model.User, Int64) -> String
-
 pub fn save_draft_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn search_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -342,8 +310,6 @@ pub fn signup_action() -> async (@controller.Context[AppState]) -> @http.Respons
 
 pub fn signup_form_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn signup_page(@views.Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
-
 pub fn sitemap_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn split_tags(String) -> Array[String]
@@ -358,17 +324,9 @@ pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn topic_of(AppState, @model.Post) -> @model.Topic raise @controller.ControllerError
 
-pub fn topic_page(@views.Frame, @model.Topic, TopicPageOptions) -> @view.VNode
-
 pub async fn touch_presence(AppState, @model.User) -> Unit
 
-pub fn trust_level_badge(Int64) -> String
-
-pub fn trust_level_name(Int64) -> String
-
-pub fn trust_progress(@model.User, Int64) -> TrustProgress
-
-pub fn trust_progress_nodes(TrustProgress) -> Array[@view.VNode]
+pub fn trust_progress(@model.User, Int64) -> @views.TrustProgress
 
 pub async fn unread_notification_count(AppState, @model.User?) -> Int64
 
@@ -434,84 +392,6 @@ pub fn AppState::sessions(Self) -> @security.CookieSessionStore
 pub fn AppState::site_name(Self) -> String
 pub fn AppState::smtp(Self) -> @mailer.SmtpConfig?
 pub fn AppState::uploads_dir(Self) -> String
-
-pub(all) struct CategoryValues {
-  name : String
-  slug : String
-  color : String
-  description : String
-  position : String
-}
-
-pub(all) struct ComposerValues {
-  title : String
-  raw : String
-  category_id : Int64
-  tags : String
-}
-
-pub(all) struct FlagEntry {
-  flag : @model.Flag
-  topic : @model.Topic
-  post : @model.Post
-  reporter : String
-  author : String
-}
-
-pub(all) struct PostView {
-  post : @model.Post
-  author : @model.User
-  liked : Bool
-  can_edit : Bool
-  can_flag : Bool
-}
-
-pub(all) struct PreferenceValues {
-  name : String
-  bio : String
-  location : String
-  website : String
-}
-
-pub(all) struct ProfileActivity {
-  topics : Array[@model.Topic]
-  posts : Array[@model.Post]
-  topic_titles : Map[Int64, String]
-  topics_by_id : Map[Int64, @model.Topic]
-}
-
-pub(all) struct SignupValues {
-  username : String
-  email : String
-  name : String
-}
-
-pub(all) struct TopicPageOptions {
-  author : @model.User
-  category : @model.Category
-  tags : Array[String]
-  posts : Array[PostView]
-  page : Int32
-  page_count : Int32
-  bookmarked : Bool
-  watching : Bool
-  can_moderate : Bool
-  can_reply : Bool
-  draft : String
-  reply_to : Int64
-  errors : Map[String, Array[String]]
-}
-
-pub(all) struct TrustProgress {
-  level : Int64
-  posts : Int64
-  likes : Int64
-  days : Int64
-  next_level : Int64
-  posts_needed : Int64
-  likes_needed : Int64
-  days_needed : Int64
-}
 
 // Type aliases
 

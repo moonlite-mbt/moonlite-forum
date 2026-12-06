@@ -40,15 +40,15 @@ pub fn dashboard_action() -> @controller.Action[AppState] {
       [],
     ) catch { _ => 0L }
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(admin_dashboard_page(frame, users, topics, posts, pending))
+    ctx.html_ok(@views.admin_dashboard_page(frame, users, topics, posts, pending))
   }
 }
 
 ///|
-fn category_values(category : @model.Category?) -> CategoryValues {
+fn category_values(category : @model.Category?) -> @views.CategoryValues {
   match category {
     Some(value) =>
-      CategoryValues::{
+      @views.CategoryValues::{
         name: value.name,
         slug: value.slug,
         color: value.color,
@@ -56,7 +56,7 @@ fn category_values(category : @model.Category?) -> CategoryValues {
         position: value.position.to_string(),
       }
     None =>
-      CategoryValues::{
+      @views.CategoryValues::{
         name: "",
         slug: "",
         color: "0088CC",
@@ -89,7 +89,7 @@ pub fn admin_categories_action() -> @controller.Action[AppState] {
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, Some(staff))
     ctx.html_ok(
-      admin_categories_page(frame, categories, category_values(None), Map([])),
+      @views.admin_categories_page(frame, categories, category_values(None), Map([])),
     )
   }
 }
@@ -109,7 +109,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       if given_slug.is_empty() { name } else { given_slug },
       "category",
     )
-    let values = CategoryValues::{
+    let values = @views.CategoryValues::{
       name,
       slug,
       color,
@@ -127,7 +127,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(staff))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        admin_categories_page(frame, all_categories(state), values, @views.errors_map(errors)),
+        @views.admin_categories_page(frame, all_categories(state), values, @views.errors_map(errors)),
       )
     }
     let row : @model.Category = {
@@ -183,7 +183,7 @@ pub fn edit_category_action() -> @controller.Action[AppState] {
     let category = require_category_id(state, ctx)
     let frame = frame_for(state, ctx, Some(staff))
     ctx.html_ok(
-      admin_category_edit_page(
+      @views.admin_category_edit_page(
         frame,
         category,
         category_values(Some(category)),
@@ -209,7 +209,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       if given_slug.is_empty() { name } else { given_slug },
       category.slug,
     )
-    let values = CategoryValues::{
+    let values = @views.CategoryValues::{
       name,
       slug,
       color,
@@ -227,7 +227,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, Some(staff))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        admin_category_edit_page(frame, category, values, @views.errors_map(errors)),
+        @views.admin_category_edit_page(frame, category, values, @views.errors_map(errors)),
       )
     }
     ignore(
@@ -282,7 +282,7 @@ fn flag_entry(
   topic : @model.Topic,
   reporter : String,
   author : String,
-) -> FlagEntry {
+) -> @views.FlagEntry {
   { flag, topic, post, reporter, author }
 }
 
@@ -292,8 +292,8 @@ fn build_flag_entries(
   posts : Map[Int64, @model.Post],
   topics : Map[Int64, @model.Topic],
   users : Map[Int64, String],
-) -> Array[FlagEntry] {
-  let entries : Array[FlagEntry] = []
+) -> Array[@views.FlagEntry] {
+  let entries : Array[@views.FlagEntry] = []
   for flag in flags {
     let post = match posts.get(flag.post_id) {
       Some(value) => value
@@ -380,7 +380,7 @@ pub fn flags_action() -> @controller.Action[AppState] {
     let pending_entries = build_flag_entries(pending, posts, topics, users)
     let handled_entries = build_flag_entries(handled, posts, topics, users)
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(admin_flags_page(frame, pending_entries, handled_entries))
+    ctx.html_ok(@views.admin_flags_page(frame, pending_entries, handled_entries))
   }
 }
 
@@ -460,7 +460,7 @@ pub fn admin_users_action() -> @controller.Action[AppState] {
       limit=Some(200),
     )
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(admin_users_page(frame, users))
+    ctx.html_ok(@views.admin_users_page(frame, users))
   }
 }
 

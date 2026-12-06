@@ -64,14 +64,14 @@ pub async fn load_post_view(
   viewer : @model.User?,
   post : @model.Post,
   topic : @model.Topic,
-) -> PostView raise @record.DbError {
+) -> @views.PostView raise @record.DbError {
   let authors = state.repo().preload_belongs_to([post], @model.post_author())
   let likes = load_liked(state, viewer, [post])
   let author = match authors.get_one(post) {
     Some(value) => value
     None => placeholder_user(post.user_id, "deleted")
   }
-  PostView::{
+  @views.PostView::{
     post,
     author,
     liked: likes.get(post.id).unwrap_or(false),
@@ -192,7 +192,7 @@ pub fn edit_post_action() -> @controller.Action[AppState] {
     }
     let view = load_post_view(state, viewer, post, topic)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(edit_post_page(frame, topic, view, Map([])))
+    ctx.html_ok(@views.edit_post_page(frame, topic, view, Map([])))
   }
 }
 
@@ -213,7 +213,7 @@ pub fn update_post_action() -> @controller.Action[AppState] {
       let view = load_post_view(state, viewer, post, topic)
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        edit_post_page(frame, topic, view, @views.errors_map([("raw", "cannot be blank")])),
+        @views.edit_post_page(frame, topic, view, @views.errors_map([("raw", "cannot be blank")])),
       )
     }
     let now = state.now_micros()

@@ -200,8 +200,8 @@ pub fn post_views(
   likes : Map[Int64, Bool],
   viewer : @model.User?,
   topic : @model.Topic,
-) -> Array[PostView] {
-  let views : Array[PostView] = []
+) -> Array[@views.PostView] {
+  let views : Array[@views.PostView] = []
   for post in posts {
     let author = match authors.get_one(post) {
       Some(value) => value
@@ -216,7 +216,7 @@ pub fn post_views(
       Some(user) => user.id != post.user_id && post.post_number > 1L
       None => false
     }
-    views.push(PostView::{
+    views.push(@views.PostView::{
       post,
       author,
       liked: likes.get(post.id).unwrap_or(false),
@@ -417,7 +417,7 @@ async fn render_topic(
     None => false
   }
   let frame = frame_for(state, ctx, viewer)
-  let options = TopicPageOptions::{
+  let options = @views.TopicPageOptions::{
     author,
     category,
     tags: tag_names,
@@ -432,7 +432,7 @@ async fn render_topic(
     reply_to,
     errors,
   }
-  ctx.html(status, topic_page(frame, topic, options))
+  ctx.html(status, @views.topic_page(frame, topic, options))
 }
 
 ///|
@@ -527,7 +527,7 @@ pub fn listing_action(
         ]),
       ])
     }
-    let content = listing_page(
+    let content = @views.listing_page(
       frame,
       title,
       description,
@@ -540,7 +540,7 @@ pub fn listing_action(
       base_path,
       next_url,
     )
-    // The pagination inside `listing_page` is rebuilt there; keep the extra
+    // The pagination inside `@views.listing_page` is rebuilt there; keep the extra
     // query string on category top listings by using the same page links.
     ignore(extra)
     ctx.html_ok(content)
@@ -603,7 +603,7 @@ pub fn new_topic_action() -> @controller.Action[AppState] {
       Some(value) => value.raw
       None => ""
     }
-    let values = ComposerValues::{
+    let values = @views.ComposerValues::{
       title: saved_title,
       raw: saved_raw,
       category_id: match categories {
@@ -613,7 +613,7 @@ pub fn new_topic_action() -> @controller.Action[AppState] {
       tags: "",
     }
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(new_topic_page(frame, categories, values, Map([])))
+    ctx.html_ok(@views.new_topic_page(frame, categories, values, Map([])))
   }
 }
 
@@ -650,7 +650,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     if category is None {
       errors.push(("category_id", "choose a category"))
     }
-    let values = ComposerValues::{
+    let values = @views.ComposerValues::{
       title,
       raw,
       category_id,
@@ -659,7 +659,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     if !errors.is_empty() {
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        new_topic_page(frame, categories, values, @views.errors_map(errors)),
+        @views.new_topic_page(frame, categories, values, @views.errors_map(errors)),
       )
     }
     let now = state.now_micros()

@@ -71,8 +71,8 @@ pub fn signup_form_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let frame = frame_for(state, ctx, viewer)
-    let values = SignupValues::{ username: "", email: "", name: "" }
-    ctx.html_ok(signup_page(frame, values, Map([])))
+    let values = @views.SignupValues::{ username: "", email: "", name: "" }
+    ctx.html_ok(@views.signup_page(frame, values, Map([])))
   }
 }
 
@@ -86,7 +86,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
     let email = form_text(pairs, "email").trim().to_lower().to_owned()
     let name = form_text(pairs, "name").trim().to_owned()
     let password = form_text(pairs, "password")
-    let values = SignupValues::{ username, email, name }
+    let values = @views.SignupValues::{ username, email, name }
     let errors : Array[(String, String)] = []
     if !valid_username(username) {
       errors.push(("username", "use 3-20 characters: a-z, 0-9, _ or -"))
@@ -101,7 +101,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
       let frame = frame_for(state, ctx, viewer)
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        signup_page(frame, values, @views.errors_map(errors)),
+        @views.signup_page(frame, values, @views.errors_map(errors)),
       )
     }
     let now = state.now_micros()
@@ -150,7 +150,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
       None =>
         ctx.html(
           @http.Status::unprocessable_entity(),
-          signup_page(
+          @views.signup_page(
             frame_for(state, ctx, viewer),
             values,
             @views.errors_map([("username", "could not be stored")]),
@@ -167,7 +167,7 @@ pub fn login_form_action() -> @controller.Action[AppState] {
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let next = safe_next(ctx.query_param("next").unwrap_or("/latest"))
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(login_page(frame, next, next, false))
+    ctx.html_ok(@views.login_page(frame, next, next, false))
   }
 }
 
@@ -207,7 +207,7 @@ pub fn login_action() -> @controller.Action[AppState] {
         let frame = frame_for(state, ctx, viewer)
         ctx.html(
           @http.Status::unauthorized(),
-          login_page(frame, identity, next, true),
+          @views.login_page(frame, identity, next, true),
         )
       }
     }
@@ -304,8 +304,8 @@ pub fn profile_action() -> @controller.Action[AppState] {
     let badges = badges_for_user(state, refreshed)
     let progress = trust_progress(refreshed, state.now_micros())
     let frame = frame_for(state, ctx, viewer)
-    let activity = ProfileActivity::{ topics, posts, topic_titles: titles, topics_by_id }
-    ctx.html_ok(profile_page(frame, refreshed, activity, groups, badges, progress))
+    let activity = @views.ProfileActivity::{ topics, posts, topic_titles: titles, topics_by_id }
+    ctx.html_ok(@views.profile_page(frame, refreshed, activity, groups, badges, progress))
   }
 }
 
@@ -316,13 +316,13 @@ pub fn preferences_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     let viewer = Some(user)
     let frame = frame_for(state, ctx, viewer)
-    let values = PreferenceValues::{
+    let values = @views.PreferenceValues::{
       name: user.name,
       bio: user.bio,
       location: user.location,
       website: user.website,
     }
-    ctx.html_ok(preferences_page(frame, values, Map([])))
+    ctx.html_ok(@views.preferences_page(frame, values, Map([])))
   }
 }
 
@@ -351,11 +351,11 @@ pub fn update_preferences_action() -> @controller.Action[AppState] {
     if name.length() > 80 {
       errors.push(("name", "must be at most 80 characters"))
     }
-    let values = PreferenceValues::{ name, bio, location, website }
+    let values = @views.PreferenceValues::{ name, bio, location, website }
     if !errors.is_empty() {
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        preferences_page(
+        @views.preferences_page(
           frame_for(state, ctx, viewer),
           values,
           @views.errors_map(errors),

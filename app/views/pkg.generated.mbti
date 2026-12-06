@@ -11,9 +11,27 @@ pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode])
 
 pub fn about_sidebar(Frame) -> @view.VNode
 
+pub fn admin_categories_page(Frame, Array[@model.Category], CategoryValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn admin_category_edit_page(Frame, @model.Category, CategoryValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn admin_dashboard_page(Frame, Int64, Int64, Int64, Int64) -> @view.VNode
+
+pub fn admin_flags_page(Frame, Array[FlagEntry], Array[FlagEntry]) -> @view.VNode
+
+pub fn admin_nav(Frame, String) -> @view.VNode
+
+pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
+
+pub fn admin_users_page(Frame, Array[@model.User]) -> @view.VNode
+
 pub fn avatar(@model.User, size? : String) -> @view.VNode
 
 pub fn avatar_letter(@model.User) -> String
+
+pub fn badge_chip(@model.Badge) -> @view.VNode
+
+pub fn badge_type_class(Int64) -> String
 
 pub fn category_path(@model.Category) -> String
 
@@ -21,7 +39,15 @@ pub fn category_pill(@model.Category) -> @view.VNode
 
 pub fn category_sidebar(Frame, Array[@model.Category]) -> Array[@view.VNode]
 
+pub fn edit_post_page(Frame, @model.Topic, PostView, Map[String, Array[String]]) -> @view.VNode
+
 pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
+
+pub fn listing_page(Frame, String, String, Array[TopicCard], Array[@model.Category], @model.Category?, String, Int32, Bool, String, String) -> @view.VNode
+
+pub fn login_page(Frame, String, String, Bool) -> @view.VNode
+
+pub fn new_topic_page(Frame, Array[@model.Category], ComposerValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn notifications_page(Frame, Array[NotificationEntry]) -> @view.VNode
 
@@ -35,9 +61,17 @@ pub fn pluralize(Int64, String, String) -> String
 
 pub fn post_anchor(Int64) -> String
 
+pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
+
+pub fn profile_page(Frame, @model.User, ProfileActivity, Array[@model.Group], Array[@model.Badge], TrustProgress) -> @view.VNode
+
 pub fn safe_url(String) -> @view.SafeUrl
 
+pub fn sanction_state(@model.User, Int64) -> String
+
 pub fn search_page(Frame, String, Array[TopicCard], Array[@model.Category]) -> @view.VNode
+
+pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn slug_or(String, String) -> String
 
@@ -53,15 +87,46 @@ pub fn topic_last_path(@model.Topic) -> String
 
 pub fn topic_list(Frame, Array[TopicCard], String) -> Array[@view.VNode]
 
+pub fn topic_page(Frame, @model.Topic, TopicPageOptions) -> @view.VNode
+
 pub fn topic_path(@model.Topic) -> String
 
 pub fn topic_row(Frame, TopicCard) -> @view.VNode
+
+pub fn trust_level_badge(Int64) -> String
+
+pub fn trust_level_name(Int64) -> String
+
+pub fn trust_progress_nodes(TrustProgress) -> Array[@view.VNode]
 
 pub fn user_path(@model.User) -> String
 
 // Errors
 
 // Types and methods
+pub(all) struct CategoryValues {
+  name : String
+  slug : String
+  color : String
+  description : String
+  position : String
+}
+
+pub(all) struct ComposerValues {
+  title : String
+  raw : String
+  category_id : Int64
+  tags : String
+}
+
+pub(all) struct FlagEntry {
+  flag : @model.Flag
+  topic : @model.Topic
+  post : @model.Post
+  reporter : String
+  author : String
+}
+
 pub struct Frame {
   site_name : String
   csrf_token : String
@@ -92,6 +157,34 @@ pub(all) struct NotificationEntry {
   summary : String
 }
 
+pub(all) struct PostView {
+  post : @model.Post
+  author : @model.User
+  liked : Bool
+  can_edit : Bool
+  can_flag : Bool
+}
+
+pub(all) struct PreferenceValues {
+  name : String
+  bio : String
+  location : String
+  website : String
+}
+
+pub(all) struct ProfileActivity {
+  topics : Array[@model.Topic]
+  posts : Array[@model.Post]
+  topic_titles : Map[Int64, String]
+  topics_by_id : Map[Int64, @model.Topic]
+}
+
+pub(all) struct SignupValues {
+  username : String
+  email : String
+  name : String
+}
+
 pub(all) struct TopicCard {
   topic : @model.Topic
   author : @model.User
@@ -99,6 +192,33 @@ pub(all) struct TopicCard {
   tags : Array[String]
   unread : Int64
   bookmarked : Bool
+}
+
+pub(all) struct TopicPageOptions {
+  author : @model.User
+  category : @model.Category
+  tags : Array[String]
+  posts : Array[PostView]
+  page : Int32
+  page_count : Int32
+  bookmarked : Bool
+  watching : Bool
+  can_moderate : Bool
+  can_reply : Bool
+  draft : String
+  reply_to : Int64
+  errors : Map[String, Array[String]]
+}
+
+pub(all) struct TrustProgress {
+  level : Int64
+  posts : Int64
+  likes : Int64
+  days : Int64
+  next_level : Int64
+  posts_needed : Int64
+  likes_needed : Int64
+  days_needed : Int64
 }
 
 // Type aliases

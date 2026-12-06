@@ -14,13 +14,13 @@ pub fn directory_cutoff(period : String, now_micros : Int64) -> Int64 {
 fn directory_card(
   _frame : @views.Frame,
   user : @model.User,
-  progress : TrustProgress,
+  progress : @views.TrustProgress,
   groups : Array[@model.Group],
   badges : Array[@model.Badge],
 ) -> @view.VNode {
   let chips : Array[@view.VNode] = []
   for badge in badges {
-    chips.push(badge_chip(badge))
+    chips.push(@views.badge_chip(badge))
   }
   let group_bits : Array[@view.VNode] = []
   for group in groups {
@@ -42,9 +42,9 @@ fn directory_card(
           @view.attr_class("member-handle"),
         ]),
       ], attrs=[@view.attr_class("directory-identity")]),
-      @view.span([@view.text(trust_level_badge(progress.level))], attrs=[
+      @view.span([@view.text(@views.trust_level_badge(progress.level))], attrs=[
         @view.attr_class("trust-pill"),
-        @view.attr("title", trust_level_name(progress.level)),
+        @view.attr("title", @views.trust_level_name(progress.level)),
       ]),
     ], attrs=[@view.attr_class("directory-head")]),
     @view.div(group_bits, attrs=[@view.attr_class("directory-groups")]),
@@ -173,7 +173,7 @@ pub fn user_card_json(
     ("admin", Json::boolean(user.admin)),
     ("moderator", Json::boolean(user.moderator)),
     ("trust_level", Json::number(progress.level.to_double())),
-    ("trust_name", Json::string(trust_level_name(progress.level))),
+    ("trust_name", Json::string(@views.trust_level_name(progress.level))),
     ("topic_count", Json::number(user.topic_count.to_double())),
     ("post_count", Json::number(user.post_count.to_double())),
     ("likes_received", Json::number(user.likes_received.to_double())),
