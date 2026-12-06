@@ -105,6 +105,9 @@ pub fn locale_for(req : @http.Request) -> String {
 /// Switches the locale cookie and returns to the latest listing.
 pub fn locale_action() -> @controller.Action[AppState] {
   async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    ignore(viewer)
     let lang = match ctx.param("lang") {
       Some(value) => value.to_lower()
       None => "en"
