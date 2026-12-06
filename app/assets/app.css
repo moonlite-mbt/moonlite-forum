@@ -2223,3 +2223,64 @@ kbd {
 @media (max-width: 600px) {
   .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Account menu, notification panel and density tweaks. */
+.nav-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 999px;
+  color: hsl(var(--foreground));
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.nav-user:hover { background: hsl(var(--secondary) / 0.6); text-decoration: none; }
+.nav-user-name { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dropdown summary { display: inline-flex; }
+.ui-dropdown summary::marker { content: ""; }
+
+.dropdown-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  min-width: 18rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.4rem;
+  z-index: 50;
+}
+.notification-wrap { position: relative; }
+.dropdown-list { display: flex; flex-direction: column; }
+.dropdown-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.5rem 0.6rem;
+  border-radius: calc(var(--radius) - 2px);
+  color: hsl(var(--foreground));
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.dropdown-item:hover { background: hsl(var(--secondary)); text-decoration: none; }
+.dropdown-empty { padding: 0.6rem; color: hsl(var(--muted-foreground)); font-size: 0.82rem; }
+
+body { font-size: 15px; line-height: 1.5; }
+.topic-row { min-height: 3.4rem; }
+.nav-link { white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .navbar { gap: 0.4rem; overflow-x: auto; }
+  .navbar .brand span { display: none; }
+  .navbar .nav-link[data-nav="tags"],
+  .navbar .nav-link[data-nav="members"],
+  .navbar .nav-link[data-nav="groups"],
+  .navbar .nav-link[data-nav="badges"] { display: none; }
+  .nav-user-name { display: none; }
+}
+.nav-user-link { display: inline-flex; align-items: center; gap: 0.4rem; color: inherit; text-decoration: none; }
+.nav-user-link:hover { text-decoration: none; }

@@ -82,6 +82,43 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
           ]),
         )
       }
+      let account_items : Array[@view.VNode] = [
+        @view.a(safe_url("/my/messages"), [@view.text(frame.t("nav.messages"))], attrs=[
+          @view.attr_class("ui-dropdown-item"),
+        ]),
+        @view.a(safe_url("/drafts"), [@view.text(frame.t("nav.drafts"))], attrs=[
+          @view.attr_class("ui-dropdown-item"),
+        ]),
+        @view.a(safe_url("/preferences"), [@view.text(frame.t("nav.preferences"))], attrs=[
+          @view.attr_class("ui-dropdown-item"),
+        ]),
+      ]
+      if frame.staff() {
+        account_items.push(
+          @view.a(safe_url("/admin"), [@view.text(frame.t("nav.admin"))], attrs=[
+            @view.attr_class("ui-dropdown-item"),
+          ]),
+        )
+      }
+      account_items.push(
+        @view.form_with_csrf(safe_url("/logout"), frame.csrf_token, [
+          @view.button([@view.text(frame.t("nav.logout"))], attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("ui-dropdown-item"),
+          ]),
+        ], http_method="delete", attrs=[@view.attr_class("inline-form")]),
+      )
+      let account_menu = ui_dropdown([
+        @view.span([
+          @view.a(safe_url(user_path_name(user.label)), [
+            avatar_viewer(user, size="sm"),
+            @view.span([@view.text(user.label)], attrs=[
+              @view.attr_class("nav-user-name"),
+            ]),
+          ], attrs=[@view.attr_class("nav-user-link")]),
+          @view.icon(name="chevron-right", size=12L),
+        ], attrs=[@view.attr_class("nav-user")]),
+      ], account_items)
       [
         @view.a(safe_url("/t/new"), [@view.text(frame.t("nav.new_topic"))], attrs=[
           @view.attr_class("button button-primary"),
@@ -110,38 +147,13 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
             @view.attr_class("dropdown-panel hidden"),
           ]),
         ], attrs=[@view.attr_class("notification-wrap")]),
-        @view.a(safe_url("/my/messages"), [@view.text(frame.t("nav.messages"))], attrs=[
-          @view.attr_class("nav-link"),
-        ]),
-        @view.a(safe_url("/drafts"), [@view.text(frame.t("nav.drafts"))], attrs=[
-          @view.attr_class("nav-link"),
-        ]),
-        @view.a(safe_url("/preferences"), [@view.text(frame.t("nav.preferences"))], attrs=[
-          @view.attr_class("nav-link"),
-        ]),
         @view.button([@view.text("Dark")], attrs=[
           @view.attr_id("theme-toggle"),
           @view.attr_class("nav-link theme-toggle"),
           @view.attr("type", "button"),
           @view.attr("aria-label", "Toggle dark mode"),
         ]),
-        @view.a(safe_url(user_path_name(user.label)), [
-          avatar_viewer(user, size="sm"),
-          @view.span([@view.text(user.label)]),
-        ], attrs=[@view.attr_class("nav-user")]),
-        if frame.staff() {
-          @view.a(safe_url("/admin"), [@view.text(frame.t("nav.admin"))], attrs=[
-            @view.attr_class("nav-link"),
-          ])
-        } else {
-          @view.VNode::Empty
-        },
-        @view.form_with_csrf(safe_url("/logout"), frame.csrf_token, [
-          @view.button([@view.text(frame.t("nav.logout"))], attrs=[
-            @view.attr("type", "submit"),
-            @view.attr_class("link-button"),
-          ]),
-        ], http_method="delete", attrs=[@view.attr_class("inline-form")]),
+        account_menu,
       ]
     }
     None => [
@@ -270,27 +282,28 @@ fn unread_badge(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
 }
 
 ///|
+fn flag_icon(icon_name : String, label : String) -> @view.VNode {
+  @view.span([@view.icon(name=icon_name, size=12L)], attrs=[
+    @view.attr_class("topic-flag"),
+    @view.attr("title", label),
+    @view.attr("aria-label", label),
+  ])
+}
+
+///|
 fn topic_flags(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = []
   if card.topic.pinned {
-    nodes.push(@view.span([@view.text("pinned")], attrs=[
-      @view.attr_class("topic-flag"),
-    ]))
+    nodes.push(flag_icon("pin", "pinned"))
   }
   if card.topic.closed {
-    nodes.push(@view.span([@view.text("closed")], attrs=[
-      @view.attr_class("topic-flag"),
-    ]))
+    nodes.push(flag_icon("lock", "closed"))
   }
   if card.topic.archived {
-    nodes.push(@view.span([@view.text("archived")], attrs=[
-      @view.attr_class("topic-flag"),
-    ]))
+    nodes.push(flag_icon("archive", "archived"))
   }
   if card.bookmarked {
-    nodes.push(@view.span([@view.text("bookmarked")], attrs=[
-      @view.attr_class("topic-flag"),
-    ]))
+    nodes.push(flag_icon("bookmark", "bookmarked"))
   }
   ignore(frame)
   nodes
