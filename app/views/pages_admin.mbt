@@ -275,7 +275,7 @@ pub fn admin_flags_page(
 ///|
 pub fn admin_users_page(
   frame : Frame,
-  users : Array[@model.User],
+  users : Array[AuthorView],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   for user in users {
@@ -348,7 +348,7 @@ pub fn admin_users_page(
     }
     rows.push(
       @view.div([
-        @view.a(safe_url(user_path(user)), [
+        @view.a(safe_url(author_path(user)), [
           avatar(user, size="sm"),
           @view.span([@view.text(user.username)]),
         ], attrs=[@view.attr_class("admin-user")]),

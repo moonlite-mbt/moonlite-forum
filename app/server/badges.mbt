@@ -121,7 +121,7 @@ pub fn badges_action() -> @controller.Action[AppState] {
     let badges = all_badges(state)
     let holders = badge_holders(state)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.badges_page(frame, badges, holders))
+    ctx.html_ok(@views.badges_page(frame, badges, view_holder_map(holders)))
   }
 }
 
@@ -135,7 +135,7 @@ pub fn admin_badges_action() -> @controller.Action[AppState] {
     let badges = all_badges(state)
     let holders = badge_holders(state)
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.admin_badges_page(frame, badges, holders, Map([])))
+    ctx.html_ok(@views.admin_badges_page(frame, badges, view_holder_map(holders), Map([])))
   }
 }
 
@@ -176,7 +176,7 @@ pub fn create_badge_action() -> @controller.Action[AppState] {
         @views.admin_badges_page(
           frame_for(state, ctx, Some(staff)),
           all_badges(state),
-          badge_holders(state),
+          view_holder_map(badge_holders(state)),
           @views.errors_map(errors),
         ),
       )

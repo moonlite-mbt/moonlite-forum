@@ -67,7 +67,7 @@ pub fn groups_page(
 }
 
 ///|
-fn member_tile(_frame : Frame, user : @model.User) -> @view.VNode {
+fn member_tile(_frame : Frame, user : AuthorView) -> @view.VNode {
   @view.div([
     avatar(user, size="sm"),
     @view.div([
@@ -86,9 +86,9 @@ fn member_tile(_frame : Frame, user : @model.User) -> @view.VNode {
 pub fn group_page(
   frame : Frame,
   group : @model.Group,
-  members : Array[@model.User],
+  members : Array[AuthorView],
   is_member : Bool,
-  viewer : @model.User?,
+  viewer : AuthorView?,
 ) -> @view.VNode {
   let tiles : Array[@view.VNode] = []
   for user in members {

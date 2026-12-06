@@ -7,7 +7,7 @@ pub fn notification_preferences_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let user = require_user(state, ctx.request())
     let frame = frame_for(state, ctx, Some(user))
-    ctx.html_ok(@views.notification_preferences_page(frame, user, Map([])))
+    ctx.html_ok(@views.notification_preferences_page(frame, view_author(user), Map([])))
   }
 }
 

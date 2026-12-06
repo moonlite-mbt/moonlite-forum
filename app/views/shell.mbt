@@ -8,7 +8,7 @@ fn avatar_letters(display : String, username : String, size : String) -> @view.V
 }
 
 ///|
-pub fn avatar(user : @model.User, size~ : String = "md") -> @view.VNode {
+pub fn avatar(user : AuthorView, size~ : String = "md") -> @view.VNode {
   avatar_letters(user.name, user.username, size)
 }
 
@@ -248,7 +248,7 @@ pub fn page_with_sidebar(
 ///|
 pub(all) struct TopicCard {
   topic : @model.Topic
-  author : @model.User
+  author : AuthorView
   category : CategoryView
   tags : Array[String]
   unread : Int64

@@ -146,7 +146,7 @@ pub async fn load_topic_cards(
           unread = topic.highest_post_number
         }
     }
-    cards.push({ topic, author, category: view_category(category), tags: tag_names, unread, bookmarked })
+    cards.push({ topic, author: view_author(author), category: view_category(category), tags: tag_names, unread, bookmarked })
   }
   cards
 }
@@ -218,7 +218,7 @@ pub fn post_views(
     }
     views.push(@views.PostView::{
       post,
-      author,
+      author: view_author(author),
       liked: likes.get(post.id).unwrap_or(false),
       can_edit,
       can_flag,
@@ -418,7 +418,7 @@ async fn render_topic(
   }
   let frame = frame_for(state, ctx, viewer)
   let options = @views.TopicPageOptions::{
-    author,
+    author: view_author(author),
     category: view_category(category),
     tags: tag_names,
     posts: views,

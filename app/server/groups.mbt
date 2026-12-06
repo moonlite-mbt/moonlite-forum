@@ -122,7 +122,7 @@ pub fn group_page_action() -> @controller.Action[AppState] {
     }
     let members = group_members(state, group.id)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.group_page(frame, group, members, is_member, viewer))
+    ctx.html_ok(@views.group_page(frame, group, view_authors(members), is_member, view_viewer(viewer)))
   }
 }
 

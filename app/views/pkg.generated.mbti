@@ -11,7 +11,7 @@ pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode])
 
 pub fn about_sidebar(Frame) -> @view.VNode
 
-pub fn admin_badges_page(Frame, Array[@model.Badge], Map[Int64, Array[@model.User]], Map[String, Array[String]]) -> @view.VNode
+pub fn admin_badges_page(Frame, Array[@model.Badge], Map[Int64, Array[AuthorView]], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_categories_page(Frame, Array[CategoryView], CategoryValues, Map[String, Array[String]]) -> @view.VNode
 
@@ -31,11 +31,13 @@ pub fn admin_nav(Frame, String) -> @view.VNode
 
 pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
 
-pub fn admin_users_page(Frame, Array[@model.User]) -> @view.VNode
+pub fn admin_users_page(Frame, Array[AuthorView]) -> @view.VNode
 
-pub fn avatar(@model.User, size? : String) -> @view.VNode
+pub fn author_path(AuthorView) -> String
 
-pub fn avatar_letter(@model.User) -> String
+pub fn avatar(AuthorView, size? : String) -> @view.VNode
+
+pub fn avatar_letter(AuthorView) -> String
 
 pub fn avatar_letter_of(String, String) -> String
 
@@ -47,7 +49,7 @@ pub fn badge_type_class(Int64) -> String
 
 pub fn badge_type_label(Int64) -> String
 
-pub fn badges_page(Frame, Array[@model.Badge], Map[Int64, Array[@model.User]]) -> @view.VNode
+pub fn badges_page(Frame, Array[@model.Badge], Map[Int64, Array[AuthorView]]) -> @view.VNode
 
 pub fn category_path(CategoryView) -> String
 
@@ -55,7 +57,7 @@ pub fn category_pill(CategoryView) -> @view.VNode
 
 pub fn category_sidebar(Frame, Array[CategoryView]) -> Array[@view.VNode]
 
-pub fn directory_page(Frame, Array[@model.User], Map[Int64, Array[@model.Group]], Map[Int64, Array[@model.Badge]], String, String) -> @view.VNode
+pub fn directory_page(Frame, Array[AuthorView], Map[Int64, Array[@model.Group]], Map[Int64, Array[@model.Badge]], String, String) -> @view.VNode
 
 pub fn disabled_types(String) -> Array[String]
 
@@ -67,7 +69,7 @@ pub fn email_status_label(String) -> String
 
 pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
 
-pub fn group_page(Frame, @model.Group, Array[@model.User], Bool, @model.User?) -> @view.VNode
+pub fn group_page(Frame, @model.Group, Array[AuthorView], Bool, AuthorView?) -> @view.VNode
 
 pub fn groups_page(Frame, Array[@model.Group]) -> @view.VNode
 
@@ -75,13 +77,13 @@ pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView]
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
-pub fn messages_page(Frame, Array[(@model.Topic, Array[@model.User], Bool)]) -> @view.VNode
+pub fn messages_page(Frame, Array[(@model.Topic, Array[AuthorView], Bool)]) -> @view.VNode
 
 pub fn new_message_page(Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
 pub fn new_topic_page(Frame, Array[CategoryView], ComposerValues, Map[String, Array[String]]) -> @view.VNode
 
-pub fn notification_preferences_page(Frame, @model.User, Map[String, Array[String]]) -> @view.VNode
+pub fn notification_preferences_page(Frame, AuthorView, Map[String, Array[String]]) -> @view.VNode
 
 pub fn notifications_page(Frame, Array[NotificationEntry]) -> @view.VNode
 
@@ -101,11 +103,11 @@ pub let preference_types : Array[(String, String)]
 
 pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
 
-pub fn profile_page(Frame, @model.User, ProfileActivity, Array[@model.Group], Array[@model.Badge], TrustProgress) -> @view.VNode
+pub fn profile_page(Frame, AuthorView, ProfileActivity, Array[@model.Group], Array[@model.Badge], TrustProgress) -> @view.VNode
 
 pub fn safe_url(String) -> @view.SafeUrl
 
-pub fn sanction_state(@model.User, Int64) -> String
+pub fn sanction_state(AuthorView, Int64) -> String
 
 pub fn search_page(Frame, String, Array[TopicCard], Array[CategoryView]) -> @view.VNode
 
@@ -137,17 +139,38 @@ pub fn trust_level_badge(Int64) -> String
 
 pub fn trust_level_name(Int64) -> String
 
-pub fn trust_progress(@model.User, Int64) -> TrustProgress
+pub fn trust_progress(AuthorView, Int64) -> TrustProgress
 
 pub fn trust_progress_nodes(TrustProgress) -> Array[@view.VNode]
-
-pub fn user_path(@model.User) -> String
 
 pub fn user_path_name(String) -> String
 
 // Errors
 
 // Types and methods
+pub(all) struct AuthorView {
+  id : Int64
+  username : String
+  email : String
+  name : String
+  bio : String
+  location : String
+  website : String
+  admin : Bool
+  moderator : Bool
+  trust_level : Int64
+  topic_count : Int64
+  post_count : Int64
+  likes_given : Int64
+  likes_received : Int64
+  email_level : Int64
+  notification_prefs : String
+  created_at : Int64
+  last_seen_at : Int64
+  silenced_until : Int64
+  suspended_until : Int64
+}
+
 pub(all) struct CategoryValues {
   name : String
   slug : String
@@ -214,7 +237,7 @@ pub(all) struct NotificationEntry {
 
 pub(all) struct PostView {
   post : @model.Post
-  author : @model.User
+  author : AuthorView
   liked : Bool
   can_edit : Bool
   can_flag : Bool
@@ -242,7 +265,7 @@ pub(all) struct SignupValues {
 
 pub(all) struct TopicCard {
   topic : @model.Topic
-  author : @model.User
+  author : AuthorView
   category : CategoryView
   tags : Array[String]
   unread : Int64
@@ -250,7 +273,7 @@ pub(all) struct TopicCard {
 }
 
 pub(all) struct TopicPageOptions {
-  author : @model.User
+  author : AuthorView
   category : CategoryView
   tags : Array[String]
   posts : Array[PostView]

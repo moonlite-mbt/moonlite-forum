@@ -60,7 +60,7 @@ fn staff_log_row(
 }
 
 ///|
-pub fn sanction_state(user : @model.User, now : Int64) -> String {
+pub fn sanction_state(user : AuthorView, now : Int64) -> String {
   let silenced = user.silenced_until > now
   let suspended = user.suspended_until > now
   if suspended && silenced {

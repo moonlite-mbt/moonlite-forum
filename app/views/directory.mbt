@@ -3,7 +3,7 @@
 ///|
 fn directory_card(
   _frame : Frame,
-  user : @model.User,
+  user : AuthorView,
   progress : TrustProgress,
   groups : Array[@model.Group],
   badges : Array[@model.Badge],
@@ -58,7 +58,7 @@ fn directory_tab(path : String, label : String, active : Bool) -> @view.VNode {
 ///|
 pub fn directory_page(
   frame : Frame,
-  users : Array[@model.User],
+  users : Array[AuthorView],
   groups : Map[Int64, Array[@model.Group]],
   badges : Map[Int64, Array[@model.Badge]],
   period : String,

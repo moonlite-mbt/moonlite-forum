@@ -122,7 +122,7 @@ fn stat(label : String, value : Int64) -> @view.VNode {
 }
 
 ///|
-fn profile_actions(frame : Frame, user : @model.User) -> Array[@view.VNode] {
+fn profile_actions(frame : Frame, user : AuthorView) -> Array[@view.VNode] {
   let own = match frame.viewer {
     Some(viewer) => viewer.id == user.id
     None => false
@@ -140,7 +140,7 @@ fn profile_actions(frame : Frame, user : @model.User) -> Array[@view.VNode] {
 ///|
 pub fn profile_page(
   frame : Frame,
-  user : @model.User,
+  user : AuthorView,
   activity : ProfileActivity,
   groups : Array[@model.Group],
   badges : Array[@model.Badge],

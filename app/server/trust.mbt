@@ -10,7 +10,7 @@ pub async fn refresh_trust_level(
   if user.admin || user.moderator {
     return user.trust_level
   }
-  let progress = @views.trust_progress(user, state.now_micros())
+  let progress = @views.trust_progress(view_author(user), state.now_micros())
   if progress.level <= user.trust_level {
     return user.trust_level
   }

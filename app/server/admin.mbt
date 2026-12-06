@@ -460,7 +460,7 @@ pub fn admin_users_action() -> @controller.Action[AppState] {
       limit=Some(200),
     )
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.admin_users_page(frame, users))
+    ctx.html_ok(@views.admin_users_page(frame, view_authors(users)))
   }
 }
 

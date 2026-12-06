@@ -2,6 +2,61 @@
 //! controller context into the display values views consume.
 
 ///|
+pub fn view_author(user : @model.User) -> @views.AuthorView {
+  {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    name: user.name,
+    bio: user.bio,
+    location: user.location,
+    website: user.website,
+    admin: user.admin,
+    moderator: user.moderator,
+    trust_level: user.trust_level,
+    topic_count: user.topic_count,
+    post_count: user.post_count,
+    likes_given: user.likes_given,
+    likes_received: user.likes_received,
+    email_level: user.email_level,
+    notification_prefs: user.notification_prefs,
+    created_at: user.created_at,
+    last_seen_at: user.last_seen_at,
+    silenced_until: user.silenced_until,
+    suspended_until: user.suspended_until,
+  }
+}
+
+///|
+pub fn view_authors(users : Array[@model.User]) -> Array[@views.AuthorView] {
+  let views : Array[@views.AuthorView] = []
+  for user in users {
+    views.push(view_author(user))
+  }
+  views
+}
+
+///|
+pub fn view_viewer(user : @model.User?) -> @views.AuthorView? {
+  match user {
+    Some(value) => Some(view_author(value))
+    None => None
+  }
+}
+
+///|
+pub fn view_holder_map(
+  holders : Map[Int64, Array[@model.User]],
+) -> Map[Int64, Array[@views.AuthorView]] {
+  let projected : Map[Int64, Array[@views.AuthorView]] = Map([])
+  for pair in holders {
+    let (badge_id, users) = pair
+    projected[badge_id] = view_authors(users)
+  }
+  projected
+}
+
+///|
 pub fn view_category(category : @model.Category) -> @views.CategoryView {
   {
     id: category.id,

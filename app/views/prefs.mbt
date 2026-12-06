@@ -31,7 +31,7 @@ pub fn pref_disabled(prefs : String, notification_type : String) -> Bool {
 ///|
 pub fn notification_preferences_page(
   frame : Frame,
-  user : @model.User,
+  user : AuthorView,
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let disabled = disabled_types(user.notification_prefs)

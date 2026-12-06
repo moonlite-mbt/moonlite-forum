@@ -44,7 +44,7 @@ pub fn directory_action() -> @controller.Action[AppState] {
       badges[user.id] = badge_loaded.get(user)
     }
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.directory_page(frame, users, groups, badges, period, order))
+    ctx.html_ok(@views.directory_page(frame, view_authors(users), groups, badges, period, order))
   }
 }
 
@@ -55,7 +55,7 @@ pub fn user_card_json(
   groups : Array[@model.Group],
   badges : Array[@model.Badge],
 ) -> Json {
-  let progress = @views.trust_progress(user, state.now_micros())
+  let progress = @views.trust_progress(view_author(user), state.now_micros())
   let group_items : Array[Json] = []
   for group in groups {
     group_items.push(Json::string(group.name))

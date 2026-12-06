@@ -84,7 +84,7 @@ pub fn messages_action() -> @controller.Action[AppState] {
         topics.push(topic)
       }
     }
-    let entries : Array[(@model.Topic, Array[@model.User], Bool)] = []
+    let entries : Array[(@model.Topic, Array[@views.AuthorView], Bool)] = []
     for topic in topics {
       let participants = message_participants(state, topic)
       let mut read = 0L
@@ -93,7 +93,7 @@ pub fn messages_action() -> @controller.Action[AppState] {
           read = membership.last_read_post_number
         }
       }
-      entries.push((topic, participants, read < topic.highest_post_number))
+      entries.push((topic, view_authors(participants), read < topic.highest_post_number))
     }
     let frame = frame_for(state, ctx, Some(user))
     ctx.html_ok(@views.messages_page(frame, entries))

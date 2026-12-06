@@ -12,3 +12,28 @@ pub(all) struct CategoryView {
   topic_count : Int64
   post_count : Int64
 }
+
+///|
+/// Public projection of an account. The password hash never leaves the server.
+pub(all) struct AuthorView {
+  id : Int64
+  username : String
+  email : String
+  name : String
+  bio : String
+  location : String
+  website : String
+  admin : Bool
+  moderator : Bool
+  trust_level : Int64
+  topic_count : Int64
+  post_count : Int64
+  likes_given : Int64
+  likes_received : Int64
+  email_level : Int64
+  notification_prefs : String
+  created_at : Int64
+  last_seen_at : Int64
+  silenced_until : Int64
+  suspended_until : Int64
+}

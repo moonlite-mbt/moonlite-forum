@@ -32,11 +32,6 @@ pub fn category_path(category : CategoryView) -> String {
 }
 
 ///|
-pub fn user_path(user : @model.User) -> String {
-  "/u/" + user.username
-}
-
-///|
 pub fn post_anchor(post_number : Int64) -> String {
   "post-" + post_number.to_string()
 }
@@ -93,7 +88,7 @@ pub fn pluralize(count : Int64, singular : String, plural : String) -> String {
 
 ///|
 /// Author letter shown when no uploaded avatar exists.
-pub fn avatar_letter(user : @model.User) -> String {
+pub fn avatar_letter(user : AuthorView) -> String {
   avatar_letter_of(user.name, user.username)
 }
 
@@ -109,4 +104,9 @@ pub fn avatar_letter_of(display : String, username : String) -> String {
 ///|
 pub fn user_path_name(username : String) -> String {
   "/u/" + username
+}
+
+///|
+pub fn author_path(user : AuthorView) -> String {
+  "/u/" + user.username
 }

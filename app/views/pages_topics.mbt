@@ -3,7 +3,7 @@
 ///|
 pub(all) struct PostView {
   post : @model.Post
-  author : @model.User
+  author : AuthorView
   liked : Bool
   can_edit : Bool
   can_flag : Bool
@@ -11,7 +11,7 @@ pub(all) struct PostView {
 
 ///|
 pub(all) struct TopicPageOptions {
-  author : @model.User
+  author : AuthorView
   category : CategoryView
   tags : Array[String]
   posts : Array[PostView]
@@ -107,7 +107,7 @@ fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
       @view.attr_class("post-number"),
     ]),
     @view.span([
-      @view.a(safe_url(user_path(view.author)), [
+      @view.a(safe_url(author_path(view.author)), [
         @view.text(view.author.username),
       ], attrs=[@view.attr("data-user-card", view.author.username)]),
     ], attrs=[@view.attr_class("post-author")]),
@@ -200,7 +200,7 @@ fn reply_notice(view : PostView) -> Array[@view.VNode] {
 fn post_card(frame : Frame, topic : @model.Topic, view : PostView) -> @view.VNode {
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.a(safe_url(user_path(view.author)), [avatar(view.author)], attrs=[
+      @view.a(safe_url(author_path(view.author)), [avatar(view.author)], attrs=[
         @view.attr_class("avatar-link"),
       ]),
       @view.div(post_meta(frame, view), attrs=[@view.attr_class("post-header")]),
@@ -428,7 +428,7 @@ pub fn topic_page(
     ], attrs=[@view.attr_class("topic-heading")]),
     @view.div([
       @view.span([@view.text("started by ")]),
-      @view.a(safe_url(user_path(options.author)), [
+      @view.a(safe_url(author_path(options.author)), [
         @view.text(options.author.username),
       ]),
       @view.span([@view.text(" · " + pluralize(topic.posts_count, "post", "posts"))]),

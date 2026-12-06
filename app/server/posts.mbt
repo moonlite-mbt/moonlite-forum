@@ -73,7 +73,7 @@ pub async fn load_post_view(
   }
   @views.PostView::{
     post,
-    author,
+    author: view_author(author),
     liked: likes.get(post.id).unwrap_or(false),
     can_edit: can_edit_post(viewer, post) && !topic.archived,
     can_flag: can_flag_post(viewer, post),

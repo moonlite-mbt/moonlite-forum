@@ -3,7 +3,7 @@
 ///|
 pub fn messages_page(
   frame : Frame,
-  entries : Array[(@model.Topic, Array[@model.User], Bool)],
+  entries : Array[(@model.Topic, Array[AuthorView], Bool)],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   for entry in entries {

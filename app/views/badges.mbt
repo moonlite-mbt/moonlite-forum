@@ -32,7 +32,7 @@ pub fn badge_type_label(badge_type : Int64) -> String {
 fn badge_card(
   _frame : Frame,
   badge : @model.Badge,
-  holders : Array[@model.User],
+  holders : Array[AuthorView],
 ) -> @view.VNode {
   let faces : Array[@view.VNode] = []
   let mut shown = 0
@@ -67,7 +67,7 @@ fn badge_card(
 pub fn badges_page(
   frame : Frame,
   badges : Array[@model.Badge],
-  holders : Map[Int64, Array[@model.User]],
+  holders : Map[Int64, Array[AuthorView]],
 ) -> @view.VNode {
   let cards : Array[@view.VNode] = []
   for badge in badges {
@@ -99,7 +99,7 @@ pub fn badges_page(
 fn admin_badge_row(
   frame : Frame,
   badge : @model.Badge,
-  holders : Array[@model.User],
+  holders : Array[AuthorView],
 ) -> @view.VNode {
   let grants : Array[@view.VNode] = []
   for user in holders {
@@ -135,7 +135,7 @@ fn admin_badge_row(
 pub fn admin_badges_page(
   frame : Frame,
   badges : Array[@model.Badge],
-  holders : Map[Int64, Array[@model.User]],
+  holders : Map[Int64, Array[AuthorView]],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []

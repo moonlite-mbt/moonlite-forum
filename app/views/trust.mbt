@@ -81,7 +81,7 @@ pub fn trust_progress_nodes(progress : TrustProgress) -> Array[@view.VNode] {
 }
 
 ///|
-pub fn trust_progress(user : @model.User, now_micros : Int64) -> TrustProgress {
+pub fn trust_progress(user : AuthorView, now_micros : Int64) -> TrustProgress {
   let days = if now_micros > user.created_at {
     (now_micros - user.created_at) / 86400000000L
   } else {
