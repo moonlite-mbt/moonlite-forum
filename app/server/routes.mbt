@@ -267,6 +267,7 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="notifications_stream",
   )
   router.get("/tags", handle(state, tags_action()), name="tags")
+  router.get("/categories", handle(state, categories_page_action()), name="categories")
   router.get("/tag/:name", handle(state, tag_action()), name="tag")
   // Staff.
   router.get("/admin", handle(state, dashboard_action()), name="admin")

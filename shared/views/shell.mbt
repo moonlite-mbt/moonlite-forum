@@ -202,6 +202,7 @@ pub fn page(
     ]),
     nav_link(frame, "/latest", frame.t("nav.latest"), "latest"),
     nav_link(frame, "/top", frame.t("nav.top"), "top"),
+    nav_link(frame, "/categories", "Categories", "categories"),
     nav_link(frame, "/tags", frame.t("nav.tags"), "tags"),
     nav_link(frame, "/u", "Members", "members"),
     nav_link(frame, "/g", "Groups", "groups"),
@@ -235,12 +236,12 @@ pub fn page_with_sidebar(
   sidebar : Array[@view.VNode],
 ) -> @view.VNode {
   let body : Array[@view.VNode] = [
-    @view.div(content, attrs=[@view.attr_class("content")]),
-    @view.div([@view.div(sidebar, attrs=[@view.attr_class("sidebar-card")])], attrs=[
-      @view.attr_class("sidebar"),
+    @view.VNode::element("aside", [@view.div(sidebar, attrs=[@view.attr_class("d-sidebar-inner")])], attrs=[
+      @view.attr_class("d-sidebar"),
     ]),
+    @view.div(content, attrs=[@view.attr_class("content")]),
   ]
-  page(frame, title, [@view.div(body, attrs=[@view.attr_class("layout")])])
+  page(frame, title, [@view.div(body, attrs=[@view.attr_class("d-layout")])])
 }
 
 //! Topic list rows.
@@ -298,48 +299,47 @@ fn topic_flags(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
 ///|
 pub fn topic_row(frame : Frame, card : TopicCard) -> @view.VNode {
   let topic = card.topic
-  let meta : Array[@view.VNode] = [
-    @view.span([@view.text(card.author.username)], attrs=[
-      @view.attr_class("topic-author"),
-      @view.attr("data-user-card", card.author.username),
-    ]),
-    @view.span([@view.text("· " + time_ago(frame.now(), topic.last_posted_at))], attrs=[
-      @view.attr_class("topic-age"),
-    ]),
-    @view.span([@view.text("· " + pluralize(topic.reply_count, "reply", "replies"))], attrs=[
-      @view.attr_class("topic-replies"),
-    ]),
-    @view.span([@view.text("· " + topic.views.to_string() + " views")], attrs=[
-      @view.attr_class("topic-views"),
-    ]),
-  ]
   let title_children : Array[@view.VNode] = [@view.text(topic.title)]
   for node in unread_badge(frame, card) {
     title_children.push(node)
   }
-  let tag_nodes : Array[@view.VNode] = []
+  let meta : Array[@view.VNode] = [category_pill(card.category)]
   for tag in card.tags {
-    tag_nodes.push(tag_pill(tag))
+    meta.push(tag_pill(tag))
+  }
+  for node in topic_flags(frame, card) {
+    meta.push(node)
   }
   @view.article([
     @view.div([
-      avatar(card.author),
       @view.div([
-        @view.div([
-          @view.h3([
-            @view.a(safe_url(topic_path_view(topic)), title_children),
-          ]),
-        ], attrs=[@view.attr_class("topic-title-row")]),
-        @view.div(meta, attrs=[@view.attr_class("topic-meta")]),
-        @view.div(tag_nodes, attrs=[@view.attr_class("topic-tags")]),
-      ], attrs=[@view.attr_class("topic-main")]),
-      @view.div([
-        category_pill(card.category),
-        @view.div(topic_flags(frame, card), attrs=[
-          @view.attr_class("topic-flags"),
+        @view.a(safe_url(topic_path_view(topic)), title_children, attrs=[
+          @view.attr_class("topic-title-link"),
         ]),
-      ], attrs=[@view.attr_class("topic-side")]),
-    ], attrs=[@view.attr_class("topic-row-inner")]),
+      ], attrs=[@view.attr_class("topic-title-row")]),
+      @view.div(meta, attrs=[@view.attr_class("topic-meta-row")]),
+    ], attrs=[@view.attr_class("topic-main")]),
+    @view.div([
+      @view.a(safe_url(topic_path_view(topic)), [
+        @view.text(topic.reply_count.to_string()),
+      ], attrs=[@view.attr_class("topic-replies-link")]),
+      @view.span([@view.text("replies")], attrs=[
+        @view.attr_class("topic-stat-label"),
+      ]),
+    ], attrs=[@view.attr_class("topic-stats")]),
+    @view.div([
+      @view.a(safe_url(topic_path_view(topic)), [
+        @view.text(time_ago(frame.now(), topic.last_posted_at)),
+      ], attrs=[@view.attr_class("topic-age-link")]),
+      @view.span([@view.text(topic.views.to_string() + " views")], attrs=[
+        @view.attr_class("topic-stat-label"),
+      ]),
+    ], attrs=[@view.attr_class("topic-age")]),
+    @view.div([
+      @view.a(safe_url(author_path(card.author)), [avatar(card.author, size="sm")], attrs=[
+        @view.attr_class("poster"),
+      ]),
+    ], attrs=[@view.attr_class("topic-posters")]),
   ], attrs=[@view.attr_class("topic-row")])
 }
 

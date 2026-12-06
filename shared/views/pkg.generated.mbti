@@ -54,6 +54,8 @@ pub fn badge_type_label(Int64) -> String
 
 pub fn badges_page(Frame, Array[BadgeView], Map[Int64, Array[AuthorView]]) -> @view.VNode
 
+pub fn categories_page(Frame, Array[CategoryBox]) -> @view.VNode
+
 pub fn category_path(CategoryView) -> String
 
 pub fn category_pill(CategoryView) -> @view.VNode
@@ -254,6 +256,11 @@ pub(all) struct BadgeView {
   color : String
   badge_type : Int64
   created_at : Int64
+}
+
+pub(all) struct CategoryBox {
+  category : CategoryView
+  topics : Array[TopicLink]
 }
 
 pub(all) struct CategoryValues {
@@ -464,6 +471,13 @@ pub(all) struct TopicCard {
   tags : Array[String]
   unread : Int64
   bookmarked : Bool
+}
+
+pub(all) struct TopicLink {
+  title : String
+  path : String
+  replies : Int64
+  last_posted_at : Int64
 }
 
 pub(all) struct TopicPageOptions {

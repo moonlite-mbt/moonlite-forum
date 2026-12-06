@@ -82,6 +82,8 @@ pub fn can_edit_post(@model.User?, @model.Post) -> Bool
 
 pub async fn can_view_private_topic(AppState, @model.User?, @model.Topic) -> Bool raise @record.DbError
 
+pub fn categories_page_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn category_by_slug(AppState, String) -> @model.Category? raise @record.DbError
 
 pub fn create_api_key_action() -> async (@controller.Context[AppState]) -> @http.Response

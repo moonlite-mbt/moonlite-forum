@@ -1015,3 +1015,22 @@ async test "the markdown editor ships a toolbar, tabs and a preview endpoint" {
     fail("the preview endpoint must render markdown")
   }
 }
+
+///|
+async test "the category directory groups topics into cards" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_categories")
+  let client = fixture.client
+  let page = client.get("/categories").assert_status(200).text()
+  for needle in [
+    "Categories",
+    "Announcements",
+    "General",
+    "Welcome to the MoonLite forum",
+    "class=\"category-grid\"",
+    "category-box",
+  ] {
+    if !page.contains(needle) {
+      fail("category directory is missing " + needle)
+    }
+  }
+}
