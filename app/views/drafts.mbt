@@ -1,7 +1,7 @@
 //! drafts views.
 
 ///|
-pub fn drafts_page(frame : Frame, drafts : Array[@model.Draft]) -> @view.VNode {
+pub fn drafts_page(frame : Frame, drafts : Array[DraftView]) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   for draft in drafts {
     let label = if draft.title.trim().is_empty() {

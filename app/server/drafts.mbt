@@ -79,7 +79,7 @@ pub fn drafts_action() -> @controller.Action[AppState] {
       direction=@record.Desc,
     )
     let frame = frame_for(state, ctx, Some(user))
-    ctx.html_ok(@views.drafts_page(frame, drafts))
+    ctx.html_ok(@views.drafts_page(frame, view_drafts(drafts)))
   }
 }
 

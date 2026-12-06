@@ -57,6 +57,28 @@ pub fn view_holder_map(
 }
 
 ///|
+pub fn view_draft(draft : @model.Draft) -> @views.DraftView {
+  {
+    id: draft.id,
+    user_id: draft.user_id,
+    draft_key: draft.draft_key,
+    title: draft.title,
+    raw: draft.raw,
+    created_at: draft.updated_at,
+    updated_at: draft.updated_at,
+  }
+}
+
+///|
+pub fn view_drafts(drafts : Array[@model.Draft]) -> Array[@views.DraftView] {
+  let views : Array[@views.DraftView] = []
+  for draft in drafts {
+    views.push(view_draft(draft))
+  }
+  views
+}
+
+///|
 pub fn view_badge(badge : @model.Badge) -> @views.BadgeView {
   {
     id: badge.id,

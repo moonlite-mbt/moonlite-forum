@@ -61,3 +61,14 @@ pub(all) struct BadgeView {
   badge_type : Int64
   created_at : Int64
 }
+
+///|
+pub(all) struct DraftView {
+  id : Int64
+  user_id : Int64
+  draft_key : String
+  title : String
+  raw : String
+  created_at : Int64
+  updated_at : Int64
+}

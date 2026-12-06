@@ -61,7 +61,7 @@ pub fn directory_page(Frame, Array[AuthorView], Map[Int64, Array[GroupView]], Ma
 
 pub fn disabled_types(String) -> Array[String]
 
-pub fn drafts_page(Frame, Array[@model.Draft]) -> @view.VNode
+pub fn drafts_page(Frame, Array[DraftView]) -> @view.VNode
 
 pub fn edit_post_page(Frame, @model.Topic, PostView, Map[String, Array[String]]) -> @view.VNode
 
@@ -206,6 +206,16 @@ pub(all) struct ComposerValues {
   raw : String
   category_id : Int64
   tags : String
+}
+
+pub(all) struct DraftView {
+  id : Int64
+  user_id : Int64
+  draft_key : String
+  title : String
+  raw : String
+  created_at : Int64
+  updated_at : Int64
 }
 
 pub(all) struct FlagEntry {
