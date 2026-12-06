@@ -954,3 +954,35 @@ async test "categories bound to a group are hidden from outsiders" {
   }
   ignore(client.get(welcome_path).assert_status(200))
 }
+
+///|
+async test "the interface follows Accept-Language, ?lang and the locale cookie header" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_i18n")
+  let client = fixture.client
+  let english = client.get("/latest").assert_status(200).text()
+  if !english.contains("Latest") {
+    fail("english is the default locale")
+  }
+  ignore(client.set_header("accept-language", "zh-CN,zh;q=0.9"))
+  let chinese = client.get("/latest").assert_status(200).text()
+  if !chinese.contains("最新") {
+    fail("Accept-Language zh must translate the navigation")
+  }
+  let switched = client.get("/locale/zh")
+  ignore(switched.assert_status(303))
+  match switched.header("set-cookie") {
+    Some(value) =>
+      if !value.contains("ml-locale=zh") {
+        fail("the locale switch must set the cookie")
+      }
+    None => fail("the locale switch must send set-cookie")
+  }
+  let via_query = client.get("/latest?lang=zh").assert_status(200).text()
+  if !via_query.contains("最新") {
+    fail("?lang=zh must win over Accept-Language")
+  }
+  let back = client.get("/latest?lang=en").assert_status(200).text()
+  if !back.contains("Latest") {
+    fail("?lang=en must restore english")
+  }
+}

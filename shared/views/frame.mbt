@@ -3,6 +3,7 @@
 
 ///|
 pub struct Frame {
+  i18n : @view.I18n
   site_name : String
   csrf_token : String
   viewer : @view.Viewer?
@@ -17,6 +18,7 @@ pub struct Frame {
 
 ///|
 pub fn Frame::new(
+  i18n~ : @view.I18n,
   site_name~ : String = "",
   csrf_token~ : String = "",
   viewer~ : @view.Viewer? = None,
@@ -29,6 +31,7 @@ pub fn Frame::new(
   script~ : @view.VNode? = None,
 ) -> Frame {
   {
+    i18n,
     site_name,
     csrf_token,
     viewer,
@@ -93,4 +96,15 @@ pub fn Frame::can_write(self : Frame) -> Bool {
     Some(_) => true
     None => false
   }
+}
+
+///|
+/// Translate a key for this request. Missing keys fall back to the key itself.
+pub fn Frame::t(self : Frame, key : String) -> String {
+  self.i18n.t(key)
+}
+
+///|
+pub fn Frame::locale(self : Frame) -> String {
+  self.i18n.locale()
 }

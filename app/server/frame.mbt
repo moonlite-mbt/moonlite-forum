@@ -364,6 +364,7 @@ pub async fn frame_for(
     None => None
   }
   @views.Frame::new(
+    i18n=i18n_for(locale_for(ctx.request())),
     site_name=state.site_name(),
     csrf_token=token,
     viewer=projected,

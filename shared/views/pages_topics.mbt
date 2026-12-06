@@ -36,10 +36,10 @@ fn listing_tabs(frame : Frame, category : CategoryView?, sort : String) -> @view
   let top = if sort == "top" { base + "?sort=top" } else { base + "?sort=top" }
   ignore(frame)
   @view.nav([
-    @view.a(safe_url(latest), [@view.text("Latest")], attrs=[
+    @view.a(safe_url(latest), [@view.text(frame.t("nav.latest"))], attrs=[
       @view.attr_class(if sort == "top" { "tab" } else { "tab tab-active" }),
     ]),
-    @view.a(safe_url(top), [@view.text("Top")], attrs=[
+    @view.a(safe_url(top), [@view.text(frame.t("nav.top"))], attrs=[
       @view.attr_class(if sort == "top" { "tab tab-active" } else { "tab" }),
     ]),
   ], attrs=[@view.attr_class("tabs")])
@@ -85,7 +85,7 @@ pub fn listing_page(
   }
   content.push(listing_tabs(frame, category, sort))
   content.push(
-    @view.div(topic_list(frame, cards, "No topics here yet."), attrs=[
+    @view.div(topic_list(frame, cards, frame.t("empty.topics")), attrs=[
       @view.attr_id("topic-list"),
       @view.attr("data-next-url", next_url),
     ]),

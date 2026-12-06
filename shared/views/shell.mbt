@@ -83,12 +83,12 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
         )
       }
       [
-        @view.a(safe_url("/t/new"), [@view.text("New topic")], attrs=[
+        @view.a(safe_url("/t/new"), [@view.text(frame.t("nav.new_topic"))], attrs=[
           @view.attr_class("button button-primary"),
         ]),
         @view.div([
           @view.button([
-            @view.span([@view.text("Alerts")]),
+            @view.span([@view.text(frame.t("nav.alerts"))]),
             @view.span([], attrs=[
               @view.attr_id("unread-count"),
               @view.attr_class(if frame.unread_notifications > 0L {
@@ -110,13 +110,13 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
             @view.attr_class("dropdown-panel hidden"),
           ]),
         ], attrs=[@view.attr_class("notification-wrap")]),
-        @view.a(safe_url("/my/messages"), [@view.text("Messages")], attrs=[
+        @view.a(safe_url("/my/messages"), [@view.text(frame.t("nav.messages"))], attrs=[
           @view.attr_class("nav-link"),
         ]),
-        @view.a(safe_url("/drafts"), [@view.text("Drafts")], attrs=[
+        @view.a(safe_url("/drafts"), [@view.text(frame.t("nav.drafts"))], attrs=[
           @view.attr_class("nav-link"),
         ]),
-        @view.a(safe_url("/preferences"), [@view.text("Preferences")], attrs=[
+        @view.a(safe_url("/preferences"), [@view.text(frame.t("nav.preferences"))], attrs=[
           @view.attr_class("nav-link"),
         ]),
         @view.button([@view.text("Dark")], attrs=[
@@ -130,14 +130,14 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
           @view.span([@view.text(user.label)]),
         ], attrs=[@view.attr_class("nav-user")]),
         if frame.staff() {
-          @view.a(safe_url("/admin"), [@view.text("Admin")], attrs=[
+          @view.a(safe_url("/admin"), [@view.text(frame.t("nav.admin"))], attrs=[
             @view.attr_class("nav-link"),
           ])
         } else {
           @view.VNode::Empty
         },
         @view.form_with_csrf(safe_url("/logout"), frame.csrf_token, [
-          @view.button([@view.text("Log out")], attrs=[
+          @view.button([@view.text(frame.t("nav.logout"))], attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("link-button"),
           ]),
@@ -145,10 +145,10 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
       ]
     }
     None => [
-      @view.a(safe_url("/login"), [@view.text("Log in")], attrs=[
+      @view.a(safe_url("/login"), [@view.text(frame.t("nav.login"))], attrs=[
         @view.attr_class("nav-link"),
       ]),
-      @view.a(safe_url("/signup"), [@view.text("Sign up")], attrs=[
+      @view.a(safe_url("/signup"), [@view.text(frame.t("nav.signup"))], attrs=[
         @view.attr_class("button button-primary"),
       ]),
     ]
@@ -200,9 +200,9 @@ pub fn page(
     @view.a(safe_url("/"), [@view.text(frame.site_name)], attrs=[
       @view.attr_class("brand"),
     ]),
-    nav_link(frame, "/latest", "Latest", "latest"),
-    nav_link(frame, "/top", "Top", "top"),
-    nav_link(frame, "/tags", "Tags", "tags"),
+    nav_link(frame, "/latest", frame.t("nav.latest"), "latest"),
+    nav_link(frame, "/top", frame.t("nav.top"), "top"),
+    nav_link(frame, "/tags", frame.t("nav.tags"), "tags"),
     nav_link(frame, "/u", "Members", "members"),
     nav_link(frame, "/g", "Groups", "groups"),
     nav_link(frame, "/badges", "Badges", "badges"),
@@ -602,5 +602,5 @@ pub fn tags_page(
     ]),
     @view.div(pills, attrs=[@view.attr_class("tag-grid")]),
   ]
-  page_with_sidebar(frame, "Tags", content, category_sidebar(frame, categories))
+  page_with_sidebar(frame, frame.t("nav.tags"), content, category_sidebar(frame, categories))
 }

@@ -39,6 +39,7 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="latest",
   )
   router.get("/top", handle(state, listing_action("top", None)), name="top")
+  router.get("/locale/:lang", handle(state, locale_action()), name="set_locale")
   router.get(
     "/c/:slug",
     async fn(request) {

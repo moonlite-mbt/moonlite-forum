@@ -160,6 +160,8 @@ pub fn groups_page_action() -> async (@controller.Context[AppState]) -> @http.Re
 
 pub async fn hidden_category_ids(AppState, @model.User?) -> Array[Int64]
 
+pub fn i18n_for(String) -> @view.I18n
+
 pub fn inbox_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn invites_page_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -181,6 +183,10 @@ pub async fn load_liked(AppState, @model.User?, Array[@model.Post]) -> Map[Int64
 pub async fn load_post_view(AppState, @model.User?, @model.Post, @model.Topic) -> @views.PostView raise @record.DbError
 
 pub async fn load_topic_cards(AppState, @model.User?, Array[@model.Topic]) -> Array[@views.TopicCard] raise @record.DbError
+
+pub fn locale_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn locale_for(@http.Request) -> String
 
 pub async fn log_staff(AppState, @model.User, String, String, Int64, String) -> Unit
 

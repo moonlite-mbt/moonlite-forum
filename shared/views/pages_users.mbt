@@ -16,7 +16,7 @@ pub fn login_page(
   failed : Bool,
 ) -> @view.VNode {
   let body : Array[@view.VNode] = [
-    @view.h1([@view.text("Log in")]),
+    @view.h1([@view.text(frame.t("auth.login_title"))]),
   ]
   if failed {
     body.push(@view.div([@view.text("That username or password is not right.")], attrs=[
@@ -41,7 +41,7 @@ pub fn login_page(
         label=Some("Password"),
         attrs=[@view.attr("type", "password")],
       ),
-      @view.button([@view.text("Log in")], attrs=[
+      @view.button([@view.text(frame.t("auth.login_button"))], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
@@ -50,10 +50,10 @@ pub fn login_page(
   body.push(
     @view.p([
       @view.text("No account yet? "),
-      @view.a(safe_url("/signup"), [@view.text("Sign up")]),
+      @view.a(safe_url("/signup"), [@view.text(frame.t("nav.signup"))]),
     ], attrs=[@view.attr_class("meta")]),
   )
-  page(frame, "Log in", body)
+  page(frame, frame.t("auth.login_title"), body)
 }
 
 ///|
@@ -63,7 +63,7 @@ pub fn signup_page(
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text("Sign up")]),
+    @view.h1([@view.text(frame.t("auth.signup_title"))]),
     @view.p([
       @view.text("Accounts are free. Pick a username, an email and a password."),
     ], attrs=[@view.attr_class("page-description")]),
@@ -101,13 +101,13 @@ pub fn signup_page(
         value=values.invite,
         errors~,
       ),
-      @view.button([@view.text("Create account")], attrs=[
+      @view.button([@view.text(frame.t("auth.signup_button"))], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
     ], attrs=[@view.attr_class("stacked auth-form")]),
   ]
-  page(frame, "Sign up", content)
+  page(frame, frame.t("auth.signup_title"), content)
 }
 
 ///|
