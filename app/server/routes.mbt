@@ -130,6 +130,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, edit_post_action()),
     name="edit_post",
   )
+  router.get(
+    "/posts/:post_id<int>/revisions",
+    handle(state, post_revisions_action()),
+    name="post_revisions",
+  )
   router.patch(
     "/posts/:post_id<int>",
     handle(state, update_post_action()),

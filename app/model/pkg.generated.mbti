@@ -41,6 +41,8 @@ pub let post_deleted : @repo.Column[Post, Bool]
 
 pub fn post_model() -> @repo.ModelDef[Post]
 
+pub fn post_revision_model() -> @repo.ModelDef[PostRevision]
+
 pub let post_topic : @repo.Column[Post, Int64]
 
 pub fn staff_log_model() -> @repo.ModelDef[StaffLog]
@@ -202,6 +204,17 @@ pub(all) struct PostAction {
   post_id : Int64
   user_id : Int64
   action_type : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PostRevision {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  raw : String
+  cooked : String
+  version : Int64
   created_at : Int64
 }
 

@@ -525,3 +525,61 @@ pub fn staff_log_model() -> @repo.ModelDef[StaffLog] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct PostRevision {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  raw : String
+  cooked : String
+  version : Int64
+  created_at : Int64
+}
+
+///|
+pub fn post_revision_model() -> @repo.ModelDef[PostRevision] {
+  @repo.ModelDef::new(
+    "post_revisions",
+    "id",
+    ["id", "post_id", "user_id", "raw", "cooked", "version", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 7 {
+        raise @record.DecodeFailed(
+          message="post_revisions row has fewer than 7 columns",
+        )
+      }
+      {
+        id: int_of(row, 0),
+        post_id: int_of(row, 1),
+        user_id: int_of(row, 2),
+        raw: text_of(row, 3),
+        cooked: text_of(row, 4),
+        version: int_of(row, 5),
+        created_at: int_of(row, 6),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("post_id", @record.Int64(value.post_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("raw", @record.Text(value.raw)),
+        ("cooked", @record.Text(value.cooked)),
+        ("version", @record.Int64(value.version)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("post_id", @record.Int64(value.post_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("raw", @record.Text(value.raw)),
+        ("cooked", @record.Text(value.cooked)),
+        ("version", @record.Int64(value.version)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}

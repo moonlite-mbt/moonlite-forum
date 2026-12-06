@@ -72,6 +72,8 @@ pub fn group_page(Frame, GroupView, Array[AuthorView], Bool, AuthorView?) -> @vi
 
 pub fn groups_page(Frame, Array[GroupView]) -> @view.VNode
 
+pub fn history_page(Frame, TopicView, PostRowView, Array[RevisionEntry]) -> @view.VNode
+
 pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String) -> @view.VNode
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
@@ -338,6 +340,13 @@ pub(all) struct ProfileActivity {
   posts : Array[PostRowView]
   topic_titles : Map[Int64, String]
   topics_by_id : Map[Int64, TopicView]
+}
+
+pub(all) struct RevisionEntry {
+  version : Int64
+  raw : String
+  created_at : Int64
+  author : AuthorView?
 }
 
 pub(all) struct SignupValues {

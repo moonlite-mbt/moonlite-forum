@@ -214,6 +214,8 @@ pub fn parse_int64(String) -> Int64?
 
 pub fn placeholder_user(Int64, String) -> @model.User
 
+pub fn post_revisions_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn post_views(Array[@model.Post], @repo.Loaded[@model.Post, @model.User], Map[Int64, Bool], @model.User?, @model.Topic) -> Array[@views.PostView]
 
 pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response

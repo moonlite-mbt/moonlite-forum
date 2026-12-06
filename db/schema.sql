@@ -241,3 +241,13 @@ CREATE TABLE staff_logs (
 );
 
 CREATE INDEX staff_logs_created_idx ON staff_logs (created_at);
+
+CREATE TABLE post_revisions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  raw TEXT NOT NULL,
+  cooked TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);

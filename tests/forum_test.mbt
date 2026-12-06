@@ -643,3 +643,28 @@ async test "json api serves categories, topics, posts and users" {
   ignore(client.get("/api/v1/topics/999").assert_status(404))
   ignore(client.get("/api/v1/users/missing").assert_status(404))
 }
+
+///|
+async test "editing a post records a revision and renders its history" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_revisions")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/posts/1/edit")
+  ignore(
+    client.post_form("/posts/1", [
+      ("_method", "patch"),
+      ("raw", "Welcome to the MoonLite forum, now with **history**."),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  let history = client.get("/posts/1/revisions").assert_status(200).text()
+  for needle in ["Edit history", "v1", "@admin", "Welcome to the MoonLite forum"] {
+    if !history.contains(needle) {
+      fail("history page is missing " + needle)
+    }
+  }
+  let page = client.get(welcome_path).assert_status(200).text()
+  if !page.contains("/posts/1/revisions") {
+    fail("edited posts must link their history")
+  }
+}

@@ -221,6 +221,11 @@ fn post_card(frame : Frame, topic : TopicView, view : PostView) -> @view.VNode {
         @view.text(
           "edited " + time_ago(frame.now(), view.post.updated_at) + " ago",
         ),
+        @view.text(" · "),
+        @view.a(
+          safe_url("/posts/" + view.post.id.to_string() + "/revisions"),
+          [@view.text("history")],
+        ),
       ], attrs=[@view.attr_class("post-edited")]),
     )
   }

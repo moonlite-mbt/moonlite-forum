@@ -219,6 +219,23 @@ pub fn update_post_action() -> @controller.Action[AppState] {
     let now = state.now_micros()
     let cooked = @markdown.render_to_string(raw)
     let words = @markdown.word_count(raw).to_int64()
+    let editor_id = match viewer {
+      Some(user) => user.id
+      None => post.user_id
+    }
+    ignore(
+      state.repo().execute(
+        "INSERT INTO post_revisions (post_id, user_id, raw, cooked, version, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        [
+          @record.Int64(post.id),
+          @record.Int64(editor_id),
+          @record.Text(post.raw),
+          @record.Text(post.cooked),
+          @record.Int64(post.version),
+          @record.TimestampUtc(now),
+        ],
+      ),
+    )
     ignore(
       state.repo().execute(
         "UPDATE posts SET raw = ?, cooked = ?, word_count = ?, version = version + 1, updated_at = ? WHERE id = ?",
@@ -344,5 +361,43 @@ pub fn flag_action() -> @controller.Action[AppState] {
       ctx.flash().alert("You already flagged this post.")
     }
     ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(post.post_number))
+  }
+}
+
+///|
+pub fn post_revisions_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let post = require_post(state, ctx)
+    let topic = topic_of(state, post)
+    let revisions = state.repo().all(
+      @model.post_revision_model(),
+      conditions=[@record.where_eq("post_id", @record.Int64(post.id))],
+      order=Some("version"),
+      direction=@record.Desc,
+    ) catch {
+      _ => []
+    }
+    let entries : Array[@views.RevisionEntry] = []
+    for revision in revisions {
+      let found = state.repo().find(@model.user_model(), revision.user_id) catch {
+        _ => None
+      }
+      let author = match found {
+        Some(user) => Some(view_author(user))
+        None => None
+      }
+      entries.push({
+        version: revision.version,
+        raw: revision.raw,
+        created_at: revision.created_at,
+        author,
+      })
+    }
+    let frame = frame_for(state, ctx, viewer)
+    ctx.html_ok(
+      @views.history_page(frame, view_topic(topic), view_post(post), entries),
+    )
   }
 }
