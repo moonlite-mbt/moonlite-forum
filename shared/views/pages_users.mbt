@@ -15,45 +15,47 @@ pub fn login_page(
   next : String,
   failed : Bool,
 ) -> @view.VNode {
-  let body : Array[@view.VNode] = [
-    @view.h1([@view.text(frame.t("auth.login_title"))]),
+  let form : Array[@view.VNode] = [
+    @view.input(attrs=[
+      @view.attr("type", "hidden"),
+      @view.attr("name", "next"),
+      @view.attr("value", next),
+    ]),
+    ui_field(
+      "Username or email",
+      [ui_input(name="identity", value=identity, attrs=[@view.attr("required", "")])],
+      name="identity",
+    ),
+    ui_field(
+      "Password",
+      [ui_input(name="password", input_type="password", attrs=[@view.attr("required", "")])],
+      name="password",
+    ),
+    ui_button(frame.t("auth.login_button"), attrs=[@view.attr("type", "submit")]),
   ]
+  let content : Array[@view.VNode] = []
   if failed {
-    body.push(@view.div([@view.text("That username or password is not right.")], attrs=[
-      @view.attr_class("flash flash-alert"),
-    ]))
+    content.push(
+      ui_alert(
+        [@view.text("That username or password is not right.")],
+        title=Some("Sign in failed"),
+        variant="danger",
+      ),
+    )
   }
-  body.push(
-    @view.form_with_csrf(safe_url("/login"), frame.csrf_token, [
-      @view.input(attrs=[
-        @view.attr("type", "hidden"),
-        @view.attr("name", "next"),
-        @view.attr("value", next),
-      ]),
-      @view.text_field(
-        "identity",
-        label=Some("Username or email"),
-        value=identity,
-        required=true,
-      ),
-      @view.text_field(
-        "password",
-        label=Some("Password"),
-        attrs=[@view.attr("type", "password")],
-      ),
-      @view.button([@view.text(frame.t("auth.login_button"))], attrs=[
-        @view.attr("type", "submit"),
-        @view.attr_class("button button-primary"),
-      ]),
-    ], attrs=[@view.attr_class("stacked auth-form")]),
-  )
-  body.push(
-    @view.p([
-      @view.text("No account yet? "),
-      @view.a(safe_url("/signup"), [@view.text(frame.t("nav.signup"))]),
-    ], attrs=[@view.attr_class("meta")]),
-  )
-  page(frame, frame.t("auth.login_title"), body)
+  content.push(@view.form_with_csrf(safe_url("/login"), frame.csrf_token, form))
+  let card = ui_card([
+    ui_card_header(
+      frame.t("auth.login_title"),
+      description=Some("Sign in to join the conversation."),
+    ),
+    ui_card_content(content),
+    ui_card_footer([
+      @view.span([@view.text("No account yet? ")]),
+      ui_link_button(frame.t("nav.signup"), "/signup", variant="link"),
+    ]),
+  ])
+  page(frame, frame.t("auth.login_title"), [card])
 }
 
 ///|
