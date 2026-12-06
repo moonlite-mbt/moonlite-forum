@@ -464,7 +464,7 @@ pub fn errors_map(entries : Array[(String, String)]) -> Map[String, Array[String
 
 ///|
 pub(all) struct NotificationEntry {
-  notification : @model.Notification
+  notification : NotificationView
   actor_name : String
   topic_title : String
   href : String
@@ -581,7 +581,7 @@ pub fn search_page(
 ///|
 pub fn tags_page(
   frame : Frame,
-  tags : Array[@model.Tag],
+  tags : Array[TagView],
   categories : Array[CategoryView],
 ) -> @view.VNode {
   let pills : Array[@view.VNode] = []

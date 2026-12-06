@@ -176,7 +176,7 @@ pub fn admin_category_edit_page(
 
 ///|
 pub(all) struct FlagEntry {
-  flag : @model.Flag
+  flag : FlagView
   topic : @model.Topic
   post : @model.Post
   reporter : String

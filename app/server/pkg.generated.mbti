@@ -334,6 +334,8 @@ pub fn view_email_log(@model.EmailLog) -> @views.EmailLogView
 
 pub fn view_email_logs(Array[@model.EmailLog]) -> Array[@views.EmailLogView]
 
+pub fn view_flag(@model.Flag) -> @views.FlagView
+
 pub fn view_group(@model.Group) -> @views.GroupView
 
 pub fn view_group_map(Map[Int64, Array[@model.Group]]) -> Map[Int64, Array[@views.GroupView]]
@@ -341,6 +343,16 @@ pub fn view_group_map(Map[Int64, Array[@model.Group]]) -> Map[Int64, Array[@view
 pub fn view_groups(Array[@model.Group]) -> Array[@views.GroupView]
 
 pub fn view_holder_map(Map[Int64, Array[@model.User]]) -> Map[Int64, Array[@views.AuthorView]]
+
+pub fn view_notification(@model.Notification) -> @views.NotificationView
+
+pub fn view_staff_log(@model.StaffLog) -> @views.StaffLogView
+
+pub fn view_staff_logs(Array[@model.StaffLog]) -> Array[@views.StaffLogView]
+
+pub fn view_tag(@model.Tag) -> @views.TagView
+
+pub fn view_tags(Array[@model.Tag]) -> Array[@views.TagView]
 
 pub fn view_viewer(@model.User?) -> @views.AuthorView?
 

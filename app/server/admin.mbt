@@ -283,7 +283,7 @@ fn flag_entry(
   reporter : String,
   author : String,
 ) -> @views.FlagEntry {
-  { flag, topic, post, reporter, author }
+  { flag: view_flag(flag), topic, post, reporter, author }
 }
 
 ///|

@@ -57,6 +57,71 @@ pub fn view_holder_map(
 }
 
 ///|
+pub fn view_flag(flag : @model.Flag) -> @views.FlagView {
+  {
+    id: flag.id,
+    post_id: flag.post_id,
+    user_id: flag.user_id,
+    reason: flag.reason,
+    message: flag.message,
+    status: flag.status,
+    handled_by: flag.handled_by,
+    handled_at: flag.handled_at,
+    created_at: flag.created_at,
+  }
+}
+
+///|
+pub fn view_notification(notification : @model.Notification) -> @views.NotificationView {
+  {
+    id: notification.id,
+    user_id: notification.user_id,
+    notification_type: notification.notification_type,
+    topic_id: notification.topic_id,
+    post_id: notification.post_id,
+    actor_id: notification.actor_id,
+    read: notification.read,
+    created_at: notification.created_at,
+  }
+}
+
+///|
+pub fn view_tag(tag : @model.Tag) -> @views.TagView {
+  { id: tag.id, name: tag.name, topic_count: tag.topic_count }
+}
+
+///|
+pub fn view_tags(tags : Array[@model.Tag]) -> Array[@views.TagView] {
+  let views : Array[@views.TagView] = []
+  for tag in tags {
+    views.push(view_tag(tag))
+  }
+  views
+}
+
+///|
+pub fn view_staff_log(log : @model.StaffLog) -> @views.StaffLogView {
+  {
+    id: log.id,
+    actor_id: log.actor_id,
+    action: log.action,
+    target_type: log.target_type,
+    target_id: log.target_id,
+    details: log.details,
+    created_at: log.created_at,
+  }
+}
+
+///|
+pub fn view_staff_logs(logs : Array[@model.StaffLog]) -> Array[@views.StaffLogView] {
+  let views : Array[@views.StaffLogView] = []
+  for log in logs {
+    views.push(view_staff_log(log))
+  }
+  views
+}
+
+///|
 pub fn view_email_log(log : @model.EmailLog) -> @views.EmailLogView {
   {
     id: log.id,

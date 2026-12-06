@@ -131,6 +131,6 @@ pub fn staff_logs_action() -> @controller.Action[AppState] {
       }
     }
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.staff_logs_page(frame, logs, actors, targets))
+    ctx.html_ok(@views.staff_logs_page(frame, view_staff_logs(logs), actors, targets))
   }
 }

@@ -3,7 +3,7 @@
 ///|
 pub fn staff_logs_page(
   frame : Frame,
-  logs : Array[@model.StaffLog],
+  logs : Array[StaffLogView],
   actors : Map[Int64, String],
   targets : Map[Int64, String],
 ) -> @view.VNode {
@@ -46,7 +46,7 @@ pub fn staff_logs_page(
 ///|
 fn staff_log_row(
   frame : Frame,
-  log : @model.StaffLog,
+  log : StaffLogView,
   actor : String,
   target : String,
 ) -> @view.VNode {

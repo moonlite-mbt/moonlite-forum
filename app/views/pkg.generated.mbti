@@ -115,11 +115,11 @@ pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNo
 
 pub fn slug_or(String, String) -> String
 
-pub fn staff_logs_page(Frame, Array[@model.StaffLog], Map[Int64, String], Map[Int64, String]) -> @view.VNode
+pub fn staff_logs_page(Frame, Array[StaffLogView], Map[Int64, String], Map[Int64, String]) -> @view.VNode
 
 pub fn tag_pill(String) -> @view.VNode
 
-pub fn tags_page(Frame, Array[@model.Tag], Array[CategoryView]) -> @view.VNode
+pub fn tags_page(Frame, Array[TagView], Array[CategoryView]) -> @view.VNode
 
 pub fn time_ago(Int64, Int64) -> String
 
@@ -231,11 +231,23 @@ pub(all) struct EmailLogView {
 }
 
 pub(all) struct FlagEntry {
-  flag : @model.Flag
+  flag : FlagView
   topic : @model.Topic
   post : @model.Post
   reporter : String
   author : String
+}
+
+pub(all) struct FlagView {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  reason : String
+  message : String
+  status : String
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
 }
 
 pub struct Frame {
@@ -272,11 +284,22 @@ pub(all) struct GroupView {
 }
 
 pub(all) struct NotificationEntry {
-  notification : @model.Notification
+  notification : NotificationView
   actor_name : String
   topic_title : String
   href : String
   summary : String
+}
+
+pub(all) struct NotificationView {
+  id : Int64
+  user_id : Int64
+  notification_type : String
+  topic_id : Int64
+  post_id : Int64
+  actor_id : Int64
+  read : Bool
+  created_at : Int64
 }
 
 pub(all) struct PostView {
@@ -305,6 +328,22 @@ pub(all) struct SignupValues {
   username : String
   email : String
   name : String
+}
+
+pub(all) struct StaffLogView {
+  id : Int64
+  actor_id : Int64
+  action : String
+  target_type : String
+  target_id : Int64
+  details : String
+  created_at : Int64
+}
+
+pub(all) struct TagView {
+  id : Int64
+  name : String
+  topic_count : Int64
 }
 
 pub(all) struct TopicCard {

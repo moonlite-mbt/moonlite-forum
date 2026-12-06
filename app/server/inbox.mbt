@@ -79,7 +79,7 @@ pub fn inbox_action() -> @controller.Action[AppState] {
         None => "/latest"
       }
       entries.push(@views.NotificationEntry::{
-        notification,
+        notification: view_notification(notification),
         actor_name: actor.username,
         topic_title: title,
         href,
@@ -205,7 +205,7 @@ pub fn tags_action() -> @controller.Action[AppState] {
     )
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.tags_page(frame, tags, view_categories(categories)))
+    ctx.html_ok(@views.tags_page(frame, view_tags(tags), view_categories(categories)))
   }
 }
 

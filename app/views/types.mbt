@@ -85,3 +85,46 @@ pub(all) struct EmailLogView {
   detail : String
   created_at : Int64
 }
+
+///|
+pub(all) struct FlagView {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  reason : String
+  message : String
+  status : String
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
+}
+
+///|
+pub(all) struct NotificationView {
+  id : Int64
+  user_id : Int64
+  notification_type : String
+  topic_id : Int64
+  post_id : Int64
+  actor_id : Int64
+  read : Bool
+  created_at : Int64
+}
+
+///|
+pub(all) struct TagView {
+  id : Int64
+  name : String
+  topic_count : Int64
+}
+
+///|
+pub(all) struct StaffLogView {
+  id : Int64
+  actor_id : Int64
+  action : String
+  target_type : String
+  target_id : Int64
+  details : String
+  created_at : Int64
+}
