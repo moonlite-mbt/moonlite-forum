@@ -84,7 +84,7 @@ pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView]
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
-pub fn markdown_editor(value? : String, draft_key? : String, errors? : Map[String, Array[String]], rows? : String, upload_url? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+pub fn markdown_editor(value? : String, draft_key? : String, errors? : Map[String, Array[String]], rows? : String, upload_url? : String, editor_script? : String?, attrs? : Array[@view.Attr]) -> @view.VNode
 
 pub fn messages_page(Frame, Array[(TopicView, Array[AuthorView], Bool)]) -> @view.VNode
 
@@ -344,12 +344,14 @@ pub struct Frame {
   unread_notifications : Int64
   path : String
   script : @view.VNode?
+  editor_script : String?
 }
 pub fn Frame::admin(Self) -> Bool
 pub fn Frame::can_write(Self) -> Bool
 pub fn Frame::csrf_token(Self) -> String
+pub fn Frame::editor_script(Self) -> String?
 pub fn Frame::locale(Self) -> String
-pub fn Frame::new(i18n~ : @view.I18n, site_name? : String, csrf_token? : String, viewer? : @view.Viewer?, notice? : String?, alert? : String?, stylesheet? : String?, now? : Int64, unread_notifications? : Int64, path? : String, script? : @view.VNode?) -> Self
+pub fn Frame::new(i18n~ : @view.I18n, site_name? : String, csrf_token? : String, viewer? : @view.Viewer?, notice? : String?, alert? : String?, stylesheet? : String?, now? : Int64, unread_notifications? : Int64, path? : String, script? : @view.VNode?, editor_script? : String?) -> Self
 pub fn Frame::now(Self) -> Int64
 pub fn Frame::site_name(Self) -> String
 pub fn Frame::staff(Self) -> Bool

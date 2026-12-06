@@ -357,6 +357,7 @@ fn composer(frame : Frame, topic : TopicView, options : TopicPageOptions) -> @vi
             errors=options.errors,
             rows="8",
             upload_url="/uploads",
+            editor_script=frame.editor_script(),
           ),
         ], attrs=[@view.attr_class("composer-main")]),
         @view.div([
@@ -531,6 +532,7 @@ pub fn new_topic_page(
         errors~,
         rows="12",
         upload_url="/uploads",
+        editor_script=frame.editor_script(),
       ),
       @view.button([@view.text("Create topic")], attrs=[
         @view.attr("type", "submit"),
@@ -562,6 +564,7 @@ pub fn edit_post_page(
           errors~,
           rows="12",
           upload_url="/uploads",
+          editor_script=frame.editor_script(),
         ),
         @view.button([@view.text("Save changes")], attrs=[
           @view.attr("type", "submit"),

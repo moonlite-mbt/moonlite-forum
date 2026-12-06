@@ -1071,3 +1071,40 @@ async test "topic pages carry a timeline and the top bar groups more links" {
     }
   }
 }
+
+///|
+fn page_bundle_url(html : String) -> String? {
+  match html.find("tiptap-editor-") {
+    Some(index) => {
+      let rest = html[index.to_int():]
+      let end = match rest.find(".js") {
+        Some(value) => value.to_int() + 3
+        None => rest.length()
+      }
+      Some("/assets/" + rest[:end].to_owned())
+    }
+    None => None
+  }
+}
+
+///|
+async test "topic editors expose the rich text host and its bundle" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_tiptap")
+  let client = fixture.client
+  ignore(login(client, "moon", demo_password))
+  let page = client.get("/t/new").assert_status(200).text()
+  for needle in ["data-tiptap", "data-editor-input", "tiptap-editor"] {
+    if !page.contains(needle) {
+      fail("editor page is missing " + needle)
+    }
+  }
+  let bundle_url = match page_bundle_url(page) {
+    Some(value) => value
+    None => fail("page does not include the editor bundle")
+  }
+  let bundle = client.get(bundle_url)
+  ignore(bundle.assert_status(200))
+  if bundle.text().length() < 1000 {
+    fail("the editor bundle must be served")
+  }
+}

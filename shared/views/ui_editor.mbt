@@ -35,6 +35,7 @@ pub fn markdown_editor(
   errors~ : Map[String, Array[String]] = Map([]),
   rows~ : String = "10",
   upload_url~ : String = "",
+  editor_script~ : String? = None,
   attrs~ : Array[@view.Attr] = [],
 ) -> @view.VNode {
   let textarea_attrs : Array[@view.Attr] = [
@@ -125,8 +126,22 @@ pub fn markdown_editor(
   for node in error_nodes {
     root.push(node)
   }
+  match editor_script {
+    Some(url) =>
+      root.push(
+        @view.script([], attrs=[
+          @view.attr_src(safe_url(url)),
+          @view.attr("defer", ""),
+        ]),
+      )
+    None => ()
+  }
   @view.div(root, attrs=@view.merge_attrs([
-    [ui_class(["ml-editor"]), @view.attr("data-editor", "")],
+    [
+      ui_class(["ml-editor"]),
+      @view.attr("data-editor", ""),
+      @view.attr("data-tiptap", ""),
+    ],
     attrs,
   ]))
 }

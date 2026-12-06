@@ -2320,3 +2320,46 @@ body { font-size: 15px; line-height: 1.5; }
   .topic-timeline { display: none; }
 }
 .navbar .ui-dropdown summary .nav-link { cursor: pointer; }
+
+/* TipTap (ProseMirror) host. */
+.tiptap-host { min-height: 12rem; }
+.tiptap-host .ProseMirror {
+  min-height: 12rem;
+  padding: 0.75rem 1rem;
+  outline: none;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.tiptap-host .ProseMirror p { margin: 0 0 0.7rem; }
+.tiptap-host .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: hsl(var(--muted-foreground));
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.tiptap-host .ProseMirror blockquote {
+  border-left: 3px solid hsl(var(--border));
+  margin: 0.5rem 0;
+  padding-left: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+.tiptap-host .ProseMirror pre {
+  background: hsl(var(--secondary));
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+.tiptap-host .ProseMirror code {
+  background: hsl(var(--secondary));
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+.tiptap-host .ProseMirror img { max-width: 100%; height: auto; border-radius: var(--radius); }
+.tiptap-host .ProseMirror a { color: hsl(var(--primary)); }
+.tiptap-host .ProseMirror ul { padding-left: 1.25rem; margin: 0 0 0.7rem; }
+.tiptap-host .ProseMirror ol { padding-left: 1.25rem; margin: 0 0 0.7rem; }
+.tiptap-host .ProseMirror h2 { font-size: 1.25rem; margin: 0.75rem 0 0.5rem; }
+.tiptap-host .ProseMirror:focus-visible { outline: none; }

@@ -14,6 +14,7 @@ pub struct Frame {
   unread_notifications : Int64
   path : String
   script : @view.VNode?
+  editor_script : String?
 }
 
 ///|
@@ -29,6 +30,7 @@ pub fn Frame::new(
   unread_notifications~ : Int64 = 0L,
   path~ : String = "",
   script~ : @view.VNode? = None,
+  editor_script~ : String? = None,
 ) -> Frame {
   {
     i18n,
@@ -42,6 +44,7 @@ pub fn Frame::new(
     unread_notifications,
     path,
     script,
+    editor_script,
   }
 }
 
@@ -107,4 +110,10 @@ pub fn Frame::t(self : Frame, key : String) -> String {
 ///|
 pub fn Frame::locale(self : Frame) -> String {
   self.i18n.locale()
+}
+
+///|
+/// Fingerprinted URL of the rich text editor bundle, when one is built.
+pub fn Frame::editor_script(self : Frame) -> String? {
+  self.editor_script
 }
