@@ -23,6 +23,8 @@ pub fn draft_model() -> @repo.ModelDef[Draft]
 
 pub fn email_log_model() -> @repo.ModelDef[EmailLog]
 
+pub fn email_token_model() -> @repo.ModelDef[EmailToken]
+
 pub fn flag_model() -> @repo.ModelDef[Flag]
 
 pub fn group_member_model() -> @repo.ModelDef[GroupMember]
@@ -160,6 +162,17 @@ pub(all) struct EmailLog {
   body : String
   status : String
   detail : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmailToken {
+  id : Int64
+  user_id : Int64
+  token : String
+  kind : String
+  expires_at : Int64
+  used_at : Int64
   created_at : Int64
 }
 

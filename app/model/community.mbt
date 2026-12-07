@@ -799,3 +799,58 @@ pub fn category_group_model() -> @repo.ModelDef[CategoryGroup] {
     },
   )
 }
+
+///|
+#derive(Eq, Debug)
+pub(all) struct EmailToken {
+  id : Int64
+  user_id : Int64
+  token : String
+  kind : String
+  expires_at : Int64
+  used_at : Int64
+  created_at : Int64
+}
+
+///|
+pub fn email_token_model() -> @repo.ModelDef[EmailToken] {
+  @repo.ModelDef::new(
+    "email_tokens",
+    "id",
+    ["id", "user_id", "token", "kind", "expires_at", "used_at", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 7 {
+        raise @record.DecodeFailed(message="email_tokens row has fewer than 7 columns")
+      }
+      {
+        id: int_of(row, 0),
+        user_id: int_of(row, 1),
+        token: text_of(row, 2),
+        kind: text_of(row, 3),
+        expires_at: int_of(row, 4),
+        used_at: int_of(row, 5),
+        created_at: int_of(row, 6),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("token", @record.Text(value.token)),
+        ("kind", @record.Text(value.kind)),
+        ("expires_at", @record.TimestampUtc(value.expires_at)),
+        ("used_at", @record.TimestampUtc(value.used_at)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("user_id", @record.Int64(value.user_id)),
+        ("token", @record.Text(value.token)),
+        ("kind", @record.Text(value.kind)),
+        ("expires_at", @record.TimestampUtc(value.expires_at)),
+        ("used_at", @record.TimestampUtc(value.used_at)),
+      ]
+    },
+  )
+}

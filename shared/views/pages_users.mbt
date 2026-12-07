@@ -53,6 +53,8 @@ pub fn login_page(
     ui_card_footer([
       @view.span([@view.text("No account yet? ")]),
       ui_link_button(frame.t("nav.signup"), "/signup", variant="link"),
+      @view.span([@view.text(" · ")]),
+      ui_link_button("Forgot password?", "/forgot-password", variant="link"),
     ]),
   ])
   page(frame, frame.t("auth.login_title"), [card])
@@ -364,4 +366,102 @@ pub fn preferences_page(
     ], http_method="patch", attrs=[@view.attr_class("stacked")]),
   ]
   page(frame, "Preferences", content)
+}
+
+///|
+pub fn forgot_password_page(
+  frame : Frame,
+  notice : String?,
+  error : String,
+) -> @view.VNode {
+  let form : Array[@view.VNode] = [
+    ui_field(
+      "Email",
+      [
+        ui_input(
+          name="email",
+          input_type="email",
+          attrs=[@view.attr("required", "")],
+        ),
+      ],
+      name="email",
+    ),
+    ui_button("Send reset link", attrs=[@view.attr("type", "submit")]),
+  ]
+  let content : Array[@view.VNode] = []
+  match notice {
+    Some(text) =>
+      content.push(
+        ui_alert(
+          [@view.text(text)],
+          title=Some("Check your inbox"),
+          variant="info",
+        ),
+      )
+    None => ()
+  }
+  if !error.is_empty() {
+    content.push(
+      ui_alert([@view.text(error)], title=Some("Try again"), variant="danger"),
+    )
+  }
+  content.push(
+    @view.form_with_csrf(safe_url("/forgot-password"), frame.csrf_token, form),
+  )
+  let card = ui_card([
+    ui_card_header(
+      "Reset your password",
+      description=Some("We will email you a link valid for one hour."),
+    ),
+    ui_card_content(content),
+    ui_card_footer([
+      ui_link_button("Back to sign in", "/login", variant="link"),
+    ]),
+  ])
+  page(frame, "Reset your password", [card])
+}
+
+///|
+pub fn reset_password_page(
+  frame : Frame,
+  token : String,
+  error : String,
+) -> @view.VNode {
+  let content : Array[@view.VNode] = []
+  if !error.is_empty() {
+    content.push(
+      ui_alert([@view.text(error)], title=Some("Cannot save"), variant="danger"),
+    )
+  }
+  content.push(
+    @view.form_with_csrf(
+      safe_url("/reset-password/" + token),
+      frame.csrf_token,
+      [
+        ui_field(
+          "New password",
+          [
+            ui_input(
+              name="password",
+              input_type="password",
+              attrs=[
+                @view.attr("required", ""),
+                @view.attr("minlength", "8"),
+              ],
+            ),
+          ],
+          name="password",
+        ),
+        ui_button("Save password", attrs=[@view.attr("type", "submit")]),
+      ],
+    ),
+  )
+  let card = ui_card([
+    ui_card_header(
+      "Choose a new password",
+      description=Some("Use at least eight characters."),
+    ),
+    ui_card_content(content),
+  ])
+  page(frame, "Choose a new password", [card])
 }

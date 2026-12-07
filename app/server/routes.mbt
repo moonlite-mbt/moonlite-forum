@@ -92,6 +92,26 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="create_user",
     middlewares=[@security.RateLimiter::new(state.clock(), 5, window_seconds=300L)],
   )
+  router.get(
+    "/forgot-password",
+    handle(state, forgot_password_form_action()),
+    name="forgot_password",
+  )
+  router.post(
+    "/forgot-password",
+    handle(state, forgot_password_action()),
+    name="send_password_reset",
+  )
+  router.get(
+    "/reset-password/:token",
+    handle(state, reset_password_form_action()),
+    name="reset_password",
+  )
+  router.post(
+    "/reset-password/:token",
+    handle(state, reset_password_action()),
+    name="update_password",
+  )
   router.get("/invites/:code", handle(state, invite_accept_action()), name="invite")
   router.get("/login", handle(state, login_form_action()), name="login")
   router.post(

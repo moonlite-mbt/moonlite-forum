@@ -1419,3 +1419,55 @@ async test "the editor uploads pasted and dropped images" {
     }
   }
 }
+
+///|
+async test "password reset issues a single use token" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_password_reset")
+  let client = fixture.client
+  let token = csrf_from(client, "/forgot-password")
+  let sent = client.post_form("/forgot-password", [
+    ("email", "moon@forum.local"),
+    ("_csrf", token),
+  ])
+  ignore(sent.assert_status(200))
+  if !sent.text().contains("Check your inbox") {
+    fail("the request page confirms the mail")
+  }
+  let rows = fixture.state.repo().all(
+    @model.email_token_model(),
+    conditions=[@record.where_eq("kind", @record.Text("reset"))],
+  ) catch {
+    _ => []
+  }
+  let reset = match rows {
+    [value, ..] => value
+    _ => abort("reset token missing")
+  }
+  let form = client.get("/reset-password/" + reset.token).assert_status(200).text()
+  if !form.contains("Choose a new password") {
+    fail("the reset page renders")
+  }
+  ignore(
+    client.post_form("/reset-password/" + reset.token, [
+      ("password", "new-secret-123"),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  ignore(client.get("/reset-password/" + reset.token).assert_status(404))
+  let users = fixture.state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("moon"))],
+  ) catch {
+    _ => []
+  }
+  let moon = match users {
+    [value, ..] => value
+    _ => abort("moon missing")
+  }
+  if !fixture.state.hasher().verify_or_dummy(
+    "new-secret-123",
+    Some(moon.password_hash),
+  ) {
+    fail("the new password must be saved")
+  }
+}
