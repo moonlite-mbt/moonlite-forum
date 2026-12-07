@@ -1108,3 +1108,31 @@ async test "topic editors expose the rich text host and its bundle" {
     fail("the editor bundle must be served")
   }
 }
+
+///|
+async test "the import map serves vendor modules with a csp nonce" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_importmap")
+  let client = fixture.client
+  let html = client.get("/latest").assert_status(200).text()
+  for needle in ["type=\"importmap\"", "\"alpine\":\"/assets/vendor/alpine-", "nonce="] {
+    if !html.contains(needle) {
+      fail("page is missing " + needle)
+    }
+  }
+  let vendor_url = match html.find("/assets/vendor/alpine-") {
+    Some(index) => {
+      let rest = html[index.to_int():]
+      let end = match rest.find(".js") {
+        Some(value) => value.to_int() + 3
+        None => rest.length()
+      }
+      rest[:end].to_owned()
+    }
+    None => fail("import map is missing the alpine entry")
+  }
+  let vendor = client.get(vendor_url)
+  ignore(vendor.assert_status(200))
+  if vendor.text().length() < 1000 {
+    fail("the vendor module must be served")
+  }
+}

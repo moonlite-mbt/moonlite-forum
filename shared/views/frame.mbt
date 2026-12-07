@@ -15,6 +15,8 @@ pub struct Frame {
   path : String
   script : @view.VNode?
   editor_script : String?
+  csp_nonce : String?
+  importmap : @view.VNode?
 }
 
 ///|
@@ -31,6 +33,8 @@ pub fn Frame::new(
   path~ : String = "",
   script~ : @view.VNode? = None,
   editor_script~ : String? = None,
+  csp_nonce~ : String? = None,
+  importmap~ : @view.VNode? = None,
 ) -> Frame {
   {
     i18n,
@@ -45,6 +49,8 @@ pub fn Frame::new(
     path,
     script,
     editor_script,
+    csp_nonce,
+    importmap,
   }
 }
 
@@ -116,4 +122,16 @@ pub fn Frame::locale(self : Frame) -> String {
 /// Fingerprinted URL of the rich text editor bundle, when one is built.
 pub fn Frame::editor_script(self : Frame) -> String? {
   self.editor_script
+}
+
+///|
+/// Per request CSP nonce, when the security middleware installed one.
+pub fn Frame::csp_nonce(self : Frame) -> String? {
+  self.csp_nonce
+}
+
+///|
+/// Import map and preload links for third party ES modules.
+pub fn Frame::importmap(self : Frame) -> @view.VNode? {
+  self.importmap
 }

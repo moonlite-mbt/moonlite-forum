@@ -306,6 +306,8 @@ pub fn signup_action() -> async (@controller.Context[AppState]) -> @http.Respons
 
 pub fn signup_form_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn site_importmap() -> @assets.ImportMap
+
 pub fn sitemap_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn split_tags(String) -> Array[String]

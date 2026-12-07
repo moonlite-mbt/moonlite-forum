@@ -198,6 +198,10 @@ pub fn page(
     Some(node) => head.push(node)
     None => ()
   }
+  match frame.importmap() {
+    Some(node) => head.push(node)
+    None => ()
+  }
   match frame.stylesheet {
     Some(href) =>
       head.push(
@@ -206,6 +210,21 @@ pub fn page(
           @view.attr_href(safe_url(href)),
         ]),
       )
+    None => ()
+  }
+  match frame.importmap() {
+    Some(_) =>
+      match frame.csp_nonce() {
+        Some(nonce) =>
+          head.push(
+            @view.script([@view.raw(
+              @view.SafeHtml::trusted(
+                "import Alpine from \"alpine\";window.Alpine=Alpine;Alpine.start();",
+              ),
+            )], attrs=[@view.attr("type", "module"), @view.attr("nonce", nonce)]),
+          )
+        None => ()
+      }
     None => ()
   }
   let navbar_children : Array[@view.VNode] = [

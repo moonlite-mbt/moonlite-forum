@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "alpine": "vendor/alpine.js"
+  }
+}
