@@ -112,25 +112,71 @@
     setInterval(loadNotifications, 60000);
   }
 
-  // Server-Sent Events upgrade the bell to push when the browser supports it.
-  if (bell && "EventSource" in window) {
+  function applyUnread(payload) {
+    if (!badge || !payload || typeof payload.unread !== "number") return;
+    badge.textContent = payload.unread > 99 ? "99+" : String(payload.unread);
+    badge.dataset.unread = String(payload.unread);
+    badge.classList.toggle("hidden", payload.unread === 0);
+  }
+
+  function handleNotificationEvent(event) {
+    let payload = null;
     try {
-      const source = new EventSource("/notifications/stream");
-      source.addEventListener("notification", (event) => {
-        try {
-          const payload = JSON.parse(event.data);
-          if (badge) {
-            badge.textContent = payload.unread > 99 ? "99+" : String(payload.unread);
-            badge.dataset.unread = String(payload.unread);
-            badge.classList.toggle("hidden", payload.unread === 0);
-          }
-          if (dropdown && !dropdown.classList.contains("hidden")) {
-            loadNotifications();
-          }
-        } catch (_) {}
-      });
+      payload = JSON.parse(event.data);
     } catch (_) {
-      /* polling above remains the fallback */
+      return null;
+    }
+    applyUnread(payload);
+    if (dropdown && !dropdown.classList.contains("hidden")) {
+      loadNotifications();
+    }
+    return payload;
+  }
+
+  // Server-Sent Events upgrade the bell to push when the browser supports it.
+  //
+  // HTTP/1.1 gives every origin a small pool of connections (six in Chrome), and
+  // an EventSource is held open for the lifetime of the page. One stream per tab
+  // drains that pool as soon as a few forum tabs are open, so navigations and
+  // asset loads queue behind the streams until one of them is released: the page
+  // appears to freeze, then every pending request completes at once. Elect a
+  // single leader tab with the Web Locks API (a held lock is released when its
+  // document goes away) and fan the payload out over a BroadcastChannel, so the
+  // whole browser profile keeps at most one stream open. Browsers without those
+  // APIs keep the per-tab stream, and polling still covers the rest.
+  if (bell && "EventSource" in window) {
+    const channel = "BroadcastChannel" in window ? new BroadcastChannel("moonlite-notifications") : null;
+    if (channel) {
+      channel.addEventListener("message", (event) => applyUnread(event.data));
+    }
+    const openStream = () => {
+      try {
+        const source = new EventSource("/notifications/stream");
+        source.addEventListener("notification", (event) => {
+          const payload = handleNotificationEvent(event);
+          if (payload && channel) {
+            try {
+              channel.postMessage(payload);
+            } catch (_) {}
+          }
+        });
+        return source;
+      } catch (_) {
+        return null;
+      }
+    };
+    if (channel && navigator.locks && navigator.locks.request) {
+      navigator.locks
+        .request("moonlite-notifications-stream", () => {
+          openStream();
+          // Never settle: the lock is meant to be held until the tab is gone.
+          return new Promise(() => {});
+        })
+        .catch(() => {
+          /* lock unavailable: leave the polling fallback in place */
+        });
+    } else {
+      openStream();
     }
   }
 
