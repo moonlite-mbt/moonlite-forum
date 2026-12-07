@@ -1403,3 +1403,19 @@ async test "invite codes prefill the signup form" {
   }
   ignore(client.get("/invites/does-not-exist").assert_status(404))
 }
+
+///|
+async test "the editor uploads pasted and dropped images" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_editor_uploads")
+  let client = fixture.client
+  let url = match fixture.state.assets().url("app.js") {
+    Some(value) => value
+    None => abort("app.js must be fingerprinted")
+  }
+  let js = client.get(url).assert_status(200).text()
+  for needle in ["\"paste\"", "\"drop\"", "data-upload", "uploadFile", "insertAtCursor"] {
+    if !js.contains(needle) {
+      fail("app.js is missing " + needle)
+    }
+  }
+}

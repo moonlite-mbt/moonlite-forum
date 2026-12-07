@@ -374,36 +374,65 @@
         }).catch(() => {});
       });
     }
+    const uploadTarget = (() => {
+      const uploader = $("[data-upload]", form || document);
+      return uploader ? uploader.dataset.upload : "/uploads";
+    })();
+    const insertAtCursor = (text) => {
+      const start = textarea.selectionStart || textarea.value.length;
+      const end = textarea.selectionEnd || start;
+      textarea.setRangeText(text, start, end, "end");
+      textarea.dispatchEvent(new Event("input"));
+    };
+    const uploadFile = async (file) => {
+      if (!file) return;
+      const statusLabel = $("#draft-status");
+      if (statusLabel) statusLabel.textContent = "Uploading…";
+      try {
+        const data = new FormData();
+        data.append("file", file);
+        const response = await fetch(uploadTarget, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "x-csrf-token": csrfToken() },
+          body: data,
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        const payload = await response.json();
+        insertAtCursor(payload.markdown);
+        if (statusLabel) statusLabel.textContent = "Image attached";
+      } catch (_) {
+        if (statusLabel) statusLabel.textContent = "Upload failed";
+      }
+    };
     const uploader = $("[data-upload]", form || document);
     if (uploader) {
       uploader.addEventListener("change", async () => {
         const file = uploader.files && uploader.files[0];
-        if (!file) return;
-        const statusLabel = $("#draft-status");
-        if (statusLabel) statusLabel.textContent = "Uploading…";
-        try {
-          const data = new FormData();
-          data.append("file", file);
-          const response = await fetch(uploader.dataset.upload, {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "x-csrf-token": csrfToken() },
-            body: data,
-          });
-          if (!response.ok) throw new Error(String(response.status));
-          const payload = await response.json();
-          const start = textarea.selectionStart || textarea.value.length;
-          const end = textarea.selectionEnd || start;
-          textarea.setRangeText(payload.markdown, start, end, "end");
-          textarea.dispatchEvent(new Event("input"));
-          if (statusLabel) statusLabel.textContent = "Image attached";
-        } catch (_) {
-          if (statusLabel) statusLabel.textContent = "Upload failed";
-        } finally {
-          uploader.value = "";
-        }
+        await uploadFile(file);
+        uploader.value = "";
       });
     }
+    const imageFile = (list) => {
+      if (!list) return null;
+      for (const file of list) {
+        if (file.type && file.type.startsWith("image/")) return file;
+      }
+      return null;
+    };
+    textarea.addEventListener("paste", (event) => {
+      const file = imageFile(event.clipboardData && event.clipboardData.files);
+      if (!file) return;
+      event.preventDefault();
+      uploadFile(file);
+    });
+    textarea.addEventListener("dragover", (event) => event.preventDefault());
+    textarea.addEventListener("drop", (event) => {
+      const file = imageFile(event.dataTransfer && event.dataTransfer.files);
+      if (!file) return;
+      event.preventDefault();
+      uploadFile(file);
+    });
     const previewButton = $("[data-preview]", form || document);
     if (previewButton && preview) {
       previewButton.addEventListener("click", async () => {
