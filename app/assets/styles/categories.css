@@ -1,0 +1,34 @@
+@layer pages {
+/* Category directory grid. */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.category-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.category-box-head { display: flex; align-items: center; gap: 0.5rem; }
+.category-box-color { width: 0.8rem; height: 0.8rem; border-radius: 3px; display: inline-block; }
+.category-box-name { font-weight: 600; color: hsl(var(--foreground)); font-size: 1rem; }
+.category-box-count { margin-left: auto; font-size: 0.72rem; color: hsl(var(--muted-foreground)); }
+.category-box-description { margin: 0; font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
+.category-box-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 0.6rem;
+}
+.category-topic { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; }
+.category-topic-link {
+  color: hsl(var(--foreground));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-topic-meta { color: hsl(var(--muted-foreground)); white-space: nowrap; }
+}

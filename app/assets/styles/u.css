@@ -1,0 +1,101 @@
+@layer pages {
+/* Profiles */
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.profile-main h1 { margin: 0; }
+
+.profile-handle {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.profile-bio {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.stat {
+  padding: 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+a.stat { color: var(--text); }
+a.stat:hover { text-decoration: none; border-color: var(--accent); }
+
+.stat-value { font-size: 1.4rem; font-weight: 700; }
+.stat-label { color: var(--muted); font-size: 0.78rem; }
+
+.activity-row {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+
+/* Profile hero: colour band with the avatar and the stats row. */
+.profile-hero {
+  position: relative;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: hsl(var(--card));
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+.profile-hero::before {
+  content: "";
+  display: block;
+  height: 90px;
+  background: linear-gradient(135deg, hsl(var(--primary) / 0.25), hsl(var(--primary) / 0.05));
+}
+.profile-hero-inner {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0 1.25rem 1rem;
+  margin-top: -36px;
+}
+.profile-hero-inner .avatar {
+  border: 3px solid hsl(var(--card));
+  box-shadow: var(--shadow);
+}
+.profile-hero-inner .profile-main { min-width: 0; }
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.profile-stats .stat {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  background: hsl(var(--card));
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+}

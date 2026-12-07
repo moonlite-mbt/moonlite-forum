@@ -1,0 +1,10 @@
+@layer pages {
+  /* Co-located with shared/views: refinements that do not warrant a hand
+     maintained stylesheet. */
+  .topic-timeline {
+    border-left: 2px solid hsl(var(--primary) / 0.35);
+  }
+  .ml-editor-toolbar .ml-editor-tool:hover {
+    transform: translateY(-1px);
+  }
+}

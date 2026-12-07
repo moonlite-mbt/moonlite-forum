@@ -62,6 +62,8 @@ pub fn category_pill(CategoryView) -> @view.VNode
 
 pub fn category_sidebar(Frame, Array[CategoryView]) -> Array[@view.VNode]
 
+pub fn css() -> String
+
 pub fn directory_page(Frame, Array[AuthorView], Map[Int64, Array[GroupView]], Map[Int64, Array[BadgeView]], String, String) -> @view.VNode
 
 pub fn disabled_types(String) -> Array[String]

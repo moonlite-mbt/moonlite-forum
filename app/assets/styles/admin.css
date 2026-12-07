@@ -1,0 +1,115 @@
+@layer pages {
+/* Admin */
+
+.admin-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.4rem 1rem;
+}
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-row:last-child { border-bottom: 0; }
+
+.admin-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  min-width: 180px;
+}
+
+.admin-controls {
+  margin-left: auto;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.review-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.review-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow);
+}
+
+.review-head { color: var(--muted); font-size: 0.85rem; }
+.review-topic { margin: 0.3rem 0; }
+.review-body {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  margin: 0.5rem 0;
+}
+.review-actions { display: flex; gap: 0.5rem; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .navbar { flex-wrap: wrap; }
+  .search-form { order: 10; max-width: none; flex-basis: 100%; }
+  .topic-row-inner { grid-template-columns: auto minmax(0, 1fr); }
+  .topic-side { grid-column: 2; flex-direction: row; align-items: center; }
+  .composer { flex-direction: column; }
+  .notification { flex-direction: column; align-items: flex-start; }
+  .notification-topic { max-width: none; text-align: left; }
+}
+
+
+/* Admin panels reuse the table styles from the dashboard. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  margin: 1rem 0;
+  box-shadow: var(--shadow);
+}
+
+.checkbox-list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.checkbox-list .checkbox-control {
+  display: inline-flex;
+  margin-right: 0.4rem;
+}
+
+.grant-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.15rem 0;
+}
+
+.grant-name {
+  font-size: 0.8rem;
+}
+
+.inline-form {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.admin-shortcut {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
+.muted-link {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+}

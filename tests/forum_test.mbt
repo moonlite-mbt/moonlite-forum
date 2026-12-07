@@ -1163,3 +1163,60 @@ async test "stylesheets load through the app/assets/styles convention" {
   }
   ignore(client.get(url).assert_status(200))
 }
+
+///|
+async test "segments load only their own stylesheet" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_segments")
+  let client = fixture.client
+  let home = client.get("/latest").assert_status(200).text()
+  for needle in ["/styles/base-", "/styles/components-", "/styles/layout-", "/styles/pages-"] {
+    if !home.contains(needle) {
+      fail("home is missing " + needle)
+    }
+  }
+  for needle in ["/styles/t-", "/styles/admin-", "/styles/u-", "/styles/categories-"] {
+    if home.contains(needle) {
+      fail("home must not load " + needle)
+    }
+  }
+  let topic = client.get(welcome_path).assert_status(200).text()
+  if !topic.contains("/styles/t-") {
+    fail("topic pages load t.css")
+  }
+  if topic.contains("/styles/admin-") {
+    fail("topic pages must not load admin.css")
+  }
+  let profile = client.get("/u/moon").assert_status(200).text()
+  if !profile.contains("/styles/u-") {
+    fail("profiles load u.css")
+  }
+  let directory = client.get("/categories").assert_status(200).text()
+  if !directory.contains("/styles/categories-") {
+    fail("the directory loads categories.css")
+  }
+}
+
+///|
+async test "generated.css from shared/views/styles.mbt is linked" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_generated")
+  let client = fixture.client
+  let html = client.get("/latest").assert_status(200).text()
+  if !html.contains("/styles/generated-") {
+    fail("generated.css must join the stylesheet convention")
+  }
+  let url = match html.find("/assets/styles/generated-") {
+    Some(index) => {
+      let rest = html[index.to_int():]
+      let end = match rest.find(".css") {
+        Some(value) => value.to_int() + 4
+        None => rest.length()
+      }
+      rest[:end].to_owned()
+    }
+    None => fail("generated.css must be fingerprinted")
+  }
+  let css = client.get(url).assert_status(200).text()
+  if !css.contains(".topic-timeline") {
+    fail("generated.css must carry the co-located styles")
+  }
+}
