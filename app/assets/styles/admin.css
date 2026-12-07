@@ -1,115 +1,161 @@
+/* ============================================================================
+   `/admin` — staff dashboard, review queue, category/user/group management,
+   invites and API keys.
+   ============================================================================ */
+
 @layer pages {
-/* Admin */
+  .admin-list {
+    margin: 16px 0 24px;
+    padding: 8px 24px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
 
-.admin-list {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.4rem 1rem;
-}
+  .admin-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
 
-.admin-row {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--border);
-}
+  .admin-row:last-child {
+    border-bottom: 0;
+  }
 
-.admin-row:last-child { border-bottom: 0; }
+  .admin-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+    color: var(--primary);
+  }
 
-.admin-user {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text);
-  min-width: 180px;
-}
+  .admin-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+  }
 
-.admin-controls {
-  margin-left: auto;
-  display: flex;
-  gap: 0.3rem;
-}
+  .admin-stat .stat-value {
+    color: var(--primary);
+  }
 
-.review-list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .admin-stat:hover .stat-value {
+    color: var(--brand);
+  }
 
-.review-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.9rem 1rem;
-  box-shadow: var(--shadow);
-}
+  .admin-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-chip);
+    font-size: 14px;
+    font-weight: 600;
+  }
 
-.review-head { color: var(--muted); font-size: 0.85rem; }
-.review-topic { margin: 0.3rem 0; }
-.review-body {
-  background: var(--bg);
-  border-radius: 8px;
-  padding: 0.7rem 0.9rem;
-  margin: 0.5rem 0;
-}
-.review-actions { display: flex; gap: 0.5rem; }
+  /* Review queue */
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 16px 0 32px;
+  }
 
-@media (max-width: 860px) {
-  .layout { grid-template-columns: 1fr; }
-  .navbar { flex-wrap: wrap; }
-  .search-form { order: 10; max-width: none; flex-basis: 100%; }
-  .topic-row-inner { grid-template-columns: auto minmax(0, 1fr); }
-  .topic-side { grid-column: 2; flex-direction: row; align-items: center; }
-  .composer { flex-direction: column; }
-  .notification { flex-direction: column; align-items: flex-start; }
-  .notification-topic { max-width: none; text-align: left; }
-}
+  .review-item {
+    padding: 24px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
 
+  .review-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 18px;
+  }
 
-/* Admin panels reuse the table styles from the dashboard. */
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem 1.1rem;
-  margin: 1rem 0;
-  box-shadow: var(--shadow);
-}
+  .review-topic {
+    margin: 8px 0;
+    font-size: 15px;
+  }
 
-.checkbox-list {
-  display: grid;
-  gap: 0.4rem;
-}
+  .review-body {
+    margin: 12px 0;
+    padding: 20px 24px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    color: var(--primary);
+    font-size: 15px;
+    line-height: 24px;
+  }
 
-.checkbox-list .checkbox-control {
-  display: inline-flex;
-  margin-right: 0.4rem;
-}
+  .review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
 
-.grant-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0.15rem 0;
-}
+  /* Category, group and badge editors */
+  .checkbox-list {
+    display: grid;
+    gap: 8px;
+  }
 
-.grant-name {
-  font-size: 0.8rem;
-}
+  .checkbox-list .checkbox-control {
+    display: inline-flex;
+    margin-right: 8px;
+  }
 
-.inline-form {
-  display: flex;
-  gap: 0.6rem;
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
+  .grant-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+  }
 
-.admin-shortcut {
-  margin-top: 1rem;
-  font-size: 0.85rem;
-}
+  .grant-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
 
-.muted-link {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
+  .api-key-form,
+  .invite-form {
+    max-width: 640px;
+  }
+
+  .new-api-key {
+    margin: 16px 0;
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    background: rgba(253, 58, 37, 0.08);
+    color: var(--brand);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    word-break: break-all;
+  }
+
+  @media (max-width: 860px) {
+    .admin-user {
+      min-width: 0;
+    }
+
+    .admin-controls {
+      margin-left: 0;
+    }
+  }
 }

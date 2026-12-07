@@ -1,8 +1,8 @@
 @layer pages {
   /* Co-located with shared/views: refinements that do not warrant a hand
-     maintained stylesheet. */
+     maintained stylesheet. They read the Moonlight tokens from base.css. */
   .topic-timeline {
-    border-left: 2px solid hsl(var(--primary) / 0.35);
+    border-left: 2px solid var(--brand);
   }
   .ml-editor-toolbar .ml-editor-tool:hover {
     transform: translateY(-1px);

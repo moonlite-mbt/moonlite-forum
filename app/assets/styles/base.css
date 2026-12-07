@@ -1,639 +1,506 @@
-@layer reset, tokens, components, layout, pages, utilities;
+/* ============================================================================
+   Design tokens, reset and base elements.
+
+   The palette is the Moonlight theme palette (`--white`, `--black`, `--primary`,
+   `--secondary`, `--brand`, `--neutral-50..950`, `--body`). Every other
+   stylesheet — `moonlight.css`, `components.css`, `layout.css`, `pages.css` and the
+   per section files — reads these names only, which keeps a single source of
+   truth for light/dark and for the eight brand alternates of the template.
+
+   Cascade layer order is declared here, once. Later layers win:
+     reset < tokens < moonlight < base < components < layout < pages < utilities
+   `moonlight` holds the ported template; `base` and up are the forum's own skin.
+
+   Because `base` wins over `moonlight`, its element rules are scoped to `.page`
+   (and to unclassed elements) so the vendored template components keep their own
+   colours, fonts and sizes untouched.
+   ============================================================================ */
+
+@layer reset, tokens, moonlight, base, components, layout, pages, utilities;
+
+/* ----------------------------------------------------------------------------
+   tokens
+   ---------------------------------------------------------------------------- */
 
 @layer tokens {
-:root {
-  --bg: hsl(var(--background));
-  --surface: hsl(var(--card));
-  --border: hsl(var(--border));
-  --text: hsl(var(--foreground));
-  --muted: hsl(var(--muted-foreground));
-  --accent: hsl(var(--primary));
-  --accent-dark: hsl(var(--primary) / 0.85);
-  --danger: hsl(var(--destructive));
-  --radius: 0.625rem;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.04);
-
-  /* shadcn/ui compatible design tokens (HSL triples). Aliases above map the
-     forum styles onto them, so a Tailwind/shadcn theme can replace the palette
-     without touching the view code. */
-  --background: 220 23% 97%;
-  --foreground: 222 12% 14%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 12% 14%;
-  --primary: 217 61% 54%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 220 14% 93%;
-  --secondary-foreground: 222 12% 14%;
-  --muted-foreground: 220 9% 46%;
-  --border: 220 14% 91%;
-  --input: 220 14% 91%;
-  --ring: 217 61% 54%;
-  --destructive: 4 64% 47%;
-}
-
-[data-theme="dark"] {
-  --background: 222 18% 9%;
-  --foreground: 210 20% 96%;
-  --card: 222 16% 12%;
-  --card-foreground: 210 20% 96%;
-  --primary: 217 71% 62%;
-  --primary-foreground: 222 18% 9%;
-  --secondary: 222 12% 18%;
-  --secondary-foreground: 210 20% 96%;
-  --muted-foreground: 220 10% 62%;
-  --border: 222 12% 20%;
-  --input: 222 12% 20%;
-  --ring: 217 71% 62%;
-  --destructive: 4 72% 58%;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-h1, h2, h3 {
-  line-height: 1.25;
-  margin: 0 0 0.6rem;
-}
-
-h1 { font-size: 1.7rem; }
-h2 { font-size: 1.25rem; margin-top: 1.6rem; }
-h3 { font-size: 1.05rem; }
-
-p { margin: 0 0 0.8rem; }
-
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.6rem 1.5rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.navbar .brand {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--text);
-  text-decoration: none;
-  margin-right: 0.5rem;
-}
-
-.nav-link {
-  color: var(--muted);
-  padding: 0.35rem 0.5rem;
-  border-radius: 6px;
-}
-
-.nav-link:hover {
-  color: var(--text);
-  background: var(--bg);
-  text-decoration: none;
-}
-
-.nav-link-active {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.nav-user {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--text);
-}
-
-.count-badge {
-  display: inline-block;
-  min-width: 1.25rem;
-  padding: 0 0.3rem;
-  margin-left: 0.25rem;
-  border-radius: 999px;
-  background: var(--danger);
-  color: #fff;
-  font-size: 0.72rem;
-  text-align: center;
-  line-height: 1.25rem;
-}
-
-.search-form {
-  flex: 1;
-  max-width: 320px;
-  margin-left: auto;
-}
-
-.search-input {
-  width: 100%;
-  padding: 0.4rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg);
-  font: inherit;
-}
-
-.search-input.wide {
-  max-width: 420px;
-}
-
-.search-page-form {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.page {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 1.5rem;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
-  gap: 1.5rem;
-  align-items: start;
-}
-
-.content {
-  min-width: 0;
-}
-
-.sidebar-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem;
-  box-shadow: var(--shadow);
-}
-
-.sidebar h3 {
-  margin-top: 0.2rem;
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.35rem 0;
-  color: var(--text);
-}
-
-.sidebar-link:hover {
-  text-decoration: none;
-  color: var(--accent);
-}
-
-.sidebar-count {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.about-card {
-  margin-top: 1.2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.category-pill {
-  display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.tag-pill {
-  display: inline-block;
-  padding: 0.08rem 0.5rem;
-  margin: 0 0.35rem 0.25rem 0;
-  border-radius: 6px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.tag-pill:hover {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.topic-row {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  margin-bottom: 0.7rem;
-}
-
-.topic-row-inner {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0.9rem;
-  padding: 0.9rem 1rem;
-  align-items: start;
-}
-
-.topic-title-row h3 {
-  margin: 0 0 0.2rem;
-  font-size: 1.02rem;
-}
-
-.topic-title-row h3 a {
-  color: var(--text);
-}
-
-.topic-meta, .topic-submeta {
-  color: var(--muted);
-  font-size: 0.82rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.topic-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-}
-
-.topic-flags {
-  display: flex;
-  gap: 0.3rem;
-}
-
-.topic-flag {
-  display: inline-block;
-  padding: 0.05rem 0.4rem;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.unread-badge {
-  display: inline-block;
-  padding: 0 0.4rem;
-  margin-left: 0.45rem;
-  border-radius: 999px;
-  background: #dce9fb;
-  color: var(--accent-dark);
-  font-size: 0.72rem;
-  vertical-align: middle;
-}
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #dbe6f7;
-  color: var(--accent-dark);
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.avatar-sm { width: 22px; height: 22px; font-size: 0.72rem; }
-.avatar-lg { width: 72px; height: 72px; font-size: 1.7rem; }
-
-.tabs {
-  display: flex;
-  gap: 0.35rem;
-  margin: 0.8rem 0 1rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.tab {
-  padding: 0.4rem 0.7rem;
-  color: var(--muted);
-  border-bottom: 2px solid transparent;
-}
-
-.tab:hover { text-decoration: none; color: var(--text); }
-
-.tab-active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-  font-weight: 600;
-}
-
-.page-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.page-description {
-  color: var(--muted);
-  margin: 0;
-}
-
-.list-actions {
-  margin: 0.6rem 0 0.2rem;
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 1rem 0;
-}
-
-.page-indicator {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.button {
-  display: inline-block;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.88rem;
-  cursor: pointer;
-}
-
-.button:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
-
-.button-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.button-primary:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
-  color: #fff;
-}
-
-.link-button {
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  padding: 0.2rem;
-  cursor: pointer;
-}
-
-.link-button:hover { text-decoration: underline; }
-
-.danger { color: var(--danger); }
-.muted { color: var(--muted); }
-.meta { color: var(--muted); font-size: 0.84rem; }
-
-.inline-form {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0;
-}
-
-.flash {
-  max-width: 1120px;
-  margin: 1rem auto 0;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
-  border: 1px solid;
-}
-
-.flash-notice {
-  background: #edf7ed;
-  border-color: #c6e4c6;
-  color: #245c24;
-}
-
-.flash-alert {
-  background: #fdf0ee;
-  border-color: #f5c6c0;
-  color: #7a241a;
-}
-
-.empty-state {
-  padding: 1.5rem;
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  color: var(--muted);
-  text-align: center;
-}
-
-.footer {
-  max-width: 1120px;
-  margin: 2rem auto 1rem;
-  padding: 0 1.5rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-
-/* Dark theme drives the same variables the light theme uses. */
-html[data-theme="dark"] {
-  --bg: #14171c;
-  --surface: #1c2027;
-  --border: #2c323c;
-  --text: #e8ebf0;
-  --muted: #9aa3b2;
-  --accent: #7aa7f0;
-  --accent-dark: #5b8bd9;
-  --danger: #ef6b5e;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-html[data-theme="dark"] img {
-  opacity: 0.92;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.button-small {
-  padding: 0.2rem 0.55rem;
-  font-size: 0.78rem;
-}
-
-.button-danger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
-}
-
-.bell-button {
-  background: none;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.notification-wrap {
-  position: relative;
-}
-
-.dropdown-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  width: 340px;
-  max-height: 420px;
-  overflow: auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  z-index: 40;
-}
-
-.dropdown-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.dropdown-item {
-  display: block;
-  padding: 0.55rem 0.8rem;
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.88rem;
-}
-
-.dropdown-item:hover {
-  text-decoration: none;
-  background: var(--bg);
-}
-
-.dropdown-unread {
-  border-left: 3px solid var(--accent);
-}
-
-.dropdown-time {
-  display: block;
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-
-.dropdown-empty {
-  padding: 0.8rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.dropdown-footer {
-  display: block;
-  padding: 0.55rem 0.8rem;
-  text-align: center;
-  font-size: 0.82rem;
-  background: var(--bg);
-}
-
-.search-wrap {
-  position: relative;
-}
-
-.suggestions {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  min-width: 280px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  z-index: 35;
-  display: flex;
-  flex-direction: column;
-}
-
-.suggestion {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.45rem 0.65rem;
-  color: var(--text);
-  font-size: 0.86rem;
-}
-
-.suggestion:hover,
-.suggestion-active {
-  text-decoration: none;
-  background: var(--bg);
-}
-
-.suggestion-kind {
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  min-width: 3.2rem;
-}
-
-.user-card {
-  position: fixed;
-  width: 320px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 0.9rem;
-  z-index: 45;
-}
-
-.user-card h4 {
-  margin: 0 0 0.2rem;
-}
-
-.user-card-handle,
-.user-card-stats,
-.user-card-joined,
-.user-card-badges,
-.user-card-groups {
-  margin: 0.15rem 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.user-card-actions {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-}
+  :root {
+    /* Moonlight palette */
+    --white: #ffffff;
+    --black: #000000;
+    --primary: #09090b;
+    --secondary: #71717a;
+    --brand: #fd3a25;
+    --neutral-50: #fafafa;
+    --neutral-100: #f4f4f5;
+    --neutral-200: #e4e4e7;
+    --neutral-300: #d4d4d8;
+    --neutral-400: #a1a1aa;
+    --neutral-500: #71717a;
+    --neutral-600: #52525b;
+    --neutral-700: #3f3f46;
+    --neutral-800: #27272a;
+    --neutral-900: #18181b;
+    --neutral-950: #09090b;
+    --body: #edecec;
+
+    /* Names the reference stylesheet reads but never declares. They are filled
+       in with the values the template renders as, so the ported rules behave
+       exactly like the live site. */
+    --line: #e4e4e7;
+    --line-2: #f4f4f5;
+    --line-3: #d4d4d8;
+    --main: var(--brand);
+    --dark: var(--neutral-950);
+    --primary-rgb: 9, 9, 11;
+    --white-64: rgba(255, 255, 255, 0.64);
+    --white-32: rgba(255, 255, 255, 0.32);
+    --white-16: rgba(255, 255, 255, 0.16);
+    --black-32: rgba(0, 0, 0, 0.32);
+    --progress-angle: 0deg;
+    --font_instrument: "Urbanist", sans-serif;
+
+    /* Forum aliases built on the palette above. */
+    --font-main: "Urbanist", "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    --ink: var(--primary);
+    --ink-muted: var(--secondary);
+    --surface: var(--white);
+    --surface-muted: #f5f5f5;
+    --surface-sunken: var(--neutral-100);
+    --hairline: var(--neutral-200);
+    --on-brand: var(--white);
+
+    /* Radii, taken from the template's cards, fields and pills. */
+    --radius-sm: 12px;
+    --radius: 24px;
+    --radius-lg: 40px;
+    --radius-pill: 999px;
+
+    /* Neumorphic shadows: the recipe the template repeats on chips, cards and
+       buttons (outer drop + bottom inset shade + top inset highlight). */
+    --shadow-chip: 0 -3px 0 0 #e9e9e9 inset,
+      0 1px 0 0 rgba(255, 255, 255, 0.7) inset,
+      0 2.77px 2.21px 0 rgba(0, 0, 0, 0.12), 0 3px 3px 0 rgba(0, 0, 0, 0.14);
+    --shadow-card: 0 7.77px 16px 0 rgba(0, 0, 0, 0.06),
+      0 3px 3px 0 rgba(0, 0, 0, 0.1), 0 -8px 0 0 rgba(0, 0, 0, 0.05) inset,
+      0 4px 0 0 rgba(255, 255, 255, 0.6) inset;
+    --shadow-raised: 0 1px 0 0 rgba(255, 255, 255, 0.3) inset,
+      0 2.77px 2.21px 0 rgba(0, 0, 0, 0.12),
+      0 6.65px 5.32px 0 rgba(0, 0, 0, 0.13),
+      0 12.52px 10.02px 0 rgba(0, 0, 0, 0.14), 0 3px 3px 0 rgba(0, 0, 0, 0.14);
+    --shadow-float: 0 18px 40px -12px rgba(9, 9, 11, 0.28),
+      0 4px 12px -4px rgba(9, 9, 11, 0.16);
+    --ring: 0 0 0 3px rgba(253, 58, 37, 0.24);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Brand alternates of the reference template. The colour menu switches
+     `data-color-primary` on <html>. */
+  [data-color-primary="color-primary-1"] {
+    --brand: #fd3a25;
+  }
+
+  [data-color-primary="color-primary-2"] {
+    --brand: #f8c736;
+  }
+
+  [data-color-primary="color-primary-3"] {
+    --brand: #f5772e;
+  }
+
+  [data-color-primary="color-primary-4"] {
+    --brand: #2ac6f8;
+  }
+
+  [data-color-primary="color-primary-5"] {
+    --brand: #8dca37;
+  }
+
+  [data-color-primary="color-primary-6"] {
+    --brand: #6c34fa;
+  }
+
+  [data-color-primary="color-primary-7"] {
+    --brand: #f14444;
+  }
+
+  [data-color-primary="color-primary-8"] {
+    --brand: #e14392;
+  }
+
+  /* The forum's dark mode. The Moonlight template ships light only; this block
+     inverts the neutral scale so the same markup reads as the template's dark
+     cards (the `--neutral-900` panels of the reference). */
+  [data-theme="dark"] {
+    --body: #09090b;
+    --primary: #fafafa;
+    --secondary: #a1a1aa;
+    --neutral-50: #101013;
+    --neutral-100: #18181b;
+    --neutral-200: #27272a;
+    --neutral-300: #3f3f46;
+    --neutral-400: #52525b;
+    --neutral-500: #7c7c87;
+    --neutral-600: #a1a1aa;
+    --neutral-700: #c4c4cc;
+    --neutral-800: #e4e4e7;
+    --neutral-900: #f4f4f5;
+    --neutral-950: #fafafa;
+    --line: #27272a;
+    --line-2: #18181b;
+    --line-3: #3f3f46;
+    --primary-rgb: 250, 250, 250;
+    --surface: #131316;
+    --surface-muted: #18181b;
+    --surface-sunken: #101013;
+    --hairline: #27272a;
+    --shadow-chip: 0 -3px 0 0 #080808 inset,
+      0 1px 0 0 rgba(255, 255, 255, 0.12) inset,
+      0 2.77px 2.21px 0 rgba(0, 0, 0, 0.4), 0 3px 3px 0 rgba(0, 0, 0, 0.5);
+    --shadow-card: 0 7.77px 16px 0 rgba(0, 0, 0, 0.4),
+      0 -8px 0 0 rgba(0, 0, 0, 0.25) inset,
+      0 4px 0 0 rgba(255, 255, 255, 0.05) inset;
+    --shadow-float: 0 18px 40px -12px rgba(0, 0, 0, 0.7),
+      0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   reset — a light normalise. The template's own element reset is part of
+   `moonlight.css` and arrives later, so both agree on the same box model.
+   ---------------------------------------------------------------------------- */
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd,
+  pre {
+    margin: 0;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   base — the forum's document typography and form controls.
+
+   Scoped to `.page` where the template also styles the element, so template
+   classes (`.heading-title`, `.tf-btn`, `.item-link`, ...) are never overridden.
+   ---------------------------------------------------------------------------- */
+
+@layer base {
+  body {
+    font-family: var(--font-main);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 400;
+    color: var(--primary);
+    background-color: var(--body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    color: var(--on-brand);
+    background-color: var(--brand);
+  }
+
+  /* The template display scale is 64/48/40/36/32/24. The forum keeps the same
+     proportions but starts one step down so a page title still fits the content
+     column next to the floating header. */
+  .page h1:not([class]) {
+    margin: 0 0 0.5rem;
+    color: var(--primary);
+    font-size: 48px;
+    line-height: 56px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .page h2:not([class]) {
+    margin: 1.5rem 0 0.75rem;
+    color: var(--primary);
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: -0.02em;
+  }
+
+  .page h3:not([class]) {
+    margin: 1.25rem 0 0.5rem;
+    color: var(--primary);
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.01em;
+  }
+
+  .page h4:not([class]) {
+    margin: 1rem 0 0.5rem;
+    color: var(--primary);
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .page h5:not([class]),
+  .page h6:not([class]) {
+    margin: 0.75rem 0 0.5rem;
+    color: var(--primary);
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  @media (max-width: 767px) {
+    .page h1:not([class]) {
+      font-size: 36px;
+      line-height: 44px;
+    }
+
+    .page h2:not([class]) {
+      font-size: 28px;
+      line-height: 36px;
+    }
+
+    .page h3:not([class]) {
+      font-size: 22px;
+      line-height: 30px;
+    }
+  }
+
+  .page p:not([class]) {
+    margin-bottom: 0.75rem;
+  }
+
+  .page a:not([class]) {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s ease, opacity 0.3s ease;
+  }
+
+  .page a:not([class]):hover {
+    color: var(--brand);
+  }
+
+  .page strong,
+  .page b {
+    font-weight: 600;
+  }
+
+  .page ul,
+  .page ol {
+    padding-left: 1.25rem;
+  }
+
+  .page small {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    margin: 1.5rem 0;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  .page code {
+    padding: 0.1em 0.35em;
+    border-radius: 8px;
+    background: var(--surface-sunken);
+    font-size: 0.9em;
+  }
+
+  .page pre {
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .page pre code {
+    padding: 0;
+    background: none;
+  }
+
+  .page blockquote {
+    margin: 1rem 0;
+    padding: 0.25rem 0 0.25rem 1.15rem;
+    border-left: 3px solid var(--brand);
+    color: var(--ink-muted);
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--hairline);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  /* Form controls. The template's contact form is underline only; a forum needs
+     filled fields, so the pieces of the template recipe that carry its look
+     (neutral surface, hairline, brand focus ring) are reused. */
+  .page input[type="text"],
+  .page input[type="email"],
+  .page input[type="password"],
+  .page input[type="search"],
+  .page input[type="url"],
+  .page input[type="tel"],
+  .page input[type="number"],
+  .page input[type="date"],
+  .page input[type="datetime-local"],
+  .page input[type="time"],
+  .page select,
+  .page textarea {
+    width: 100%;
+    height: auto;
+    padding: 12px 16px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--primary);
+    font-size: 15px;
+    line-height: 22px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  }
+
+  .page textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .page input::placeholder,
+  .page textarea::placeholder {
+    color: var(--secondary);
+  }
+
+  .page input:focus,
+  .page select:focus,
+  .page textarea:focus,
+  .page input:focus-visible,
+  .page textarea:focus-visible,
+  .page select:focus-visible {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: var(--ring);
+  }
+
+  .page input[type="checkbox"],
+  .page input[type="radio"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    padding: 0;
+    accent-color: var(--brand);
+  }
+
+  .page input[type="file"] {
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+  }
+
+  .page input[type="hidden"] {
+    display: none;
+  }
+
+  .page label {
+    color: var(--primary);
+  }
+
+  /* The template hides the scrollbar of the page body. Keep the behaviour. */
+  body::-webkit-scrollbar {
+    width: 0;
+  }
+
+  /* Helpers used by the views. */
+  .hidden {
+    display: none !important;
+  }
+
+  .muted {
+    color: var(--ink-muted);
+  }
+
+  .meta {
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .hint {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .danger {
+    color: var(--brand);
+  }
+
+  .inline-flex {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
 }

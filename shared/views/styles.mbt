@@ -8,9 +8,9 @@
 pub fn css() -> String {
   "@layer pages {\n" +
   "  /* Co-located with shared/views: refinements that do not warrant a hand\n" +
-  "     maintained stylesheet. */\n" +
+  "     maintained stylesheet. They read the Moonlight tokens from base.css. */\n" +
   "  .topic-timeline {\n" +
-  "    border-left: 2px solid hsl(var(--primary) / 0.35);\n" +
+  "    border-left: 2px solid var(--brand);\n" +
   "  }\n" +
   "  .ml-editor-toolbar .ml-editor-tool:hover {\n" +
   "    transform: translateY(-1px);\n" +

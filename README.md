@@ -46,7 +46,7 @@ from queued to real delivery.
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
 | Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
 | Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
-| Front end | Dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
+| Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles |
 
 ## Routes

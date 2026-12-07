@@ -371,9 +371,23 @@ pub async fn frame_for(
     notice=ctx.flash().notice_message(),
     alert=ctx.flash().alert_message(),
     stylesheet=None,
+    // Moonlight theme: `base.css` declares the cascade layers and tokens, then the
+    // vendored template (`moonlight.css`), its webfonts and icon font, and finally
+    // the forum skin layered on top. Segment files (t/u/admin/categories) are
+    // appended by the convention.
     stylesheets=@assets.stylesheet_tags(
       state.assets().manifest(),
       ctx.request().path(),
+      always=[
+        "base.css",
+        "fonts.css",
+        "icons.css",
+        "moonlight.css",
+        "components.css",
+        "layout.css",
+        "pages.css",
+        "generated.css",
+      ],
     ),
     now=state.now_micros(),
     unread_notifications=unread,

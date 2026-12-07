@@ -1309,12 +1309,12 @@ async test "staff move posts and merge topics" {
   let client = fixture.client
   ignore(login(client, "admin", demo_password))
   let token = csrf_from(client, welcome_path)
-  let created = client.post_form("/t", [
+  ignore(client.post_form("/t", [
     ("title", "Destination topic"),
     ("raw", "destination body"),
     ("category_id", "1"),
     ("_csrf", token),
-  ])
+  ]))
   let found = fixture.state.repo().all(
     @model.topic_model(),
     conditions=[@record.where_eq("title", @record.Text("Destination topic"))],
@@ -1325,10 +1325,10 @@ async test "staff move posts and merge topics" {
     [value, ..] => value
     _ => abort("destination topic missing")
   }
-  let replied = client.post_form(welcome_path + "/posts", [
+  ignore(client.post_form(welcome_path + "/posts", [
     ("raw", "this reply will move"),
     ("_csrf", token),
-  ])
+  ]))
   let replies = fixture.state.repo().all(
     @model.post_model(),
     conditions=[@record.where_eq("topic_id", @record.Int64(1L))],
@@ -1341,10 +1341,10 @@ async test "staff move posts and merge topics" {
     [value, ..] => value
     _ => abort("reply missing")
   }
-  let moved_response = client.post_form("/posts/" + moving.id.to_string() + "/move", [
+  ignore(client.post_form("/posts/" + moving.id.to_string() + "/move", [
     ("target_topic_id", destination.id.to_string()),
     ("_csrf", token),
-  ])
+  ]))
   let moved = fixture.state.repo().find(@model.post_model(), moving.id) catch {
     _ => None
   }

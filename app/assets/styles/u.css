@@ -1,101 +1,139 @@
+/* ============================================================================
+   `/u` — the member directory and public profiles.
+   The hero reuses the template's dark panel band (`.profile-hero::before`);
+   stats reuse the neumorphic card recipe.
+   ============================================================================ */
+
 @layer pages {
-/* Profiles */
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
 
-.profile-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.2rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
+  .profile-main h1 {
+    margin: 0;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -0.02em;
+  }
 
-.profile-main h1 { margin: 0; }
+  .profile-handle {
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
 
-.profile-handle {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
+  .profile-bio {
+    margin: 24px 0;
+    padding: 28px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    font-size: 16px;
+    line-height: 26px;
+  }
 
-.profile-bio {
-  margin: 1rem 0;
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
+  .profile-hero {
+    position: relative;
+    margin-bottom: 24px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.7rem;
-  margin: 1rem 0;
-}
+  .profile-hero::before {
+    content: "";
+    display: block;
+    height: 120px;
+    background: radial-gradient(
+        62.56% 62.56% at 28.14% -10.42%,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0) 100%
+      ),
+      linear-gradient(135deg, var(--neutral-900), var(--neutral-950));
+  }
 
-.stat {
-  padding: 0.8rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  text-align: center;
-}
+  .profile-hero-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 20px 40px 32px;
+  }
 
-a.stat { color: var(--text); }
-a.stat:hover { text-decoration: none; border-color: var(--accent); }
+  /* Only the avatar breaks into the dark band; the identity block stays on the
+     light part of the card. */
+  .profile-hero-inner .avatar {
+    margin-top: -64px;
+    border: 4px solid var(--surface);
+    box-shadow: var(--shadow-float);
+  }
 
-.stat-value { font-size: 1.4rem; font-weight: 700; }
-.stat-label { color: var(--muted); font-size: 0.78rem; }
+  .profile-hero-inner .profile-main {
+    min-width: 0;
+  }
 
-.activity-row {
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--border);
-}
+  .profile-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
 
+  .profile-stats .stat {
+    padding: 20px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+  }
 
-/* Profile hero: colour band with the avatar and the stats row. */
-.profile-hero {
-  position: relative;
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: hsl(var(--card));
-  box-shadow: var(--shadow);
-  margin-bottom: 1rem;
-}
-.profile-hero::before {
-  content: "";
-  display: block;
-  height: 90px;
-  background: linear-gradient(135deg, hsl(var(--primary) / 0.25), hsl(var(--primary) / 0.05));
-}
-.profile-hero-inner {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  padding: 0 1.25rem 1rem;
-  margin-top: -36px;
-}
-.profile-hero-inner .avatar {
-  border: 3px solid hsl(var(--card));
-  box-shadow: var(--shadow);
-}
-.profile-hero-inner .profile-main { min-width: 0; }
-.profile-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-.profile-stats .stat {
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  padding: 0.75rem;
-  background: hsl(var(--card));
-  text-align: center;
-}
-@media (max-width: 600px) {
-  .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+  .profile-section {
+    margin: 32px 0;
+  }
+
+  /* Directory toolbar: the period / order switches of the member list. */
+  .directory-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .directory-tabs .tab,
+  .directory-tabs .ui-tab {
+    padding: 8px 18px;
+    border-bottom: 0;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-chip);
+    margin-bottom: 0;
+  }
+
+  .directory-tabs .tab-active,
+  .directory-tabs .ui-tab-active {
+    color: var(--on-brand);
+    background: var(--brand);
+    box-shadow: var(--shadow-raised);
+  }
+
+  @media (max-width: 700px) {
+    .profile-header,
+    .profile-hero-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 24px;
+    }
+
+    .profile-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }

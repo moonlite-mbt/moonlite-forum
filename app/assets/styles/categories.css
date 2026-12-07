@@ -1,34 +1,157 @@
+/* ============================================================================
+   `/categories` — the category directory, plus the category banner shared with
+   `/c/:slug`.
+   ============================================================================ */
+
 @layer pages {
-/* Category directory grid. */
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
-}
-.category-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
-}
-.category-box-head { display: flex; align-items: center; gap: 0.5rem; }
-.category-box-color { width: 0.8rem; height: 0.8rem; border-radius: 3px; display: inline-block; }
-.category-box-name { font-weight: 600; color: hsl(var(--foreground)); font-size: 1rem; }
-.category-box-count { margin-left: auto; font-size: 0.72rem; color: hsl(var(--muted-foreground)); }
-.category-box-description { margin: 0; font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
-.category-box-topics {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  border-top: 1px solid hsl(var(--border));
-  padding-top: 0.6rem;
-}
-.category-topic { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; }
-.category-topic-link {
-  color: hsl(var(--foreground));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.category-topic-meta { color: hsl(var(--muted-foreground)); white-space: nowrap; }
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .category-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+
+  .category-box:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-float);
+  }
+
+  .category-box-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .category-box-color {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+  }
+
+  .category-box-name {
+    color: var(--primary);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .category-box-count {
+    margin-left: auto;
+    color: var(--ink-muted);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .category-box-description {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .category-box-topics {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .category-topic {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .category-topic-link {
+    color: var(--primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .category-topic-link:hover {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .category-topic-meta {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Category banner on `/c/:slug`. */
+  .category-banner {
+    padding: 40px;
+    margin-bottom: 24px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .category-banner-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .category-banner-color {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+  }
+
+  .category-banner-title {
+    margin: 0;
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -0.02em;
+  }
+
+  .category-banner-count {
+    margin-left: auto;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .category-banner-description {
+    max-width: 640px;
+    margin: 12px 0 0;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .category-banner .list-actions {
+    margin-top: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .category-banner {
+      padding: 24px;
+    }
+
+    .category-banner-title {
+      font-size: 28px;
+      line-height: 36px;
+    }
+  }
 }

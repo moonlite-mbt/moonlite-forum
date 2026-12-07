@@ -1,180 +1,258 @@
+/* ============================================================================
+   Page level styles that are not tied to a URL segment: private messages, the
+   email log, edit history, the composer helpers and the TipTap host.
+   Profile pages live in `u.css`, the staff area in `admin.css`, topic pages in
+   `t.css` and the category directory in `categories.css`.
+   ============================================================================ */
+
 @layer pages {
-/* ============================================================
-   Discourse-like layout: 1110px container, 60px header, left
-   sidebar, topic list grid, post grid and a compact category
-   badge. Mobile collapses to a single column.
-   ============================================================ */
+  /* --------------------------------------------------------------------------
+     Private messages
+     -------------------------------------------------------------------------- */
 
-.page {
-  max-width: 1110px;
-  margin: 0 auto;
-  padding: 1rem 1.25rem 3rem;
-}
+  .message-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
 
-.d-layout {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 1.25rem;
-  max-width: 1110px;
-  margin: 0 auto;
-}
-.d-sidebar { position: sticky; top: 72px; align-self: start; }
-.d-sidebar-inner { display: flex; flex-direction: column; gap: 0.75rem; }
-@media (max-width: 900px) {
-  .d-layout { grid-template-columns: 1fr; }
-  .d-sidebar { display: none; }
-}
+  .message-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
 
-.navbar {
-  height: 60px;
-  padding: 0 1rem;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-.navbar .brand {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: hsl(var(--foreground));
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.navbar .brand::before {
-  content: "";
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: calc(var(--radius) - 2px);
-  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.6));
-}
-.nav-link { padding: 0.35rem 0.6rem; border-radius: calc(var(--radius) - 2px); font-weight: 500; }
-.search-wrap { margin-left: auto; }
-.search-input { width: 16rem; height: 2.1rem; }
+  .message-title {
+    color: var(--primary);
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 
-.topic-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.5rem 5.5rem 2.5rem;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.8rem 1rem;
-  border: 0;
-  border-bottom: 1px solid hsl(var(--border));
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-}
-.topic-row:hover { background: hsl(var(--secondary) / 0.4); }
-.topic-main { min-width: 0; }
-.topic-title-row { font-size: 1rem; font-weight: 500; line-height: 1.35; }
-.topic-title-link { color: hsl(var(--foreground)); }
-.topic-meta-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.3rem;
-  font-size: 0.78rem;
-  color: hsl(var(--muted-foreground));
-}
-.topic-stats, .topic-age {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  text-align: center;
-  font-size: 0.78rem;
-  color: hsl(var(--muted-foreground));
-}
-.topic-replies-link, .topic-age-link { font-size: 0.9rem; font-weight: 500; color: hsl(var(--foreground)); }
-.topic-stat-label { font-size: 0.72rem; }
-.topic-posters { display: flex; justify-content: flex-end; }
+  .message-row .meta {
+    flex: none;
+  }
 
-#topic-list {
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: hsl(var(--card));
-}
-#topic-list .topic-row:last-child { border-bottom: 0; }
+  /* --------------------------------------------------------------------------
+     Email log and edit history
+     -------------------------------------------------------------------------- */
 
-.category-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #fff;
-}
-.tag-pill { font-size: 0.72rem; padding: 0.1rem 0.45rem; }
-.topic-flag { font-size: 0.7rem; padding: 0 0.35rem; }
+  .email-body {
+    padding: 20px 24px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 22px;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
 
-.post {
-  border: 0;
-  border-bottom: 1px solid hsl(var(--border));
-  border-radius: 0;
-  padding: 0.9rem 0;
-}
-.post-head {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-  gap: 0.75rem;
-  align-items: start;
-}
-.post-header { min-width: 0; }
-.post-body { margin-left: 3.25rem; }
-.post-edited { margin-left: 3.25rem; }
+  .history-back,
+  .history-current {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
 
-.page-header h1 { font-size: 1.6rem; }
+  .history-back {
+    color: var(--ink-muted);
+  }
 
-@media (max-width: 850px) {
-  .topic-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .topic-age, .topic-posters { display: none; }
-  .post-body, .post-edited { margin-left: 0; }
-  .search-input { width: 9rem; }
-}
+  .history-current {
+    color: var(--brand);
+    font-weight: 600;
+  }
 
+  .revision {
+    padding: 24px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
 
-/* TipTap (ProseMirror) host. */
-.tiptap-host { min-height: 12rem; }
-.tiptap-host .ProseMirror {
-  min-height: 12rem;
-  padding: 0.75rem 1rem;
-  outline: none;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-}
-.tiptap-host .ProseMirror p { margin: 0 0 0.7rem; }
-.tiptap-host .ProseMirror p.is-editor-empty:first-child::before {
-  content: attr(data-placeholder);
-  color: hsl(var(--muted-foreground));
-  float: left;
-  height: 0;
-  pointer-events: none;
-}
-.tiptap-host .ProseMirror blockquote {
-  border-left: 3px solid hsl(var(--border));
-  margin: 0.5rem 0;
-  padding-left: 0.75rem;
-  color: hsl(var(--muted-foreground));
-}
-.tiptap-host .ProseMirror pre {
-  background: hsl(var(--secondary));
-  padding: 0.75rem;
-  border-radius: var(--radius);
-  overflow-x: auto;
-  font-size: 0.85rem;
-}
-.tiptap-host .ProseMirror code {
-  background: hsl(var(--secondary));
-  padding: 0.1rem 0.3rem;
-  border-radius: 4px;
-  font-size: 0.85em;
-}
-.tiptap-host .ProseMirror img { max-width: 100%; height: auto; border-radius: var(--radius); }
-.tiptap-host .ProseMirror a { color: hsl(var(--primary)); }
-.tiptap-host .ProseMirror ul { padding-left: 1.25rem; margin: 0 0 0.7rem; }
-.tiptap-host .ProseMirror ol { padding-left: 1.25rem; margin: 0 0 0.7rem; }
-.tiptap-host .ProseMirror h2 { font-size: 1.25rem; margin: 0.75rem 0 0.5rem; }
-.tiptap-host .ProseMirror:focus-visible { outline: none; }
+  .revision-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .revision-raw {
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 22px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* --------------------------------------------------------------------------
+     Composer helpers, shortcuts and lazy loading
+     -------------------------------------------------------------------------- */
+
+  .composer-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .draft-status {
+    color: var(--ink-muted);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .draft-title {
+    font-weight: 600;
+  }
+
+  .preview-panel {
+    margin-top: 8px;
+    padding: 24px;
+    border: 1px dashed var(--neutral-300);
+    border-radius: var(--radius);
+    background: var(--surface-muted);
+  }
+
+  .preview-panel ul li {
+    list-style-type: disc;
+  }
+
+  .preview-panel ol li {
+    list-style-type: decimal;
+  }
+
+  .shortcut-help {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 90;
+    max-width: 400px;
+    padding: 24px 28px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .infinite-sentinel {
+    padding: 24px 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .topic-main-col {
+    min-width: 0;
+  }
+
+  .topic-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* --------------------------------------------------------------------------
+     TipTap (ProseMirror) host
+     -------------------------------------------------------------------------- */
+
+  .tiptap-host {
+    min-height: 14rem;
+  }
+
+  .tiptap-host .ProseMirror {
+    min-height: 14rem;
+    padding: 20px;
+    outline: none;
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .tiptap-host .ProseMirror p {
+    margin: 0 0 0.75rem;
+  }
+
+  .tiptap-host .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .tiptap-host .ProseMirror blockquote {
+    margin: 16px 0;
+    padding-left: 16px;
+    border-left: 3px solid var(--brand);
+    color: var(--ink-muted);
+  }
+
+  .tiptap-host .ProseMirror pre {
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    overflow-x: auto;
+    font-size: 13px;
+  }
+
+  .tiptap-host .ProseMirror code {
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: var(--surface-sunken);
+    font-size: 0.9em;
+  }
+
+  .tiptap-host .ProseMirror img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .tiptap-host .ProseMirror a {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+
+  .tiptap-host .ProseMirror ul,
+  .tiptap-host .ProseMirror ol {
+    margin: 0 0 0.75rem;
+    padding-left: 1.4rem;
+  }
+
+  .tiptap-host .ProseMirror ul {
+    list-style: disc;
+  }
+
+  .tiptap-host .ProseMirror ol {
+    list-style: decimal;
+  }
+
+  .tiptap-host .ProseMirror h2 {
+    margin: 24px 0 8px;
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .tiptap-host .ProseMirror:focus-visible {
+    outline: none;
+  }
 }
