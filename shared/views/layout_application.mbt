@@ -83,6 +83,18 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
         )
       }
       let account_items : Array[@view.VNode] = [
+        @view.a(safe_url("/unread"), [@view.text("Unread")], attrs=[
+          @view.attr_class("ui-dropdown-item"),
+        ]),
+        @view.a(safe_url("/new"), [@view.text("New")], attrs=[
+          @view.attr_class("ui-dropdown-item"),
+        ]),
+        @view.a(safe_url("/my/bookmarks"), [@view.text("Bookmarks")], attrs=[
+          @view.attr_class("ui-dropdown-item"),
+        ]),
+        @view.a(safe_url("/my/likes"), [@view.text("My Likes")], attrs=[
+          @view.attr_class("ui-dropdown-item"),
+        ]),
         @view.a(safe_url("/my/messages"), [@view.text(frame.t("nav.messages"))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),

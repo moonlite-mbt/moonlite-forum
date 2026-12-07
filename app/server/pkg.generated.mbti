@@ -214,6 +214,8 @@ pub fn mute_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn muted_between(AppState, Int64, Int64) -> Bool
 
+pub fn my_list_action(String) -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn new_message_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response

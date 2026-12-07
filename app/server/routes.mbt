@@ -39,6 +39,14 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="latest",
   )
   router.get("/top", handle(state, listing_action("top", None)), name="top")
+  router.get("/unread", handle(state, my_list_action("unread")), name="unread")
+  router.get("/new", handle(state, my_list_action("new")), name="new")
+  router.get(
+    "/my/bookmarks",
+    handle(state, my_list_action("bookmarked")),
+    name="my_bookmarks",
+  )
+  router.get("/my/likes", handle(state, my_list_action("likes")), name="my_likes")
   router.get("/locale/:lang", handle(state, locale_action()), name="set_locale")
   router.get(
     "/c/:slug",

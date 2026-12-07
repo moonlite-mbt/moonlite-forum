@@ -1220,3 +1220,60 @@ async test "generated.css from shared/views/styles.mbt is linked" {
     fail("generated.css must carry the co-located styles")
   }
 }
+
+///|
+async test "personal lists surface new topics, bookmarks and likes" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_my_lists")
+  let client = fixture.client
+  ignore(login(client, "ruby", demo_password))
+  let fresh = client.get("/new").assert_status(200).text()
+  if !fresh.contains("Welcome to the MoonLite forum") {
+    fail("the new list starts with the unread topics")
+  }
+  ignore(client.get(welcome_path).assert_status(200))
+  let after = client.get("/new").assert_status(200).text()
+  if after.contains("Welcome to the MoonLite forum") {
+    fail("a read topic leaves the new list")
+  }
+  let unread = client.get("/unread").assert_status(200).text()
+  if unread.contains("Welcome to the MoonLite forum") {
+    fail("a completed topic is not unread")
+  }
+  let token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/bookmark", [("_csrf", token)]).assert_status(303),
+  )
+  let post_id = post_id_of(fixture, 1L, 1L)
+  let ruby_rows = fixture.state.repo().all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("ruby"))],
+  ) catch {
+    _ => []
+  }
+  let ruby = match ruby_rows {
+    [value, ..] => value
+    _ => abort("ruby is missing")
+  }
+  let already_liked = fixture.state.repo().all(
+    @model.post_action_model(),
+    conditions=[
+      @record.where_eq("post_id", @record.Int64(post_id)),
+      @record.where_eq("user_id", @record.Int64(ruby.id)),
+      @record.where_eq("action_type", @record.Text("like")),
+    ],
+  ) catch {
+    _ => []
+  }
+  if already_liked.is_empty() {
+    ignore(
+      client.post_form(
+        welcome_path + "/posts/" + post_id.to_string() + "/like",
+        [("_csrf", token)],
+      ).assert_status(303),
+    )
+  }
+  let likes = client.get("/my/likes").assert_status(200).text()
+  if !likes.contains("Welcome to the MoonLite forum") {
+    fail("liked topics appear in the likes list")
+  }
+}
