@@ -1,11 +1,11 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonlite/forum/app/db"
+package "laplaceliu/moonlite/forum/app/db"
 
 import {
-  "moonlite/bootstrap",
-  "moonlite/record",
-  "moonlite/record/pool",
-  "moonlite/record/repo",
+  "laplaceliu/moonlite/bootstrap",
+  "laplaceliu/moonlite/record",
+  "laplaceliu/moonlite/record/pool",
+  "laplaceliu/moonlite/record/repo",
 }
 
 // Values

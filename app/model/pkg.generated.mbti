@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonlite/forum/app/model"
+package "laplaceliu/moonlite/forum/app/model"
 
 import {
+  "laplaceliu/moonlite/record/repo",
   "moonbitlang/core/debug",
-  "moonlite/record/repo",
 }
 
 // Values

@@ -1,4 +1,4 @@
-name = "moonlite/forum"
+name = "laplaceliu/moonlite/forum"
 
 version = "0.1.0"
 
@@ -11,6 +11,6 @@ preferred_target = "native"
 description = "A MoonLite community forum modelled on Discourse"
 
 import {
-  "moonlite@0.1.0",
+  "laplaceliu/moonlite@0.1.0",
   "moonbitlang/async@0.22.11",
 }

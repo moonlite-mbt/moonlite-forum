@@ -1,11 +1,11 @@
 import {
-  "moonlite/bootstrap",
-  "moonlite/core",
-  "moonlite/view/markdown",
-  "moonlite/record",
-  "moonlite/record/pool",
-  "moonlite/record/repo",
-  "moonlite/forum/app/model",
+  "laplaceliu/moonlite/bootstrap",
+  "laplaceliu/moonlite/core",
+  "laplaceliu/moonlite/view/markdown",
+  "laplaceliu/moonlite/record",
+  "laplaceliu/moonlite/record/pool",
+  "laplaceliu/moonlite/record/repo",
+  "laplaceliu/moonlite/forum/app/model",
   "moonbitlang/core/env",
 }
 

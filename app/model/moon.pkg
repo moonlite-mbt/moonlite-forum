@@ -1,6 +1,6 @@
 import {
-  "moonlite/record",
-  "moonlite/record/repo",
+  "laplaceliu/moonlite/record",
+  "laplaceliu/moonlite/record/repo",
 }
 
 supported_targets = "+native"

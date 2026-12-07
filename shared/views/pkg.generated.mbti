@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonlite/forum/shared/views"
+package "laplaceliu/moonlite/forum/shared/views"
 
 import {
-  "moonlite/view",
+  "laplaceliu/moonlite/view",
 }
 
 // Values

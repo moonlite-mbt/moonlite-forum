@@ -1,7 +1,7 @@
 import {
-  "moonlite/core",
-  "moonlite/view/markdown",
-  "moonlite/view",
+  "laplaceliu/moonlite/core",
+  "laplaceliu/moonlite/view/markdown",
+  "laplaceliu/moonlite/view",
 }
 
 supported_targets = "native+wasm-gc+js"

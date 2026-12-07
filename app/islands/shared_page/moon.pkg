@@ -1,6 +1,6 @@
 import {
-  "moonlite/view",
-  "moonlite/forum/shared/views",
+  "laplaceliu/moonlite/view",
+  "laplaceliu/moonlite/forum/shared/views",
 }
 
 supported_targets = "+wasm-gc"

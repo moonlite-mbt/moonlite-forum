@@ -1,24 +1,24 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonlite/forum/app/server"
+package "laplaceliu/moonlite/forum/app/server"
 
 import {
+  "laplaceliu/moonlite/assets",
+  "laplaceliu/moonlite/auth",
+  "laplaceliu/moonlite/cable",
+  "laplaceliu/moonlite/controller",
+  "laplaceliu/moonlite/core",
+  "laplaceliu/moonlite/forum/app/db",
+  "laplaceliu/moonlite/forum/app/model",
+  "laplaceliu/moonlite/forum/shared/views",
+  "laplaceliu/moonlite/http",
+  "laplaceliu/moonlite/mailer",
+  "laplaceliu/moonlite/record",
+  "laplaceliu/moonlite/record/repo",
+  "laplaceliu/moonlite/router",
+  "laplaceliu/moonlite/security",
+  "laplaceliu/moonlite/telemetry",
+  "laplaceliu/moonlite/view",
   "moonbitlang/core/json",
-  "moonlite/assets",
-  "moonlite/auth",
-  "moonlite/cable",
-  "moonlite/controller",
-  "moonlite/core",
-  "moonlite/forum/app/db",
-  "moonlite/forum/app/model",
-  "moonlite/forum/shared/views",
-  "moonlite/http",
-  "moonlite/mailer",
-  "moonlite/record",
-  "moonlite/record/repo",
-  "moonlite/router",
-  "moonlite/security",
-  "moonlite/telemetry",
-  "moonlite/view",
 }
 
 // Values
