@@ -166,6 +166,8 @@ pub fn i18n_for(String) -> @view.I18n
 
 pub fn inbox_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn invite_accept_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn invites_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn join_group_action() -> async (@controller.Context[AppState]) -> @http.Response

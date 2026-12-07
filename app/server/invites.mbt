@@ -67,3 +67,35 @@ pub fn create_invite_action() -> @controller.Action[AppState] {
     ctx.redirect_to("/admin/invites")
   }
 }
+
+///|
+/// Public invite landing page: a valid code pre-fills the signup form.
+pub fn invite_accept_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let code = match ctx.param("code") {
+      Some(value) => value
+      None => ""
+    }
+    let found = state.repo().all(
+      @model.invite_model(),
+      conditions=[@record.where_eq("code", @record.Text(code))],
+      limit=Some(1),
+    ) catch {
+      _ => []
+    }
+    let invite = match found {
+      [value, ..] if value.uses_left > 0L => value
+      _ => raise @controller.NotFound(resource="invite")
+    }
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let frame = frame_for(state, ctx, viewer)
+    let values = @views.SignupValues::{
+      username: "",
+      email: invite.email,
+      name: "",
+      invite: code,
+    }
+    ctx.html_ok(@views.signup_page(frame, values, Map([])))
+  }
+}

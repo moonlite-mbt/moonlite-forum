@@ -92,6 +92,7 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="create_user",
     middlewares=[@security.RateLimiter::new(state.clock(), 5, window_seconds=300L)],
   )
+  router.get("/invites/:code", handle(state, invite_accept_action()), name="invite")
   router.get("/login", handle(state, login_form_action()), name="login")
   router.post(
     "/login",

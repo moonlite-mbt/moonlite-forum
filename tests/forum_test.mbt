@@ -1371,3 +1371,35 @@ async test "staff move posts and merge topics" {
     None => fail("the merged topic vanished")
   }
 }
+
+///|
+async test "invite codes prefill the signup form" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_invite_accept")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/admin/invites")
+  ignore(
+    client.post_form("/admin/invites", [
+      ("email", "friend@example.com"),
+      ("uses", "1"),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  let found = fixture.state.repo().all(
+    @model.invite_model(),
+    conditions=[@record.where_eq("email", @record.Text("friend@example.com"))],
+  ) catch {
+    _ => []
+  }
+  let invite = match found {
+    [value, ..] => value
+    _ => abort("invite missing")
+  }
+  let page = client.get("/invites/" + invite.code).assert_status(200).text()
+  for needle in ["Invite code", invite.code, "friend@example.com"] {
+    if !page.contains(needle) {
+      fail("invite page is missing " + needle)
+    }
+  }
+  ignore(client.get("/invites/does-not-exist").assert_status(404))
+}
