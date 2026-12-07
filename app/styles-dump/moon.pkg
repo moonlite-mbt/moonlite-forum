@@ -1,8 +1,0 @@
-import {
-  "laplaceliu/moonlite/forum/shared/views",
-  "moonbitlang/async/stdio",
-}
-
-supported_targets = "+native"
-
-pkgtype(kind: "executable")
