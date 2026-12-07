@@ -1,7 +1,7 @@
 import {
   "moonlite/bootstrap",
   "moonlite/core",
-  "moonlite/markdown",
+  "moonlite/view/markdown",
   "moonlite/record",
   "moonlite/record/pool",
   "moonlite/record/repo",

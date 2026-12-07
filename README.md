@@ -111,7 +111,7 @@ tests         end to end assertions through the real router and database
 
 Two gaps were closed inside the framework rather than worked around here:
 
-- `moonlite/markdown`: an escaped CommonMark subset renderer (headings, fences,
+- `moonlite/view/markdown`: an escaped CommonMark subset renderer (headings, fences,
   quotes, lists, inline emphasis, links and images with scheme restrictions,
   plain text and CJK aware word counts) used for every post body, bio and
   excerpt.

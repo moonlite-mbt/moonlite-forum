@@ -1,6 +1,6 @@
 import {
   "moonlite/core",
-  "moonlite/markdown",
+  "moonlite/view/markdown",
   "moonlite/view",
 }
 

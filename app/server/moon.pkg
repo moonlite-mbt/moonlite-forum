@@ -6,7 +6,7 @@ import {
   "moonlite/controller",
   "moonlite/core",
   "moonlite/http",
-  "moonlite/markdown",
+  "moonlite/view/markdown",
   "moonlite/record",
   "moonlite/record/repo",
   "moonlite/router",

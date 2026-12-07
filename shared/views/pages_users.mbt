@@ -205,7 +205,7 @@ pub fn profile_page(
   }
   let about : Array[@view.VNode] = []
   if !user.bio.is_empty() {
-    about.push(@view.div([@view.raw(@view.SafeHtml::trusted(@markdown.render_to_string(user.bio)))], attrs=[
+    about.push(@view.div([@view.raw(@markdown.to_html(user.bio))], attrs=[
       @view.attr_class("profile-bio"),
     ]))
   }
