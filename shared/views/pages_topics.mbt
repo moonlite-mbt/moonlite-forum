@@ -215,14 +215,22 @@ fn reply_notice(view : PostView) -> Array[@view.VNode] {
   } else {
     [
       @view.div([
-        @view.text("replying to post #" + view.post.reply_to_post_number.to_string()),
+        @view.a(
+          safe_url("#" + post_anchor(view.post.reply_to_post_number)),
+          [@view.text("replying to post #" + view.post.reply_to_post_number.to_string())],
+        ),
       ], attrs=[@view.attr_class("reply-notice")]),
     ]
   }
 }
 
 ///|
-fn post_card(frame : Frame, topic : TopicView, view : PostView) -> @view.VNode {
+fn post_card(
+  frame : Frame,
+  topic : TopicView,
+  view : PostView,
+  quoted_by~ : Array[Int64] = [],
+) -> @view.VNode {
   let body : Array[@view.VNode] = [
     @view.div([
       @view.a(safe_url(author_path(view.author)), [avatar(view.author)], attrs=[
@@ -252,6 +260,24 @@ fn post_card(frame : Frame, topic : TopicView, view : PostView) -> @view.VNode {
           [@view.text("history")],
         ),
       ], attrs=[@view.attr_class("post-edited")]),
+    )
+  }
+  if !quoted_by.is_empty() {
+    let links : Array[@view.VNode] = []
+    for number in quoted_by {
+      links.push(
+        @view.a(safe_url("#" + post_anchor(number)), [
+          @view.text("#" + number.to_string()),
+        ], attrs=[@view.attr_class("post-quoted-link")]),
+      )
+    }
+    body.push(
+      @view.div([
+        @view.span([@view.text("Quoted by")], attrs=[
+          @view.attr_class("post-quoted-label"),
+        ]),
+        @view.span(links, attrs=[@view.attr_class("post-quoted-links")]),
+      ], attrs=[@view.attr_class("post-quoted-by")]),
     )
   }
   @view.article(body, attrs=[
@@ -454,9 +480,25 @@ pub fn topic_page(
     ], attrs=[@view.attr_class("topic-submeta")]),
     topic_admin_bar(frame, topic, options),
   ]
+  let quoted_by : Map[Int64, Array[Int64]] = Map([])
+  for view in options.posts {
+    if view.post.reply_to_post_number > 0L {
+      let key = view.post.reply_to_post_number
+      let existing : Array[Int64] = match quoted_by.get(key) {
+        Some(list) => list
+        None => []
+      }
+      existing.push(view.post.post_number)
+      quoted_by[key] = existing
+    }
+  }
   let posts : Array[@view.VNode] = []
   for view in options.posts {
-    posts.push(post_card(frame, topic, view))
+    let quoted : Array[Int64] = match quoted_by.get(view.post.post_number) {
+      Some(list) => list
+      None => []
+    }
+    posts.push(post_card(frame, topic, view, quoted_by=quoted))
   }
   let posts_column : Array[@view.VNode] = [
     @view.div(posts, attrs=[@view.attr_id("topic-posts")]),

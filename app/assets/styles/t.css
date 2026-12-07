@@ -93,3 +93,18 @@ kbd {
 }
 .navbar .ui-dropdown summary .nav-link { cursor: pointer; }
 }
+
+@layer pages {
+  .post-quoted-by {
+    display: flex;
+    gap: 0.4rem;
+    margin-left: 3.25rem;
+    margin-top: 0.55rem;
+    font-size: 0.78rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .post-quoted-label { font-weight: 600; }
+  .post-quoted-links { display: inline-flex; gap: 0.35rem; }
+  .post-quoted-link { color: hsl(var(--primary)); }
+  .reply-notice a { color: inherit; }
+}

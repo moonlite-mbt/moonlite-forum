@@ -1277,3 +1277,27 @@ async test "personal lists surface new topics, bookmarks and likes" {
     fail("liked topics appear in the likes list")
   }
 }
+
+///|
+async test "replies link the post they quote" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_quotes")
+  let client = fixture.client
+  ignore(login(client, "ruby", demo_password))
+  let token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/posts", [
+      ("raw", "answering the welcome"),
+      ("reply_to", "1"),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  let page = client.get(welcome_path).assert_status(200).text()
+  for needle in ["post-quoted-by", "Quoted by", "replying to post #1"] {
+    if !page.contains(needle) {
+      fail("quote links are missing " + needle)
+    }
+  }
+  if !page.contains("#post-1") && !page.contains("#post-2") {
+    fail("quoted links need post anchors")
+  }
+}
