@@ -940,6 +940,7 @@ async test "categories bound to a group are hidden from outsiders" {
     id: 0L,
     category_id: 1L,
     group_id,
+    permission: "see",
   }
   ignore(repo.insert(@model.category_group_model(), binding))
   let anonymous = client.get("/latest").assert_status(200).text()
@@ -1469,5 +1470,146 @@ async test "password reset issues a single use token" {
     Some(moon.password_hash),
   ) {
     fail("the new password must be saved")
+  }
+}
+
+///|
+async test "reply grants allow answers but not new topics" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_reply_permission")
+  let client = fixture.client
+  let repo = fixture.state.repo()
+  let group_row : @model.Group = {
+    id: 0L,
+    name: "Writers",
+    slug: "writers",
+    color: "0088CC",
+    bio: "",
+    visibility: 0L,
+    member_count: 1L,
+    created_at: fixed_now,
+  }
+  let group_id = match repo.insert(@model.group_model(), group_row) {
+    Some(id) => id
+    None => fail("group insert failed")
+  }
+  let rubies = repo.all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("ruby"))],
+  ) catch {
+    _ => []
+  }
+  let ruby_id = match rubies {
+    [user, ..] => user.id
+    [] => fail("ruby missing")
+  }
+  ignore(
+    repo.insert(@model.group_member_model(), {
+      id: 0L,
+      group_id,
+      user_id: ruby_id,
+      created_at: fixed_now,
+    }),
+  )
+  ignore(
+    repo.insert(@model.category_group_model(), {
+      id: 0L,
+      category_id: 1L,
+      group_id,
+      permission: "reply",
+    }),
+  )
+  let public_page = client.get("/c/announcements").assert_status(200).text()
+  if !public_page.contains("Announcements") {
+    fail("reply grants keep the category readable")
+  }
+  ignore(login(client, "moon", demo_password))
+  let token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/posts", [
+      ("raw", "outsider reply"),
+      ("_csrf", token),
+    ]).assert_status(403),
+  )
+  ignore(
+    client.post_form("/t", [
+      ("title", "outsider topic"),
+      ("raw", "body"),
+      ("category_id", "1"),
+      ("_csrf", token),
+    ]).assert_status(403),
+  )
+  ignore(login(client, "ruby", demo_password))
+  let ruby_token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/posts", [
+      ("raw", "member reply"),
+      ("_csrf", ruby_token),
+    ]).assert_status(303),
+  )
+  ignore(
+    client.post_form("/t", [
+      ("title", "member topic"),
+      ("raw", "body"),
+      ("category_id", "1"),
+      ("_csrf", ruby_token),
+    ]),
+  )
+  let created = fixture.state.repo().all(
+    @model.topic_model(),
+    conditions=[@record.where_eq("title", @record.Text("member topic"))],
+  ) catch {
+    _ => []
+  }
+  if !created.is_empty() {
+    fail("a reply grant must not create topics")
+  }
+}
+
+///|
+async test "category moderators moderate their own category" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_category_moderator")
+  let client = fixture.client
+  let repo = fixture.state.repo()
+  let rubies = repo.all(
+    @model.user_model(),
+    conditions=[@record.where_eq("username", @record.Text("ruby"))],
+  ) catch {
+    _ => []
+  }
+  let ruby_id = match rubies {
+    [user, ..] => user.id
+    [] => fail("ruby missing")
+  }
+  ignore(
+    repo.insert(@model.category_moderator_model(), {
+      id: 0L,
+      category_id: 1L,
+      user_id: ruby_id,
+    }),
+  )
+  let before = repo.find(@model.topic_model(), 1L) catch {
+    _ => None
+  }
+  let was_pinned = match before {
+    Some(topic) => topic.pinned
+    None => fail("welcome topic missing")
+  }
+  ignore(login(client, "ruby", demo_password))
+  let token = csrf_from(client, welcome_path)
+  ignore(
+    client.post_form(welcome_path + "/moderate", [
+      ("action", "pin"),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  let after = repo.find(@model.topic_model(), 1L) catch {
+    _ => None
+  }
+  match after {
+    Some(topic) =>
+      if topic.pinned == was_pinned {
+        fail("category moderators must toggle pins in their category")
+      }
+    None => fail("welcome topic missing")
   }
 }

@@ -15,6 +15,8 @@ pub fn category_group_model() -> @repo.ModelDef[CategoryGroup]
 
 pub fn category_model() -> @repo.ModelDef[Category]
 
+pub fn category_moderator_model() -> @repo.ModelDef[CategoryModerator]
+
 pub let category_slug : @repo.Column[Category, String]
 
 pub fn count_row_model() -> @repo.ModelDef[CountRow]
@@ -135,6 +137,14 @@ pub(all) struct CategoryGroup {
   id : Int64
   category_id : Int64
   group_id : Int64
+  permission : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CategoryModerator {
+  id : Int64
+  category_id : Int64
+  user_id : Int64
 }
 
 #derive(Eq, @debug.Debug)

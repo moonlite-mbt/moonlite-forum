@@ -76,6 +76,8 @@ pub fn email_status_label(String) -> String
 
 pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
 
+pub fn forgot_password_page(Frame, String?, String) -> @view.VNode
+
 pub fn group_page(Frame, GroupView, Array[AuthorView], Bool, AuthorView?) -> @view.VNode
 
 pub fn groups_page(Frame, Array[GroupView]) -> @view.VNode
@@ -115,6 +117,8 @@ pub let preference_types : Array[(String, String)]
 pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn profile_page(Frame, AuthorView, ProfileActivity, Array[GroupView], Array[BadgeView], TrustProgress, muted? : Bool) -> @view.VNode
+
+pub fn reset_password_page(Frame, String, String) -> @view.VNode
 
 pub fn safe_url(String) -> @view.SafeUrl
 

@@ -84,13 +84,30 @@ async fn save_category_groups(
     ]),
   )
   for part in text.split(",") {
-    let slug = part.trim()
+    let trimmed = part.trim().to_owned()
+    if trimmed.is_empty() {
+      continue
+    }
+    let pieces = trimmed.split(":").to_array()
+    let slug = match pieces {
+      [head, ..] => head.trim().to_owned()
+      _ => trimmed
+    }
+    let raw_permission = match pieces {
+      [_, second, ..] => second.trim().to_owned()
+      _ => "see"
+    }
+    let permission = if ["see", "reply", "create"].contains(raw_permission) {
+      raw_permission
+    } else {
+      "see"
+    }
     if slug.is_empty() {
       continue
     }
     let groups = state.repo().all(
       @model.group_model(),
-      conditions=[@record.where_eq("slug", @record.Text(slug.to_owned()))],
+      conditions=[@record.where_eq("slug", @record.Text(slug))],
       limit=Some(1),
     ) catch {
       _ => []
@@ -101,6 +118,7 @@ async fn save_category_groups(
           id: 0L,
           category_id,
           group_id: group.id,
+          permission,
         }
         ignore(
           state.repo().insert(@model.category_group_model(), row) catch {

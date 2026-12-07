@@ -764,6 +764,7 @@ pub(all) struct CategoryGroup {
   id : Int64
   category_id : Int64
   group_id : Int64
+  permission : String
 }
 
 ///|
@@ -771,17 +772,18 @@ pub fn category_group_model() -> @repo.ModelDef[CategoryGroup] {
   @repo.ModelDef::new(
     "category_groups",
     "id",
-    ["id", "category_id", "group_id"],
+    ["id", "category_id", "group_id", "permission"],
     fn(row) raise @record.DbError {
-      if row.length() < 3 {
+      if row.length() < 4 {
         raise @record.DecodeFailed(
-          message="category_groups row has fewer than 3 columns",
+          message="category_groups row has fewer than 4 columns",
         )
       }
       {
         id: int_of(row, 0),
         category_id: int_of(row, 1),
         group_id: int_of(row, 2),
+        permission: text_of(row, 3),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -789,12 +791,14 @@ pub fn category_group_model() -> @repo.ModelDef[CategoryGroup] {
       [
         ("category_id", @record.Int64(value.category_id)),
         ("group_id", @record.Int64(value.group_id)),
+        ("permission", @record.Text(value.permission)),
       ]
     },
     fn(value) {
       [
         ("category_id", @record.Int64(value.category_id)),
         ("group_id", @record.Int64(value.group_id)),
+        ("permission", @record.Text(value.permission)),
       ]
     },
   )
@@ -850,6 +854,48 @@ pub fn email_token_model() -> @repo.ModelDef[EmailToken] {
         ("kind", @record.Text(value.kind)),
         ("expires_at", @record.TimestampUtc(value.expires_at)),
         ("used_at", @record.TimestampUtc(value.used_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct CategoryModerator {
+  id : Int64
+  category_id : Int64
+  user_id : Int64
+}
+
+///|
+pub fn category_moderator_model() -> @repo.ModelDef[CategoryModerator] {
+  @repo.ModelDef::new(
+    "category_moderators",
+    "id",
+    ["id", "category_id", "user_id"],
+    fn(row) raise @record.DbError {
+      if row.length() < 3 {
+        raise @record.DecodeFailed(
+          message="category_moderators row has fewer than 3 columns",
+        )
+      }
+      {
+        id: int_of(row, 0),
+        category_id: int_of(row, 1),
+        user_id: int_of(row, 2),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("category_id", @record.Int64(value.category_id)),
+        ("user_id", @record.Int64(value.user_id)),
+      ]
+    },
+    fn(value) {
+      [
+        ("category_id", @record.Int64(value.category_id)),
+        ("user_id", @record.Int64(value.user_id)),
       ]
     },
   )

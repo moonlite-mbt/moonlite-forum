@@ -78,13 +78,21 @@ pub async fn badges_for_user(AppState, @model.User) -> Array[@model.Badge] raise
 
 pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn can_create_in(AppState, @model.User?, Int64) -> Bool
+
 pub fn can_edit_post(@model.User?, @model.Post) -> Bool
+
+pub async fn can_moderate_category(AppState, @model.User?, Int64) -> Bool
+
+pub async fn can_reply_in(AppState, @model.User?, Int64) -> Bool
 
 pub async fn can_view_private_topic(AppState, @model.User?, @model.Topic) -> Bool raise @record.DbError
 
 pub fn categories_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn category_by_slug(AppState, String) -> @model.Category? raise @record.DbError
+
+pub async fn category_permission_map(AppState, @model.User?) -> Map[Int64, CategoryPermission]
 
 pub fn create_api_key_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -249,6 +257,8 @@ pub async fn notify_reply(AppState, @model.Topic, Int64, @model.User, String, In
 pub fn page_param(@controller.Context[AppState]) -> Int32
 
 pub fn parse_int64(String) -> Int64?
+
+pub fn permission_of(Map[Int64, CategoryPermission], Int64) -> CategoryPermission
 
 pub fn placeholder_user(Int64, String) -> @model.User
 
@@ -466,6 +476,15 @@ pub fn AppState::sessions(Self) -> @security.CookieSessionStore
 pub fn AppState::site_name(Self) -> String
 pub fn AppState::smtp(Self) -> @mailer.SmtpConfig?
 pub fn AppState::uploads_dir(Self) -> String
+
+pub(all) struct CategoryPermission {
+  can_see : Bool
+  can_reply : Bool
+  can_create : Bool
+}
+pub fn CategoryPermission::from_text(String) -> Self
+pub fn CategoryPermission::none() -> Self
+pub fn CategoryPermission::public() -> Self
 
 // Type aliases
 

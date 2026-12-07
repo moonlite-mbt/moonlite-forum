@@ -407,9 +407,12 @@ pub fn post_revisions_action() -> @controller.Action[AppState] {
 pub fn move_post_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
-    let user = require_staff(state, ctx.request())
+    let user = require_user(state, ctx.request())
     let post = require_post(state, ctx)
     let source = topic_of(state, post)
+    if !can_moderate_category(state, Some(user), source.category_id) {
+      raise @controller.Forbidden("you can only moderate your own categories")
+    }
     let source_path = "/t/" + source.slug + "/" + source.id.to_string()
     let pairs = ctx.form_pairs()
     let target_id = form_int(pairs, "target_topic_id").unwrap_or(0L)

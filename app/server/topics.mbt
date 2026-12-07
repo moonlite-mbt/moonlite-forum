@@ -417,6 +417,11 @@ async fn render_topic(
     None => false
   }
   let frame = frame_for(state, ctx, viewer)
+  let can_reply = match viewer {
+    Some(_) => !topic.closed && !topic.archived &&
+      can_reply_in(state, viewer, topic.category_id)
+    None => false
+  }
   let options = @views.TopicPageOptions::{
     author: view_author(author),
     category: view_category(category),
@@ -427,7 +432,7 @@ async fn render_topic(
     bookmarked,
     watching,
     can_moderate,
-    can_reply: viewer is Some(_) && !topic.closed && !topic.archived,
+    can_reply,
     draft,
     reply_to,
     errors,
@@ -651,6 +656,9 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     let raw = form_text(pairs, "raw").trim().to_owned()
     let tags_text = form_text(pairs, "tags").trim().to_owned()
     let category_id = form_int(pairs, "category_id").unwrap_or(0L)
+    if !can_create_in(state, viewer, category_id) {
+      raise @controller.Forbidden("this category does not accept new topics from you")
+    }
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, viewer)
     let errors : Array[(String, String)] = []
@@ -802,6 +810,9 @@ pub fn reply_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     ensure_can_post(state, user)
     let topic = require_topic(state, ctx)
+    if !can_reply_in(state, viewer, topic.category_id) {
+      raise @controller.Forbidden("this category does not accept replies from you")
+    }
     if topic.closed || topic.archived {
       raise @controller.Forbidden("this topic is closed")
     }
@@ -889,8 +900,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
 pub fn moderate_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
-    let staff = require_staff(state, ctx.request())
-    ignore(staff)
+    let user = require_user(state, ctx.request())
     let pairs = ctx.form_pairs()
     let action = form_text(pairs, "action")
     let topic = if action == "restore" {
@@ -904,6 +914,9 @@ pub fn moderate_action() -> @controller.Action[AppState] {
       }
     } else {
       require_topic(state, ctx)
+    }
+    if !can_moderate_category(state, Some(user), topic.category_id) {
+      raise @controller.Forbidden("you can only moderate your own categories")
     }
     let statement = match action {
       "pin" =>
@@ -931,7 +944,7 @@ pub fn moderate_action() -> @controller.Action[AppState] {
           [@record.Int64(seconds), @record.Int64(topic.id)],
         ),
       )
-      log_staff(state, staff, "moderate_slow", "topic", topic.id, seconds.to_string())
+      log_staff(state, user, "moderate_slow", "topic", topic.id, seconds.to_string())
       ctx.flash().notice("Slow mode set.")
       return ctx.redirect_to(topic_path(topic))
     }
@@ -939,7 +952,7 @@ pub fn moderate_action() -> @controller.Action[AppState] {
       raise @controller.InvalidParam(field="action", message="unknown action")
     }
     ignore(state.repo().execute(statement, [@record.Int64(topic.id)]))
-    log_staff(state, staff, "moderate_" + action, "topic", topic.id, "")
+    log_staff(state, user, "moderate_" + action, "topic", topic.id, "")
     if action == "restore" {
       ignore(
         state.repo().execute("UPDATE posts SET deleted = 0 WHERE topic_id = ?", [
@@ -1012,8 +1025,11 @@ pub fn watch_action() -> @controller.Action[AppState] {
 pub fn merge_topic_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
-    let user = require_staff(state, ctx.request())
+    let user = require_user(state, ctx.request())
     let source = require_topic(state, ctx)
+    if !can_moderate_category(state, Some(user), source.category_id) {
+      raise @controller.Forbidden("you can only moderate your own categories")
+    }
     let source_path = "/t/" + source.slug + "/" + source.id.to_string()
     let pairs = ctx.form_pairs()
     let into_id = form_int(pairs, "into_topic_id").unwrap_or(0L)

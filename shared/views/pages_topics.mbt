@@ -564,7 +564,9 @@ pub fn topic_page(
     @view.div(posts_column, attrs=[@view.attr_class("topic-main-col")]),
     @view.div(timeline, attrs=[@view.attr_class("topic-timeline")]),
   ], attrs=[@view.attr_class("topic-layout")]))
-  content.push(composer(frame, topic, options))
+  if options.can_reply {
+    content.push(composer(frame, topic, options))
+  }
   page(frame, topic.title, content)
 }
 
