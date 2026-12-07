@@ -198,7 +198,7 @@ pub fn login_form_action() -> @controller.Action[AppState] {
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let next = safe_next(ctx.query_param("next").unwrap_or("/latest"))
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.login_page(frame, next, next, false))
+    ctx.html_ok(@views.login_page(frame, "", next, false))
   }
 }
 
