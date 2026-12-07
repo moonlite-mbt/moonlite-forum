@@ -8,7 +8,7 @@ SQLite persistence and a small moderation workflow.
 ## Quick start
 
 ```bash
-cd moonlite.run          # the workspace also mounts ../moonlite
+cd moonlite-forum          # the workspace also mounts ../moonlite
 moon run app/main        # http://127.0.0.1:3000
 moon test                # framework + forum end to end tests
 ```
