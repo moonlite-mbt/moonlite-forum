@@ -370,7 +370,11 @@ pub async fn frame_for(
     viewer=projected,
     notice=ctx.flash().notice_message(),
     alert=ctx.flash().alert_message(),
-    stylesheet=state.assets().url("app.css"),
+    stylesheet=None,
+    stylesheets=@assets.stylesheet_tags(
+      state.assets().manifest(),
+      ctx.request().path(),
+    ),
     now=state.now_micros(),
     unread_notifications=unread,
     path=ctx.request().path(),

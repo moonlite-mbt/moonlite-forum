@@ -347,6 +347,7 @@ pub struct Frame {
   editor_script : String?
   csp_nonce : String?
   importmap : @view.VNode?
+  stylesheets : Array[@view.VNode]
 }
 pub fn Frame::admin(Self) -> Bool
 pub fn Frame::can_write(Self) -> Bool
@@ -355,10 +356,11 @@ pub fn Frame::csrf_token(Self) -> String
 pub fn Frame::editor_script(Self) -> String?
 pub fn Frame::importmap(Self) -> @view.VNode?
 pub fn Frame::locale(Self) -> String
-pub fn Frame::new(i18n~ : @view.I18n, site_name? : String, csrf_token? : String, viewer? : @view.Viewer?, notice? : String?, alert? : String?, stylesheet? : String?, now? : Int64, unread_notifications? : Int64, path? : String, script? : @view.VNode?, editor_script? : String?, csp_nonce? : String?, importmap? : @view.VNode?) -> Self
+pub fn Frame::new(i18n~ : @view.I18n, site_name? : String, csrf_token? : String, viewer? : @view.Viewer?, notice? : String?, alert? : String?, stylesheet? : String?, now? : Int64, unread_notifications? : Int64, path? : String, script? : @view.VNode?, editor_script? : String?, csp_nonce? : String?, importmap? : @view.VNode?, stylesheets? : Array[@view.VNode]) -> Self
 pub fn Frame::now(Self) -> Int64
 pub fn Frame::site_name(Self) -> String
 pub fn Frame::staff(Self) -> Bool
+pub fn Frame::stylesheets(Self) -> Array[@view.VNode]
 pub fn Frame::t(Self, String) -> String
 pub fn Frame::viewer(Self) -> @view.Viewer?
 pub fn Frame::viewer_id(Self) -> Int64?

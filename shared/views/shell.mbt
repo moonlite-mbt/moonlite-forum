@@ -202,6 +202,9 @@ pub fn page(
     Some(node) => head.push(node)
     None => ()
   }
+  for node in frame.stylesheets() {
+    head.push(node)
+  }
   match frame.stylesheet {
     Some(href) =>
       head.push(

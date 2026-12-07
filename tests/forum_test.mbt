@@ -1136,3 +1136,30 @@ async test "the import map serves vendor modules with a csp nonce" {
     fail("the vendor module must be served")
   }
 }
+
+///|
+async test "stylesheets load through the app/assets/styles convention" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_styles")
+  let client = fixture.client
+  let html = client.get("/latest").assert_status(200).text()
+  for needle in ["/styles/base-", "rel=\"stylesheet\""] {
+    if !html.contains(needle) {
+      fail("page is missing " + needle)
+    }
+  }
+  if html.contains("/app.css") {
+    fail("the legacy app.css link must be gone")
+  }
+  let url = match html.find("/assets/styles/base-") {
+    Some(index) => {
+      let rest = html[index.to_int():]
+      let end = match rest.find(".css") {
+        Some(value) => value.to_int() + 4
+        None => rest.length()
+      }
+      rest[:end].to_owned()
+    }
+    None => fail("base.css must be fingerprinted")
+  }
+  ignore(client.get(url).assert_status(200))
+}

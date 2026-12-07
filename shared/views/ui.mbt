@@ -1,7 +1,7 @@
 //! shadcn/ui style component library.
 //!
 //! Every component returns a `VNode` built from the semantic `ui-*` classes in
-//! `app/assets/app.css`. Variants mirror shadcn: default, secondary, outline,
+//! `app/assets/styles/`. Variants mirror shadcn: default, secondary, outline,
 //! ghost, danger and link; sizes sm/md/lg; `attrs` merge with the defaults
 //! (class concatenation, later attributes win) so callers can extend any part.
 

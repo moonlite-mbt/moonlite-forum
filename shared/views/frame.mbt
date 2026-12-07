@@ -17,6 +17,7 @@ pub struct Frame {
   editor_script : String?
   csp_nonce : String?
   importmap : @view.VNode?
+  stylesheets : Array[@view.VNode]
 }
 
 ///|
@@ -35,6 +36,7 @@ pub fn Frame::new(
   editor_script~ : String? = None,
   csp_nonce~ : String? = None,
   importmap~ : @view.VNode? = None,
+  stylesheets~ : Array[@view.VNode] = [],
 ) -> Frame {
   {
     i18n,
@@ -51,6 +53,7 @@ pub fn Frame::new(
     editor_script,
     csp_nonce,
     importmap,
+    stylesheets,
   }
 }
 
@@ -134,4 +137,10 @@ pub fn Frame::csp_nonce(self : Frame) -> String? {
 /// Import map and preload links for third party ES modules.
 pub fn Frame::importmap(self : Frame) -> @view.VNode? {
   self.importmap
+}
+
+///|
+/// Stylesheet links resolved by the `app/assets/styles/` convention.
+pub fn Frame::stylesheets(self : Frame) -> Array[@view.VNode] {
+  self.stylesheets
 }
