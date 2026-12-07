@@ -1,5 +1,6 @@
 _build/
 .mooncakes/
+.moonlite/
 .test_tmp/
 db/*.db
 db/*.db-wal
