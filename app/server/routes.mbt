@@ -161,6 +161,16 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="flag_post",
     middlewares=[@security.RateLimiter::new(state.clock(), 10, window_seconds=300L)],
   )
+  router.post(
+    "/posts/:post_id<int>/move",
+    handle(state, move_post_action()),
+    name="move_post",
+  )
+  router.post(
+    "/t/:slug/:id<int>/merge",
+    handle(state, merge_topic_action()),
+    name="merge_topic",
+  )
   // People.
   router.get("/u", handle(state, directory_action()), name="directory")
   router.get(

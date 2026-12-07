@@ -401,3 +401,68 @@ pub fn post_revisions_action() -> @controller.Action[AppState] {
     )
   }
 }
+
+///|
+/// Staff action: move one post into another public topic.
+pub fn move_post_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_staff(state, ctx.request())
+    let post = require_post(state, ctx)
+    let source = topic_of(state, post)
+    let source_path = "/t/" + source.slug + "/" + source.id.to_string()
+    let pairs = ctx.form_pairs()
+    let target_id = form_int(pairs, "target_topic_id").unwrap_or(0L)
+    let found = state.repo().find(@model.topic_model(), target_id) catch {
+      _ => None
+    }
+    match found {
+      Some(target) =>
+        if target.id == source.id || target.archetype == "private_message" ||
+          post.post_number == 1L {
+          ctx.redirect_to(source_path)
+        } else {
+          let repo = state.repo()
+          let now = state.now_micros()
+          let next_number = target.highest_post_number + 1L
+          ignore(
+            repo.execute(
+              "UPDATE posts SET topic_id = ?, post_number = ?, reply_to_post_number = 0, updated_at = ? WHERE id = ?",
+              [
+                @record.Int64(target.id),
+                @record.Int64(next_number),
+                @record.TimestampUtc(now),
+                @record.Int64(post.id),
+              ],
+            ),
+          )
+          ignore(
+            repo.execute(
+              "UPDATE topics SET posts_count = CASE WHEN posts_count > 0 THEN posts_count - 1 ELSE 0 END, reply_count = CASE WHEN reply_count > 0 THEN reply_count - 1 ELSE 0 END WHERE id = ?",
+              [@record.Int64(source.id)],
+            ),
+          )
+          ignore(
+            repo.execute(
+              "UPDATE topics SET posts_count = posts_count + 1, highest_post_number = ?, last_posted_at = ? WHERE id = ?",
+              [
+                @record.Int64(next_number),
+                @record.TimestampUtc(now),
+                @record.Int64(target.id),
+              ],
+            ),
+          )
+          log_staff(
+            state,
+            user,
+            "move_post",
+            "post",
+            post.id,
+            "topic " + source.id.to_string() + " -> " + target.id.to_string(),
+          )
+          ctx.redirect_to("/t/" + target.slug + "/" + target.id.to_string())
+        }
+      None => ctx.redirect_to(source_path)
+    }
+  }
+}

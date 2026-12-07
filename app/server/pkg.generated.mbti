@@ -206,9 +206,13 @@ pub async fn mark_read(AppState, @model.User, @model.Topic, Int64) -> Unit raise
 
 pub fn mentioned_usernames(String) -> Array[String]
 
+pub fn merge_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn messages_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn moderate_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn move_post_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn mute_action() -> async (@controller.Context[AppState]) -> @http.Response
 

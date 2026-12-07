@@ -1301,3 +1301,73 @@ async test "replies link the post they quote" {
     fail("quoted links need post anchors")
   }
 }
+
+///|
+async test "staff move posts and merge topics" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_move_merge")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, welcome_path)
+  let created = client.post_form("/t", [
+    ("title", "Destination topic"),
+    ("raw", "destination body"),
+    ("category_id", "1"),
+    ("_csrf", token),
+  ])
+  let found = fixture.state.repo().all(
+    @model.topic_model(),
+    conditions=[@record.where_eq("title", @record.Text("Destination topic"))],
+  ) catch {
+    _ => []
+  }
+  let destination = match found {
+    [value, ..] => value
+    _ => abort("destination topic missing")
+  }
+  let replied = client.post_form(welcome_path + "/posts", [
+    ("raw", "this reply will move"),
+    ("_csrf", token),
+  ])
+  let replies = fixture.state.repo().all(
+    @model.post_model(),
+    conditions=[@record.where_eq("topic_id", @record.Int64(1L))],
+    order_expr=Some("post_number DESC"),
+    limit=Some(1),
+  ) catch {
+    _ => []
+  }
+  let moving = match replies {
+    [value, ..] => value
+    _ => abort("reply missing")
+  }
+  let moved_response = client.post_form("/posts/" + moving.id.to_string() + "/move", [
+    ("target_topic_id", destination.id.to_string()),
+    ("_csrf", token),
+  ])
+  let moved = fixture.state.repo().find(@model.post_model(), moving.id) catch {
+    _ => None
+  }
+  match moved {
+    Some(post) =>
+      if post.topic_id != destination.id {
+        fail("the post must move to the destination topic")
+      }
+    None => fail("the moved post vanished")
+  }
+  ignore(
+    client.post_form(welcome_path + "/merge", [
+      ("into_topic_id", destination.id.to_string()),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  let source = fixture.state.repo().find(@model.topic_model(), 1L) catch {
+    _ => None
+  }
+  match source {
+    Some(topic) =>
+      if !topic.deleted {
+        fail("a merged topic is soft deleted")
+      }
+    None => fail("the merged topic vanished")
+  }
+}

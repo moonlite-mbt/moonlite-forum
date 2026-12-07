@@ -182,6 +182,29 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
           ),
         )
       }
+      if frame.staff() {
+        nodes.push(
+          @view.form_with_csrf(
+            safe_url("/posts/" + post.id.to_string() + "/move"),
+            frame.csrf_token,
+            [
+              @view.input(attrs=[
+                @view.attr("type", "number"),
+                @view.attr("name", "target_topic_id"),
+                @view.attr("min", "1"),
+                @view.attr("placeholder", "Topic id"),
+                @view.attr_class("slow-mode-input"),
+                @view.attr("aria-label", "Move to topic id"),
+              ]),
+              @view.button([@view.text("Move")], attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("action-button"),
+              ]),
+            ],
+            attrs=[@view.attr_class("inline-form")],
+          ),
+        )
+      }
       if view.can_flag {
         nodes.push(
           @view.form_with_csrf(
@@ -320,6 +343,25 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
       @view.attr_class("action-button"),
     ]),
   ], attrs=[@view.attr_class("inline-form slow-mode-form")])
+  let merge = @view.form_with_csrf(
+    safe_url(topic_path_view(topic) + "/merge"),
+    frame.csrf_token,
+    [
+      @view.input(attrs=[
+        @view.attr("type", "number"),
+        @view.attr("name", "into_topic_id"),
+        @view.attr("min", "1"),
+        @view.attr("placeholder", "Topic id"),
+        @view.attr_class("slow-mode-input"),
+        @view.attr("aria-label", "Merge into topic id"),
+      ]),
+      @view.button([@view.text("Merge")], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("action-button"),
+      ]),
+    ],
+    attrs=[@view.attr_class("inline-form")],
+  )
   @view.div([
     toggle("pin", if topic.pinned { "Unpin" } else { "Pin" }),
     toggle("close", if topic.closed { "Open" } else { "Close" }),
@@ -327,6 +369,7 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
     toggle("restore", "Restore"),
     toggle("delete", "Delete"),
     slow_mode,
+    merge,
   ], attrs=[@view.attr_class("moderation-bar")])
 }
 

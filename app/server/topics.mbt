@@ -1006,3 +1006,80 @@ pub fn watch_action() -> @controller.Action[AppState] {
     ctx.redirect_to(topic_path(topic))
   }
 }
+
+///|
+/// Staff action: merge every post of this topic into another topic.
+pub fn merge_topic_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_staff(state, ctx.request())
+    let source = require_topic(state, ctx)
+    let source_path = "/t/" + source.slug + "/" + source.id.to_string()
+    let pairs = ctx.form_pairs()
+    let into_id = form_int(pairs, "into_topic_id").unwrap_or(0L)
+    let found = state.repo().find(@model.topic_model(), into_id) catch {
+      _ => None
+    }
+    match found {
+      Some(target) =>
+        if target.id == source.id || target.archetype == "private_message" {
+          ctx.redirect_to(source_path)
+        } else {
+          let repo = state.repo()
+          let now = state.now_micros()
+          let posts = repo.all(
+            @model.post_model(),
+            conditions=[@record.where_eq("topic_id", @record.Int64(source.id))],
+            order_expr=Some("post_number ASC"),
+            limit=Some(1000),
+          ) catch {
+            _ => []
+          }
+          let mut next_number = target.highest_post_number
+          for item in posts {
+            next_number = next_number + 1L
+            ignore(
+              repo.execute(
+                "UPDATE posts SET topic_id = ?, post_number = ?, updated_at = ? WHERE id = ?",
+                [
+                  @record.Int64(target.id),
+                  @record.Int64(next_number),
+                  @record.TimestampUtc(now),
+                  @record.Int64(item.id),
+                ],
+              ),
+            )
+          }
+          ignore(
+            repo.execute(
+              "UPDATE topics SET deleted = 1, closed = 1, posts_count = 0, reply_count = 0 WHERE id = ?",
+              [@record.Int64(source.id)],
+            ),
+          )
+          if !posts.is_empty() {
+            ignore(
+              repo.execute(
+                "UPDATE topics SET posts_count = posts_count + ?, highest_post_number = ?, last_posted_at = ? WHERE id = ?",
+                [
+                  @record.Int64(posts.length().to_int64()),
+                  @record.Int64(next_number),
+                  @record.TimestampUtc(now),
+                  @record.Int64(target.id),
+                ],
+              ),
+            )
+          }
+          log_staff(
+            state,
+            user,
+            "merge_topic",
+            "topic",
+            source.id,
+            "into " + target.id.to_string(),
+          )
+          ctx.redirect_to("/t/" + target.slug + "/" + target.id.to_string())
+        }
+      None => ctx.redirect_to(source_path)
+    }
+  }
+}
