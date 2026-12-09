@@ -165,13 +165,23 @@ pub fn admin_groups_page(
   for group in groups {
     rows.push(admin_group_row(frame, group))
   }
+  let listing = if rows.is_empty() {
+    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+  } else {
+    @view.table([
+      @view.thead([
+        @view.tr([
+          @view.th([@view.text(frame.t("pages.groups.name"))]),
+          @view.th([@view.text(frame.t("pages.groups.slug"))]),
+          @view.th([@view.text(frame.t("pages.groups.visibility"))]),
+          @view.th([@view.text(frame.t("pages.groups.members"))]),
+          @view.th([@view.text("")]),
+        ]),
+      ]),
+      @view.tbody(rows),
+    ], attrs=[@view.attr_class("table")])
+  }
   let body : Array[@view.VNode] = [
-    @view.div([
-      @view.h1([@view.text(frame.t("pages.groups.title"))]),
-      @view.a(safe_url("/admin"), [
-        @view.text(frame.t("pages.groups.back_to_dashboard")),
-      ], attrs=[@view.attr_class("muted-link")]),
-    ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.h2([@view.text(frame.t("pages.groups.create"))]),
       @view.form_with_csrf(safe_url("/admin/groups"), frame.csrf_token(), [
@@ -192,19 +202,8 @@ pub fn admin_groups_page(
     ], attrs=[@view.attr_class("panel")]),
     @view.div([
       @view.h2([@view.text(frame.t("pages.groups.all"))]),
-      @view.table([
-        @view.thead([
-          @view.tr([
-            @view.th([@view.text(frame.t("pages.groups.name"))]),
-            @view.th([@view.text(frame.t("pages.groups.slug"))]),
-            @view.th([@view.text(frame.t("pages.groups.visibility"))]),
-            @view.th([@view.text(frame.t("pages.groups.members"))]),
-            @view.th([@view.text("")]),
-          ]),
-        ]),
-        @view.tbody(rows),
-      ], attrs=[@view.attr_class("table")]),
+      listing,
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, frame.t("pages.groups.title"), body)
+  admin_page(frame, "groups", frame.t("pages.groups.title"), body)
 }

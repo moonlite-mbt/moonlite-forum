@@ -35,7 +35,7 @@ pub fn admin_invites_page(
     rows.push(invite_row(frame, entry))
   }
   let table = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.invites.empty"))])
+    @view.p([@view.text(frame.t("admin.invites.empty"))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
@@ -51,7 +51,6 @@ pub fn admin_invites_page(
     ], attrs=[@view.attr_class("admin-table invites-table")])
   }
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text(frame.t("admin.invites.title"))]),
     @view.p([
       @view.text(frame.t("admin.invites.description")),
     ], attrs=[@view.attr_class("page-description")]),
@@ -79,5 +78,5 @@ pub fn admin_invites_page(
     ], attrs=[@view.attr_class("stacked invite-form")]),
     table,
   ]
-  admin_page(frame, "invites", "Invites", content)
+  admin_page(frame, "invites", frame.t("admin.invites.title"), content)
 }

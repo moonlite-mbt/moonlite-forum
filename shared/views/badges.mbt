@@ -143,13 +143,22 @@ pub fn admin_badges_page(
     rows.push(admin_badge_row(frame, badge, holders.get(badge.id).unwrap_or([])))
     options.push((badge.id.to_string(), badge.name))
   }
+  let listing = if rows.is_empty() {
+    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+  } else {
+    @view.table([
+      @view.thead([
+        @view.tr([
+          @view.th([@view.text(frame.t("pages.badges.name"))]),
+          @view.th([@view.text(frame.t("pages.badges.tier"))]),
+          @view.th([@view.text(frame.t("pages.badges.description"))]),
+          @view.th([@view.text(frame.t("pages.badges.awarded"))]),
+        ]),
+      ]),
+      @view.tbody(rows),
+    ], attrs=[@view.attr_class("table")])
+  }
   let body : Array[@view.VNode] = [
-    @view.div([
-      @view.h1([@view.text(frame.t("pages.badges.title"))]),
-      @view.a(safe_url("/admin"), [
-        @view.text(frame.t("pages.badges.back_to_dashboard")),
-      ], attrs=[@view.attr_class("muted-link")]),
-    ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.h2([@view.text(frame.t("pages.badges.create"))]),
       @view.form_with_csrf(safe_url("/admin/badges"), frame.csrf_token, [
@@ -182,18 +191,8 @@ pub fn admin_badges_page(
     ], attrs=[@view.attr_class("panel")]),
     @view.div([
       @view.h2([@view.text(frame.t("pages.badges.all"))]),
-      @view.table([
-        @view.thead([
-          @view.tr([
-            @view.th([@view.text(frame.t("pages.badges.name"))]),
-            @view.th([@view.text(frame.t("pages.badges.tier"))]),
-            @view.th([@view.text(frame.t("pages.badges.description"))]),
-            @view.th([@view.text(frame.t("pages.badges.awarded"))]),
-          ]),
-        ]),
-        @view.tbody(rows),
-      ], attrs=[@view.attr_class("table")]),
+      listing,
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, frame.t("pages.badges.title"), body)
+  admin_page(frame, "badges", frame.t("pages.badges.title"), body)
 }

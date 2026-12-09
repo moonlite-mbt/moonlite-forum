@@ -347,12 +347,9 @@ pub fn admin_group_page(
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text("Edit " + group.name)]),
       @view.a(@views.safe_url("/g/" + group.slug), [
         @view.text(frame.t("server.admin.view_public_page")),
       ], attrs=[@view.attr_class("muted-link")]),
-    ], attrs=[@view.attr_class("page-header")]),
-    @view.div([
       @view.form_with_csrf(
         @views.safe_url("/admin/groups/" + group.id.to_string()),
         frame.csrf_token(),
@@ -403,7 +400,7 @@ pub fn admin_group_page(
       http_method="delete",
     ),
   ]
-  @views.page(frame, frame.t("server.page.edit_group"), body)
+  @views.admin_page(frame, "groups", "Edit " + group.name, body)
 }
 
 ///|

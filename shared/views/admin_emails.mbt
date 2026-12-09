@@ -26,13 +26,23 @@ pub fn admin_emails_page(
   for log in logs {
     rows.push(email_row(frame, log, frame.now()))
   }
-  let body : Array[@view.VNode] = [
-    @view.div([
-      @view.h1([@view.text(frame.t("admin.emails.title"))]),
-      @view.a(safe_url("/admin"), [
-        @view.text(frame.t("admin.common.back_dashboard")),
-      ], attrs=[@view.attr_class("muted-link")]),
-    ], attrs=[@view.attr_class("page-header")]),
+  let listing = if rows.is_empty() {
+    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+  } else {
+    @view.table([
+      @view.thead([
+        @view.tr([
+          @view.th([@view.text(frame.t("admin.emails.col.subject"))]),
+          @view.th([@view.text(frame.t("admin.emails.col.to"))]),
+          @view.th([@view.text(frame.t("admin.emails.col.type"))]),
+          @view.th([@view.text(frame.t("admin.emails.col.status"))]),
+          @view.th([@view.text(frame.t("admin.emails.col.when"))]),
+        ]),
+      ]),
+      @view.tbody(rows),
+    ], attrs=[@view.attr_class("table")])
+  }
+  admin_page(frame, "emails", frame.t("admin.emails.title"), [
     @view.div([
       @view.p([
         @view.text(
@@ -63,21 +73,9 @@ pub fn admin_emails_page(
           attrs=[@view.attr_class("inline-form")],
         ),
       ], attrs=[@view.attr_class("review-actions")]),
-      @view.table([
-        @view.thead([
-          @view.tr([
-            @view.th([@view.text(frame.t("admin.emails.col.subject"))]),
-            @view.th([@view.text(frame.t("admin.emails.col.to"))]),
-            @view.th([@view.text(frame.t("admin.emails.col.type"))]),
-            @view.th([@view.text(frame.t("admin.emails.col.status"))]),
-            @view.th([@view.text(frame.t("admin.emails.col.when"))]),
-          ]),
-        ]),
-        @view.tbody(rows),
-      ], attrs=[@view.attr_class("table")]),
+      listing,
     ], attrs=[@view.attr_class("panel")]),
-  ]
-  page(frame, frame.t("admin.emails.title"), body)
+  ])
 }
 
 ///|
@@ -86,12 +84,6 @@ pub fn admin_email_page(
   log : EmailLogView,
 ) -> @view.VNode {
   let body : Array[@view.VNode] = [
-    @view.div([
-      @view.h1([@view.text(log.subject)]),
-      @view.a(safe_url("/admin/emails"), [
-        @view.text(frame.t("admin.emails.back_to_log")),
-      ], attrs=[@view.attr_class("muted-link")]),
-    ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.p([
         @view.text("To " + log.recipient + " · " + log.email_type + " · " +
@@ -108,7 +100,7 @@ pub fn admin_email_page(
       ], attrs=[@view.attr_class("panel")]),
     )
   }
-  page(frame, log.subject, body)
+  admin_page(frame, "emails", log.subject, body)
 }
 
 ///|

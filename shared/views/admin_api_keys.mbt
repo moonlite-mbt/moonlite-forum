@@ -61,7 +61,7 @@ pub fn admin_api_keys_page(
     rows.push(api_key_row(frame, entry))
   }
   let table = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.api_keys.empty"))])
+    @view.p([@view.text(frame.t("admin.api_keys.empty"))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
@@ -92,7 +92,6 @@ pub fn admin_api_keys_page(
     None => ()
   }
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text(frame.t("admin.api_keys.title"))]),
     @view.p([
       @view.text(
         frame.t("admin.api_keys.description"),
@@ -127,5 +126,5 @@ pub fn admin_api_keys_page(
     ], attrs=[@view.attr_class("stacked api-key-form")]),
   )
   content.push(table)
-  admin_page(frame, "api_keys", "API keys", content)
+  admin_page(frame, "api_keys", frame.t("admin.api_keys.title"), content)
 }

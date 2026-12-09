@@ -18,29 +18,25 @@ pub fn staff_logs_page(
       ),
     )
   }
-  let body : Array[@view.VNode] = [
-    @view.div([
-      @view.h1([@view.text(frame.t("admin.moderation.title"))]),
-      @view.a(safe_url("/admin"), [
-        @view.text(frame.t("admin.common.back_dashboard")),
-      ], attrs=[@view.attr_class("muted-link")]),
-    ], attrs=[@view.attr_class("page-header")]),
-    @view.div([
-      @view.table([
-        @view.thead([
-          @view.tr([
-            @view.th([@view.text(frame.t("admin.moderation.col.when"))]),
-            @view.th([@view.text(frame.t("admin.moderation.col.actor"))]),
-            @view.th([@view.text(frame.t("admin.moderation.col.action"))]),
-            @view.th([@view.text(frame.t("admin.moderation.col.target"))]),
-            @view.th([@view.text(frame.t("admin.moderation.col.details"))]),
-          ]),
+  let listing = if rows.is_empty() {
+    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+  } else {
+    @view.table([
+      @view.thead([
+        @view.tr([
+          @view.th([@view.text(frame.t("admin.moderation.col.when"))]),
+          @view.th([@view.text(frame.t("admin.moderation.col.actor"))]),
+          @view.th([@view.text(frame.t("admin.moderation.col.action"))]),
+          @view.th([@view.text(frame.t("admin.moderation.col.target"))]),
+          @view.th([@view.text(frame.t("admin.moderation.col.details"))]),
         ]),
-        @view.tbody(rows),
-      ], attrs=[@view.attr_class("table")]),
-    ], attrs=[@view.attr_class("panel")]),
-  ]
-  page(frame, frame.t("admin.moderation.title"), body)
+      ]),
+      @view.tbody(rows),
+    ], attrs=[@view.attr_class("table")])
+  }
+  admin_page(frame, "logs", frame.t("admin.moderation.title"), [
+    @view.div([listing], attrs=[@view.attr_class("panel")]),
+  ])
 }
 
 ///|
