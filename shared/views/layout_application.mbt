@@ -473,15 +473,27 @@ pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Arra
   let nodes : Array[@view.VNode] = [
     @view.h3([@view.text("Categories")]),
   ]
+  let link = fn(category : CategoryView, child : Bool) -> @view.VNode {
+    @view.a(safe_url(category_path(category)), [
+      @view.span([@view.text(if child { "↳ " } else { "" })], attrs=[
+        @view.attr_class("category-indent"),
+      ]),
+      category_pill(category),
+      @view.span([@view.text(category.topic_count.to_string())], attrs=[
+        @view.attr_class("sidebar-count"),
+      ]),
+    ], attrs=[@view.attr_class(if child { "sidebar-link child-link" } else { "sidebar-link" })])
+  }
   for category in categories {
-    nodes.push(
-      @view.a(safe_url(category_path(category)), [
-        category_pill(category),
-        @view.span([@view.text(category.topic_count.to_string())], attrs=[
-          @view.attr_class("sidebar-count"),
-        ]),
-      ], attrs=[@view.attr_class("sidebar-link")]),
-    )
+    if category.parent_id != 0L {
+      continue
+    }
+    nodes.push(link(category, false))
+    for child in categories {
+      if child.parent_id == category.id {
+        nodes.push(link(child, true))
+      }
+    }
   }
   if frame.staff() {
     nodes.push(

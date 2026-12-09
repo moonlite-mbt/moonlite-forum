@@ -614,6 +614,81 @@ async test "administrators manage categories and roles" {
 }
 
 ///|
+async test "nested categories render below their parent and carry breadcrumbs" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_nested_categories")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/admin/categories")
+  let created_parent = client.post_form("/admin/categories", [
+    ("name", "Projects"),
+    ("slug", "projects"),
+    ("color", "336699"),
+    ("description", "Project spaces"),
+    ("position", "9"),
+    ("parent_id", "0"),
+    ("_csrf", token),
+  ])
+  ignore(created_parent.assert_status(303))
+  let categories = fixture.state.repo().all(@model.category_model()) catch {
+    err => abort("categories: " + @record.DbError::message(err))
+  }
+  let mut parent_id = 0L
+  for category in categories {
+    if category.slug == "projects" {
+      parent_id = category.id
+    }
+  }
+  if parent_id == 0L {
+    fail("parent category must be created")
+  }
+  let child_token = csrf_from(client, "/admin/categories")
+  let created_child = client.post_form("/admin/categories", [
+    ("name", "Moonbit Kit"),
+    ("slug", "moonbit-kit"),
+    ("color", "445566"),
+    ("description", "Kit work"),
+    ("position", "1"),
+    ("parent_id", parent_id.to_string()),
+    ("_csrf", child_token),
+  ])
+  ignore(created_child.assert_status(303))
+  let children = fixture.state.repo().all(
+    @model.category_model(),
+    conditions=[@record.where_eq("slug", @record.Text("moonbit-kit"))],
+  ) catch {
+    err => abort("child: " + @record.DbError::message(err))
+  }
+  if children.length() != 1 || children[0].parent_id != parent_id {
+    fail("subcategory must store its parent")
+  }
+  let child_id = children[0].id
+  let directory = client.get("/categories").assert_status(200).text()
+  if !directory.contains("/c/moonbit-kit") || !directory.contains("↳") {
+    fail("the directory must group subcategories under their parent")
+  }
+  let admin = client.get("/admin/categories").assert_status(200).text()
+  if !admin.contains("child-row") {
+    fail("admin must indent subcategories")
+  }
+  let topic_token = csrf_from(client, "/t/new")
+  let topic = client.post_form("/t", [
+    ("title", "Nested category discussion"),
+    ("raw", "A topic inside the subcategory."),
+    ("category_id", child_id.to_string()),
+    ("_csrf", topic_token),
+  ])
+  ignore(topic.assert_status(303))
+  let location = match topic.header("location") {
+    Some(value) => value
+    None => abort("missing location")
+  }
+  let page = client.get(location).assert_status(200).text()
+  if !page.contains("Projects") || !page.contains("/c/projects") {
+    fail("topic page must link the parent category")
+  }
+}
+
+///|
 async test "json api serves categories, topics, posts and users" {
   let fixture = open_fixture(".test_tmp/forum_e2e_api")
   let client = fixture.client

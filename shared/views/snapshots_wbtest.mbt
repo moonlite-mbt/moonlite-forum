@@ -40,6 +40,7 @@ fn sample_category() -> CategoryView {
     position: 1L,
     topic_count: 1L,
     post_count: 1L,
+    parent_id: 0L,
   }
 }
 
@@ -98,6 +99,7 @@ test "topic pages render the post, author, category and actions" {
   let options : TopicPageOptions = {
     author,
     category: sample_category(),
+    parent_category: None,
     tags: ["moonbit"],
     posts: [view],
     page: 1,

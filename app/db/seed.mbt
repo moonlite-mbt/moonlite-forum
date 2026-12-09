@@ -66,6 +66,7 @@ async fn insert_category(
     topic_count: 0L,
     post_count: 0L,
     created_at,
+    parent_id: 0L,
   }
   match repo.insert(@model.category_model(), row) {
     Some(id) => id

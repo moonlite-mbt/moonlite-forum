@@ -78,6 +78,7 @@ pub(all) struct CategoryValues {
   description : String
   position : String
   groups : String
+  parent_id : String
 }
 
 ///|
@@ -85,6 +86,7 @@ fn category_form(
   frame : Frame,
   action : String,
   values : CategoryValues,
+  parents : Array[(String, String)],
   errors : Map[String, Array[String]],
   verb : String,
   submit : String,
@@ -106,6 +108,13 @@ fn category_form(
       value=values.position,
       errors~,
     ),
+    @view.select_field(
+      "parent_id",
+      parents,
+      label=Some("Parent category"),
+      selected=Some(values.parent_id),
+      errors~,
+    ),
     @view.text_field(
       "groups",
       label=Some("Visible groups (slugs, comma separated)"),
@@ -120,35 +129,60 @@ fn category_form(
 }
 
 ///|
+fn category_row(category : CategoryView, child : Bool) -> @view.VNode {
+  let children : Array[@view.VNode] = []
+  if child {
+    children.push(@view.span([@view.text("↳ ")], attrs=[
+      @view.attr_class("category-indent"),
+    ]))
+  }
+  children.push(category_pill(category))
+  children.push(
+    @view.span([@view.text("/c/" + category.slug)], attrs=[
+      @view.attr_class("meta"),
+    ]),
+  )
+  children.push(
+    @view.span([
+      @view.text(
+        category.topic_count.to_string() + " topics · " + category.description,
+      ),
+    ], attrs=[@view.attr_class("meta")]),
+  )
+  children.push(
+    @view.a(safe_url("/admin/categories/" + category.id.to_string() + "/edit"), [
+      @view.text("Edit"),
+    ], attrs=[@view.attr_class("link-button")]),
+  )
+  @view.div(children, attrs=[
+    @view.attr_class(if child { "admin-row child-row" } else { "admin-row" }),
+  ])
+}
+
+///|
 pub fn admin_categories_page(
   frame : Frame,
   categories : Array[CategoryView],
   values : CategoryValues,
+  parents : Array[(String, String)],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   for category in categories {
-    rows.push(
-      @view.div([
-        category_pill(category),
-        @view.span([@view.text("/c/" + category.slug)], attrs=[
-          @view.attr_class("meta"),
-        ]),
-        @view.span([
-          @view.text(
-            category.topic_count.to_string() + " topics · " + category.description,
-          ),
-        ], attrs=[@view.attr_class("meta")]),
-        @view.a(safe_url("/admin/categories/" + category.id.to_string() + "/edit"), [
-          @view.text("Edit"),
-        ], attrs=[@view.attr_class("link-button")]),
-      ], attrs=[@view.attr_class("admin-row")]),
-    )
+    if category.parent_id != 0L {
+      continue
+    }
+    rows.push(category_row(category, false))
+    for child in categories {
+      if child.parent_id == category.id {
+        rows.push(category_row(child, true))
+      }
+    }
   }
   admin_page(frame, "categories", "Categories", [
     @view.div(rows, attrs=[@view.attr_class("admin-list")]),
     @view.h2([@view.text("New category")]),
-    category_form(frame, "/admin/categories", values, errors, "post", "Create category"),
+    category_form(frame, "/admin/categories", values, parents, errors, "post", "Create category"),
   ])
 }
 
@@ -157,6 +191,7 @@ pub fn admin_category_edit_page(
   frame : Frame,
   category : CategoryView,
   values : CategoryValues,
+  parents : Array[(String, String)],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   admin_page(frame, "categories", "Edit " + category.name, [
@@ -164,6 +199,7 @@ pub fn admin_category_edit_page(
       frame,
       "/admin/categories/" + category.id.to_string(),
       values,
+      parents,
       errors,
       "patch",
       "Save category",

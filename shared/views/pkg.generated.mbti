@@ -14,9 +14,9 @@ pub fn admin_api_keys_page(Frame, Array[ApiKeyEntry], String?, Map[String, Array
 
 pub fn admin_badges_page(Frame, Array[BadgeView], Map[Int64, Array[AuthorView]], Map[String, Array[String]]) -> @view.VNode
 
-pub fn admin_categories_page(Frame, Array[CategoryView], CategoryValues, Map[String, Array[String]]) -> @view.VNode
+pub fn admin_categories_page(Frame, Array[CategoryView], CategoryValues, Array[(String, String)], Map[String, Array[String]]) -> @view.VNode
 
-pub fn admin_category_edit_page(Frame, CategoryView, CategoryValues, Map[String, Array[String]]) -> @view.VNode
+pub fn admin_category_edit_page(Frame, CategoryView, CategoryValues, Array[(String, String)], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_dashboard_page(Frame, Int64, Int64, Int64, Int64) -> @view.VNode
 
@@ -276,6 +276,7 @@ pub(all) struct CategoryValues {
   description : String
   position : String
   groups : String
+  parent_id : String
 }
 
 pub(all) struct CategoryView {
@@ -287,6 +288,7 @@ pub(all) struct CategoryView {
   position : Int64
   topic_count : Int64
   post_count : Int64
+  parent_id : Int64
 }
 
 pub(all) struct ComposerValues {
@@ -497,6 +499,7 @@ pub(all) struct TopicLink {
 pub(all) struct TopicPageOptions {
   author : AuthorView
   category : CategoryView
+  parent_category : CategoryView?
   tags : Array[String]
   posts : Array[PostView]
   page : Int32

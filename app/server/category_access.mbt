@@ -123,6 +123,23 @@ pub async fn category_permission_map(
       map[binding.category_id] = merge_permission(current, grant)
     }
   }
+  // Subcategories inherit the effective parent grant. A parent that is hidden
+  // from a viewer therefore hides its children, and a reply-only parent caps
+  // what a child can grant.
+  let categories = state.repo().all(@model.category_model(), order=Some("id")) catch {
+    _ => []
+  }
+  for category in categories {
+    if category.parent_id != 0L {
+      let parent = permission_of(map, category.parent_id)
+      let child = permission_of(map, category.id)
+      map[category.id] = {
+        can_see: parent.can_see && child.can_see,
+        can_reply: parent.can_reply && child.can_reply,
+        can_create: parent.can_create && child.can_create,
+      }
+    }
+  }
   map
 }
 

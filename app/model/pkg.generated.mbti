@@ -130,6 +130,7 @@ pub(all) struct Category {
   topic_count : Int64
   post_count : Int64
   created_at : Int64
+  parent_id : Int64
 }
 
 #derive(Eq, @debug.Debug)

@@ -540,6 +540,26 @@
     color: var(--brand);
   }
 
+  .breadcrumb-link,
+  .breadcrumb-sep {
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  .breadcrumb-link:hover {
+    color: var(--brand);
+  }
+
+  .category-indent {
+    color: var(--ink-muted);
+    margin-right: 4px;
+  }
+
+  .child-row > :first-child,
+  .child-link {
+    padding-left: 18px;
+  }
+
   /* --------------------------------------------------------------------------
      Flash messages
      -------------------------------------------------------------------------- */

@@ -11,6 +11,7 @@ pub(all) struct CategoryView {
   position : Int64
   topic_count : Int64
   post_count : Int64
+  parent_id : Int64
 }
 
 ///|

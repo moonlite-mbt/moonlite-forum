@@ -13,6 +13,7 @@ pub(all) struct PostView {
 pub(all) struct TopicPageOptions {
   author : AuthorView
   category : CategoryView
+  parent_category : CategoryView?
   tags : Array[String]
   posts : Array[PostView]
   page : Int32
@@ -466,6 +467,19 @@ pub fn topic_page(
     ]))
   }
   if topic.archetype != "private_message" {
+    match options.parent_category {
+      Some(parent) => {
+        heading.push(
+          @view.a(safe_url(category_path(parent)), [@view.text(parent.name)], attrs=[
+            @view.attr_class("breadcrumb-link"),
+          ]),
+        )
+        heading.push(@view.span([@view.text(" / ")], attrs=[
+          @view.attr_class("breadcrumb-sep"),
+        ]))
+      }
+      None => ()
+    }
     heading.push(category_pill(options.category))
   }
   heading.push(@view.h1([@view.text(topic.title)], attrs=[@view.attr_class("topic-title")]))

@@ -177,6 +177,7 @@ pub(all) struct Category {
   topic_count : Int64
   post_count : Int64
   created_at : Int64
+  parent_id : Int64
 }
 
 ///|
@@ -194,11 +195,12 @@ pub fn category_model() -> @repo.ModelDef[Category] {
       "topic_count",
       "post_count",
       "created_at",
+      "parent_id",
     ],
     fn(row) raise @record.DbError {
-      if row.length() < 9 {
+      if row.length() < 10 {
         raise @record.DecodeFailed(
-          message="categories row has fewer than 9 columns",
+          message="categories row has fewer than 10 columns",
         )
       }
       {
@@ -211,6 +213,7 @@ pub fn category_model() -> @repo.ModelDef[Category] {
         topic_count: int_of(row, 6),
         post_count: int_of(row, 7),
         created_at: int_of(row, 8),
+        parent_id: int_of(row, 9),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -224,6 +227,7 @@ pub fn category_model() -> @repo.ModelDef[Category] {
         ("topic_count", @record.Int64(value.topic_count)),
         ("post_count", @record.Int64(value.post_count)),
         ("created_at", @record.TimestampUtc(value.created_at)),
+        ("parent_id", @record.Int64(value.parent_id)),
       ]
     },
     fn(value) {
@@ -236,6 +240,7 @@ pub fn category_model() -> @repo.ModelDef[Category] {
         ("topic_count", @record.Int64(value.topic_count)),
         ("post_count", @record.Int64(value.post_count)),
         ("created_at", @record.TimestampUtc(value.created_at)),
+        ("parent_id", @record.Int64(value.parent_id)),
       ]
     },
   )

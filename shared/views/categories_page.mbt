@@ -39,9 +39,12 @@ fn category_box(frame : Frame, box : CategoryBox) -> @view.VNode {
         @view.attr_class("category-box-color"),
         @view.attr("style", "background-color: #" + box.category.color),
       ]),
-      @view.a(safe_url("/c/" + box.category.slug), [@view.text(box.category.name)], attrs=[
-        @view.attr_class("category-box-name"),
-      ]),
+      @view.a(safe_url("/c/" + box.category.slug), [
+        @view.span([@view.text(if box.category.parent_id != 0L { "↳ " } else { "" })], attrs=[
+          @view.attr_class("category-indent"),
+        ]),
+        @view.text(box.category.name),
+      ], attrs=[@view.attr_class("category-box-name")]),
       @view.span([@view.text(box.category.topic_count.to_string() + " topics")], attrs=[
         @view.attr_class("category-box-count"),
       ]),
@@ -60,7 +63,15 @@ pub fn categories_page(
 ) -> @view.VNode {
   let cards : Array[@view.VNode] = []
   for box in boxes {
+    if box.category.parent_id != 0L {
+      continue
+    }
     cards.push(category_box(frame, box))
+    for child in boxes {
+      if child.category.parent_id == box.category.id {
+        cards.push(category_box(frame, child))
+      }
+    }
   }
   page(frame, "Categories", [
     @view.h1([@view.text("Categories")]),

@@ -174,6 +174,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
           topic_count: 0L,
           post_count: 0L,
           created_at: now,
+          parent_id: 0L,
         }
         let inserted = repo.insert(@model.category_model(), row) catch {
           err => raise @controller.Conflict(@record.DbError::message(err))
@@ -192,6 +193,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
           topic_count: 0L,
           post_count: 0L,
           created_at: now,
+          parent_id: 0L,
         }
       }
     }

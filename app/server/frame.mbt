@@ -307,6 +307,7 @@ pub fn view_category(category : @model.Category) -> @views.CategoryView {
     position: category.position,
     topic_count: category.topic_count,
     post_count: category.post_count,
+    parent_id: category.parent_id,
   }
 }
 

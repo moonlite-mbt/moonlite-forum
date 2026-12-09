@@ -87,6 +87,7 @@ fn category_option(found : @model.Category?) -> @model.Category {
       topic_count: 0L,
       post_count: 0L,
       created_at: 0L,
+      parent_id: 0L,
     }
   }
 }
@@ -422,9 +423,19 @@ async fn render_topic(
       can_reply_in(state, viewer, topic.category_id)
     None => false
   }
+  let parent_category : @model.Category? = if category.parent_id == 0L {
+    None
+  } else {
+    repo.find(@model.category_model(), category.parent_id) catch { _ => None }
+  }
+  let parent_view = match parent_category {
+    Some(value) => Some(view_category(value))
+    None => None
+  }
   let options = @views.TopicPageOptions::{
     author: view_author(author),
     category: view_category(category),
+    parent_category: parent_view,
     tags: tag_names,
     posts: views,
     page: current,

@@ -132,6 +132,41 @@ async fn save_category_groups(
 }
 
 ///|
+fn parent_options(
+  categories : Array[@model.Category],
+  exclude_id : Int64,
+) -> Array[(String, String)] {
+  let options : Array[(String, String)] = [("0", "Top level")]
+  for category in categories {
+    if category.parent_id == 0L && category.id != exclude_id {
+      options.push((category.id.to_string(), category.name))
+    }
+  }
+  options
+}
+
+///|
+async async fn has_children(state : AppState, category_id : Int64) -> Bool {
+  let children = state.repo().all(
+    @model.category_model(),
+    conditions=[@record.where_eq("parent_id", @record.Int64(category_id))],
+    limit=Some(1),
+  ) catch { _ => [] }
+  !children.is_empty()
+}
+
+///|
+async async fn valid_parent(state : AppState, parent_id : Int64) -> Bool {
+  let found = state.repo().find(@model.category_model(), parent_id) catch {
+    _ => None
+  }
+  match found {
+    Some(parent) => parent.parent_id == 0L
+    None => false
+  }
+}
+
+///|
 fn category_values(category : @model.Category?) -> @views.CategoryValues {
   match category {
     Some(value) =>
@@ -142,6 +177,7 @@ fn category_values(category : @model.Category?) -> @views.CategoryValues {
         description: value.description,
         position: value.position.to_string(),
         groups: "",
+        parent_id: value.parent_id.to_string(),
       }
     None =>
       @views.CategoryValues::{
@@ -151,6 +187,7 @@ fn category_values(category : @model.Category?) -> @views.CategoryValues {
         color: "0088CC",
         description: "",
         position: "0",
+        parent_id: "0",
       }
   }
 }
@@ -178,7 +215,13 @@ pub fn admin_categories_action() -> @controller.Action[AppState] {
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, Some(staff))
     ctx.html_ok(
-      @views.admin_categories_page(frame, view_categories(categories), category_values(None), Map([])),
+      @views.admin_categories_page(
+        frame,
+        view_categories(categories),
+        category_values(None),
+        parent_options(categories, 0L),
+        Map([]),
+      ),
     )
   }
 }
@@ -194,17 +237,20 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     let color = form_text(pairs, "color").trim().to_owned()
     let description = form_text(pairs, "description").trim().to_owned()
     let position = form_int(pairs, "position").unwrap_or(0L)
+    let parent_id = form_int(pairs, "parent_id").unwrap_or(0L)
     let slug = @views.slug_or(
       if given_slug.is_empty() { name } else { given_slug },
       "category",
     )
+    let groups = form_text(pairs, "groups").trim().to_owned()
     let values = @views.CategoryValues::{
       name,
       slug,
       color,
       description,
       position: position.to_string(),
-      groups: form_text(pairs, "groups").trim().to_owned(),
+      groups,
+      parent_id: parent_id.to_string(),
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
@@ -213,11 +259,21 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     if !valid_color(color) {
       errors.push(("color", "must be 3 or 6 hex characters"))
     }
+    if parent_id != 0L && !valid_parent(state, parent_id) {
+      errors.push(("parent_id", "must be a top level category"))
+    }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(staff))
+      let categories = all_categories(state)
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        @views.admin_categories_page(frame, view_categories(all_categories(state)), values, @views.errors_map(errors)),
+        @views.admin_categories_page(
+          frame,
+          view_categories(categories),
+          values,
+          parent_options(categories, 0L),
+          @views.errors_map(errors),
+        ),
       )
     }
     let row : @model.Category = {
@@ -230,6 +286,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       topic_count: 0L,
       post_count: 0L,
       created_at: state.now_micros(),
+      parent_id,
     }
     let created = try {
       state.repo().insert(@model.category_model(), row)
@@ -280,12 +337,14 @@ pub fn edit_category_action() -> @controller.Action[AppState] {
       description: base.description,
       position: base.position,
       groups: category_group_slugs(state, category.id),
+      parent_id: base.parent_id,
     }
     ctx.html_ok(
       @views.admin_category_edit_page(
         frame,
         view_category(category),
         values,
+        parent_options(all_categories(state), category.id),
         Map([]),
       ),
     )
@@ -304,17 +363,20 @@ pub fn update_category_action() -> @controller.Action[AppState] {
     let color = form_text(pairs, "color").trim().to_owned()
     let description = form_text(pairs, "description").trim().to_owned()
     let position = form_int(pairs, "position").unwrap_or(category.position)
+    let parent_id = form_int(pairs, "parent_id").unwrap_or(0L)
     let slug = @views.slug_or(
       if given_slug.is_empty() { name } else { given_slug },
       category.slug,
     )
+    let groups = form_text(pairs, "groups").trim().to_owned()
     let values = @views.CategoryValues::{
       name,
       slug,
       color,
       description,
       position: position.to_string(),
-      groups: form_text(pairs, "groups").trim().to_owned(),
+      groups,
+      parent_id: parent_id.to_string(),
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
@@ -323,27 +385,41 @@ pub fn update_category_action() -> @controller.Action[AppState] {
     if !valid_color(color) {
       errors.push(("color", "must be 3 or 6 hex characters"))
     }
+    if parent_id == category.id {
+      errors.push(("parent_id", "cannot be the category itself"))
+    } else if parent_id != 0L && !valid_parent(state, parent_id) {
+      errors.push(("parent_id", "must be a top level category"))
+    } else if parent_id != 0L && has_children(state, category.id) {
+      errors.push(("parent_id", "remove or reparent subcategories first"))
+    }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(staff))
       return ctx.html(
         @http.Status::unprocessable_entity(),
-        @views.admin_category_edit_page(frame, view_category(category), values, @views.errors_map(errors)),
+        @views.admin_category_edit_page(
+          frame,
+          view_category(category),
+          values,
+          parent_options(all_categories(state), category.id),
+          @views.errors_map(errors),
+        ),
       )
     }
     ignore(
       state.repo().execute(
-        "UPDATE categories SET name = ?, slug = ?, color = ?, description = ?, position = ? WHERE id = ?",
+        "UPDATE categories SET name = ?, slug = ?, color = ?, description = ?, position = ?, parent_id = ? WHERE id = ?",
         [
           @record.Text(name),
           @record.Text(slug),
           @record.Text(color.to_lower()),
           @record.Text(description),
           @record.Int64(position),
+          @record.Int64(parent_id),
           @record.Int64(category.id),
         ],
       ),
     )
-    save_category_groups(state, category.id, form_text(pairs, "groups").trim().to_owned())
+    save_category_groups(state, category.id, groups)
     ctx.flash().notice("Category updated.")
     ctx.redirect_to("/admin/categories")
   }
@@ -364,6 +440,11 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
     if topics > 0L {
       raise @controller.Conflict(
         "move or delete the topics in this category first",
+      )
+    }
+    if has_children(state, category.id) {
+      raise @controller.Conflict(
+        "delete or reparent the subcategories first",
       )
     }
     ignore(
