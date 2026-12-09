@@ -133,7 +133,15 @@ async test "directory, trust levels and user cards" {
   let fixture = open_fixture(".test_tmp/community_directory")
   let client = fixture.client
   let directory = client.get("/u").assert_status(200).text()
-  for needle in ["Members", "admin", "ruby", "moon", "directory-card"] {
+  for needle in [
+    "Members",
+    "admin",
+    "ruby",
+    "moon",
+    "directory-card",
+    "aria-label=\"Time\"",
+    "aria-label=\"Sort by\"",
+  ] {
     if !directory.contains(needle) {
       fail("directory is missing " + needle)
     }

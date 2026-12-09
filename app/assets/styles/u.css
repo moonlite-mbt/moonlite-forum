@@ -100,11 +100,36 @@
   }
 
   /* Directory toolbar: the period / order switches of the member list. */
+  .directory-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 28px;
+    margin-bottom: 24px;
+  }
+
+  .directory-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .directory-filter-label {
+    color: var(--ink-muted);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   .directory-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 0;
+    padding: 4px 2px;
+    overflow: visible;
   }
 
   .directory-tabs .tab,

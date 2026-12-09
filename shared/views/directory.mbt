@@ -86,14 +86,34 @@ pub fn directory_page(
         @view.text(frame.t("users.directory.description")),
       ], attrs=[@view.attr_class("page-description")]),
     ], attrs=[@view.attr_class("page-header")]),
-    @view.nav([
-      directory_tab(period_path + "all", frame.t("users.directory.tab.all_time"), period == "all"),
-      directory_tab(period_path + "weekly", frame.t("users.directory.tab.this_week"), period == "weekly"),
-      directory_tab(period_path + "monthly", frame.t("users.directory.tab.this_month"), period == "monthly"),
-      directory_tab(order_path + frame.t("users.directory.stat.likes"), frame.t("users.directory.tab.most_liked"), order == frame.t("users.directory.stat.likes")),
-      directory_tab(order_path + frame.t("users.directory.stat.posts"), frame.t("users.directory.tab.most_posts"), order == frame.t("users.directory.stat.posts")),
-      directory_tab(order_path + "topics", frame.t("users.directory.tab.most_topics"), order == "topics"),
-    ], attrs=[@view.attr_class("tabs directory-tabs")]),
+    @view.div([
+      @view.div([
+        @view.span([@view.text(frame.t("users.directory.filter.period"))], attrs=[
+          @view.attr_class("directory-filter-label"),
+        ]),
+        @view.nav([
+          directory_tab(period_path + "all", frame.t("users.directory.tab.all_time"), period == "all"),
+          directory_tab(period_path + "weekly", frame.t("users.directory.tab.this_week"), period == "weekly"),
+          directory_tab(period_path + "monthly", frame.t("users.directory.tab.this_month"), period == "monthly"),
+        ], attrs=[
+          @view.attr_class("tabs directory-tabs"),
+          @view.attr("aria-label", frame.t("users.directory.filter.period")),
+        ]),
+      ], attrs=[@view.attr_class("directory-filter-group")]),
+      @view.div([
+        @view.span([@view.text(frame.t("users.directory.filter.order"))], attrs=[
+          @view.attr_class("directory-filter-label"),
+        ]),
+        @view.nav([
+          directory_tab(order_path + frame.t("users.directory.stat.likes"), frame.t("users.directory.tab.most_liked"), order == frame.t("users.directory.stat.likes")),
+          directory_tab(order_path + frame.t("users.directory.stat.posts"), frame.t("users.directory.tab.most_posts"), order == frame.t("users.directory.stat.posts")),
+          directory_tab(order_path + "topics", frame.t("users.directory.tab.most_topics"), order == "topics"),
+        ], attrs=[
+          @view.attr_class("tabs directory-tabs"),
+          @view.attr("aria-label", frame.t("users.directory.filter.order")),
+        ]),
+      ], attrs=[@view.attr_class("directory-filter-group")]),
+    ], attrs=[@view.attr_class("directory-filters")]),
     @view.div(cards, attrs=[@view.attr_class("directory-grid")]),
   ]
   page(frame, frame.t("users.directory.title"), body)
