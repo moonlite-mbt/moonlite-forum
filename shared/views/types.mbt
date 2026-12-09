@@ -101,6 +101,16 @@ pub(all) struct FlagView {
 }
 
 ///|
+pub(all) struct WatchedWordView {
+  id : Int64
+  word : String
+  action : String
+  replacement : String
+  enabled : Bool
+  created_at : Int64
+}
+
+///
 pub(all) struct ReviewableView {
   id : Int64
   target_type : String

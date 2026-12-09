@@ -12,6 +12,7 @@ pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
     item("dashboard", "/admin", "Dashboard"),
     item("categories", "/admin/categories", "Categories"),
     item("review", "/admin/flags", "Review"),
+    item("watched_words", "/admin/watched-words", "Watched words"),
     item("users", "/admin/users", "Users"),
     item("groups", "/admin/groups", "Groups"),
     item("badges", "/admin/badges", "Badges"),
@@ -220,6 +221,71 @@ pub fn admin_category_edit_page(
 }
 
 ///|
+pub fn admin_watched_words_page(
+  frame : Frame,
+  words : Array[WatchedWordView],
+) -> @view.VNode {
+  let rows : Array[@view.VNode] = []
+  if words.is_empty() {
+    rows.push(@view.p([@view.text("No watched words yet.")], attrs=[
+      @view.attr_class("empty-state"),
+    ]))
+  }
+  for word in words {
+    rows.push(
+      @view.div([
+        @view.strong([@view.text(word.word)]),
+        @view.span([@view.text(" · " + word.action)], attrs=[@view.attr_class("meta")]),
+        if word.replacement.is_empty() {
+          @view.VNode::Empty
+        } else {
+          @view.span([@view.text(" → " + word.replacement)], attrs=[@view.attr_class("meta")])
+        },
+        @view.form_with_csrf(
+          safe_url("/admin/watched-words/" + word.id.to_string() + "/delete"),
+          frame.csrf_token,
+          [
+            @view.button([@view.text("Remove")], attrs=[
+              @view.attr("type", "submit"),
+              @view.attr_class("link-button"),
+            ]),
+          ],
+          attrs=[@view.attr_class("inline-form")],
+        ),
+      ], attrs=[@view.attr_class("admin-row")]),
+    )
+  }
+  let form = @view.form_with_csrf(
+    safe_url("/admin/watched-words"),
+    frame.csrf_token,
+    [
+      @view.text_field("word", label=Some("Word or phrase")),
+      @view.select_field(
+        "action",
+        [
+          ("block", "Block"),
+          ("censor", "Censor"),
+          ("flag", "Flag for review"),
+          ("replace", "Replace"),
+        ],
+        label=Some("Action"),
+      ),
+      @view.text_field("replacement", label=Some("Replacement")),
+      @view.button([@view.text("Add word")], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("button button-primary"),
+      ]),
+    ],
+    attrs=[@view.attr_class("stacked")],
+  )
+  admin_page(frame, "watched_words", "Watched words", [
+    @view.div(rows, attrs=[@view.attr_class("admin-list")]),
+    @view.h2([@view.text("Add a watched word")]),
+    form,
+  ])
+}
+
+///|
 pub(all) struct ReviewEntry {
   reviewable : ReviewableView
   label : String
@@ -270,10 +336,19 @@ pub fn admin_review_page(
   for entry in entries {
     let reviewable = entry.reviewable
     let path = "/admin/flags/" + reviewable.id.to_string()
-    let agree_label = match reviewable.target_type {
-      "topic" => "Agree and close topic"
-      "user" => "Agree and warn member"
-      _ => "Agree and hide post"
+    let agree_label = if reviewable.reason == "queued_post" {
+      "Approve post"
+    } else {
+      match reviewable.target_type {
+        "topic" => "Agree and close topic"
+        "user" => "Agree and warn member"
+        _ => "Agree and hide post"
+      }
+    }
+    let disagree_label = if reviewable.reason == "queued_post" {
+      "Reject post"
+    } else {
+      "Disagree"
     }
     let nodes : Array[@view.VNode] = [
       @view.div([
@@ -299,7 +374,7 @@ pub fn admin_review_page(
     }
     let actions : Array[@view.VNode] = [
       review_decision_form(frame, path, "agree", agree_label, true),
-      review_decision_form(frame, path, "disagree", "Disagree", false),
+      review_decision_form(frame, path, "disagree", disagree_label, false),
     ]
     if reviewable.claimed_by == 0L {
       actions.push(
@@ -351,6 +426,7 @@ pub fn admin_review_page(
 pub fn admin_users_page(
   frame : Frame,
   users : Array[AuthorView],
+  pending : Array[Int64],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   for user in users {
@@ -362,6 +438,24 @@ pub fn admin_users_page(
       badges.push(@view.span([@view.text("moderator")], attrs=[@view.attr_class("topic-flag")]))
     }
     let controls : Array[@view.VNode] = []
+    if pending.contains(user.id) {
+      badges.push(@view.span([@view.text("pending approval")], attrs=[
+        @view.attr_class("topic-flag danger-flag"),
+      ]))
+      controls.push(
+        @view.form_with_csrf(
+          safe_url("/admin/users/" + user.id.to_string() + "/approve"),
+          frame.csrf_token,
+          [
+            @view.button([@view.text("Approve")], attrs=[
+              @view.attr("type", "submit"),
+              @view.attr_class("link-button"),
+            ]),
+          ],
+          attrs=[@view.attr_class("inline-form")],
+        ),
+      )
+    }
     let toggle = fn(action : String, label : String) {
       @view.form_with_csrf(
         safe_url("/admin/users/" + user.id.to_string() + "/role"),

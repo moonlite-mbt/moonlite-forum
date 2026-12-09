@@ -346,6 +346,21 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="admin_delete_category",
   )
   router.get("/admin/flags", handle(state, flags_action()), name="admin_flags")
+  router.get(
+    "/admin/watched-words",
+    handle(state, watched_words_action()),
+    name="admin_watched_words",
+  )
+  router.post(
+    "/admin/watched-words",
+    handle(state, create_watched_word_action()),
+    name="admin_create_watched_word",
+  )
+  router.post(
+    "/admin/watched-words/:id<int>/delete",
+    handle(state, delete_watched_word_action()),
+    name="admin_delete_watched_word",
+  )
   router.post(
     "/admin/flags/:id<int>",
     handle(state, review_flag_action()),
@@ -365,6 +380,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/admin/users/:id<int>/role",
     handle(state, update_user_role_action()),
     name="admin_user_role",
+  )
+  router.post(
+    "/admin/users/:id<int>/approve",
+    handle(state, approve_user_action()),
+    name="admin_approve_user",
   )
   router.get(
     "/admin/emails",

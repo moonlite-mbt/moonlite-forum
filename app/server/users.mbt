@@ -165,6 +165,11 @@ pub fn signup_action() -> @controller.Action[AppState] {
     }
     match created {
       Some(id) => {
+        ignore(
+          state.repo().execute("UPDATE users SET approved = 0 WHERE id = ?", [
+            @record.Int64(id),
+          ]),
+        )
         if !invite_code.is_empty() && invite_ok {
           ignore(
             state.repo().execute(

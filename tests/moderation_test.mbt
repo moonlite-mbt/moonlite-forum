@@ -211,3 +211,138 @@ async test "weighted flags feed the review queue and auto hide posts" {
     fail("the review queue must include user and topic flags")
   }
 }
+
+///|
+async test "watched words filter content and new accounts await approval" {
+  let fixture = open_fixture(".test_tmp/moderation_words_approval")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let token = csrf_from(client, "/admin/watched-words")
+  ignore(
+    client.post_form("/admin/watched-words", [
+      ("word", "badword"),
+      ("action", "censor"),
+      ("replacement", ""),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  ignore(
+    client.post_form("/admin/watched-words", [
+      ("word", "spammy"),
+      ("action", "block"),
+      ("replacement", ""),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  ignore(
+    client.post_form("/admin/watched-words", [
+      ("word", "watchme"),
+      ("action", "flag"),
+      ("replacement", ""),
+      ("_csrf", token),
+    ]).assert_status(303),
+  )
+  let words_page = client.get("/admin/watched-words").assert_status(200).text()
+  for needle in ["badword", "spammy", "watchme"] {
+    if !words_page.contains(needle) {
+      fail("the watched word list is missing " + needle)
+    }
+  }
+  let blocked = client.post_form("/t", [
+    ("title", "A blocked topic title"),
+    ("raw", "This contains spammy language."),
+    ("category_id", "2"),
+    ("_csrf", csrf_from(client, "/t/new")),
+  ])
+  expect_status("blocked word", blocked, 422)
+  let created = client.post_form("/t", [
+    ("title", "A censored topic title"),
+    ("raw", "badword watchme content"),
+    ("category_id", "2"),
+    ("_csrf", csrf_from(client, "/t/new")),
+  ])
+  ignore(created.assert_status(303))
+  let topics = fixture.state.repo().all(
+    @model.topic_model(),
+    conditions=[@record.where_eq("title", @record.Text("A censored topic title"))],
+  ) catch {
+    err => abort("topics: " + @record.DbError::message(err))
+  }
+  if topics.length() != 1 {
+    fail("the censored topic must be stored")
+  }
+  let posts = fixture.state.repo().all(
+    @model.post_model(),
+    conditions=[@record.where_eq("topic_id", @record.Int64(topics[0].id))],
+  ) catch {
+    err => abort("posts: " + @record.DbError::message(err))
+  }
+  if posts[0].raw != "******* watchme content" {
+    fail("watched words must censor the stored raw body")
+  }
+  let signup = client.get("/signup").assert_status(200)
+  ignore(
+    client.post_form("/users", [
+      ("username", "newbie"),
+      ("email", "newbie@forum.local"),
+      ("password", "newbie-password"),
+      ("_csrf", csrf_of(signup.text())),
+    ]).assert_status(303),
+  )
+  let denied = client.post_form("/t", [
+    ("title", "A topic before approval"),
+    ("raw", "This post should wait for a moderator."),
+    ("category_id", "2"),
+    ("_csrf", csrf_from(client, "/t/new")),
+  ])
+  expect_status("unapproved posting", denied, 403)
+  ignore(login(client, "admin", demo_password))
+  let users_page = client.get("/admin/users").assert_status(200).text()
+  if !users_page.contains("pending approval") || !users_page.contains("Approve") {
+    fail("the admin must see accounts awaiting approval")
+  }
+  let newbie = user_row(fixture, "newbie")
+  ignore(
+    client.post_form("/admin/users/" + newbie.id.to_string() + "/approve", [
+      ("_csrf", csrf_from(client, "/admin/users")),
+    ]).assert_status(303),
+  )
+  ignore(login(client, "newbie", "newbie-password"))
+  let first = client.post_form("/t", [
+    ("title", "My first approved topic"),
+    ("raw", "This first post waits for a moderator."),
+    ("category_id", "2"),
+    ("_csrf", csrf_from(client, "/t/new")),
+  ])
+  ignore(first.assert_status(303))
+  let queued = fixture.state.repo().all(
+    @model.reviewable_model(),
+    conditions=[@record.where_eq("reason", @record.Text("queued_post"))],
+  ) catch {
+    err => abort("reviewables: " + @record.DbError::message(err))
+  }
+  if queued.length() != 1 {
+    fail("the first approved post must be queued")
+  }
+  ignore(login(client, "admin", demo_password))
+  let queue = client.get("/admin/flags").assert_status(200).text()
+  if !queue.contains("queued_post") || !queue.contains("watched_word") {
+    fail("the review queue must mix queued posts and watched words")
+  }
+  ignore(
+    client.post_form("/admin/flags/" + queued[0].id.to_string(), [
+      ("decision", "agree"),
+      ("_csrf", csrf_of(queue)),
+    ]).assert_status(303),
+  )
+  let queued_post = fixture.state.repo().find(@model.post_model(), queued[0].target_id) catch {
+    err => abort("post: " + @record.DbError::message(err))
+  }
+  match queued_post {
+    Some(post) =>
+      if post.deleted {
+        fail("approving a queued post must publish it")
+      }
+    None => fail("the queued post disappeared")
+  }
+}

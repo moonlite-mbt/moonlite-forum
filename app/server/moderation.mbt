@@ -28,7 +28,7 @@ pub async fn log_staff(
 }
 
 ///|
-pub fn ensure_can_post(
+pub async fn ensure_can_post(
   state : AppState,
   user : @model.User,
 ) -> Unit raise @controller.ControllerError {
@@ -36,6 +36,20 @@ pub fn ensure_can_post(
     return
   }
   let now = state.now_micros()
+  let approval = state.repo().raw_query(
+    @model.count_row_model(),
+    "SELECT approved FROM users WHERE id = ?",
+    [@record.Int64(user.id)],
+  ) catch { _ => [] }
+  match approval {
+    [row, ..] =>
+      if row.value == 0L {
+        raise @controller.Forbidden(
+          "your account is awaiting moderator approval",
+        )
+      }
+    [] => ()
+  }
   if user.suspended_until > now {
     raise @controller.Forbidden("your account is suspended")
   }

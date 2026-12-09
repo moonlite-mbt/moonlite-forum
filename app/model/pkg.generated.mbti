@@ -93,6 +93,8 @@ pub fn user_model() -> @repo.ModelDef[User]
 
 pub let user_username : @repo.Column[User, String]
 
+pub fn watched_word_model() -> @repo.ModelDef[WatchedWord]
+
 // Errors
 
 // Types and methods
@@ -404,6 +406,16 @@ pub(all) struct UserBadge {
   badge_id : Int64
   user_id : Int64
   granted_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WatchedWord {
+  id : Int64
+  word : String
+  action : String
+  replacement : String
+  enabled : Bool
+  created_at : Int64
 }
 
 // Type aliases

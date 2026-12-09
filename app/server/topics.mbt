@@ -664,7 +664,10 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     ensure_can_post(state, user)
     let pairs = ctx.form_pairs()
     let title = form_text(pairs, "title").trim().to_owned()
-    let raw = form_text(pairs, "raw").trim().to_owned()
+    let filtered = apply_words(state, form_text(pairs, "raw").trim().to_owned())
+    let raw = filtered.text
+    let first_post = !user.admin && !user.moderator &&
+      user.trust_level == 0L && user.post_count == 0L
     let tags_text = form_text(pairs, "tags").trim().to_owned()
     let category_id = form_int(pairs, "category_id").unwrap_or(0L)
     if !can_create_in(state, viewer, category_id) {
@@ -778,6 +781,10 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     for tag in split_tags(tags_text) {
       attach_tag(state, topic_row, tag) catch { _ => () }
     }
+    if first_post || filtered.flag {
+      let reason = if first_post { "queued_post" } else { "watched_word" }
+      queue_post_review(state, topic_id, 1L, user, reason, 2L) catch { _ => () }
+    }
     ctx.flash().notice("Topic created.")
     ctx.redirect_to(topic_path(topic_row))
   }
@@ -836,7 +843,10 @@ pub fn reply_action() -> @controller.Action[AppState] {
       )
     }
     let pairs = ctx.form_pairs()
-    let raw = form_text(pairs, "raw").trim().to_owned()
+    let filtered = apply_words(state, form_text(pairs, "raw").trim().to_owned())
+    let raw = filtered.text
+    let first_post = !user.admin && !user.moderator &&
+      user.trust_level == 0L && user.post_count == 0L
     let reply_to = form_int(pairs, "reply_to").unwrap_or(0L)
     let errors : Array[(String, String)] = []
     if raw.length() < 2 {
@@ -900,6 +910,10 @@ pub fn reply_action() -> @controller.Action[AppState] {
       },
     )
     notify_reply(state, topic, post_id, user, raw, reply_to) catch { _ => () }
+    if first_post || filtered.flag {
+      let reason = if first_post { "queued_post" } else { "watched_word" }
+      queue_post_review(state, topic.id, number, user, reason, 2L) catch { _ => () }
+    }
     ignore(grant_badge(state, user.id, "first_post") catch { _ => false })
     ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
     ctx.flash().notice("Reply posted.")

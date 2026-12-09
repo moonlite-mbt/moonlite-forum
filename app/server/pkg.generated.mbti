@@ -60,6 +60,10 @@ pub fn api_topics_action() -> async (@controller.Context[AppState]) -> @http.Res
 
 pub fn api_user_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn apply_words(AppState, String) -> WordResult raise @controller.ControllerError
+
+pub fn approve_user_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn attach_tag(AppState, @model.Topic, String) -> Unit raise @record.DbError
 
 pub async fn authenticate_api_key(AppState, @http.Request) -> @model.ApiKey?
@@ -110,6 +114,8 @@ pub fn create_message_action() -> async (@controller.Context[AppState]) -> @http
 
 pub fn create_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn create_watched_word_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn current_user(AppState, @http.Request) -> @model.User? raise @record.DbError
 
 pub async fn current_viewer(AppState, @http.Request) -> @model.User?
@@ -124,6 +130,8 @@ pub fn delete_group_action() -> async (@controller.Context[AppState]) -> @http.R
 
 pub fn delete_post_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn delete_watched_word_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn directory_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn directory_cutoff(String, Int64) -> Int64
@@ -136,7 +144,7 @@ pub fn edit_category_action() -> async (@controller.Context[AppState]) -> @http.
 
 pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn ensure_can_post(AppState, @model.User) -> Unit raise @controller.ControllerError
+pub async fn ensure_can_post(AppState, @model.User) -> Unit raise @controller.ControllerError
 
 pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -281,6 +289,8 @@ pub fn preview_action() -> async (@controller.Context[AppState]) -> @http.Respon
 pub async fn private_participant(AppState, Int64, Int64) -> Bool raise @record.DbError
 
 pub fn profile_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn queue_post_review(AppState, Int64, Int64, @model.User, String, Int64) -> Unit
 
 pub async fn refresh_group_count(AppState, Int64) -> Unit raise @record.DbError
 
@@ -448,7 +458,13 @@ pub fn view_topics(Array[@model.Topic]) -> Array[@views.TopicView]
 
 pub fn view_viewer(@model.User?) -> @views.AuthorView?
 
+pub fn view_watched_word(@model.WatchedWord) -> @views.WatchedWordView
+
+pub fn view_watched_words(Array[@model.WatchedWord]) -> Array[@views.WatchedWordView]
+
 pub fn watch_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn watched_words_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 // Errors
 
@@ -499,6 +515,11 @@ pub(all) struct CategoryPermission {
 pub fn CategoryPermission::from_text(String) -> Self
 pub fn CategoryPermission::none() -> Self
 pub fn CategoryPermission::public() -> Self
+
+pub(all) struct WordResult {
+  text : String
+  flag : Bool
+}
 
 // Type aliases
 

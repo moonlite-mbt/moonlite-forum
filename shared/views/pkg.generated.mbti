@@ -34,7 +34,9 @@ pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
 
 pub fn admin_review_page(Frame, Array[ReviewEntry], Array[ReviewEntry]) -> @view.VNode
 
-pub fn admin_users_page(Frame, Array[AuthorView]) -> @view.VNode
+pub fn admin_users_page(Frame, Array[AuthorView], Array[Int64]) -> @view.VNode
+
+pub fn admin_watched_words_page(Frame, Array[WatchedWordView]) -> @view.VNode
 
 pub fn author_path(AuthorView) -> String
 
@@ -560,6 +562,15 @@ pub(all) struct TrustProgress {
   posts_needed : Int64
   likes_needed : Int64
   days_needed : Int64
+}
+
+pub(all) struct WatchedWordView {
+  id : Int64
+  word : String
+  action : String
+  replacement : String
+  enabled : Bool
+  created_at : Int64
 }
 
 // Type aliases

@@ -716,6 +716,58 @@ pub fn flag_model() -> @repo.ModelDef[Flag] {
 
 ///|
 #derive(Eq, Debug)
+pub(all) struct WatchedWord {
+  id : Int64
+  word : String
+  action : String
+  replacement : String
+  enabled : Bool
+  created_at : Int64
+}
+
+///|
+pub fn watched_word_model() -> @repo.ModelDef[WatchedWord] {
+  @repo.ModelDef::new(
+    "watched_words",
+    "id",
+    ["id", "word", "action", "replacement", "enabled", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 6 {
+        raise @record.DecodeFailed(message="watched_words row has fewer than 6 columns")
+      }
+      {
+        id: int_of(row, 0),
+        word: text_of(row, 1),
+        action: text_of(row, 2),
+        replacement: text_of(row, 3),
+        enabled: bool_of(row, 4),
+        created_at: int_of(row, 5),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("word", @record.Text(value.word)),
+        ("action", @record.Text(value.action)),
+        ("replacement", @record.Text(value.replacement)),
+        ("enabled", @record.Bool(value.enabled)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("word", @record.Text(value.word)),
+        ("action", @record.Text(value.action)),
+        ("replacement", @record.Text(value.replacement)),
+        ("enabled", @record.Bool(value.enabled)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
 pub(all) struct Reviewable {
   id : Int64
   target_type : String

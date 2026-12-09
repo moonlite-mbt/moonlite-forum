@@ -7,6 +7,7 @@ fn notification_summary(notification : @model.Notification) -> String {
     "mentioned" => "mentioned you"
     "liked" => "liked your post"
     "flagged" => "flagged a post for review"
+    "approved" => "approved your account or post"
     "private_message" => "sent you a private message"
     _ => "sent you a notification"
   }

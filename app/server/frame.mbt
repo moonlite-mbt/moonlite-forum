@@ -131,6 +131,27 @@ pub fn view_flag(flag : @model.Flag) -> @views.FlagView {
 }
 
 ///|
+pub fn view_watched_word(word : @model.WatchedWord) -> @views.WatchedWordView {
+  {
+    id: word.id,
+    word: word.word,
+    action: word.action,
+    replacement: word.replacement,
+    enabled: word.enabled,
+    created_at: word.created_at,
+  }
+}
+
+///|
+pub fn view_watched_words(words : Array[@model.WatchedWord]) -> Array[@views.WatchedWordView] {
+  let views : Array[@views.WatchedWordView] = []
+  for word in words {
+    views.push(view_watched_word(word))
+  }
+  views
+}
+
+///|
 pub fn view_reviewable(reviewable : @model.Reviewable) -> @views.ReviewableView {
   {
     id: reviewable.id,

@@ -654,12 +654,19 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
             limit=Some(1),
           )
           for post in posts {
+            let deleted = reviewable.reason != "queued_post"
             ignore(
-              repo.execute("UPDATE posts SET deleted = 1 WHERE id = ?", [
+              repo.execute("UPDATE posts SET deleted = ? WHERE id = ?", [
+                @record.Bool(deleted),
                 @record.Int64(post.id),
               ]),
             )
-            notify(state, post.user_id, "flagged", 0L, post.id, staff.id) catch {
+            let notice_type = if reviewable.reason == "queued_post" {
+              "approved"
+            } else {
+              "flagged"
+            }
+            notify(state, post.user_id, notice_type, 0L, post.id, staff.id) catch {
               _ => ()
             }
           }
@@ -754,8 +761,43 @@ pub fn admin_users_action() -> @controller.Action[AppState] {
       order=Some("id"),
       limit=Some(200),
     )
+    let pending_rows = state.repo().raw_query(
+      @model.count_row_model(),
+      "SELECT id FROM users WHERE approved = 0",
+      [],
+    ) catch { _ => [] }
+    let pending : Array[Int64] = []
+    for row in pending_rows {
+      pending.push(row.value)
+    }
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.admin_users_page(frame, view_authors(users)))
+    ctx.html_ok(@views.admin_users_page(frame, view_authors(users), pending))
+  }
+}
+
+///|
+pub fn approve_user_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let staff = require_staff(state, ctx.request())
+    let id = match parse_int64(ctx.param_required("id")) {
+      Some(value) => value
+      None => raise @controller.InvalidParam(field="id", message="not an id")
+    }
+    let found = state.repo().find(@model.user_model(), id) catch { _ => None }
+    let target = match found {
+      Some(value) => value
+      None => raise @controller.NotFound(resource="user")
+    }
+    ignore(
+      state.repo().execute("UPDATE users SET approved = 1 WHERE id = ?", [
+        @record.Int64(target.id),
+      ]),
+    )
+    log_staff(state, staff, "approve_user", "user", target.id, "approved")
+    notify(state, target.id, "approved", 0L, 0L, staff.id) catch { _ => () }
+    ctx.flash().notice("Approved @" + target.username + ".")
+    ctx.redirect_to("/admin/users")
   }
 }
 
