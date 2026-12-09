@@ -205,11 +205,11 @@ pub fn page(
   body : Array[@view.VNode],
 ) -> @view.VNode {
   let head : Array[@view.VNode] = []
-  match frame.script {
+  match frame.importmap() {
     Some(node) => head.push(node)
     None => ()
   }
-  match frame.importmap() {
+  match frame.script {
     Some(node) => head.push(node)
     None => ()
   }

@@ -402,6 +402,12 @@ pub async fn frame_for(
       )
     None => None
   }
+  let request_path = ctx.request().path()
+  let stylesheet_path = if request_path.has_prefix("/c/") {
+    "/categories"
+  } else {
+    request_path
+  }
   @views.Frame::new(
     i18n=i18n_for(locale_for(ctx.request())),
     site_name=state.site_name(),
@@ -416,7 +422,7 @@ pub async fn frame_for(
     // appended by the convention.
     stylesheets=@assets.stylesheet_tags(
       state.assets().manifest(),
-      ctx.request().path(),
+      stylesheet_path,
       always=[
         "base.css",
         "fonts.css",

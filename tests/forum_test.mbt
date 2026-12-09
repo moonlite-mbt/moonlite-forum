@@ -1218,6 +1218,21 @@ async test "the import map serves vendor modules with a csp nonce" {
       fail("page is missing " + needle)
     }
   }
+  let map_index = match html.find("type=\"importmap\"") {
+    Some(index) => index.to_int()
+    None => fail("import map script is missing")
+  }
+  let preload_index = match html.find("rel=\"modulepreload\"") {
+    Some(index) => index.to_int()
+    None => fail("modulepreload link is missing")
+  }
+  let script_index = match html.find("<script src=\"/assets/app-") {
+    Some(index) => index.to_int()
+    None => fail("app module script is missing")
+  }
+  if map_index > preload_index || map_index > script_index {
+    fail("import map must precede module preloads and scripts")
+  }
   let vendor_url = match html.find("/assets/vendor/alpine-") {
     Some(index) => {
       let rest = html[index.to_int():]
@@ -1292,6 +1307,10 @@ async test "segments load only their own stylesheet" {
   let directory = client.get("/categories").assert_status(200).text()
   if !directory.contains("/styles/categories-") {
     fail("the directory loads categories.css")
+  }
+  let category = client.get("/c/announcements").assert_status(200).text()
+  if !category.contains("/styles/categories-") {
+    fail("category pages load categories.css")
   }
 }
 
