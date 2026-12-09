@@ -248,6 +248,11 @@ pub fn update_post_action() -> @controller.Action[AppState] {
         ],
       ),
     )
+    if editor_id != topic.user_id {
+      notify(state, topic.user_id, "edited", topic.id, post.id, editor_id) catch {
+        _ => ()
+      }
+    }
     if post.post_number == 1L {
       let excerpt = @core.truncate(@markdown.plain_text(raw), 180)
       ignore(

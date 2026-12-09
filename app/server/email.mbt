@@ -14,6 +14,11 @@ pub fn notification_email_subject(
     "mentioned" => prefix + actor_name + " mentioned you in \"" + topic_title + "\""
     "liked" => prefix + actor_name + " liked your post in \"" + topic_title + "\""
     "flagged" => prefix + "A post in \"" + topic_title + "\" was flagged"
+    "quoted" => prefix + actor_name + " quoted your post in \"" + topic_title + "\""
+    "linked" => prefix + actor_name + " linked to \"" + topic_title + "\""
+    "edited" => prefix + actor_name + " edited a post in \"" + topic_title + "\""
+    "bookmarked" => prefix + actor_name + " bookmarked \"" + topic_title + "\""
+    "approved" => prefix + "Your post or account was approved"
     "badge_granted" => prefix + "You earned a badge"
     "private_message" => prefix + actor_name + " sent you a private message"
     _ => prefix + "New notification"
@@ -35,6 +40,11 @@ fn notification_email_body(
     "mentioned" => actor_name + " mentioned you in \"" + topic_title + "\""
     "liked" => actor_name + " liked your post in \"" + topic_title + "\""
     "flagged" => "A post in \"" + topic_title + "\" was flagged for review"
+    "quoted" => actor_name + " quoted your post in \"" + topic_title + "\""
+    "linked" => actor_name + " linked to \"" + topic_title + "\""
+    "edited" => actor_name + " edited a post in \"" + topic_title + "\""
+    "bookmarked" => actor_name + " bookmarked \"" + topic_title + "\""
+    "approved" => "Your post or account was approved"
     "badge_granted" => "You earned a badge"
     "private_message" => actor_name + " sent you a private message: \"" + topic_title + "\""
     _ => "You have a new notification"
@@ -115,7 +125,7 @@ pub async fn notification_email(
   topic_title : String,
   href : String,
 ) -> Unit {
-  if user.email_level <= 0L || user.email.is_empty() {
+  if user.email_level <= 0L || user.email_level >= 3L || user.email.is_empty() {
     return
   }
   let subject = notification_email_subject(

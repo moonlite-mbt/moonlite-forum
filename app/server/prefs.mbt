@@ -32,7 +32,7 @@ pub fn update_notification_preferences_action() -> @controller.Action[AppState] 
       prefs = prefs + name
     }
     let email_level = match form_int(pairs, "email_level") {
-      Some(value) => if value >= 0L && value <= 2L { value } else { 1L }
+      Some(value) => if value >= 0L && value <= 4L { value } else { 1L }
       None => 1L
     }
     ignore(

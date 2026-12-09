@@ -397,6 +397,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="admin_email",
   )
   router.post(
+    "/admin/digests/:period",
+    handle(state, send_digest_action()),
+    name="admin_send_digest",
+  )
+  router.post(
     "/admin/users/:id<int>/sanction",
     handle(state, sanction_action()),
     name="admin_sanction_user",

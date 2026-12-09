@@ -260,6 +260,8 @@ pub fn notification_email_subject(AppState, String, String, String) -> String
 
 pub fn notification_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn notification_summary(@model.Notification) -> String
+
 pub fn notification_topic(Int64) -> String
 
 pub fn notifications_json_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -267,6 +269,8 @@ pub fn notifications_json_action() -> async (@controller.Context[AppState]) -> @
 pub fn notifications_stream_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn notify(AppState, Int64, String, Int64, Int64, Int64) -> Unit
+
+pub async fn notify_linked(AppState, @model.Topic, Int64, @model.User, String) -> Unit
 
 pub async fn notify_reply(AppState, @model.Topic, Int64, @model.User, String, Int64) -> Unit
 
@@ -333,6 +337,10 @@ pub fn sanction_action() -> async (@controller.Context[AppState]) -> @http.Respo
 pub fn save_draft_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn search_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn send_digest(AppState, String) -> Int64
+
+pub fn send_digest_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn send_email(AppState, Int64, String, String, String, String) -> Int64
 

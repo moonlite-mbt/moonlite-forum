@@ -1,9 +1,13 @@
 //! Notification inbox, search and tag pages.
 
 ///|
-fn notification_summary(notification : @model.Notification) -> String {
+pub fn notification_summary(notification : @model.Notification) -> String {
   match notification.notification_type {
     "replied" => "replied to a topic you follow"
+    "quoted" => "quoted your post"
+    "linked" => "linked to your topic"
+    "edited" => "edited a post you follow"
+    "bookmarked" => "bookmarked your topic"
     "mentioned" => "mentioned you"
     "liked" => "liked your post"
     "flagged" => "flagged a post for review"

@@ -41,6 +41,30 @@ pub fn admin_emails_page(
           "real mail.",
         ),
       ], attrs=[@view.attr_class("hint")]),
+      @view.div([
+        @view.form_with_csrf(
+          safe_url("/admin/digests/daily"),
+          frame.csrf_token,
+          [
+            @view.button([@view.text("Send daily digest")], attrs=[
+              @view.attr("type", "submit"),
+              @view.attr_class("button button-small"),
+            ]),
+          ],
+          attrs=[@view.attr_class("inline-form")],
+        ),
+        @view.form_with_csrf(
+          safe_url("/admin/digests/weekly"),
+          frame.csrf_token,
+          [
+            @view.button([@view.text("Send weekly digest")], attrs=[
+              @view.attr("type", "submit"),
+              @view.attr_class("action-button"),
+            ]),
+          ],
+          attrs=[@view.attr_class("inline-form")],
+        ),
+      ], attrs=[@view.attr_class("review-actions")]),
       @view.table([
         @view.thead([
           @view.tr([

@@ -785,6 +785,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       let reason = if first_post { "queued_post" } else { "watched_word" }
       queue_post_review(state, topic_id, 1L, user, reason, 2L) catch { _ => () }
     }
+    notify_linked(state, topic_row, 0L, user, raw) catch { _ => () }
     ctx.flash().notice("Topic created.")
     ctx.redirect_to(topic_path(topic_row))
   }
@@ -910,6 +911,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
       },
     )
     notify_reply(state, topic, post_id, user, raw, reply_to) catch { _ => () }
+    notify_linked(state, topic, post_id, user, raw) catch { _ => () }
     if first_post || filtered.flag {
       let reason = if first_post { "queued_post" } else { "watched_word" }
       queue_post_review(state, topic.id, number, user, reason, 2L) catch { _ => () }
@@ -1019,6 +1021,21 @@ pub fn bookmark_action() -> @controller.Action[AppState] {
         ],
       ),
     )
+    let rows = state.repo().all(
+      @model.topic_user_model(),
+      conditions=[
+        @record.where_eq("topic_id", @record.Int64(topic.id)),
+        @record.where_eq("user_id", @record.Int64(user.id)),
+      ],
+      limit=Some(1),
+    ) catch { _ => [] }
+    for row in rows {
+      if row.bookmarked {
+        notify(state, topic.user_id, "bookmarked", topic.id, 0L, user.id) catch {
+          _ => ()
+        }
+      }
+    }
     ctx.redirect_to(topic_path(topic))
   }
 }

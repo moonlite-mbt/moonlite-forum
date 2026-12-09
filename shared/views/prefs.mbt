@@ -6,6 +6,11 @@ pub let preference_types : Array[(String, String)] = [
   ("mentioned", "When someone mentions you"),
   ("liked", "When someone likes your post"),
   ("flagged", "When a post you follow is flagged"),
+  ("quoted", "When someone quotes your post"),
+  ("linked", "When someone links to your topic"),
+  ("edited", "When a post you follow is edited"),
+  ("bookmarked", "When someone bookmarks your topic"),
+  ("approved", "When a moderator approves your post or account"),
   ("badge_granted", "When you earn a badge"),
   ("private_message", "Private messages"),
 ]
@@ -51,6 +56,8 @@ pub fn notification_preferences_page(
     ("0", "Never"),
     ("1", "When away (recommended)"),
     ("2", "Always"),
+    ("3", "Daily digest"),
+    ("4", "Weekly digest"),
   ]
   let body : Array[@view.VNode] = [
     @view.div([
@@ -104,6 +111,8 @@ fn email_level_label(level : Int64) -> String {
   match level {
     0 => "Never"
     2 => "Always"
+    3 => "Daily digest"
+    4 => "Weekly digest"
     _ => "When away"
   }
 }

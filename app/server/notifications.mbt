@@ -177,6 +177,7 @@ pub async fn notify_reply(
 ) -> Unit {
   let repo = state.repo()
   let recipients : Array[Int64] = [topic.user_id]
+  let mut quoted_user = 0L
   if reply_to_post_number > 0L {
     let parents = repo.all(
       @model.post_model(),
@@ -187,6 +188,7 @@ pub async fn notify_reply(
       limit=Some(1),
     )
     for parent in parents {
+      quoted_user = parent.user_id
       if !recipients.contains(parent.user_id) {
         recipients.push(parent.user_id)
       }
@@ -205,7 +207,8 @@ pub async fn notify_reply(
     }
   }
   for user_id in recipients {
-    notify(state, user_id, "replied", topic.id, post_id, actor.id)
+    let kind = if user_id == quoted_user { "quoted" } else { "replied" }
+    notify(state, user_id, kind, topic.id, post_id, actor.id)
   }
   let names = mentioned_usernames(raw)
   if !names.is_empty() {
@@ -221,6 +224,53 @@ pub async fn notify_reply(
       if !recipients.contains(user.id) {
         notify(state, user.id, "mentioned", topic.id, post_id, actor.id)
       }
+    }
+  }
+}
+
+///|
+/// Notifies authors of topics linked as `/t/slug/:id` in a post body.
+pub async fn notify_linked(
+  state : AppState,
+  source_topic : @model.Topic,
+  post_id : Int64,
+  actor : @model.User,
+  raw : String,
+) -> Unit {
+  let repo = state.repo()
+  let ids : Array[Int64] = []
+  let mut rest = raw
+  while true {
+    match rest.find("/t/") {
+      Some(at) => {
+        let tail = rest[at.to_int() + 3:].to_owned()
+        match tail.find("/") {
+          Some(slug_end) => {
+            let after_slug = tail[slug_end.to_int() + 1:].to_owned()
+            let chars = after_slug.to_array()
+            let mut id_end = 0
+            while id_end < chars.length() && chars[id_end] >= '0' && chars[id_end] <= '9' {
+              id_end = id_end + 1
+            }
+            let digits = after_slug[:id_end].to_owned()
+            let id = @string.parse_int64(digits) catch { _ => 0L }
+            if id > 0L && id != source_topic.id && !ids.contains(id) {
+              ids.push(id)
+            }
+            rest = after_slug[id_end:].to_owned()
+          }
+          None => break
+        }
+      }
+      None => break
+    }
+  }
+  for id in ids {
+    let found = repo.find(@model.topic_model(), id) catch { _ => None }
+    match found {
+      Some(target) =>
+        notify(state, target.user_id, "linked", target.id, post_id, actor.id)
+      None => ()
     }
   }
 }
