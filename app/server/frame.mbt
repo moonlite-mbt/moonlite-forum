@@ -131,6 +131,23 @@ pub fn view_flag(flag : @model.Flag) -> @views.FlagView {
 }
 
 ///|
+pub fn view_reviewable(reviewable : @model.Reviewable) -> @views.ReviewableView {
+  {
+    id: reviewable.id,
+    target_type: reviewable.target_type,
+    target_id: reviewable.target_id,
+    flag_id: reviewable.flag_id,
+    reason: reviewable.reason,
+    score: reviewable.score,
+    status: reviewable.status,
+    claimed_by: reviewable.claimed_by,
+    handled_by: reviewable.handled_by,
+    handled_at: reviewable.handled_at,
+    created_at: reviewable.created_at,
+  }
+}
+
+///|
 pub fn view_notification(notification : @model.Notification) -> @views.NotificationView {
   {
     id: notification.id,

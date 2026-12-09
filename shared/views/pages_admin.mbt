@@ -220,19 +220,46 @@ pub fn admin_category_edit_page(
 }
 
 ///|
-pub(all) struct FlagEntry {
-  flag : FlagView
-  topic : TopicView
-  post : PostRowView
+pub(all) struct ReviewEntry {
+  reviewable : ReviewableView
+  label : String
+  href : String
+  excerpt : String
   reporter : String
-  author : String
+  claimant : String
 }
 
 ///|
-pub fn admin_flags_page(
+fn review_decision_form(
   frame : Frame,
-  entries : Array[FlagEntry],
-  handled : Array[FlagEntry],
+  path : String,
+  decision : String,
+  label : String,
+  primary : Bool,
+) -> @view.VNode {
+  @view.form_with_csrf(
+    safe_url(path),
+    frame.csrf_token,
+    [
+      @view.input(attrs=[
+        @view.attr("type", "hidden"),
+        @view.attr("name", "decision"),
+        @view.attr("value", decision),
+      ]),
+      @view.button([@view.text(label)], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class(if primary { "button" } else { "action-button" }),
+      ]),
+    ],
+    attrs=[@view.attr_class("inline-form")],
+  )
+}
+
+///|
+pub fn admin_review_page(
+  frame : Frame,
+  entries : Array[ReviewEntry],
+  handled : Array[ReviewEntry],
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   if entries.is_empty() {
@@ -241,59 +268,62 @@ pub fn admin_flags_page(
     ]))
   }
   for entry in entries {
-    let flag = entry.flag
-    rows.push(
+    let reviewable = entry.reviewable
+    let path = "/admin/flags/" + reviewable.id.to_string()
+    let agree_label = match reviewable.target_type {
+      "topic" => "Agree and close topic"
+      "user" => "Agree and warn member"
+      _ => "Agree and hide post"
+    }
+    let nodes : Array[@view.VNode] = [
       @view.div([
+        @view.strong([@view.text(reviewable.target_type + ": " + entry.label)]),
+        @view.span([@view.text(" · reported by " + entry.reporter + " as " + reviewable.reason)]),
+        @view.span([@view.text(" · score " + reviewable.score.to_string())], attrs=[
+          @view.attr_class("review-score"),
+        ]),
+        @view.span([@view.text(" · " + time_ago(frame.now(), reviewable.created_at))], attrs=[
+          @view.attr_class("topic-age"),
+        ]),
+      ], attrs=[@view.attr_class("review-head")]),
+      @view.div([
+        @view.a(safe_url(entry.href), [@view.text(entry.label)]),
+      ], attrs=[@view.attr_class("review-topic")]),
+    ]
+    if !entry.excerpt.is_empty() {
+      nodes.push(
         @view.div([
-          @view.strong([@view.text("post #" + entry.post.post_number.to_string())]),
-          @view.span([@view.text(" by " + entry.author)]),
-          @view.span([@view.text(" · reported by " + entry.reporter + " as " + flag.reason)]),
-          @view.span([@view.text(" · " + time_ago(frame.now(), flag.created_at))], attrs=[
-            @view.attr_class("topic-age"),
-          ]),
-        ], attrs=[@view.attr_class("review-head")]),
-        @view.div([
-          @view.a(safe_url(topic_path_view(entry.topic)), [@view.text(entry.topic.title)]),
-        ], attrs=[@view.attr_class("review-topic")]),
-        @view.div([
-          @view.raw(@view.SafeHtml::trusted(entry.post.cooked)),
+          @view.raw(@view.SafeHtml::trusted(entry.excerpt)),
         ], attrs=[@view.attr_class("post-body review-body")]),
-        @view.div([
-          @view.form_with_csrf(
-            safe_url("/admin/flags/" + flag.id.to_string()),
-            frame.csrf_token,
-            [
-              @view.input(attrs=[
-                @view.attr("type", "hidden"),
-                @view.attr("name", "decision"),
-                @view.attr("value", "agree"),
-              ]),
-              @view.button([@view.text("Agree and hide post")], attrs=[
-                @view.attr("type", "submit"),
-                @view.attr_class("button"),
-              ]),
-            ],
-            attrs=[@view.attr_class("inline-form")],
-          ),
-          @view.form_with_csrf(
-            safe_url("/admin/flags/" + flag.id.to_string()),
-            frame.csrf_token,
-            [
-              @view.input(attrs=[
-                @view.attr("type", "hidden"),
-                @view.attr("name", "decision"),
-                @view.attr("value", "disagree"),
-              ]),
-              @view.button([@view.text("Disagree")], attrs=[
-                @view.attr("type", "submit"),
-                @view.attr_class("action-button"),
-              ]),
-            ],
-            attrs=[@view.attr_class("inline-form")],
-          ),
-        ], attrs=[@view.attr_class("review-actions")]),
-      ], attrs=[@view.attr_class("review-item")]),
-    )
+      )
+    }
+    let actions : Array[@view.VNode] = [
+      review_decision_form(frame, path, "agree", agree_label, true),
+      review_decision_form(frame, path, "disagree", "Disagree", false),
+    ]
+    if reviewable.claimed_by == 0L {
+      actions.push(
+        @view.form_with_csrf(
+          safe_url(path + "/claim"),
+          frame.csrf_token,
+          [
+            @view.button([@view.text("Claim")], attrs=[
+              @view.attr("type", "submit"),
+              @view.attr_class("action-button"),
+            ]),
+          ],
+          attrs=[@view.attr_class("inline-form")],
+        ),
+      )
+    } else {
+      actions.push(
+        @view.span([@view.text("Claimed by " + entry.claimant)], attrs=[
+          @view.attr_class("meta"),
+        ]),
+      )
+    }
+    nodes.push(@view.div(actions, attrs=[@view.attr_class("review-actions")]))
+    rows.push(@view.div(nodes, attrs=[@view.attr_class("review-item")]))
   }
   let recent : Array[@view.VNode] = [
     @view.h2([@view.text("Recently handled")]),
@@ -306,8 +336,8 @@ pub fn admin_flags_page(
   for entry in handled {
     recent.push(
       @view.div([
-        @view.span([@view.text(entry.flag.status + " · ")]),
-        @view.a(safe_url(topic_path_view(entry.topic)), [@view.text(entry.topic.title)]),
+        @view.span([@view.text(entry.reviewable.status + " · " + entry.reviewable.target_type + " · ")]),
+        @view.a(safe_url(entry.href), [@view.text(entry.label)]),
       ], attrs=[@view.attr_class("admin-row")]),
     )
   }

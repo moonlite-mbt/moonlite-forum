@@ -155,6 +155,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, moderate_action()),
     name="topic_moderate",
   )
+  router.post(
+    "/t/:slug/:id<int>/flag",
+    handle(state, flag_topic_action()),
+    name="flag_topic",
+  )
   // Posts.
   router.get(
     "/posts/:post_id<int>/edit",
@@ -200,6 +205,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="user_card",
   )
   router.get("/u/:username", handle(state, profile_action()), name="profile")
+  router.post(
+    "/u/:username/flag",
+    handle(state, flag_user_action()),
+    name="flag_user",
+  )
   router.post(
     "/u/:username/mute",
     handle(state, mute_action()),
@@ -340,6 +350,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/admin/flags/:id<int>",
     handle(state, review_flag_action()),
     name="admin_review_flag",
+  )
+  router.post(
+    "/admin/flags/:id<int>/claim",
+    handle(state, claim_reviewable_action()),
+    name="admin_claim_reviewable",
   )
   router.get(
     "/admin/users",

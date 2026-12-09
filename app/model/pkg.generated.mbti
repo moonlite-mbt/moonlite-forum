@@ -57,6 +57,8 @@ pub fn post_revision_model() -> @repo.ModelDef[PostRevision]
 
 pub let post_topic : @repo.Column[Post, Int64]
 
+pub fn reviewable_model() -> @repo.ModelDef[Reviewable]
+
 pub fn staff_log_model() -> @repo.ModelDef[StaffLog]
 
 pub fn tag_model() -> @repo.ModelDef[Tag]
@@ -191,9 +193,12 @@ pub(all) struct EmailToken {
 pub(all) struct Flag {
   id : Int64
   post_id : Int64
+  target_type : String
+  target_id : Int64
   user_id : Int64
   reason : String
   message : String
+  weight : Int64
   status : String
   handled_by : Int64
   handled_at : Int64
@@ -285,6 +290,21 @@ pub(all) struct PostRevision {
   raw : String
   cooked : String
   version : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Reviewable {
+  id : Int64
+  target_type : String
+  target_id : Int64
+  flag_id : Int64
+  reason : String
+  score : Int64
+  status : String
+  claimed_by : Int64
+  handled_by : Int64
+  handled_at : Int64
   created_at : Int64
 }
 

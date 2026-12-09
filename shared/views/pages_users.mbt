@@ -161,6 +161,22 @@ fn profile_actions(
           ], http_method=if muted { "delete" } else { "post" }, attrs=[
             @view.attr_class("inline-form"),
           ]),
+          @view.form_with_csrf(
+            safe_url("/u/" + user.username + "/flag"),
+            frame.csrf_token,
+            [
+              @view.select_field(
+                "reason",
+                [("spam", "Spam"), ("inappropriate", "Inappropriate")],
+                label=Some("Flag member"),
+              ),
+              @view.button([@view.text("Flag")], attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("action-button"),
+              ]),
+            ],
+            attrs=[@view.attr_class("inline-form profile-flag-form")],
+          ),
         ]
       }
   }

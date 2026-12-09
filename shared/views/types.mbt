@@ -101,6 +101,21 @@ pub(all) struct FlagView {
 }
 
 ///|
+pub(all) struct ReviewableView {
+  id : Int64
+  target_type : String
+  target_id : Int64
+  flag_id : Int64
+  reason : String
+  score : Int64
+  status : String
+  claimed_by : Int64
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
+}
+
+///
 pub(all) struct NotificationView {
   id : Int64
   user_id : Int64

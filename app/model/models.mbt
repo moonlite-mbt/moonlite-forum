@@ -630,9 +630,12 @@ pub fn post_action_model() -> @repo.ModelDef[PostAction] {
 pub(all) struct Flag {
   id : Int64
   post_id : Int64
+  target_type : String
+  target_id : Int64
   user_id : Int64
   reason : String
   message : String
+  weight : Int64
   status : String
   handled_by : Int64
   handled_at : Int64
@@ -647,37 +650,46 @@ pub fn flag_model() -> @repo.ModelDef[Flag] {
     [
       "id",
       "post_id",
+      "target_type",
+      "target_id",
       "user_id",
       "reason",
       "message",
+      "weight",
       "status",
       "handled_by",
       "handled_at",
       "created_at",
     ],
     fn(row) raise @record.DbError {
-      if row.length() < 9 {
-        raise @record.DecodeFailed(message="flags row has fewer than 9 columns")
+      if row.length() < 12 {
+        raise @record.DecodeFailed(message="flags row has fewer than 12 columns")
       }
       {
         id: int_of(row, 0),
         post_id: int_of(row, 1),
-        user_id: int_of(row, 2),
-        reason: text_of(row, 3),
-        message: text_of(row, 4),
-        status: text_of(row, 5),
-        handled_by: int_of(row, 6),
-        handled_at: int_of(row, 7),
-        created_at: int_of(row, 8),
+        target_type: text_of(row, 2),
+        target_id: int_of(row, 3),
+        user_id: int_of(row, 4),
+        reason: text_of(row, 5),
+        message: text_of(row, 6),
+        weight: int_of(row, 7),
+        status: text_of(row, 8),
+        handled_by: int_of(row, 9),
+        handled_at: int_of(row, 10),
+        created_at: int_of(row, 11),
       }
     },
     fn(value) { @record.Int64(value.id) },
     fn(value) {
       [
         ("post_id", @record.Int64(value.post_id)),
+        ("target_type", @record.Text(value.target_type)),
+        ("target_id", @record.Int64(value.target_id)),
         ("user_id", @record.Int64(value.user_id)),
         ("reason", @record.Text(value.reason)),
         ("message", @record.Text(value.message)),
+        ("weight", @record.Int64(value.weight)),
         ("status", @record.Text(value.status)),
         ("handled_by", @record.Int64(value.handled_by)),
         ("handled_at", @record.TimestampUtc(value.handled_at)),
@@ -687,10 +699,97 @@ pub fn flag_model() -> @repo.ModelDef[Flag] {
     fn(value) {
       [
         ("post_id", @record.Int64(value.post_id)),
+        ("target_type", @record.Text(value.target_type)),
+        ("target_id", @record.Int64(value.target_id)),
         ("user_id", @record.Int64(value.user_id)),
         ("reason", @record.Text(value.reason)),
         ("message", @record.Text(value.message)),
+        ("weight", @record.Int64(value.weight)),
         ("status", @record.Text(value.status)),
+        ("handled_by", @record.Int64(value.handled_by)),
+        ("handled_at", @record.TimestampUtc(value.handled_at)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Reviewable {
+  id : Int64
+  target_type : String
+  target_id : Int64
+  flag_id : Int64
+  reason : String
+  score : Int64
+  status : String
+  claimed_by : Int64
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
+}
+
+///|
+pub fn reviewable_model() -> @repo.ModelDef[Reviewable] {
+  @repo.ModelDef::new(
+    "reviewables",
+    "id",
+    [
+      "id",
+      "target_type",
+      "target_id",
+      "flag_id",
+      "reason",
+      "score",
+      "status",
+      "claimed_by",
+      "handled_by",
+      "handled_at",
+      "created_at",
+    ],
+    fn(row) raise @record.DbError {
+      if row.length() < 11 {
+        raise @record.DecodeFailed(message="reviewables row has fewer than 11 columns")
+      }
+      {
+        id: int_of(row, 0),
+        target_type: text_of(row, 1),
+        target_id: int_of(row, 2),
+        flag_id: int_of(row, 3),
+        reason: text_of(row, 4),
+        score: int_of(row, 5),
+        status: text_of(row, 6),
+        claimed_by: int_of(row, 7),
+        handled_by: int_of(row, 8),
+        handled_at: int_of(row, 9),
+        created_at: int_of(row, 10),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("target_type", @record.Text(value.target_type)),
+        ("target_id", @record.Int64(value.target_id)),
+        ("flag_id", @record.Int64(value.flag_id)),
+        ("reason", @record.Text(value.reason)),
+        ("score", @record.Int64(value.score)),
+        ("status", @record.Text(value.status)),
+        ("claimed_by", @record.Int64(value.claimed_by)),
+        ("handled_by", @record.Int64(value.handled_by)),
+        ("handled_at", @record.TimestampUtc(value.handled_at)),
+        ("created_at", @record.TimestampUtc(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("target_type", @record.Text(value.target_type)),
+        ("target_id", @record.Int64(value.target_id)),
+        ("flag_id", @record.Int64(value.flag_id)),
+        ("reason", @record.Text(value.reason)),
+        ("score", @record.Int64(value.score)),
+        ("status", @record.Text(value.status)),
+        ("claimed_by", @record.Int64(value.claimed_by)),
         ("handled_by", @record.Int64(value.handled_by)),
         ("handled_at", @record.TimestampUtc(value.handled_at)),
         ("created_at", @record.TimestampUtc(value.created_at)),

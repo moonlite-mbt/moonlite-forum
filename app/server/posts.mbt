@@ -310,11 +310,6 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
 }
 
 ///|
-fn valid_flag_reason(reason : String) -> Bool {
-  reason == "inappropriate" || reason == "off_topic" || reason == "spam"
-}
-
-///|
 pub fn flag_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
@@ -326,36 +321,20 @@ pub fn flag_action() -> @controller.Action[AppState] {
     }
     let pairs = ctx.form_pairs()
     let reason = form_text(pairs, "reason")
-    if !valid_flag_reason(reason) {
+    if !valid_flag_reason(reason, "post") {
       raise @controller.InvalidParam(field="reason", message="pick a reason")
     }
-    let flag : @model.Flag = {
-      id: 0L,
-      post_id: post.id,
-      user_id: user.id,
+    let outcome = submit_flag(
+      state,
+      user,
+      "post",
+      post.id,
+      post.id,
+      topic.id,
       reason,
-      message: form_text(pairs, "message").trim().to_owned(),
-      status: "pending",
-      handled_by: 0L,
-      handled_at: 0L,
-      created_at: state.now_micros(),
-    }
-    let outcome = try {
-      ignore(state.repo().insert(@model.flag_model(), flag))
-      true
-    } catch {
-      @record.UniqueViolation(_) => false
-      _ => false
-    }
+      form_text(pairs, "message").trim().to_owned(),
+    )
     if outcome {
-      let staff = state.repo().all(@model.user_model()) catch { _ => [] }
-      for account in staff {
-        if account.admin || account.moderator {
-          notify(state, account.id, "flagged", topic.id, post.id, user.id) catch {
-            _ => ()
-          }
-        }
-      }
       ctx.flash().notice("Thanks, a moderator will review this post.")
     } else {
       ctx.flash().alert("You already flagged this post.")

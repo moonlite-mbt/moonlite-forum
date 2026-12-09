@@ -560,6 +560,17 @@
     padding-left: 18px;
   }
 
+  .review-score {
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .topic-flag-form,
+  .profile-flag-form {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
   /* --------------------------------------------------------------------------
      Flash messages
      -------------------------------------------------------------------------- */

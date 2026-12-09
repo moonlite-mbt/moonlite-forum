@@ -146,7 +146,7 @@ fn parent_options(
 }
 
 ///|
-async async fn has_children(state : AppState, category_id : Int64) -> Bool {
+async fn has_children(state : AppState, category_id : Int64) -> Bool {
   let children = state.repo().all(
     @model.category_model(),
     conditions=[@record.where_eq("parent_id", @record.Int64(category_id))],
@@ -156,7 +156,7 @@ async async fn has_children(state : AppState, category_id : Int64) -> Bool {
 }
 
 ///|
-async async fn valid_parent(state : AppState, parent_id : Int64) -> Bool {
+async fn valid_parent(state : AppState, parent_id : Int64) -> Bool {
   let found = state.repo().find(@model.category_model(), parent_id) catch {
     _ => None
   }
@@ -458,44 +458,104 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
 }
 
 ///|
-fn flag_entry(
-  flag : @model.Flag,
-  post : @model.Post,
-  topic : @model.Topic,
-  reporter : String,
-  author : String,
-) -> @views.FlagEntry {
-  { flag: view_flag(flag), topic: view_topic(topic), post: view_post(post), reporter, author }
-}
-
-///|
-fn build_flag_entries(
-  flags : Array[@model.Flag],
-  posts : Map[Int64, @model.Post],
-  topics : Map[Int64, @model.Topic],
+async fn review_entry(
+  state : AppState,
+  reviewable : @model.Reviewable,
   users : Map[Int64, String],
-) -> Array[@views.FlagEntry] {
-  let entries : Array[@views.FlagEntry] = []
-  for flag in flags {
-    let post = match posts.get(flag.post_id) {
-      Some(value) => value
-      None => continue
-    }
-    let topic = match topics.get(post.topic_id) {
-      Some(value) => value
-      None => continue
-    }
-    entries.push(
-      flag_entry(
-        flag,
-        post,
-        topic,
-        users.get(flag.user_id).unwrap_or("someone"),
-        users.get(post.user_id).unwrap_or("someone"),
-      ),
-    )
+) -> @views.ReviewEntry {
+  let repo = state.repo()
+  let flag = repo.find(@model.flag_model(), reviewable.flag_id) catch { _ => None }
+  let reporter = match flag {
+    Some(value) => users.get(value.user_id).unwrap_or("someone")
+    None => "someone"
   }
-  entries
+  let claimant = if reviewable.claimed_by == 0L {
+    ""
+  } else {
+    users.get(reviewable.claimed_by).unwrap_or("someone")
+  }
+  match reviewable.target_type {
+    "post" => {
+      let post = repo.find(@model.post_model(), reviewable.target_id) catch { _ => None }
+      match post {
+        Some(value) => {
+          let topic = repo.find(@model.topic_model(), value.topic_id) catch { _ => None }
+          let href = match topic {
+            Some(item) => topic_path(item) + "#" + @views.post_anchor(value.post_number)
+            None => "/latest"
+          }
+          {
+            reviewable: view_reviewable(reviewable),
+            label: "post #" + value.post_number.to_string(),
+            href,
+            excerpt: value.cooked,
+            reporter,
+            claimant,
+          }
+        }
+        None => {
+          {
+            reviewable: view_reviewable(reviewable),
+            label: "deleted post",
+            href: "/latest",
+            excerpt: "",
+            reporter,
+            claimant,
+          }
+        }
+      }
+    }
+    "topic" => {
+      let topic = repo.find(@model.topic_model(), reviewable.target_id) catch { _ => None }
+      match topic {
+        Some(value) => {
+          {
+            reviewable: view_reviewable(reviewable),
+            label: value.title,
+            href: topic_path(value),
+            excerpt: value.excerpt,
+            reporter,
+            claimant,
+          }
+        }
+        None => {
+          {
+            reviewable: view_reviewable(reviewable),
+            label: "deleted topic",
+            href: "/latest",
+            excerpt: "",
+            reporter,
+            claimant,
+          }
+        }
+      }
+    }
+    _ => {
+      let user = repo.find(@model.user_model(), reviewable.target_id) catch { _ => None }
+      match user {
+        Some(value) => {
+          {
+            reviewable: view_reviewable(reviewable),
+            label: "@" + value.username,
+            href: "/u/" + value.username,
+            excerpt: "",
+            reporter,
+            claimant,
+          }
+        }
+        None => {
+          {
+            reviewable: view_reviewable(reviewable),
+            label: "unknown member",
+            href: "/u",
+            excerpt: "",
+            reporter,
+            claimant,
+          }
+        }
+      }
+    }
+  }
 }
 
 ///|
@@ -505,64 +565,58 @@ pub fn flags_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let repo = state.repo()
     let pending = repo.all(
-      @model.flag_model(),
+      @model.reviewable_model(),
       conditions=[@record.where_eq("status", @record.Text("pending"))],
       order=Some("id"),
-      direction=@record.Desc,
+      limit=Some(100),
     )
     let handled = repo.all(
-      @model.flag_model(),
-      conditions=[
-        @record.where_ne("status", @record.Text("pending")),
-      ],
+      @model.reviewable_model(),
+      conditions=[@record.where_ne("status", @record.Text("pending"))],
       order=Some("id"),
       direction=@record.Desc,
       limit=Some(10),
     )
-    let all_flags : Array[@model.Flag] = []
-    for flag in pending {
-      all_flags.push(flag)
+    let all : Array[@model.Reviewable] = []
+    for item in pending {
+      all.push(item)
     }
-    for flag in handled {
-      all_flags.push(flag)
+    for item in handled {
+      all.push(item)
     }
-    let posts : Map[Int64, @model.Post] = Map([])
-    let topics : Map[Int64, @model.Topic] = Map([])
+    let reporters : Array[@record.SqlValue] = []
+    for item in all {
+      let flag = repo.find(@model.flag_model(), item.flag_id) catch { _ => None }
+      match flag {
+        Some(value) =>
+          if !reporters.contains(@record.Int64(value.user_id)) {
+            reporters.push(@record.Int64(value.user_id))
+          }
+        None => ()
+      }
+      if item.claimed_by != 0L && !reporters.contains(@record.Int64(item.claimed_by)) {
+        reporters.push(@record.Int64(item.claimed_by))
+      }
+    }
     let users : Map[Int64, String] = Map([])
-    if !all_flags.is_empty() {
-      let post_values : Array[@record.SqlValue] = []
-      for flag in all_flags {
-        if !post_values.contains(@record.Int64(flag.post_id)) {
-          post_values.push(@record.Int64(flag.post_id))
-        }
-      }
-      let found_posts = repo.all(
-        @model.post_model(),
-        conditions=[@record.where_in("id", post_values)],
-      )
-      let topic_values : Array[@record.SqlValue] = []
-      for post in found_posts {
-        posts[post.id] = post
-        if !topic_values.contains(@record.Int64(post.topic_id)) {
-          topic_values.push(@record.Int64(post.topic_id))
-        }
-      }
-      let found_topics = repo.all(
-        @model.topic_model(),
-        conditions=[@record.where_in("id", topic_values)],
-      )
-      for topic in found_topics {
-        topics[topic.id] = topic
-      }
-      let found_users = repo.all(@model.user_model())
-      for user in found_users {
+    if !reporters.is_empty() {
+      for user in repo.all(
+        @model.user_model(),
+        conditions=[@record.where_in("id", reporters)],
+      ) {
         users[user.id] = user.username
       }
     }
-    let pending_entries = build_flag_entries(pending, posts, topics, users)
-    let handled_entries = build_flag_entries(handled, posts, topics, users)
+    let pending_entries : Array[@views.ReviewEntry] = []
+    for item in pending {
+      pending_entries.push(review_entry(state, item, users))
+    }
+    let handled_entries : Array[@views.ReviewEntry] = []
+    for item in handled {
+      handled_entries.push(review_entry(state, item, users))
+    }
     let frame = frame_for(state, ctx, Some(staff))
-    ctx.html_ok(@views.admin_flags_page(frame, pending_entries, handled_entries))
+    ctx.html_ok(@views.admin_review_page(frame, pending_entries, handled_entries))
   }
 }
 
@@ -576,57 +630,116 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => raise @controller.InvalidParam(field="id", message="not an id")
     }
-    let found = state.repo().find(@model.flag_model(), id) catch {
+    let found = state.repo().find(@model.reviewable_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
-    let flag = match found {
+    let reviewable = match found {
       Some(value) => value
-      None => raise @controller.NotFound(resource="flag")
+      None => raise @controller.NotFound(resource="reviewable")
+    }
+    if reviewable.claimed_by != 0L && reviewable.claimed_by != staff.id {
+      raise @controller.Forbidden("this item is claimed by another moderator")
     }
     let pairs = ctx.form_pairs()
     let decision = form_text(pairs, "decision")
     let now = state.now_micros()
     let status = if decision == "agree" { "agreed" } else { "disagreed" }
+    let repo = state.repo()
+    if status == "agreed" {
+      match reviewable.target_type {
+        "post" => {
+          let posts = repo.all(
+            @model.post_model(),
+            conditions=[@record.where_eq("id", @record.Int64(reviewable.target_id))],
+            limit=Some(1),
+          )
+          for post in posts {
+            ignore(
+              repo.execute("UPDATE posts SET deleted = 1 WHERE id = ?", [
+                @record.Int64(post.id),
+              ]),
+            )
+            notify(state, post.user_id, "flagged", 0L, post.id, staff.id) catch {
+              _ => ()
+            }
+          }
+          state.forum().recount() catch { _ => () }
+        }
+        "topic" => ignore(
+          repo.execute("UPDATE topics SET closed = 1 WHERE id = ?", [
+            @record.Int64(reviewable.target_id),
+          ]),
+        )
+        _ => ignore(
+          repo.execute(
+            "UPDATE users SET warnings = warnings + 1 WHERE id = ?",
+            [@record.Int64(reviewable.target_id)],
+          ),
+        )
+      }
+    }
     ignore(
-      state.repo().execute(
-        "UPDATE flags SET status = ?, handled_by = ?, handled_at = ? WHERE id = ?",
+      repo.execute(
+        "UPDATE reviewables SET status = ?, handled_by = ?, handled_at = ? WHERE id = ?",
         [
           @record.Text(status),
           @record.Int64(staff.id),
           @record.TimestampUtc(now),
-          @record.Int64(flag.id),
+          @record.Int64(reviewable.id),
         ],
       ),
     )
-    if decision == "agree" {
-      ignore(
-        state.repo().execute("UPDATE posts SET deleted = 1 WHERE id = ?", [
-          @record.Int64(flag.post_id),
-        ]),
-      )
-      let posts = state.repo().all(
-        @model.post_model(),
-        conditions=[@record.where_eq("id", @record.Int64(flag.post_id))],
-        limit=Some(1),
-      )
-      match posts {
-        [post, ..] =>
-          notify(state, post.user_id, "flagged", 0L, post.id, staff.id) catch {
-            _ => ()
-          }
-        [] => ()
-      }
-      state.forum().recount() catch { _ => () }
-    }
+    ignore(
+      repo.execute(
+        "UPDATE flags SET status = ?, handled_by = ?, handled_at = ? WHERE target_type = ? AND target_id = ? AND status = 'pending'",
+        [
+          @record.Text(status),
+          @record.Int64(staff.id),
+          @record.TimestampUtc(now),
+          @record.Text(reviewable.target_type),
+          @record.Int64(reviewable.target_id),
+        ],
+      ),
+    )
     log_staff(
       state,
       staff,
       "review_flag",
-      "post",
-      flag.post_id,
-      decision + " · " + status,
+      reviewable.target_type,
+      reviewable.target_id,
+      decision + " · " + status + " · score " + reviewable.score.to_string(),
     )
-    ctx.flash().notice("Flag " + status + ".")
+    ctx.flash().notice("Review " + status + ".")
+    ctx.redirect_to("/admin/flags")
+  }
+}
+
+///|
+pub fn claim_reviewable_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let staff = require_staff(state, ctx.request())
+    let id = match parse_int64(ctx.param_required("id")) {
+      Some(value) => value
+      None => raise @controller.InvalidParam(field="id", message="not an id")
+    }
+    let found = state.repo().find(@model.reviewable_model(), id) catch {
+      err => raise @controller.Conflict(@record.DbError::message(err))
+    }
+    let reviewable = match found {
+      Some(value) => value
+      None => raise @controller.NotFound(resource="reviewable")
+    }
+    if reviewable.claimed_by != 0L && reviewable.claimed_by != staff.id {
+      raise @controller.Forbidden("this item is already claimed")
+    }
+    ignore(
+      state.repo().execute(
+        "UPDATE reviewables SET claimed_by = ? WHERE id = ?",
+        [@record.Int64(staff.id), @record.Int64(reviewable.id)],
+      ),
+    )
+    ctx.flash().notice("Review item claimed.")
     ctx.redirect_to("/admin/flags")
   }
 }

@@ -94,6 +94,8 @@ pub async fn category_by_slug(AppState, String) -> @model.Category? raise @recor
 
 pub async fn category_permission_map(AppState, @model.User?) -> Map[Int64, CategoryPermission]
 
+pub fn claim_reviewable_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn create_api_key_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn create_badge_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -137,6 +139,12 @@ pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Resp
 pub fn ensure_can_post(AppState, @model.User) -> Unit raise @controller.ControllerError
 
 pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn flag_reason_weight(String) -> Int64
+
+pub fn flag_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn flag_user_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn flags_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -342,6 +350,8 @@ pub fn split_tags(String) -> Array[String]
 
 pub fn staff_logs_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn submit_flag(AppState, @model.User, String, Int64, Int64, Int64, String, String) -> Bool raise @record.DbError
+
 pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -380,6 +390,8 @@ pub fn user_card_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn user_card_json(AppState, @model.User, Array[@model.Group], Array[@model.Badge]) -> @json.Json
 
+pub fn valid_flag_reason(String, String) -> Bool
+
 pub fn view_author(@model.User) -> @views.AuthorView
 
 pub fn view_authors(Array[@model.User]) -> Array[@views.AuthorView]
@@ -417,6 +429,8 @@ pub fn view_notification(@model.Notification) -> @views.NotificationView
 pub fn view_post(@model.Post) -> @views.PostRowView
 
 pub fn view_posts(Array[@model.Post]) -> Array[@views.PostRowView]
+
+pub fn view_reviewable(@model.Reviewable) -> @views.ReviewableView
 
 pub fn view_staff_log(@model.StaffLog) -> @views.StaffLogView
 

@@ -24,8 +24,6 @@ pub fn admin_email_page(Frame, EmailLogView) -> @view.VNode
 
 pub fn admin_emails_page(Frame, Array[EmailLogView]) -> @view.VNode
 
-pub fn admin_flags_page(Frame, Array[FlagEntry], Array[FlagEntry]) -> @view.VNode
-
 pub fn admin_groups_page(Frame, Array[GroupView], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_invites_page(Frame, Array[InviteEntry], Map[String, Array[String]]) -> @view.VNode
@@ -33,6 +31,8 @@ pub fn admin_invites_page(Frame, Array[InviteEntry], Map[String, Array[String]])
 pub fn admin_nav(Frame, String) -> @view.VNode
 
 pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
+
+pub fn admin_review_page(Frame, Array[ReviewEntry], Array[ReviewEntry]) -> @view.VNode
 
 pub fn admin_users_page(Frame, Array[AuthorView]) -> @view.VNode
 
@@ -320,14 +320,6 @@ pub(all) struct EmailLogView {
   created_at : Int64
 }
 
-pub(all) struct FlagEntry {
-  flag : FlagView
-  topic : TopicView
-  post : PostRowView
-  reporter : String
-  author : String
-}
-
 pub(all) struct FlagView {
   id : Int64
   post_id : Int64
@@ -448,6 +440,29 @@ pub(all) struct ProfileActivity {
   posts : Array[PostRowView]
   topic_titles : Map[Int64, String]
   topics_by_id : Map[Int64, TopicView]
+}
+
+pub(all) struct ReviewEntry {
+  reviewable : ReviewableView
+  label : String
+  href : String
+  excerpt : String
+  reporter : String
+  claimant : String
+}
+
+pub(all) struct ReviewableView {
+  id : Int64
+  target_type : String
+  target_id : Int64
+  flag_id : Int64
+  reason : String
+  score : Int64
+  status : String
+  claimed_by : Int64
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
 }
 
 pub(all) struct RevisionEntry {

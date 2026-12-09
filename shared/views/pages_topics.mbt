@@ -489,7 +489,7 @@ pub fn topic_page(
   }
   let subscribe : Array[@view.VNode] = []
   match frame.viewer {
-    Some(_) => {
+    Some(viewer) => {
       subscribe.push(
         @view.form_with_csrf(
           safe_url(topic_path_view(topic) + "/bookmark"),
@@ -516,6 +516,30 @@ pub fn topic_page(
           attrs=[@view.attr_class("inline-form")],
         ),
       )
+      if viewer.id != topic.user_id {
+        subscribe.push(
+          @view.form_with_csrf(
+            safe_url(topic_path_view(topic) + "/flag"),
+            frame.csrf_token,
+            [
+              @view.select_field(
+                "reason",
+                [
+                  ("inappropriate", "Inappropriate"),
+                  ("off_topic", "Off topic"),
+                  ("spam", "Spam"),
+                ],
+                label=Some("Flag topic"),
+              ),
+              @view.button([@view.text("Flag")], attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("action-button"),
+              ]),
+            ],
+            attrs=[@view.attr_class("inline-form topic-flag-form")],
+          ),
+        )
+      }
     }
     None => ()
   }
