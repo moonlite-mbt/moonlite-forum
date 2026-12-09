@@ -1287,6 +1287,20 @@
     line-height: 26px;
   }
 
+  .ml-editor-preview ul,
+  .ml-editor-preview ol {
+    margin: 0 0 0.75rem;
+    padding-left: 1.4rem;
+  }
+
+  .ml-editor-preview ul li {
+    list-style-type: disc;
+  }
+
+  .ml-editor-preview ol li {
+    list-style-type: decimal;
+  }
+
   .ml-editor-preview > :first-child {
     margin-top: 0;
   }
@@ -1307,7 +1321,12 @@
   }
 
   .ml-editor-upload {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
     margin-left: 8px;
+    white-space: nowrap;
     cursor: pointer;
   }
 
