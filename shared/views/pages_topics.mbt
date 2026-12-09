@@ -99,16 +99,10 @@ pub fn listing_page(
   let content : Array[@view.VNode] = [
     @view.div(heading, attrs=[@view.attr_class("page-header")]),
   ]
-  if frame.can_write() {
-    content.push(
-      @view.div([
-        @view.a(safe_url("/t/new"), [@view.text(frame.t("topics.create_topic"))], attrs=[
-          @view.attr_class("button button-primary"),
-        ]),
-      ], attrs=[@view.attr_class("list-actions")]),
-    )
+  match category {
+    Some(_) => content.push(listing_tabs(frame, category, sort))
+    None => ()
   }
-  content.push(listing_tabs(frame, category, sort))
   content.push(
     @view.div(topic_list(frame, cards, frame.t("empty.topics")), attrs=[
       @view.attr_id("topic-list"),

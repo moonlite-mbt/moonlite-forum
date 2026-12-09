@@ -1315,6 +1315,33 @@ async test "segments load only their own stylesheet" {
 }
 
 ///|
+async test "global listing pages use the navbar actions only" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_listing_actions")
+  let client = fixture.client
+  ignore(login(client, "moon", demo_password))
+  for path in ["/latest", "/top", "/unread", "/new", "/my/bookmarks", "/my/likes"] {
+    let html = client.get(path).assert_status(200).text()
+    if html.contains("class=\"list-actions\"") {
+      fail(path + " duplicates the new topic button")
+    }
+    if html.contains("class=\"tabs\"") {
+      fail(path + " duplicates the global sort tabs")
+    }
+    let first = match html.find("/t/new") {
+      Some(index) => index.to_int()
+      None => fail(path + " is missing the navbar new topic link")
+    }
+    if html[first + 6:].contains("/t/new") {
+      fail(path + " has two new topic links")
+    }
+  }
+  let category = client.get("/c/announcements").assert_status(200).text()
+  if !category.contains("class=\"tabs\"") {
+    fail("category pages keep their scoped sort tabs")
+  }
+}
+
+///|
 async test "generated.css from shared/views/styles.mbt is linked" {
   let fixture = open_fixture(".test_tmp/forum_e2e_generated")
   let client = fixture.client
