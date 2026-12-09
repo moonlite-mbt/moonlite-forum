@@ -193,7 +193,7 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
                 @view.attr("name", "target_topic_id"),
                 @view.attr("min", "1"),
                 @view.attr("placeholder", frame.t("topics.post.topic_id_placeholder")),
-                @view.attr_class("slow-mode-input"),
+                @view.attr_class("slow-mode-input topic-id-input"),
                 @view.attr("aria-label", frame.t("topics.post.move_to_topic_id")),
               ]),
               @view.button([@view.text(frame.t("topics.post.move"))], attrs=[
@@ -352,7 +352,7 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
         @view.attr("name", "into_topic_id"),
         @view.attr("min", "1"),
         @view.attr("placeholder", frame.t("topics.post.topic_id_placeholder")),
-        @view.attr_class("slow-mode-input"),
+        @view.attr_class("slow-mode-input topic-id-input"),
         @view.attr("aria-label", frame.t("topics.admin.merge_into_topic_id")),
       ]),
       @view.button([@view.text(frame.t("topics.admin.merge"))], attrs=[
