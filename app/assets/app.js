@@ -24,7 +24,9 @@
   if (themeToggle) {
     const sync = () => {
       const dark = root.dataset.theme === "dark";
-      themeToggle.textContent = dark ? "Light" : "Dark";
+      themeToggle.textContent = dark
+        ? themeToggle.dataset.labelLight || "Light"
+        : themeToggle.dataset.labelDark || "Dark";
       themeToggle.setAttribute("aria-pressed", String(dark));
     };
     sync();

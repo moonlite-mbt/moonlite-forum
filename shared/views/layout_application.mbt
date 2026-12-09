@@ -158,12 +158,6 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
             @view.attr_class("dropdown-panel hidden"),
           ]),
         ], attrs=[@view.attr_class("notification-wrap")]),
-        @view.button([@view.text(frame.t("layout.nav.dark"))], attrs=[
-          @view.attr_id("theme-toggle"),
-          @view.attr_class("nav-link theme-toggle"),
-          @view.attr("type", "button"),
-          @view.attr("aria-label", frame.t("layout.nav.toggle_dark_mode")),
-        ]),
         account_menu,
       ]
     }
@@ -176,6 +170,25 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
       ]),
     ]
   }
+}
+
+///|
+fn floating_controls(frame : Frame) -> @view.VNode {
+  let locale_path = if frame.locale() == "zh" { "/locale/en" } else { "/locale/zh" }
+  @view.div([
+    @view.a(safe_url(locale_path), [@view.text(frame.t("layout.locale.switch"))], attrs=[
+      @view.attr_class("floating-tool locale-switch"),
+    ]),
+    @view.button([@view.text(frame.t("layout.nav.dark"))], attrs=[
+      @view.attr_id("theme-toggle"),
+      @view.attr_class("floating-tool theme-toggle"),
+      @view.attr("type", "button"),
+      @view.attr("aria-label", frame.t("layout.nav.toggle_dark_mode")),
+      @view.attr("aria-pressed", "false"),
+      @view.attr("data-label-light", frame.t("layout.nav.light")),
+      @view.attr("data-label-dark", frame.t("layout.nav.dark")),
+    ]),
+  ], attrs=[@view.attr_class("floating-tools")])
 }
 
 ///|
@@ -269,12 +282,6 @@ pub fn page(
     ]),
     search_form(frame),
   ]
-  let locale_path = if frame.locale() == "zh" { "/locale/en" } else { "/locale/zh" }
-  navbar_children.push(
-    @view.a(safe_url(locale_path), [@view.text(frame.t("layout.locale.switch"))], attrs=[
-      @view.attr_class("nav-link locale-switch"),
-    ]),
-  )
   for node in viewer_menu(frame) {
     navbar_children.push(node)
   }
@@ -285,6 +292,7 @@ pub fn page(
     content.push(node)
   }
   content.push(@view.main_tag(body, attrs=[@view.attr_class("page")]))
+  content.push(floating_controls(frame))
   content.push(
     @view.footer([
       @view.text(frame.site_name + " · " + frame.t("layout.footer.built_with")),

@@ -1252,6 +1252,25 @@ async test "the import map serves vendor modules with a csp nonce" {
 }
 
 ///|
+async test "appearance controls live in the floating toolbar" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_floating_controls")
+  let html = fixture.client.get("/latest").assert_status(200).text()
+  for needle in [
+    "class=\"floating-tools\"",
+    "id=\"theme-toggle\"",
+    "data-label-light=\"Light\"",
+    "data-label-dark=\"Dark\"",
+  ] {
+    if !html.contains(needle) {
+      fail("floating controls are missing " + needle)
+    }
+  }
+  if html.contains("nav-link theme-toggle") || html.contains("nav-link locale-switch") {
+    fail("appearance controls must not crowd the navbar")
+  }
+}
+
+///|
 async test "stylesheets load through the app/assets/styles convention" {
   let fixture = open_fixture(".test_tmp/forum_e2e_styles")
   let client = fixture.client

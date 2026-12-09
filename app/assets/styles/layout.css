@@ -137,8 +137,7 @@
     line-height: 22px;
   }
 
-  .bell-button,
-  .theme-toggle {
+  .bell-button {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -152,8 +151,46 @@
     font-weight: 600;
   }
 
-  .bell-button:hover,
-  .theme-toggle:hover {
+  .bell-button:hover {
+    color: var(--brand);
+    background: var(--surface-sunken);
+  }
+
+  .floating-tools {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+  }
+
+  .floating-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .floating-tool:hover {
     color: var(--brand);
     background: var(--surface-sunken);
   }
@@ -1389,10 +1426,20 @@
       font-size: 14px;
     }
 
-    .bell-button,
-    .theme-toggle {
+    .bell-button {
       padding: 6px 8px;
       font-size: 14px;
+    }
+
+    .floating-tools {
+      right: 12px;
+      bottom: 12px;
+    }
+
+    .floating-tool {
+      min-height: 32px;
+      padding: 6px 10px;
+      font-size: 12px;
     }
 
     .search-wrap {
