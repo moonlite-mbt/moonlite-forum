@@ -265,6 +265,36 @@ async fn notify(
 }
 
 ///|
+/// Number of accounts, used to tell whether a production deployment still needs
+/// its bootstrap administrator.
+pub async fn Forum::user_count(self : Forum) -> Int64 raise @record.DbError {
+  self.repo.count(@model.user_model())
+}
+
+///|
+/// Creates the single administrator of a deployment that never seeds the demo
+/// fixtures, the equivalent of Discourse's `rake admin:create`.
+pub async fn Forum::create_admin(
+  self : Forum,
+  username~ : String,
+  email~ : String,
+  name~ : String,
+  password_hash~ : String,
+  now_micros~ : Int64,
+) -> Int64 raise @record.DbError {
+  insert_user(
+    self.repo,
+    username~,
+    email~,
+    name~,
+    password_hash~,
+    admin=true,
+    moderator=true,
+    created_at=now_micros,
+  )
+}
+
+///|
 /// Populates an empty forum with categories, accounts, topics and replies.
 /// Returns `false` when the database already has users.
 pub async fn Forum::seed(

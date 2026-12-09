@@ -36,8 +36,8 @@ the server. `moonlite verify` chains `moon check`, `moon test` and the guardrail
 linter; it passes here. The linter works line by line, so a hit is a pointer to
 review rather than a proven defect.
 
-On the first boot the database (`db/forum.db`, or `DATABASE_URL`) is migrated and
-seeded with three accounts and five topics:
+In development the first boot migrates the database (`db/forum.db`, or
+`DATABASE_URL`) and seeds three accounts and five topics:
 
 | Account | Email | Role | Password |
 | :--- | :--- | :--- | :--- |
@@ -51,11 +51,15 @@ the listener and `MOONLITE_BASE_URL` is used in outgoing email links. Setting
 `SMTP_SECURITY=tls|starttls|plain`) switches the email log from queued to real
 delivery.
 
-Two settings are mandatory once `MOONLITE_ENV=production`: `MOONLITE_SECRET_KEY_BASE`
-(at least 32 bytes — the development fallback in `app/main` is public and the
-process aborts without it) and, if you keep the seeded accounts,
-`MOONLITE_DEMO_PASSWORD`, because the seeded password is the well known
-`moonlite-demo`.
+`MOONLITE_ENV=production` changes the bootstrap: `MOONLITE_SECRET_KEY_BASE` is
+required (at least 32 bytes — the development fallback in `app/main` is public
+and the process aborts without it), and the demo fixtures above are never
+seeded. On an empty database the first boot creates a single administrator from
+`MOONLITE_ADMIN_EMAIL` and `MOONLITE_ADMIN_PASSWORD` (`MOONLITE_ADMIN_USERNAME`
+defaults to `admin`, `MOONLITE_ADMIN_NAME` to the username), the equivalent of
+Discourse's `rake admin:create`. Missing or too short credentials make the
+process print what is missing and exit, so a production deployment never carries
+the well known `moonlite-demo` password.
 
 ## What is implemented
 

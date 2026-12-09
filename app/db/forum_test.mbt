@@ -98,3 +98,52 @@ async test "migrations, seed and counters round trip" {
   }
   @fs.rmdir(dir, recursive=true, allow_missing=true) catch { _ => () }
 }
+
+///|
+async test "the production bootstrap creates one administrator and no demo content" {
+  let dir = ".test_tmp/forum_admin_test"
+  @fs.rmdir(dir, recursive=true, allow_missing=true) catch { _ => () }
+  @fs.mkdir(dir, recursive=true, allow_exist=true) catch {
+    err => abort("mkdir: " + @core.error_message(err))
+  }
+  let forum = @db.Forum::open(
+    url="sqlite:" + dir + "/forum.db",
+    migrations_dir=Some("db/migrations/sqlite"),
+    pool_config=@pool.PoolConfig::new(min_idle=1, max_size=2),
+  ) catch {
+    err => abort("open: " + @record.DbError::message(err))
+  }
+  let empty = forum.user_count() catch {
+    err => abort("count: " + @record.DbError::message(err))
+  }
+  if empty != 0L {
+    fail("a fresh database has no accounts")
+  }
+  ignore(
+    forum.create_admin(
+      username="root",
+      email="root@example.com",
+      name="Root",
+      password_hash="not-a-real-hash",
+      now_micros=1764547200000000L,
+    ) catch {
+      err => abort("create admin: " + @record.DbError::message(err))
+    },
+  )
+  let users = forum.repo().all(@model.user_model()) catch {
+    err => abort("users: " + @record.DbError::message(err))
+  }
+  if users.length() != 1 {
+    fail("the bootstrap must create exactly one account")
+  }
+  if !users[0].admin || !users[0].moderator {
+    fail("the bootstrap account is staff")
+  }
+  let topics = forum.repo().count(@model.topic_model()) catch {
+    err => abort("topics: " + @record.DbError::message(err))
+  }
+  if topics != 0L {
+    fail("no demo topics outside development")
+  }
+  @fs.rmdir(dir, recursive=true, allow_missing=true) catch { _ => () }
+}

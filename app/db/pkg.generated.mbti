@@ -17,12 +17,14 @@ pub struct Forum {
   database : @bootstrap.Database
   repo : @repo.Repo
 }
+pub async fn Forum::create_admin(Self, username~ : String, email~ : String, name~ : String, password_hash~ : String, now_micros~ : Int64) -> Int64 raise @record.DbError
 pub fn Forum::database(Self) -> @bootstrap.Database
 pub fn Forum::dialect(Self) -> @record.Dialect
 pub async fn Forum::open(url~ : String, migrations_dir? : String?, pool_config? : @pool.PoolConfig) -> Self raise @record.DbError
 pub async fn Forum::recount(Self) -> Unit raise @record.DbError
 pub fn Forum::repo(Self) -> @repo.Repo
 pub async fn Forum::seed(Self, password_hash~ : String, now_micros~ : Int64) -> Bool raise @record.DbError
+pub async fn Forum::user_count(Self) -> Int64 raise @record.DbError
 
 pub(all) struct PublishedTopic {
   topic_id : Int64

@@ -120,6 +120,78 @@ fn demo_password() -> String {
 }
 
 ///|
+fn env_text(name : String) -> String? {
+  match @env.get_env_var(name) {
+    Some(value) =>
+      if value.trim().is_empty() {
+        None
+      } else {
+        Some(value.trim().to_owned())
+      }
+    None => None
+  }
+}
+
+///|
+/// Creates the first administrator of a production database. The demo fixtures
+/// are never seeded outside development, so the operator supplies the account
+/// the way Discourse does with `rake admin:create`.
+async fn bootstrap_admin(
+  forum : @db.Forum,
+  state : @server.AppState,
+  now_micros : Int64,
+) -> Bool {
+  let email = env_text("MOONLITE_ADMIN_EMAIL")
+  let password = env_text("MOONLITE_ADMIN_PASSWORD")
+  match (email, password) {
+    (Some(email), Some(password)) =>
+      if password.length() < 8 {
+        println("MOONLITE_ADMIN_PASSWORD must be at least 8 bytes")
+        false
+      } else {
+        let username = env_text("MOONLITE_ADMIN_USERNAME")
+          .unwrap_or("admin")
+          .to_lower()
+        let name = env_text("MOONLITE_ADMIN_NAME").unwrap_or(username)
+        let password_hash = state.hasher().hash(password) catch {
+          err => {
+            println(
+              "cannot hash the administrator password: " +
+              @auth.AuthError::message(err),
+            )
+            return false
+          }
+        }
+        ignore(
+          forum.create_admin(
+            username~,
+            email~,
+            name~,
+            password_hash~,
+            now_micros~,
+          ) catch {
+            err => {
+              println(
+                "cannot create the administrator: " +
+                @record.DbError::message(err),
+              )
+              return false
+            }
+          },
+        )
+        println("created the administrator account \"" + username + "\"")
+        true
+      }
+    _ => {
+      println(
+        "no accounts yet: set MOONLITE_ADMIN_EMAIL and MOONLITE_ADMIN_PASSWORD to create the first administrator",
+      )
+      false
+    }
+  }
+}
+
+///|
 async fn main {
   let env = @core.Env::from_optional(@env.get_env_var("MOONLITE_ENV"))
   let system_clock = @host.SystemClock::new()
@@ -153,23 +225,38 @@ async fn main {
     smtp=smtp_config(),
     uploads_dir=uploads_dir(),
   )
-  let password_hash = state.hasher().hash(demo_password()) catch {
-    err => {
-      println("cannot hash the demo password: " + @auth.AuthError::message(err))
-      return
+  let now = clock.now_utc_micros()
+  if env.is_production() {
+    let accounts = forum.user_count() catch {
+      err => {
+        println("cannot count the accounts: " + @record.DbError::message(err))
+        return
+      }
     }
-  }
-  let seeded = forum.seed(
-    password_hash~,
-    now_micros=clock.now_utc_micros(),
-  ) catch {
-    err => {
-      println("cannot seed the demo data: " + @record.DbError::message(err))
-      return
+    if accounts == 0L {
+      let created = bootstrap_admin(forum, state, now)
+      if !created {
+        return
+      }
     }
-  }
-  if seeded {
-    println("demo accounts: admin, ruby, moon (password: " + demo_password() + ")")
+  } else {
+    let password_hash = state.hasher().hash(demo_password()) catch {
+      err => {
+        println("cannot hash the demo password: " + @auth.AuthError::message(err))
+        return
+      }
+    }
+    let seeded = forum.seed(password_hash~, now_micros=now) catch {
+      err => {
+        println("cannot seed the demo data: " + @record.DbError::message(err))
+        return
+      }
+    }
+    if seeded {
+      println(
+        "demo accounts: admin, ruby, moon (password: " + demo_password() + ")",
+      )
+    }
   }
   let router = @server.router(state) catch {
     err => {
