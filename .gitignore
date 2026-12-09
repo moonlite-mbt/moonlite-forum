@@ -2,6 +2,7 @@ _build/
 .mooncakes/
 .moonlite/
 .test_tmp/
+node_modules/
 db/*.db
 db/*.db-wal
 db/*.db-shm

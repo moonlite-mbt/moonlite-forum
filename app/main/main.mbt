@@ -1,16 +1,22 @@
 ///|
-let default_secret : String = "moonlite-forum-development-secret-rotate-me"
+/// Development fallback so `moon run app/main` boots without configuration. It
+/// is public by design: production must supply `MOONLITE_SECRET_KEY_BASE`.
+let development_secret : String = "moonlite-forum-development-secret-rotate-me"
 
 ///|
-fn keyring(rng : &@core.Rng) -> @security.Keyring {
-  let secret = match @env.get_env_var("MOONLITE_SECRET_KEY_BASE") {
-    Some(value) =>
-      if value.length() >= 32 {
-        value
-      } else {
-        default_secret
-      }
-    None => default_secret
+fn keyring(rng : &@core.Rng, production : Bool) -> @security.Keyring {
+  let configured = match @env.get_env_var("MOONLITE_SECRET_KEY_BASE") {
+    Some(value) => value.trim().to_owned()
+    None => ""
+  }
+  let secret = if configured.length() >= 32 {
+    configured
+  } else if production {
+    abort(
+      "MOONLITE_SECRET_KEY_BASE must be set to at least 32 bytes in production",
+    )
+  } else {
+    development_secret
   }
   @security.Keyring::from_secret(@security.string_to_bytes(secret), rng) catch {
     _ => abort("MOONLITE_SECRET_KEY_BASE must be at least 32 bytes")
@@ -136,7 +142,7 @@ async fn main {
   }
   let state = @server.AppState::new(
     forum~,
-    keyring=keyring(rng),
+    keyring=keyring(rng, env.is_production()),
     clock,
     rng,
     logger,

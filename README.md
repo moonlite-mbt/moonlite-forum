@@ -7,11 +7,36 @@ SQLite persistence and a small moderation workflow.
 
 ## Quick start
 
+The project depends on the published framework (`laplaceliu/moonlite@0.2.0` from
+mooncakes), so a fresh clone builds on its own — no sibling checkout of the
+framework and no `moon.work` workspace is needed.
+
 ```bash
-cd moonlite-forum          # the workspace also mounts ../moonlite
+moon check               # type check
+moon test                # 66 end to end tests
 moon run app/main        # http://127.0.0.1:3000
-moon test                # framework + forum end to end tests
 ```
+
+### Working with the MoonLite CLI
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/moonlite-mbt/moonlite/main/scripts/install.sh | bash
+```
+
+```bash
+moonlite build                                            # native build
+moonlite dev --server=_build/native/debug/build/app/main/main.exe
+moonlite schema:check                                     # migrations vs db/schema.sql
+moonlite schema:pull --url=sqlite:db/forum.db             # refresh the schema snapshot
+moonlite verify                                           # check + test + guardrail lint
+```
+
+`moonlite dev` watches `app`, `config` and `db`, rebuilds on change and restarts
+the server. The guardrail linter is heuristic: `ML-SEC-004` flags route names
+such as `name="reset_password"` and form fields called `password`, and
+`ML-SEC-002` flags literal SQL that already uses `?` placeholders, so the lint
+stage of `moonlite verify` reports known false positives here. Use
+`moon check --deny-warn` and `moon test` as the hard gate.
 
 On the first boot the database (`db/forum.db`, or `DATABASE_URL`) is migrated and
 seeded with three accounts and five topics:
@@ -22,76 +47,101 @@ seeded with three accounts and five topics:
 | `ruby` | `ruby@forum.local` | moderator | `moonlite-demo` |
 | `moon` | `moon@forum.local` | member | `moonlite-demo` |
 
-`MOONLITE_DEMO_PASSWORD` overrides the seeded password,
-`MOONLITE_SECRET_KEY_BASE` must be at least 32 bytes in production and
-`MOONLITE_PORT` moves the listener. `MOONLITE_BASE_URL` is used in outgoing
-email links. Setting `SMTP_HOST` (plus `SMTP_PORT`, `SMTP_USERNAME`,
-`SMTP_PASSWORD`, `SMTP_SECURITY=tls|starttls|plain`) switches the email log
-from queued to real delivery.
+`MOONLITE_DEMO_PASSWORD` overrides the seeded password. `MOONLITE_PORT` moves
+the listener and `MOONLITE_BASE_URL` is used in outgoing email links. Setting
+`SMTP_HOST` (plus `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
+`SMTP_SECURITY=tls|starttls|plain`) switches the email log from queued to real
+delivery.
+
+Two settings are mandatory once `MOONLITE_ENV=production`: `MOONLITE_SECRET_KEY_BASE`
+(at least 32 bytes — the development fallback in `app/main` is public and the
+process aborts without it) and, if you keep the seeded accounts,
+`MOONLITE_DEMO_PASSWORD`, because the seeded password is the well known
+`moonlite-demo`.
 
 ## What is implemented
 
 | Area | Behaviour |
 | :--- | :--- |
-| Accounts | Signup with username/email/password validation, login by username or email, logout, bcrypt hashing, throttled presence, editable profile (name, bio, location, website) |
+| Accounts | Signup with username/email/password validation, login by username or email, logout, bcrypt hashing, throttled presence, password reset by email token, invite codes, editable profile (name, bio, location, website) |
 | Categories | Colour coded categories with descriptions and ordering, topic and post counters, admin CRUD, category pages |
-| Topics | Latest / Top / category listings with pinned first ordering, pagination, read tracking with unread badges, bookmark and watch levels, pin/close/archive/delete moderation |
-| Posts | Markdown composers, replies with quotes, likes and unlikes, edit history version bump, soft deletion, per post flags |
+| Topics | Latest / Top / New / Unread / category listings with pinned first ordering, pagination, read tracking with unread badges, bookmark and watch levels, pin/close/archive/delete moderation, topic merge |
+| Posts | Markdown composers, replies with quotes, likes and unlikes, revision history, soft deletion, move to another topic, per post flags |
 | Discovery | Substring search across titles and bodies, tag pages and a tag directory |
 | Notifications | Reply, quote, mention, like, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
-| Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, staff email log at /admin/emails |
-| Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, staff action log |
-| Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors |
+| Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, daily and weekly digests, staff email log at /admin/emails |
+| Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, watched words, muted users, staff action log |
+| Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors, English and Chinese strings with a `locale` cookie |
 | Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
 | Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
 | Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
 | Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
-| API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles |
+| API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles, plus staff managed bearer API keys |
 
 ## Routes
 
 ```
-GET  /                        /latest  /top  /c/:slug
-GET  /t/:slug/:id             topic detail (?page=N, ?quote=N)
-GET  /t/new   POST /t         create a topic
-POST /t/:slug/:id/posts       reply (optionally quoting a post number)
-POST /t/:slug/:id/posts/:post_id/like
-POST /t/:slug/:id/bookmark    /watch  /moderate
-GET  /posts/:post_id/edit     PATCH/DELETE /posts/:post_id
-POST /posts/:post_id/flag
-GET  /signup  POST /users     GET /login  POST /login  DELETE /logout
-GET  /u                       member directory (?period=&order=)
-GET  /u/:username             GET /u/:username/card.json
-GET  /g  /g/:slug             join/leave a group
-GET  /badges                  badge directory
-GET  /drafts  POST /drafts    DELETE /drafts/:key
-GET  /preferences/notifications
-POST /preview                 render Markdown for the composer
-POST /uploads                 multipart image upload (1 MB cap)
-GET  /uploads/:id             immutable image bytes
-GET  /search/autocomplete     GET /notifications.json
-GET/PATCH /preferences
-GET  /my/messages             GET /my/messages/new  POST /my/messages
-GET  /notifications           POST /notifications/read_all  /:id/read
-GET  /notifications.json      GET /notifications/stream (SSE)
-GET  /admin/emails  /admin/emails/:id
-GET  /search?q=               /tags  /tag/:name
-GET  /about                   example page from the app/views package
-GET  /latest.rss  /top.rss    /sitemap.xml  /robots.txt
-GET  /admin  /admin/categories  /admin/flags  /admin/users  /admin/logs
-POST /admin/users/:id/sanction (silence, suspend, unsilence, unsuspend)
-GET  /admin/groups  /admin/badges (+ writes)
-GET  /health                  /assets/*path
+Listings   GET /  /latest  /top  /new  /unread  /categories  /c/:slug
+           GET /my/bookmarks  /my/likes      GET /locale/:lang (switch the UI language)
+
+Topics     GET /t/new  POST /t
+           GET /t/:slug/:id                   topic detail (?page=N, ?quote=N)
+           POST /t/:slug/:id/posts            reply (optionally quoting a post number)
+           POST /t/:slug/:id/posts/:post_id/like
+           POST /t/:slug/:id/bookmark  /watch  /moderate  /flag
+           POST /t/:slug/:id/merge            merge another topic into this one
+
+Posts      GET /posts/:post_id/edit  /posts/:post_id/revisions
+           PATCH|DELETE /posts/:post_id
+           POST /posts/:post_id/flag  /posts/:post_id/move
+
+Accounts   GET /signup  POST /users      GET /login  POST /login  DELETE /logout
+           GET|POST /forgot-password     GET|POST /reset-password/:token
+           GET /invites/:code             sign up with an invite code
+           GET|PATCH /preferences         GET|PATCH /preferences/notifications
+
+Community  GET /u  /u/:username  /u/:username/card.json
+           POST /u/:username/flag  /u/:username/mute   DELETE /u/:username/mute
+           GET /g  /g/:slug  POST /g/:slug/join  DELETE /g/:slug/leave
+           GET /badges
+
+Discovery  GET /search?q=  /search/autocomplete  /tags  /tag/:name
+
+Composer   POST /preview                  render Markdown for the composer
+           POST /uploads  GET /uploads/:id    multipart image upload (1 MB cap)
+           GET /drafts  POST /drafts  DELETE /drafts/:key
+
+Inbox      GET /notifications  POST /notifications/read_all  /notifications/:id/read
+           GET /notifications.json  /notifications/stream (SSE)
+           GET /my/messages  /my/messages/new  POST /my/messages
+
+Ops        GET /latest.rss  /top.rss  /sitemap.xml  /robots.txt
+           GET /health  /assets/*path  /about (example page from `shared/views`)
+
+Admin      GET /admin  /admin/logs
+           GET|POST /admin/categories  GET /admin/categories/:id/edit  PATCH|DELETE /admin/categories/:id
+           GET /admin/flags  POST /admin/flags/:id  /admin/flags/:id/claim
+           GET|POST /admin/watched-words  POST /admin/watched-words/:id/delete
+           GET /admin/users  POST /admin/users/:id/role  /approve
+           POST /admin/users/:id/sanction (silence, suspend, unsilence, unsuspend)
+           GET /admin/emails  /admin/emails/:id  POST /admin/digests/:period
+           GET|POST /admin/api-keys  POST /admin/api-keys/:id/revoke
+           GET|POST /admin/invites
+           GET|POST /admin/groups  GET /admin/groups/:id  PATCH|DELETE /admin/groups/:id
+           POST /admin/groups/:id/members  DELETE /admin/groups/:id/members/:user_id
+           GET|POST /admin/badges  POST /admin/badges/grant  DELETE /admin/badges/:id/users/:user_id
 ```
 
-The read only JSON API mirrors the pages for integrations:
+The read only JSON API mirrors the pages for integrations (a staff API key can
+be sent as a bearer token):
 
 ```
 GET /api/v1/categories             all categories with counters
 GET /api/v1/topics?sort=&category=&page=
 GET /api/v1/topics/:id             topic plus its posts, tags and author
 GET /api/v1/users/:username        public profile
+GET /api/v1/me                     the bearer token owner
 ```
 
 ## Layout
@@ -101,15 +151,19 @@ app/main      native entry point (env, keyring, database, server)
 app/db        migrations, seed data, denormalised counter recount
 app/model     row structs, ModelDefs, associations, scalar count model
 app/server    state, sessions, actions, views and the router
-app/assets    the stylesheet and the progressive enhancement script
-docs          the Discourse parity matrix
+app/islands   the shared page island compiled to JS/Wasm-GC
+app/assets    the stylesheet, the progressive enhancement script and fonts
+shared/views  view components shared by the server and the islands
+config        the import map
 db            schema snapshot and SQLite migrations
+editor        the Vite project that builds the composer bundle
 tests         end to end assertions through the real router and database
 ```
 
 ## Framework pieces added while building this
 
-Two gaps were closed inside the framework rather than worked around here:
+Two gaps were closed inside the framework rather than worked around here, and
+both ship in the published `laplaceliu/moonlite@0.2.0`:
 
 - `laplaceliu/moonlite/view/markdown`: an escaped CommonMark subset renderer (headings, fences,
   quotes, lists, inline emphasis, links and images with scheme restrictions,
@@ -123,7 +177,8 @@ Two gaps were closed inside the framework rather than worked around here:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # framework suite plus 56 forum tests (622 in total)
+moon test                # 66 tests, all passing
+moonlite schema:check    # db/schema.sql matches the replayed migrations
 ```
 
 The end to end tests create a throwaway SQLite directory per test, drive the
