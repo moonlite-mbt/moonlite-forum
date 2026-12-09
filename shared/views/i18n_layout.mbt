@@ -5,7 +5,7 @@ pub fn layout_en_messages() -> Map[String, String] {
   Map([
     ("layout.search_placeholder", "Search"),
     ("layout.nav.unread", "Unread"),
-    ("layout.nav.new", "New"),
+    ("layout.nav.new", "New topics"),
     ("layout.nav.bookmarks", "Bookmarks"),
     ("layout.nav.my_likes", "My Likes"),
     ("layout.nav.notifications_aria", "Notifications"),
@@ -78,7 +78,7 @@ pub fn layout_zh_messages() -> Map[String, String] {
   Map([
     ("layout.search_placeholder", "搜索"),
     ("layout.nav.unread", "未读"),
-    ("layout.nav.new", "新建"),
+    ("layout.nav.new", "新主题"),
     ("layout.nav.bookmarks", "收藏"),
     ("layout.nav.my_likes", "我的点赞"),
     ("layout.nav.notifications_aria", "通知"),

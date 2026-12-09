@@ -64,6 +64,7 @@ pub fn pages_en_messages() -> Map[String, String] {
     ("pages.drafts.delete", "Delete"),
     ("pages.drafts.title", "Drafts"),
     ("pages.drafts.intro", "Composer drafts are saved automatically and listed here."),
+    ("pages.drafts.empty", "No drafts yet."),
     ("pages.drafts.draft", "Draft"),
     ("pages.drafts.updated", "Updated"),
 
@@ -144,6 +145,7 @@ pub fn pages_zh_messages() -> Map[String, String] {
     ("pages.drafts.delete", "删除"),
     ("pages.drafts.title", "草稿"),
     ("pages.drafts.intro", "编辑草稿会自动保存并在此列出。"),
+    ("pages.drafts.empty", "还没有草稿。"),
     ("pages.drafts.draft", "草稿"),
     ("pages.drafts.updated", "更新时间"),
 

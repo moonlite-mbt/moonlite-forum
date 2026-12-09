@@ -235,7 +235,7 @@ async test "drafts autosave, restore and delete" {
   if !rows.is_empty() {
     fail("clearing the composer deletes the draft")
   }
-  ignore(client.get("/drafts").assert_status(200))
+  ignore(client.get("/drafts").assert_status(200).assert_text_contains("No drafts yet."))
 }
 
 ///|

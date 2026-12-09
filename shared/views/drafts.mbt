@@ -34,6 +34,20 @@ pub fn drafts_page(frame : Frame, drafts : Array[DraftView]) -> @view.VNode {
       ]),
     )
   }
+  let listing = if rows.is_empty() {
+    @view.p([@view.text(frame.t("pages.drafts.empty"))], attrs=[@view.attr_class("empty-state")])
+  } else {
+    @view.table([
+      @view.thead([
+        @view.tr([
+          @view.th([@view.text(frame.t("pages.drafts.draft"))]),
+          @view.th([@view.text(frame.t("pages.drafts.updated"))]),
+          @view.th([@view.text("")]),
+        ]),
+      ]),
+      @view.tbody(rows),
+    ], attrs=[@view.attr_class("table")])
+  }
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text(frame.t("pages.drafts.title"))]),
@@ -41,18 +55,7 @@ pub fn drafts_page(frame : Frame, drafts : Array[DraftView]) -> @view.VNode {
         @view.text(frame.t("pages.drafts.intro")),
       ], attrs=[@view.attr_class("page-description")]),
     ], attrs=[@view.attr_class("page-header")]),
-    @view.div([
-      @view.table([
-        @view.thead([
-          @view.tr([
-            @view.th([@view.text(frame.t("pages.drafts.draft"))]),
-            @view.th([@view.text(frame.t("pages.drafts.updated"))]),
-            @view.th([@view.text("")]),
-          ]),
-        ]),
-        @view.tbody(rows),
-      ], attrs=[@view.attr_class("table")]),
-    ], attrs=[@view.attr_class("panel")]),
+    @view.div([listing], attrs=[@view.attr_class("panel")]),
   ]
   page(frame, frame.t("pages.drafts.title"), body)
 }
