@@ -6,7 +6,6 @@
  */
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import { marked } from "marked";
@@ -66,8 +65,10 @@ const mount = (root) => {
   const editor = new Editor({
     element: host,
     extensions: [
-      StarterKit.configure({ codeBlock: { languageClassPrefix: "language-" } }),
-      Link.configure({ openOnClick: false, autolink: true }),
+      StarterKit.configure({
+        codeBlock: { languageClassPrefix: "language-" },
+        link: { openOnClick: false, autolink: true },
+      }),
       Image,
       Placeholder.configure({
         placeholder: textarea.getAttribute("placeholder") || "Write your post…",

@@ -405,6 +405,7 @@
   .page input[type="time"],
   .page select,
   .page textarea {
+    box-sizing: border-box;
     width: 100%;
     height: auto;
     padding: 12px 16px;

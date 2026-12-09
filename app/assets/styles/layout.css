@@ -1434,5 +1434,10 @@
     .sidebar-card {
       padding: 20px;
     }
+
+    .sanction-form,
+    .sanction-buttons {
+      flex-wrap: wrap;
+    }
   }
 }
