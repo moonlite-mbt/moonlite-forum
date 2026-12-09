@@ -123,7 +123,7 @@ Two gaps were closed inside the framework rather than worked around here:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # framework suite plus 12 forum tests
+moon test                # framework suite plus 62 forum tests (618 in total)
 ```
 
 The end to end tests create a throwaway SQLite directory per test, drive the
