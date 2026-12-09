@@ -32,11 +32,9 @@ moonlite verify                                           # check + test + guard
 ```
 
 `moonlite dev` watches `app`, `config` and `db`, rebuilds on change and restarts
-the server. The guardrail linter is heuristic: `ML-SEC-004` flags route names
-such as `name="reset_password"` and form fields called `password`, and
-`ML-SEC-002` flags literal SQL that already uses `?` placeholders, so the lint
-stage of `moonlite verify` reports known false positives here. Use
-`moon check --deny-warn` and `moon test` as the hard gate.
+the server. `moonlite verify` chains `moon check`, `moon test` and the guardrail
+linter; it passes here. The linter works line by line, so a hit is a pointer to
+review rather than a proven defect.
 
 On the first boot the database (`db/forum.db`, or `DATABASE_URL`) is migrated and
 seeded with three accounts and five topics:
@@ -178,7 +176,9 @@ both ship in the published `laplaceliu/moonlite@0.2.0`:
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
 moon test                # 66 tests, all passing
+moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
+moonlite verify          # check + test + lint in one gate
 ```
 
 The end to end tests create a throwaway SQLite directory per test, drive the

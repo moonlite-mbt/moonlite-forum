@@ -34,17 +34,15 @@ async fn pending_score(
   target_type : String,
   target_id : Int64,
 ) -> (Int64, Int64) raise @record.DbError {
-  let conditions =
-    "WHERE target_type = ? AND target_id = ? AND status = 'pending'"
   let params = [@record.Text(target_type), @record.Int64(target_id)]
   let counts = state.repo().raw_query(
     @model.count_row_model(),
-    "SELECT COUNT(*) FROM reviewables " + conditions,
+    "SELECT COUNT(*) FROM reviewables WHERE target_type = ? AND target_id = ? AND status = 'pending'",
     params,
   )
   let totals = state.repo().raw_query(
     @model.count_row_model(),
-    "SELECT COALESCE(SUM(score), 0) FROM reviewables " + conditions,
+    "SELECT COALESCE(SUM(score), 0) FROM reviewables WHERE target_type = ? AND target_id = ? AND status = 'pending'",
     params,
   )
   let count = match counts {

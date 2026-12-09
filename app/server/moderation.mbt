@@ -79,12 +79,17 @@ pub fn sanction_action() -> @controller.Action[AppState] {
     let reason = form_text(pairs, "reason").trim().to_owned()
     let now = state.now_micros()
     let until = now + hours * 3600000000L
-    let (column, log_action, detail) = match action {
-      "silence" => ("silenced_until", "silence_user", "for " + hours.to_string() + "h: " + reason)
-      "suspend" => ("suspended_until", "suspend_user", "for " + hours.to_string() + "h: " + reason)
-      "unsilence" => ("silenced_until", "unsilence_user", reason)
-      "unsuspend" => ("suspended_until", "unsuspend_user", reason)
+    let (sql, log_action) = match action {
+      "silence" => ("UPDATE users SET silenced_until = ? WHERE id = ?", "silence_user")
+      "suspend" => ("UPDATE users SET suspended_until = ? WHERE id = ?", "suspend_user")
+      "unsilence" => ("UPDATE users SET silenced_until = ? WHERE id = ?", "unsilence_user")
+      "unsuspend" => ("UPDATE users SET suspended_until = ? WHERE id = ?", "unsuspend_user")
       _ => raise @controller.InvalidParam(field="action", message="unknown sanction")
+    }
+    let detail = if action == "unsilence" || action == "unsuspend" {
+      reason
+    } else {
+      "for " + hours.to_string() + "h: " + reason
     }
     let value = if action == "unsilence" || action == "unsuspend" {
       0L
@@ -93,7 +98,7 @@ pub fn sanction_action() -> @controller.Action[AppState] {
     }
     ignore(
       state.repo().execute(
-        "UPDATE users SET " + column + " = ? WHERE id = ?",
+        sql,
         [@record.Int64(value), @record.Int64(target.id)],
       ),
     )
