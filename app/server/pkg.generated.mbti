@@ -254,13 +254,13 @@ pub fn new_message_action() -> async (@controller.Context[AppState]) -> @http.Re
 
 pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn notification_email(AppState, @model.User, String, String, String, String) -> Unit
+pub async fn notification_email(AppState, @model.User, String, String, String, String, locale? : String) -> Unit
 
-pub fn notification_email_subject(AppState, String, String, String) -> String
+pub fn notification_email_subject(AppState, String, String, String, locale? : String) -> String
 
 pub fn notification_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn notification_summary(@model.Notification) -> String
+pub fn notification_summary(@model.Notification, locale? : String) -> String
 
 pub fn notification_topic(Int64) -> String
 
@@ -268,7 +268,7 @@ pub fn notifications_json_action() -> async (@controller.Context[AppState]) -> @
 
 pub fn notifications_stream_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn notify(AppState, Int64, String, Int64, Int64, Int64) -> Unit
+pub async fn notify(AppState, Int64, String, Int64, Int64, Int64, locale? : String) -> Unit
 
 pub async fn notify_linked(AppState, @model.Topic, Int64, @model.User, String) -> Unit
 
@@ -338,7 +338,7 @@ pub fn save_draft_action() -> async (@controller.Context[AppState]) -> @http.Res
 
 pub fn search_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn send_digest(AppState, String) -> Int64
+pub async fn send_digest(AppState, String, locale? : String) -> Int64
 
 pub fn send_digest_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -369,6 +369,10 @@ pub fn split_tags(String) -> Array[String]
 pub fn staff_logs_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn submit_flag(AppState, @model.User, String, Int64, Int64, Int64, String, String) -> Bool raise @record.DbError
+
+pub fn t_args_req(@http.Request, String, Map[String, String]) -> String
+
+pub fn t_req(@http.Request, String) -> String
 
 pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 

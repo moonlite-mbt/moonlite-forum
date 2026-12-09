@@ -1,19 +1,23 @@
 //! Notification inbox, search and tag pages.
 
 ///|
-pub fn notification_summary(notification : @model.Notification) -> String {
+pub fn notification_summary(
+  notification : @model.Notification,
+  locale~ : String = "en",
+) -> String {
+  let dict = i18n_for(locale)
   match notification.notification_type {
-    "replied" => "replied to a topic you follow"
-    "quoted" => "quoted your post"
-    "linked" => "linked to your topic"
-    "edited" => "edited a post you follow"
-    "bookmarked" => "bookmarked your topic"
-    "mentioned" => "mentioned you"
-    "liked" => "liked your post"
-    "flagged" => "flagged a post for review"
-    "approved" => "approved your account or post"
-    "private_message" => "sent you a private message"
-    _ => "sent you a notification"
+    "replied" => dict.t("server.notification.replied")
+    "quoted" => dict.t("server.notification.quoted")
+    "linked" => dict.t("server.notification.linked")
+    "edited" => dict.t("server.notification.edited")
+    "bookmarked" => dict.t("server.notification.bookmarked")
+    "mentioned" => dict.t("server.notification.mentioned")
+    "liked" => dict.t("server.notification.liked")
+    "flagged" => dict.t("server.notification.flagged")
+    "approved" => dict.t("server.notification.approved")
+    "private_message" => dict.t("server.notification.private_message")
+    _ => dict.t("server.notification.default")
   }
 }
 
@@ -88,7 +92,7 @@ pub fn inbox_action() -> @controller.Action[AppState] {
         actor_name: actor.username,
         topic_title: title,
         href,
-        summary: notification_summary(notification),
+        summary: notification_summary(notification, locale=locale_for(ctx.request())),
       })
     }
     let frame = frame_for(state, ctx, Some(user))
@@ -104,7 +108,7 @@ pub fn mark_notification_read_action() -> @controller.Action[AppState] {
     let raw = ctx.param_required("id")
     let id = match parse_int64(raw) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message="not an id")
+      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
     }
     ignore(
       state.repo().execute(
@@ -127,7 +131,7 @@ pub fn mark_all_read_action() -> @controller.Action[AppState] {
         [@record.Int64(user.id)],
       ),
     )
-    ctx.flash().notice("All notifications marked read.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.all_notifications_read"))
     ctx.redirect_to("/notifications")
   }
 }
@@ -220,7 +224,7 @@ pub fn tag_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let name = ctx.param_required("name") catch {
-      _ => raise @controller.InvalidParam(field="name", message="is required")
+      _ => raise @controller.InvalidParam(field="name", message=t_req(ctx.request(), "server.error.is_required"))
     }
     let rows = state.repo().raw_query(
       @model.count_row_model(),
@@ -258,7 +262,7 @@ pub fn tag_action() -> @controller.Action[AppState] {
         @view.text(@views.pluralize(cards.length().to_int64(), "topic", "topics")),
       ], attrs=[@view.attr_class("page-description")]),
     ]
-    for node in @views.topic_list(frame, cards, "No topics carry this tag yet.") {
+    for node in @views.topic_list(frame, cards, t_req(ctx.request(), "server.empty.tag_topics")) {
       content.push(node)
     }
     ctx.html_ok(

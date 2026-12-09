@@ -196,7 +196,7 @@ pub fn create_badge_action() -> @controller.Action[AppState] {
         },
       ),
     )
-    ctx.flash().notice("Badge created.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.badge_created"))
     ctx.redirect_to("/admin/badges")
   }
 }
@@ -215,21 +215,21 @@ pub fn grant_badge_action() -> @controller.Action[AppState] {
     let user = match user_by_username(state, username) {
       Some(value) => value
       None => {
-        ctx.flash().alert("No user named @" + username + ".")
+        ctx.flash().alert(t_args_req(ctx.request(), "server.flash.no_user_named", Map([("username", username)])))
         return ctx.redirect_to("/admin/badges")
       }
     }
     let badge = match badge_by_id(state, badge_id) {
       Some(value) => value
       None => {
-        ctx.flash().alert("Pick a badge first.")
+        ctx.flash().alert(t_req(ctx.request(), "server.flash.pick_badge"))
         return ctx.redirect_to("/admin/badges")
       }
     }
     if grant_badge(state, user.id, badge.slug) {
-      ctx.flash().notice("Awarded " + badge.name + " to @" + user.username + ".")
+      ctx.flash().notice(t_args_req(ctx.request(), "server.flash.badge_awarded", Map([("badge", badge.name), ("username", user.username)])))
     } else {
-      ctx.flash().notice("@" + user.username + " already has that badge.")
+      ctx.flash().notice(t_args_req(ctx.request(), "server.flash.badge_already_owned", Map([("username", user.username)])))
     }
     ctx.redirect_to("/admin/badges")
   }
@@ -255,7 +255,7 @@ pub fn revoke_badge_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.flash().notice("Badge revoked.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.badge_revoked"))
     ctx.redirect_to("/admin/badges")
   }
 }

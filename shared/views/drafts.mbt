@@ -17,13 +17,13 @@ pub fn drafts_page(frame : Frame, drafts : Array[DraftView]) -> @view.VNode {
             @view.attr("data-draft-key", draft.draft_key),
           ]),
         ]),
-        @view.td([@view.text(time_ago(frame.now(), draft.updated_at))]),
+        @view.td([@view.text(time_ago(frame.now(), draft.updated_at, i18n=Some(frame.i18n)))]),
         @view.td([
           @view.form_with_csrf(
             safe_url("/drafts/" + draft.draft_key),
             frame.csrf_token,
             [
-              @view.button([@view.text("Delete")], attrs=[
+              @view.button([@view.text(frame.t("pages.drafts.delete"))], attrs=[
                 @view.attr("type", "submit"),
                 @view.attr_class("button button-small"),
               ]),
@@ -36,17 +36,17 @@ pub fn drafts_page(frame : Frame, drafts : Array[DraftView]) -> @view.VNode {
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text("Drafts")]),
+      @view.h1([@view.text(frame.t("pages.drafts.title"))]),
       @view.p([
-        @view.text("Composer drafts are saved automatically and listed here."),
+        @view.text(frame.t("pages.drafts.intro")),
       ], attrs=[@view.attr_class("page-description")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.table([
         @view.thead([
           @view.tr([
-            @view.th([@view.text("Draft")]),
-            @view.th([@view.text("Updated")]),
+            @view.th([@view.text(frame.t("pages.drafts.draft"))]),
+            @view.th([@view.text(frame.t("pages.drafts.updated"))]),
             @view.th([@view.text("")]),
           ]),
         ]),
@@ -54,5 +54,5 @@ pub fn drafts_page(frame : Frame, drafts : Array[DraftView]) -> @view.VNode {
       ], attrs=[@view.attr_class("table")]),
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, "Drafts", body)
+  page(frame, frame.t("pages.drafts.title"), body)
 }

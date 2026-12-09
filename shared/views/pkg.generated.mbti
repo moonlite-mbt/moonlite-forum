@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode]) -> @view.Page
+pub fn about(@view.PageContext, site_name~ : String, head? : Array[@view.VNode], i18n? : @view.I18n?) -> @view.Page
 
 pub fn about_sidebar(Frame) -> @view.VNode
 
@@ -24,6 +24,8 @@ pub fn admin_email_page(Frame, EmailLogView) -> @view.VNode
 
 pub fn admin_emails_page(Frame, Array[EmailLogView]) -> @view.VNode
 
+pub fn admin_en_messages() -> Map[String, String]
+
 pub fn admin_groups_page(Frame, Array[GroupView], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_invites_page(Frame, Array[InviteEntry], Map[String, Array[String]]) -> @view.VNode
@@ -37,6 +39,8 @@ pub fn admin_review_page(Frame, Array[ReviewEntry], Array[ReviewEntry]) -> @view
 pub fn admin_users_page(Frame, Array[AuthorView], Array[Int64]) -> @view.VNode
 
 pub fn admin_watched_words_page(Frame, Array[WatchedWordView]) -> @view.VNode
+
+pub fn admin_zh_messages() -> Map[String, String]
 
 pub fn author_path(AuthorView) -> String
 
@@ -52,7 +56,7 @@ pub fn badge_chip(BadgeView) -> @view.VNode
 
 pub fn badge_type_class(Int64) -> String
 
-pub fn badge_type_label(Int64) -> String
+pub fn badge_type_label(Frame, Int64) -> String
 
 pub fn badges_page(Frame, Array[BadgeView], Map[Int64, Array[AuthorView]]) -> @view.VNode
 
@@ -74,7 +78,9 @@ pub fn drafts_page(Frame, Array[DraftView]) -> @view.VNode
 
 pub fn edit_post_page(Frame, TopicView, PostView, Map[String, Array[String]]) -> @view.VNode
 
-pub fn email_status_label(String) -> String
+pub fn email_status_label(String, i18n? : @view.I18n?) -> String
+
+pub fn en_i18n() -> @view.I18n
 
 pub fn errors_map(Array[(String, String)]) -> Map[String, Array[String]]
 
@@ -86,11 +92,17 @@ pub fn groups_page(Frame, Array[GroupView]) -> @view.VNode
 
 pub fn history_page(Frame, TopicView, PostRowView, Array[RevisionEntry]) -> @view.VNode
 
+pub fn i18n_or(@view.I18n?, String, String) -> String
+
+pub fn layout_en_messages() -> Map[String, String]
+
+pub fn layout_zh_messages() -> Map[String, String]
+
 pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String) -> @view.VNode
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
-pub fn markdown_editor(value? : String, draft_key? : String, errors? : Map[String, Array[String]], rows? : String, upload_url? : String, editor_script? : String?, attrs? : Array[@view.Attr]) -> @view.VNode
+pub fn markdown_editor(value? : String, draft_key? : String, errors? : Map[String, Array[String]], rows? : String, upload_url? : String, editor_script? : String?, attrs? : Array[@view.Attr], i18n? : @view.I18n?) -> @view.VNode
 
 pub fn messages_page(Frame, Array[(TopicView, Array[AuthorView], Bool)]) -> @view.VNode
 
@@ -105,6 +117,10 @@ pub fn notifications_page(Frame, Array[NotificationEntry]) -> @view.VNode
 pub fn page(Frame, String, Array[@view.VNode]) -> @view.VNode
 
 pub fn page_with_sidebar(Frame, String, Array[@view.VNode], Array[@view.VNode]) -> @view.VNode
+
+pub fn pages_en_messages() -> Map[String, String]
+
+pub fn pages_zh_messages() -> Map[String, String]
 
 pub fn pagination(Frame, String, Int32, Bool, extra? : String) -> @view.VNode
 
@@ -128,6 +144,10 @@ pub fn sanction_state(AuthorView, Int64) -> String
 
 pub fn search_page(Frame, String, Array[TopicCard], Array[CategoryView]) -> @view.VNode
 
+pub fn server_en_messages() -> Map[String, String]
+
+pub fn server_zh_messages() -> Map[String, String]
+
 pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn slug_or(String, String) -> String
@@ -138,9 +158,9 @@ pub fn tag_pill(String) -> @view.VNode
 
 pub fn tags_page(Frame, Array[TagView], Array[CategoryView]) -> @view.VNode
 
-pub fn time_ago(Int64, Int64) -> String
+pub fn time_ago(Int64, Int64, i18n? : @view.I18n?) -> String
 
-pub fn time_ago_long(Int64, Int64) -> String
+pub fn time_ago_long(Int64, Int64, i18n? : @view.I18n?) -> String
 
 pub fn topic_last_path_view(TopicView) -> String
 
@@ -152,13 +172,17 @@ pub fn topic_path_view(TopicView) -> String
 
 pub fn topic_row(Frame, TopicCard) -> @view.VNode
 
+pub fn topics_en_messages() -> Map[String, String]
+
+pub fn topics_zh_messages() -> Map[String, String]
+
 pub fn trust_level_badge(Int64) -> String
 
-pub fn trust_level_name(Int64) -> String
+pub fn trust_level_name(Int64, i18n? : @view.I18n?) -> String
 
 pub fn trust_progress(AuthorView, Int64) -> TrustProgress
 
-pub fn trust_progress_nodes(TrustProgress) -> Array[@view.VNode]
+pub fn trust_progress_nodes(TrustProgress, i18n? : @view.I18n?) -> Array[@view.VNode]
 
 pub fn ui_alert(Array[@view.VNode], title? : String?, variant? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
@@ -217,6 +241,12 @@ pub fn ui_toast(Array[@view.VNode], variant? : String) -> @view.VNode
 pub fn ui_tooltip(Array[@view.VNode], String) -> @view.VNode
 
 pub fn user_path_name(String) -> String
+
+pub fn users_en_messages() -> Map[String, String]
+
+pub fn users_zh_messages() -> Map[String, String]
+
+pub fn zh_i18n() -> @view.I18n
 
 // Errors
 

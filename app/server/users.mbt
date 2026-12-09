@@ -108,17 +108,17 @@ pub fn signup_action() -> @controller.Action[AppState] {
         [] => false
       }
       if !invite_ok {
-        errors.push(("invite", "is not a valid invite code"))
+        errors.push(("invite", t_req(ctx.request(), "server.error.invite_invalid")))
       }
     }
     if !valid_username(username) {
-      errors.push(("username", "use 3-20 characters: a-z, 0-9, _ or -"))
+      errors.push(("username", t_req(ctx.request(), "server.error.username_invalid")))
     }
     if !valid_email(email) {
-      errors.push(("email", "does not look like an email address"))
+      errors.push(("email", t_req(ctx.request(), "server.error.email_invalid")))
     }
     if password.length() < 8 {
-      errors.push(("password", "must be at least 8 characters"))
+      errors.push(("password", t_req(ctx.request(), "server.error.password_too_short")))
     }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, viewer)
@@ -180,7 +180,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
         }
         sign_in(state, ctx.request(), id)
         ignore(grant_badge(state, id, "welcome") catch { _ => false })
-        ctx.flash().notice("Welcome to the community!")
+        ctx.flash().notice(t_req(ctx.request(), "server.flash.welcome"))
         ctx.redirect_to("/latest")
       }
       None =>
@@ -232,11 +232,11 @@ pub fn login_action() -> @controller.Action[AppState] {
     match matched {
       Some(user) => {
         if user.suspended_until > state.now_micros() {
-          raise @controller.Forbidden("this account is suspended")
+          raise @controller.Forbidden(t_req(ctx.request(), "server.error.suspended_login"))
         }
         sign_in(state, ctx.request(), user.id)
         ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
-        ctx.flash().notice("Signed in as @" + user.username + ".")
+        ctx.flash().notice(t_args_req(ctx.request(), "server.flash.signed_in", Map([("username", user.username)])))
         ctx.redirect_to(next)
       }
       None => {
@@ -255,7 +255,7 @@ pub fn logout_action() -> @controller.Action[AppState] {
   fn(ctx) {
     let state = ctx.state()
     sign_out(ctx.request())
-    ctx.flash().notice("Signed out.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.signed_out"))
     ignore(state)
     ctx.redirect_to("/latest")
   }
@@ -283,7 +283,7 @@ pub fn profile_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let username = ctx.param_required("username") catch {
-      _ => raise @controller.InvalidParam(field="username", message="is required")
+      _ => raise @controller.InvalidParam(field="username", message=t_req(ctx.request(), "server.error.is_required"))
     }
     let user = user_by_username(state, username) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -396,13 +396,13 @@ pub fn update_preferences_action() -> @controller.Action[AppState] {
     }
     let errors : Array[(String, String)] = []
     if website.length() > 300 {
-      errors.push(("website", "must be at most 300 characters"))
+      errors.push(("website", t_req(ctx.request(), "server.error.website_too_long")))
     }
     if bio.length() > 2000 {
-      errors.push(("bio", "must be at most 2000 characters"))
+      errors.push(("bio", t_req(ctx.request(), "server.error.bio_too_long")))
     }
     if name.length() > 80 {
-      errors.push(("name", "must be at most 80 characters"))
+      errors.push(("name", t_req(ctx.request(), "server.error.name_too_long")))
     }
     let values = @views.PreferenceValues::{ name, bio, location, website }
     if !errors.is_empty() {
@@ -427,7 +427,7 @@ pub fn update_preferences_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.flash().notice("Preferences saved.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.preferences_saved"))
     ctx.redirect_to("/u/" + user.username)
   }
 }
@@ -478,7 +478,7 @@ pub fn mute_action() -> @controller.Action[AppState] {
         _ => None
       }
     }
-    ctx.flash().notice("User muted.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.user_muted"))
     ctx.redirect_to("/u/" + target.username)
   }
 }
@@ -495,7 +495,7 @@ pub fn unmute_action() -> @controller.Action[AppState] {
         [@record.Int64(viewer.id), @record.Int64(target.id)],
       ),
     )
-    ctx.flash().notice("User unmuted.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.user_unmuted"))
     ctx.redirect_to("/u/" + target.username)
   }
 }

@@ -1,6 +1,6 @@
 ///|
 test "the shell renders navigation, flash and the page body" {
-  let frame = Frame::new(i18n=@view.I18n::new(), 
+  let frame = Frame::new(i18n=en_i18n(), 
     site_name="MoonLite",
     csrf_token="token",
     viewer=None,

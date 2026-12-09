@@ -141,17 +141,17 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       }
       match user_by_username(state, name) {
         Some(recipient) => recipients.push(recipient)
-        None => errors.push(("recipients", "no user named @" + name))
+        None => errors.push(("recipients", t_args_req(ctx.request(), "server.error.no_user_named", Map([("username", name)]))))
       }
     }
     if recipients.is_empty() {
-      errors.push(("recipients", "add at least one recipient"))
+      errors.push(("recipients", t_req(ctx.request(), "server.error.no_recipients")))
     }
     if title.length() < 3 {
-      errors.push(("title", "must be at least 3 characters"))
+      errors.push(("title", t_req(ctx.request(), "server.error.title_too_short")))
     }
     if raw.is_empty() {
-      errors.push(("raw", "cannot be empty"))
+      errors.push(("raw", t_req(ctx.request(), "server.error.cannot_be_empty")))
     }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(user))
@@ -299,7 +299,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
         _ => ()
       }
     }
-    ctx.flash().notice("Message sent.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.message_sent"))
     ctx.redirect_to("/t/" + slug + "/" + topic_id.to_string())
   }
 }

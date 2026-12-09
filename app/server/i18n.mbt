@@ -125,7 +125,20 @@ pub fn locale_action() -> @controller.Action[AppState] {
 }
 
 ///|
+/// Builds the request dictionary. Domain catalogs live in the shared views
+/// package so view tests render the same English strings as the server.
 pub fn i18n_for(locale : String) -> @view.I18n {
-  let messages = if locale == "zh" { zh_messages() } else { en_messages() }
-  @view.I18n::from_messages(messages, locale~)
+  let translator = if locale == "zh" { @views.zh_i18n() } else { @views.en_i18n() }
+  translator.load_messages(if locale == "zh" { zh_messages() } else { en_messages() })
+  translator
+}
+
+/// Translates a server side message for the current request.
+pub fn t_req(req : @http.Request, key : String) -> String {
+  i18n_for(locale_for(req)).t(key)
+}
+
+/// Translates a server side message and substitutes `{name}` placeholders.
+pub fn t_args_req(req : @http.Request, key : String, args : Map[String, String]) -> String {
+  i18n_for(locale_for(req)).t_args(key, args)
 }

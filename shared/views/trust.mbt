@@ -1,14 +1,22 @@
 //! Trust level display helpers.
 
+/// Translate a display value with an English fallback for bare frames.
+fn trust_t(i18n : @view.I18n?, key : String, fallback : String) -> String {
+  match i18n {
+    Some(dict) => if dict.has(key) { dict.t(key) } else { fallback }
+    None => fallback
+  }
+}
+
 ///|
-pub fn trust_level_name(level : Int64) -> String {
+pub fn trust_level_name(level : Int64, i18n~ : @view.I18n? = None) -> String {
   match level {
-    0 => "New user"
-    1 => "Basic user"
-    2 => "Member"
-    3 => "Regular"
-    4 => "Leader"
-    _ => "Member"
+    0 => trust_t(i18n, "users.trust.level.new_user", "New user")
+    1 => trust_t(i18n, "users.trust.level.basic_user", "Basic user")
+    2 => trust_t(i18n, "users.trust.level.member", "Member")
+    3 => trust_t(i18n, "users.trust.level.regular", "Regular")
+    4 => trust_t(i18n, "users.trust.level.leader", "Leader")
+    _ => trust_t(i18n, "users.trust.level.member", "Member")
   }
 }
 
@@ -30,17 +38,20 @@ pub(all) struct TrustProgress {
 }
 
 ///|
-pub fn trust_progress_nodes(progress : TrustProgress) -> Array[@view.VNode] {
+pub fn trust_progress_nodes(
+  progress : TrustProgress,
+  i18n~ : @view.I18n? = None,
+) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = [
     @view.div([
       @view.span([
-        @view.text(trust_level_badge(progress.level) + " · " + trust_level_name(progress.level)),
+        @view.text(trust_level_badge(progress.level) + " · " + trust_level_name(progress.level, i18n=i18n)),
       ], attrs=[@view.attr_class("trust-level")]),
       @view.span([
         @view.text(
-          progress.posts.to_string() + " posts · " +
-          progress.likes.to_string() + " likes · " +
-          progress.days.to_string() + " days",
+          progress.posts.to_string() + trust_t(i18n, "users.trust.stat.posts", " posts · ") +
+          progress.likes.to_string() + trust_t(i18n, "users.trust.stat.likes", " likes · ") +
+          progress.days.to_string() + trust_t(i18n, "users.trust.stat.days", " days"),
         ),
       ], attrs=[@view.attr_class("trust-stats")]),
     ], attrs=[@view.attr_class("trust-head")]),
@@ -48,13 +59,13 @@ pub fn trust_progress_nodes(progress : TrustProgress) -> Array[@view.VNode] {
   if progress.level < 3L {
     let needs : Array[String] = []
     if progress.posts_needed > 0L {
-      needs.push(progress.posts_needed.to_string() + " more posts")
+      needs.push(progress.posts_needed.to_string() + trust_t(i18n, "users.trust.need.posts", " more posts"))
     }
     if progress.likes_needed > 0L {
-      needs.push(progress.likes_needed.to_string() + " more likes received")
+      needs.push(progress.likes_needed.to_string() + trust_t(i18n, "users.trust.need.likes", " more likes received"))
     }
     if progress.days_needed > 0L {
-      needs.push(progress.days_needed.to_string() + " more days")
+      needs.push(progress.days_needed.to_string() + trust_t(i18n, "users.trust.need.days", " more days"))
     }
     let mut suffix = ""
     if !needs.is_empty() {
@@ -62,17 +73,17 @@ pub fn trust_progress_nodes(progress : TrustProgress) -> Array[@view.VNode] {
       let mut first = true
       for need in needs {
         if !first {
-          text = text + ", "
+          text = text + trust_t(i18n, "users.trust.list_separator", ", ")
         }
         text = text + need
         first = false
       }
-      suffix = " (needs " + text + ")"
+      suffix = trust_t(i18n, "users.trust.needs_open", " (needs ") + text + ")"
     }
     nodes.push(
       @view.p([
         @view.text(
-          "Next: " + trust_level_name(progress.next_level) + suffix,
+          trust_t(i18n, "users.trust.next", "Next: ") + trust_level_name(progress.next_level, i18n=i18n) + suffix,
         ),
       ], attrs=[@view.attr_class("trust-next")]),
     )

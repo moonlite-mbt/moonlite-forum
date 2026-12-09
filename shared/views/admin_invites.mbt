@@ -35,30 +35,30 @@ pub fn admin_invites_page(
     rows.push(invite_row(frame, entry))
   }
   let table = if rows.is_empty() {
-    @view.p([@view.text("No invites yet.")])
+    @view.p([@view.text(frame.t("admin.invites.empty"))])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text("Code")]),
-          @view.th([@view.text("Email")]),
-          @view.th([@view.text("Uses left")]),
-          @view.th([@view.text("Created by")]),
-          @view.th([@view.text("Created")]),
+          @view.th([@view.text(frame.t("admin.invites.col.code"))]),
+          @view.th([@view.text(frame.t("admin.invites.col.email"))]),
+          @view.th([@view.text(frame.t("admin.invites.uses_left"))]),
+          @view.th([@view.text(frame.t("admin.invites.col.created_by"))]),
+          @view.th([@view.text(frame.t("admin.invites.col.created"))]),
         ]),
       ]),
       @view.tbody(rows),
     ], attrs=[@view.attr_class("admin-table invites-table")])
   }
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text("Invites")]),
+    @view.h1([@view.text(frame.t("admin.invites.title"))]),
     @view.p([
-      @view.text("Invite codes let people sign up without an open registration."),
+      @view.text(frame.t("admin.invites.description")),
     ], attrs=[@view.attr_class("page-description")]),
     @view.form_with_csrf(safe_url("/admin/invites"), frame.csrf_token, [
       @view.text_field(
         "email",
-        label=Some("Email (optional)"),
+        label=Some(frame.t("admin.invites.email_label")),
         errors~,
         attrs=[@view.attr("type", "email")],
       ),
@@ -71,7 +71,7 @@ pub fn admin_invites_page(
       ),
       @view.button([
         @view.icon(name="sparkles", size=16L),
-        @view.text("Create invite"),
+        @view.text(frame.t("admin.invites.create")),
       ], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary inline-flex"),

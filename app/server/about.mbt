@@ -27,6 +27,12 @@ pub fn about_action() -> @controller.Action[AppState] {
       notice=ctx.flash().notice_message(),
       alert=ctx.flash().alert_message(),
     )
-    ctx.page(@views.about(context, site_name=state.site_name()))
+    ctx.page(
+      @views.about(
+        context,
+        site_name=state.site_name(),
+        i18n=Some(i18n_for(locale_for(ctx.request()))),
+      ),
+    )
   }
 }

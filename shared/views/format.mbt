@@ -1,11 +1,11 @@
 //! Path, time and avatar helpers shared by every view.
 
-///|
+///
 pub fn safe_url(path : String) -> @view.SafeUrl {
   @view.SafeUrl::parse(path) catch { _ => @view.SafeUrl::trusted_url(path) }
 }
 
-///|
+///
 /// A slug that is safe to put in a path: `@core.slugify` output or `fallback`.
 pub fn slug_or(value : String, fallback : String) -> String {
   let slug = @core.slugify(value)
@@ -16,84 +16,116 @@ pub fn slug_or(value : String, fallback : String) -> String {
   }
 }
 
-///|
+///
 pub fn category_path(category : CategoryView) -> String {
   "/c/" + category.slug
 }
 
-///|
+///
 pub fn topic_path_view(topic : TopicView) -> String {
   "/t/" + (if topic.slug.is_empty() { "topic" } else { topic.slug }) + "/" +
   topic.id.to_string()
 }
 
-///|
+///
 pub fn topic_last_path_view(topic : TopicView) -> String {
   topic_path_view(topic) + "#post-" + topic.highest_post_number.to_string()
 }
 
-///|
+///
 pub fn post_anchor(post_number : Int64) -> String {
   "post-" + post_number.to_string()
 }
 
-///|
+///
+/// Looks up a translation, falling back to `fallback` when no dictionary is
+/// supplied or the key is missing. Keeps display helpers usable in tests that
+/// construct a bare `Frame`.
+pub fn i18n_or(i18n : @view.I18n?, key : String, fallback : String) -> String {
+  match i18n {
+    Some(dict) => {
+      let value = dict.t(key)
+      if value == key { fallback } else { value }
+    }
+    None => fallback
+  }
+}
+
+///
 /// Compact relative time used in list rows: `just now`, `5m`, `3h`, `2d`.
-pub fn time_ago(now_micros : Int64, then_micros : Int64) -> String {
+pub fn time_ago(
+  now_micros : Int64,
+  then_micros : Int64,
+  i18n~ : @view.I18n? = None,
+) -> String {
+  let just_now = i18n_or(i18n, "layout.time.just_now", "just now")
+  let minute_suffix = i18n_or(i18n, "layout.time.minutes", "m")
+  let hour_suffix = i18n_or(i18n, "layout.time.hours", "h")
+  let day_suffix = i18n_or(i18n, "layout.time.days", "d")
+  let week_suffix = i18n_or(i18n, "layout.time.weeks", "w")
+  let month_suffix = i18n_or(i18n, "layout.time.months", "mo")
+  let year_suffix = i18n_or(i18n, "layout.time.years", "y")
   let delta = now_micros - then_micros
   if delta < 0L {
-    return "just now"
+    return just_now
   }
   let minutes = delta / 60000000L
   if minutes < 1L {
-    return "just now"
+    return just_now
   }
   if minutes < 60L {
-    return minutes.to_string() + "m"
+    return minutes.to_string() + minute_suffix
   }
   let hours = minutes / 60L
   if hours < 24L {
-    return hours.to_string() + "h"
+    return hours.to_string() + hour_suffix
   }
   let days = hours / 24L
   if days < 7L {
-    return days.to_string() + "d"
+    return days.to_string() + day_suffix
   }
   let weeks = days / 7L
   if weeks < 5L {
-    return weeks.to_string() + "w"
+    return weeks.to_string() + week_suffix
   }
   let months = days / 30L
   if months < 12L {
-    return months.to_string() + "mo"
+    return months.to_string() + month_suffix
   }
-  (days / 365L).to_string() + "y"
+  (days / 365L).to_string() + year_suffix
 }
 
-pub fn time_ago_long(now_micros : Int64, then_micros : Int64) -> String {
-  match time_ago(now_micros, then_micros) {
-    "just now" => "just now"
-    value =>
-      if value.has_suffix("y") {
-        @core.format_utc_timestamp(then_micros)
-      } else {
-        value + " ago"
-      }
+///
+pub fn time_ago_long(
+  now_micros : Int64,
+  then_micros : Int64,
+  i18n~ : @view.I18n? = None,
+) -> String {
+  let just_now = i18n_or(i18n, "layout.time.just_now", "just now")
+  let year_suffix = i18n_or(i18n, "layout.time.years", "y")
+  let ago_suffix = i18n_or(i18n, "layout.time.ago", " ago")
+  let value = time_ago(now_micros, then_micros, i18n~)
+  if value == just_now {
+    just_now
+  } else if value.has_suffix(year_suffix) {
+    @core.format_utc_timestamp(then_micros)
+  } else {
+    value + ago_suffix
   }
 }
 
-///|
+///
 pub fn pluralize(count : Int64, singular : String, plural : String) -> String {
   count.to_string() + " " + (if count == 1L { singular } else { plural })
 }
 
-///|
+///
 /// Author letter shown when no uploaded avatar exists.
 pub fn avatar_letter(user : AuthorView) -> String {
   avatar_letter_of(user.name, user.username)
 }
 
-///|
+///
 pub fn avatar_letter_of(display : String, username : String) -> String {
   let source = if display.is_empty() { username } else { display }
   match source.get_char(0) {
@@ -102,12 +134,12 @@ pub fn avatar_letter_of(display : String, username : String) -> String {
   }
 }
 
-///|
+///
 pub fn user_path_name(username : String) -> String {
   "/u/" + username
 }
 
-///|
+///
 pub fn author_path(user : AuthorView) -> String {
   "/u/" + user.username
 }

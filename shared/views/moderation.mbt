@@ -13,34 +13,34 @@ pub fn staff_logs_page(
       staff_log_row(
         frame,
         log,
-        actors.get(log.actor_id).unwrap_or("deleted"),
-        targets.get(log.target_id).unwrap_or("deleted"),
+        actors.get(log.actor_id).unwrap_or(frame.t("admin.moderation.deleted")),
+        targets.get(log.target_id).unwrap_or(frame.t("admin.moderation.deleted")),
       ),
     )
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text("Staff log")]),
+      @view.h1([@view.text(frame.t("admin.moderation.title"))]),
       @view.a(safe_url("/admin"), [
-        @view.text("Back to dashboard"),
+        @view.text(frame.t("admin.common.back_dashboard")),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.div([
       @view.table([
         @view.thead([
           @view.tr([
-            @view.th([@view.text("When")]),
-            @view.th([@view.text("Actor")]),
-            @view.th([@view.text("Action")]),
-            @view.th([@view.text("Target")]),
-            @view.th([@view.text("Details")]),
+            @view.th([@view.text(frame.t("admin.moderation.col.when"))]),
+            @view.th([@view.text(frame.t("admin.moderation.col.actor"))]),
+            @view.th([@view.text(frame.t("admin.moderation.col.action"))]),
+            @view.th([@view.text(frame.t("admin.moderation.col.target"))]),
+            @view.th([@view.text(frame.t("admin.moderation.col.details"))]),
           ]),
         ]),
         @view.tbody(rows),
       ], attrs=[@view.attr_class("table")]),
     ], attrs=[@view.attr_class("panel")]),
   ]
-  page(frame, "Staff log", body)
+  page(frame, frame.t("admin.moderation.title"), body)
 }
 
 ///|

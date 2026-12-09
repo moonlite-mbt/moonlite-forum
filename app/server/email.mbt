@@ -7,22 +7,26 @@ pub fn notification_email_subject(
   notification_type : String,
   actor_name : String,
   topic_title : String,
+  locale~ : String = "en",
 ) -> String {
   let prefix = "[" + state.site_name() + "] "
-  match notification_type {
-    "replied" => prefix + actor_name + " replied in \"" + topic_title + "\""
-    "mentioned" => prefix + actor_name + " mentioned you in \"" + topic_title + "\""
-    "liked" => prefix + actor_name + " liked your post in \"" + topic_title + "\""
-    "flagged" => prefix + "A post in \"" + topic_title + "\" was flagged"
-    "quoted" => prefix + actor_name + " quoted your post in \"" + topic_title + "\""
-    "linked" => prefix + actor_name + " linked to \"" + topic_title + "\""
-    "edited" => prefix + actor_name + " edited a post in \"" + topic_title + "\""
-    "bookmarked" => prefix + actor_name + " bookmarked \"" + topic_title + "\""
-    "approved" => prefix + "Your post or account was approved"
-    "badge_granted" => prefix + "You earned a badge"
-    "private_message" => prefix + actor_name + " sent you a private message"
-    _ => prefix + "New notification"
+  let dict = i18n_for(locale)
+  let args = Map([("actor", actor_name), ("topic", topic_title)])
+  let key = match notification_type {
+    "replied" => "server.email.subject.replied"
+    "mentioned" => "server.email.subject.mentioned"
+    "liked" => "server.email.subject.liked"
+    "flagged" => "server.email.subject.flagged"
+    "quoted" => "server.email.subject.quoted"
+    "linked" => "server.email.subject.linked"
+    "edited" => "server.email.subject.edited"
+    "bookmarked" => "server.email.subject.bookmarked"
+    "approved" => "server.email.subject.approved"
+    "badge_granted" => "server.email.subject.badge_granted"
+    "private_message" => "server.email.subject.private_message"
+    _ => "server.email.subject.default"
   }
+  prefix + dict.t_args(key, args)
 }
 
 ///|
@@ -33,26 +37,28 @@ fn notification_email_body(
   actor_name : String,
   topic_title : String,
   href : String,
+  locale~ : String = "en",
 ) -> String {
   let url = state.base_url() + href
-  let action = match notification_type {
-    "replied" => actor_name + " replied in \"" + topic_title + "\""
-    "mentioned" => actor_name + " mentioned you in \"" + topic_title + "\""
-    "liked" => actor_name + " liked your post in \"" + topic_title + "\""
-    "flagged" => "A post in \"" + topic_title + "\" was flagged for review"
-    "quoted" => actor_name + " quoted your post in \"" + topic_title + "\""
-    "linked" => actor_name + " linked to \"" + topic_title + "\""
-    "edited" => actor_name + " edited a post in \"" + topic_title + "\""
-    "bookmarked" => actor_name + " bookmarked \"" + topic_title + "\""
-    "approved" => "Your post or account was approved"
-    "badge_granted" => "You earned a badge"
-    "private_message" => actor_name + " sent you a private message: \"" + topic_title + "\""
-    _ => "You have a new notification"
+  let dict = i18n_for(locale)
+  let args = Map([("actor", actor_name), ("topic", topic_title)])
+  let key = match notification_type {
+    "replied" => "server.email.body.replied"
+    "mentioned" => "server.email.body.mentioned"
+    "liked" => "server.email.body.liked"
+    "flagged" => "server.email.body.flagged"
+    "quoted" => "server.email.body.quoted"
+    "linked" => "server.email.body.linked"
+    "edited" => "server.email.body.edited"
+    "bookmarked" => "server.email.body.bookmarked"
+    "approved" => "server.email.body.approved"
+    "badge_granted" => "server.email.body.badge_granted"
+    "private_message" => "server.email.body.private_message"
+    _ => "server.email.body.default"
   }
-  "Hi " + user.name + ",\n\n" + action + ".\n\n" + url + "\n\n" +
-  "---\n" +
-  "You are receiving this because of your email setting. Change it at " +
-  state.base_url() + "/preferences/notifications\n"
+  dict.t_args("server.email.greeting", Map([("name", user.name)])) +
+  dict.t_args(key, args) + ".\n\n" + url + "\n\n" +
+  dict.t_args("server.email.body.footer", Map([("base", state.base_url())]))
 }
 
 ///|
@@ -124,6 +130,7 @@ pub async fn notification_email(
   actor_name : String,
   topic_title : String,
   href : String,
+  locale~ : String = "en",
 ) -> Unit {
   if user.email_level <= 0L || user.email_level >= 3L || user.email.is_empty() {
     return
@@ -133,6 +140,7 @@ pub async fn notification_email(
     notification_type,
     actor_name,
     topic_title,
+    locale=locale,
   )
   let body = notification_email_body(
     state,
@@ -141,6 +149,7 @@ pub async fn notification_email(
     actor_name,
     topic_title,
     href,
+    locale=locale,
   )
   ignore(
     send_email(

@@ -135,8 +135,9 @@ async fn save_category_groups(
 fn parent_options(
   categories : Array[@model.Category],
   exclude_id : Int64,
+  locale~ : String = "en",
 ) -> Array[(String, String)] {
-  let options : Array[(String, String)] = [("0", "Top level")]
+  let options : Array[(String, String)] = [("0", i18n_for(locale).t("server.admin.parent_top_level"))]
   for category in categories {
     if category.parent_id == 0L && category.id != exclude_id {
       options.push((category.id.to_string(), category.name))
@@ -219,7 +220,7 @@ pub fn admin_categories_action() -> @controller.Action[AppState] {
         frame,
         view_categories(categories),
         category_values(None),
-        parent_options(categories, 0L),
+        parent_options(categories, 0L, locale=locale_for(ctx.request())),
         Map([]),
       ),
     )
@@ -254,13 +255,13 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
-      errors.push(("name", "must be at least 2 characters"))
+      errors.push(("name", t_req(ctx.request(), "server.error.name_too_short")))
     }
     if !valid_color(color) {
-      errors.push(("color", "must be 3 or 6 hex characters"))
+      errors.push(("color", t_req(ctx.request(), "server.error.color_invalid")))
     }
     if parent_id != 0L && !valid_parent(state, parent_id) {
-      errors.push(("parent_id", "must be a top level category"))
+      errors.push(("parent_id", t_req(ctx.request(), "server.error.parent_not_top_level")))
     }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(staff))
@@ -271,7 +272,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
           frame,
           view_categories(categories),
           values,
-          parent_options(categories, 0L),
+          parent_options(categories, 0L, locale=locale_for(ctx.request())),
           @views.errors_map(errors),
         ),
       )
@@ -293,12 +294,12 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     } catch {
       @record.UniqueViolation(_) =>
         raise @controller.UnprocessableEntity(errors=@views.errors_map([
-          ("name", "or slug is already used"),
+          ("name", t_req(ctx.request(), "server.error.name_or_slug_taken")),
         ]))
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     ignore(created)
-    ctx.flash().notice("Category created.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.category_created"))
     ctx.redirect_to("/admin/categories")
   }
 }
@@ -311,7 +312,7 @@ async fn require_category_id(
   let raw = ctx.param_required("id")
   let id = match parse_int64(raw) {
     Some(value) => value
-    None => raise @controller.InvalidParam(field="id", message="not an id")
+    None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
   }
   let found = state.repo().find(@model.category_model(), id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
@@ -344,7 +345,7 @@ pub fn edit_category_action() -> @controller.Action[AppState] {
         frame,
         view_category(category),
         values,
-        parent_options(all_categories(state), category.id),
+        parent_options(all_categories(state), category.id, locale=locale_for(ctx.request())),
         Map([]),
       ),
     )
@@ -380,17 +381,17 @@ pub fn update_category_action() -> @controller.Action[AppState] {
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
-      errors.push(("name", "must be at least 2 characters"))
+      errors.push(("name", t_req(ctx.request(), "server.error.name_too_short")))
     }
     if !valid_color(color) {
-      errors.push(("color", "must be 3 or 6 hex characters"))
+      errors.push(("color", t_req(ctx.request(), "server.error.color_invalid")))
     }
     if parent_id == category.id {
-      errors.push(("parent_id", "cannot be the category itself"))
+      errors.push(("parent_id", t_req(ctx.request(), "server.error.parent_self")))
     } else if parent_id != 0L && !valid_parent(state, parent_id) {
-      errors.push(("parent_id", "must be a top level category"))
+      errors.push(("parent_id", t_req(ctx.request(), "server.error.parent_not_top_level")))
     } else if parent_id != 0L && has_children(state, category.id) {
-      errors.push(("parent_id", "remove or reparent subcategories first"))
+      errors.push(("parent_id", t_req(ctx.request(), "server.error.remove_subcategories_first")))
     }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(staff))
@@ -400,7 +401,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
           frame,
           view_category(category),
           values,
-          parent_options(all_categories(state), category.id),
+          parent_options(all_categories(state), category.id, locale=locale_for(ctx.request())),
           @views.errors_map(errors),
         ),
       )
@@ -420,7 +421,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       ),
     )
     save_category_groups(state, category.id, groups)
-    ctx.flash().notice("Category updated.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.category_updated"))
     ctx.redirect_to("/admin/categories")
   }
 }
@@ -439,12 +440,12 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
     ) catch { _ => 0L }
     if topics > 0L {
       raise @controller.Conflict(
-        "move or delete the topics in this category first",
+        t_req(ctx.request(), "server.error.move_or_delete_topics_first"),
       )
     }
     if has_children(state, category.id) {
       raise @controller.Conflict(
-        "delete or reparent the subcategories first",
+        t_req(ctx.request(), "server.error.delete_or_reparent_subcategories_first"),
       )
     }
     ignore(
@@ -452,7 +453,7 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
         _ => @record.ExecResult::new(0)
       },
     )
-    ctx.flash().notice("Category deleted.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.category_deleted"))
     ctx.redirect_to("/admin/categories")
   }
 }
@@ -462,17 +463,19 @@ async fn review_entry(
   state : AppState,
   reviewable : @model.Reviewable,
   users : Map[Int64, String],
+  locale~ : String = "en",
 ) -> @views.ReviewEntry {
+  let dict = i18n_for(locale)
   let repo = state.repo()
   let flag = repo.find(@model.flag_model(), reviewable.flag_id) catch { _ => None }
   let reporter = match flag {
-    Some(value) => users.get(value.user_id).unwrap_or("someone")
-    None => "someone"
+    Some(value) => users.get(value.user_id).unwrap_or(dict.t("server.common.someone"))
+    None => dict.t("server.common.someone")
   }
   let claimant = if reviewable.claimed_by == 0L {
     ""
   } else {
-    users.get(reviewable.claimed_by).unwrap_or("someone")
+    users.get(reviewable.claimed_by).unwrap_or(dict.t("server.common.someone"))
   }
   match reviewable.target_type {
     "post" => {
@@ -486,7 +489,7 @@ async fn review_entry(
           }
           {
             reviewable: view_reviewable(reviewable),
-            label: "post #" + value.post_number.to_string(),
+            label: dict.t_args("server.admin.review_post_label", Map([("number", value.post_number.to_string())])),
             href,
             excerpt: value.cooked,
             reporter,
@@ -496,7 +499,7 @@ async fn review_entry(
         None => {
           {
             reviewable: view_reviewable(reviewable),
-            label: "deleted post",
+            label: dict.t("server.admin.deleted_post"),
             href: "/latest",
             excerpt: "",
             reporter,
@@ -521,7 +524,7 @@ async fn review_entry(
         None => {
           {
             reviewable: view_reviewable(reviewable),
-            label: "deleted topic",
+            label: dict.t("server.admin.deleted_topic"),
             href: "/latest",
             excerpt: "",
             reporter,
@@ -546,7 +549,7 @@ async fn review_entry(
         None => {
           {
             reviewable: view_reviewable(reviewable),
-            label: "unknown member",
+            label: dict.t("server.admin.unknown_member"),
             href: "/u",
             excerpt: "",
             reporter,
@@ -609,11 +612,11 @@ pub fn flags_action() -> @controller.Action[AppState] {
     }
     let pending_entries : Array[@views.ReviewEntry] = []
     for item in pending {
-      pending_entries.push(review_entry(state, item, users))
+      pending_entries.push(review_entry(state, item, users, locale=locale_for(ctx.request())))
     }
     let handled_entries : Array[@views.ReviewEntry] = []
     for item in handled {
-      handled_entries.push(review_entry(state, item, users))
+      handled_entries.push(review_entry(state, item, users, locale=locale_for(ctx.request())))
     }
     let frame = frame_for(state, ctx, Some(staff))
     ctx.html_ok(@views.admin_review_page(frame, pending_entries, handled_entries))
@@ -628,7 +631,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
     let raw = ctx.param_required("id")
     let id = match parse_int64(raw) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message="not an id")
+      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
     }
     let found = state.repo().find(@model.reviewable_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -638,7 +641,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="reviewable")
     }
     if reviewable.claimed_by != 0L && reviewable.claimed_by != staff.id {
-      raise @controller.Forbidden("this item is claimed by another moderator")
+      raise @controller.Forbidden(t_req(ctx.request(), "server.error.review_claimed"))
     }
     let pairs = ctx.form_pairs()
     let decision = form_text(pairs, "decision")
@@ -716,7 +719,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       reviewable.target_id,
       decision + " · " + status + " · score " + reviewable.score.to_string(),
     )
-    ctx.flash().notice("Review " + status + ".")
+    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.review_decision", Map([("status", status)])))
     ctx.redirect_to("/admin/flags")
   }
 }
@@ -728,7 +731,7 @@ pub fn claim_reviewable_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let id = match parse_int64(ctx.param_required("id")) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message="not an id")
+      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
     }
     let found = state.repo().find(@model.reviewable_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -738,7 +741,7 @@ pub fn claim_reviewable_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="reviewable")
     }
     if reviewable.claimed_by != 0L && reviewable.claimed_by != staff.id {
-      raise @controller.Forbidden("this item is already claimed")
+      raise @controller.Forbidden(t_req(ctx.request(), "server.error.review_already_claimed"))
     }
     ignore(
       state.repo().execute(
@@ -746,7 +749,7 @@ pub fn claim_reviewable_action() -> @controller.Action[AppState] {
         [@record.Int64(staff.id), @record.Int64(reviewable.id)],
       ),
     )
-    ctx.flash().notice("Review item claimed.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.review_claimed"))
     ctx.redirect_to("/admin/flags")
   }
 }
@@ -782,7 +785,7 @@ pub fn approve_user_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let id = match parse_int64(ctx.param_required("id")) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message="not an id")
+      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
     }
     let found = state.repo().find(@model.user_model(), id) catch { _ => None }
     let target = match found {
@@ -796,7 +799,7 @@ pub fn approve_user_action() -> @controller.Action[AppState] {
     )
     log_staff(state, staff, "approve_user", "user", target.id, "approved")
     notify(state, target.id, "approved", 0L, 0L, staff.id) catch { _ => () }
-    ctx.flash().notice("Approved @" + target.username + ".")
+    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.user_approved", Map([("username", target.username)])))
     ctx.redirect_to("/admin/users")
   }
 }
@@ -809,7 +812,7 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
     let raw = ctx.param_required("id")
     let id = match parse_int64(raw) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message="not an id")
+      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
     }
     let found = state.repo().find(@model.user_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -832,14 +835,14 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
       _ => ""
     }
     if statement.is_empty() {
-      raise @controller.InvalidParam(field="role", message="unknown role change")
+      raise @controller.InvalidParam(field="role", message=t_req(ctx.request(), "server.error.unknown_role_change"))
     }
     if target.id == staff.id && role == "demote_admin" {
-      raise @controller.Forbidden("you cannot remove your own admin role")
+      raise @controller.Forbidden(t_req(ctx.request(), "server.error.cannot_remove_own_admin"))
     }
     ignore(state.repo().execute(statement, [@record.Int64(target.id)]))
     log_staff(state, staff, role, "user", target.id, "role")
-    ctx.flash().notice("Role updated for @" + target.username + ".")
+    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.role_updated", Map([("username", target.username)])))
     ctx.redirect_to("/admin/users")
   }
 }

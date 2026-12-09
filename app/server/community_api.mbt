@@ -98,15 +98,19 @@ pub fn autocomplete_action() -> @controller.Action[AppState] {
 }
 
 ///|
-fn notification_summary_of(notification : @model.Notification) -> String {
+fn notification_summary_of(
+  notification : @model.Notification,
+  locale~ : String = "en",
+) -> String {
+  let dict = i18n_for(locale)
   match notification.notification_type {
-    "replied" => "replied to a topic you follow"
-    "mentioned" => "mentioned you"
-    "liked" => "liked your post"
-    "flagged" => "flagged a post for review"
-    "badge_granted" => "granted you a badge"
-    "private_message" => "sent you a private message"
-    _ => "sent you a notification"
+    "replied" => dict.t("server.notification.replied")
+    "mentioned" => dict.t("server.notification.mentioned")
+    "liked" => dict.t("server.notification.liked")
+    "flagged" => dict.t("server.notification.flagged")
+    "badge_granted" => dict.t("server.notification.badge_granted")
+    "private_message" => dict.t("server.notification.private_message")
+    _ => dict.t("server.notification.default")
   }
 }
 
@@ -166,7 +170,7 @@ pub fn notifications_json_action() -> @controller.Action[AppState] {
         Json::object(Map([
           ("id", Json::number(notification.id.to_double())),
           ("type", Json::string(notification.notification_type)),
-          ("summary", Json::string(notification_summary_of(notification))),
+          ("summary", Json::string(notification_summary_of(notification, locale=locale_for(ctx.request())))),
           ("actor", Json::string(actor)),
           ("href", Json::string(href)),
           ("read", Json::boolean(notification.read)),

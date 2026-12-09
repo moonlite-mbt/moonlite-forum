@@ -2,7 +2,7 @@
 
 ///|
 fn directory_card(
-  _frame : Frame,
+  frame : Frame,
   user : AuthorView,
   progress : TrustProgress,
   groups : Array[GroupView],
@@ -34,16 +34,16 @@ fn directory_card(
       ], attrs=[@view.attr_class("directory-identity")]),
       @view.span([@view.text(trust_level_badge(progress.level))], attrs=[
         @view.attr_class("trust-pill"),
-        @view.attr("title", trust_level_name(progress.level)),
+        @view.attr("title", trust_level_name(progress.level, i18n=Some(frame.i18n))),
       ]),
     ], attrs=[@view.attr_class("directory-head")]),
     @view.div(group_bits, attrs=[@view.attr_class("directory-groups")]),
     @view.div(chips, attrs=[@view.attr_class("badge-faces")]),
     @view.div([
       @view.span([@view.text(progress.posts.to_string())], attrs=[@view.attr_class("stat-value")]),
-      @view.span([@view.text("posts")], attrs=[@view.attr_class("stat-label")]),
+      @view.span([@view.text(frame.t("users.directory.stat.posts"))], attrs=[@view.attr_class("stat-label")]),
       @view.span([@view.text(user.likes_received.to_string())], attrs=[@view.attr_class("stat-value")]),
-      @view.span([@view.text("likes")], attrs=[@view.attr_class("stat-label")]),
+      @view.span([@view.text(frame.t("users.directory.stat.likes"))], attrs=[@view.attr_class("stat-label")]),
     ], attrs=[@view.attr_class("directory-stats")]),
   ], attrs=[@view.attr_class("directory-card")])
 }
@@ -81,20 +81,20 @@ pub fn directory_page(
   let order_path = "/u?period=" + period + "&order="
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text("Members")]),
+      @view.h1([@view.text(frame.t("users.directory.title"))]),
       @view.p([
-        @view.text("Discover the people behind the conversations."),
+        @view.text(frame.t("users.directory.description")),
       ], attrs=[@view.attr_class("page-description")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.nav([
-      directory_tab(period_path + "all", "All time", period == "all"),
-      directory_tab(period_path + "weekly", "This week", period == "weekly"),
-      directory_tab(period_path + "monthly", "This month", period == "monthly"),
-      directory_tab(order_path + "likes", "Most liked", order == "likes"),
-      directory_tab(order_path + "posts", "Most posts", order == "posts"),
-      directory_tab(order_path + "topics", "Most topics", order == "topics"),
+      directory_tab(period_path + "all", frame.t("users.directory.tab.all_time"), period == "all"),
+      directory_tab(period_path + "weekly", frame.t("users.directory.tab.this_week"), period == "weekly"),
+      directory_tab(period_path + "monthly", frame.t("users.directory.tab.this_month"), period == "monthly"),
+      directory_tab(order_path + frame.t("users.directory.stat.likes"), frame.t("users.directory.tab.most_liked"), order == frame.t("users.directory.stat.likes")),
+      directory_tab(order_path + frame.t("users.directory.stat.posts"), frame.t("users.directory.tab.most_posts"), order == frame.t("users.directory.stat.posts")),
+      directory_tab(order_path + "topics", frame.t("users.directory.tab.most_topics"), order == "topics"),
     ], attrs=[@view.attr_class("tabs directory-tabs")]),
     @view.div(cards, attrs=[@view.attr_class("directory-grid")]),
   ]
-  page(frame, "Members", body)
+  page(frame, frame.t("users.directory.title"), body)
 }

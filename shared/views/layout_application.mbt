@@ -51,13 +51,12 @@ fn nav_link(frame : Frame, path : String, label : String, name : String) -> @vie
 
 ///|
 fn search_form(frame : Frame) -> @view.VNode {
-  ignore(frame)
   @view.div([
     @view.form(safe_url("/search"), [
       @view.input(attrs=[
         @view.attr("type", "search"),
         @view.attr("name", "q"),
-        @view.attr("placeholder", "Search"),
+        @view.attr("placeholder", frame.t("layout.search_placeholder")),
         @view.attr_class("search-input"),
         @view.attr("data-autocomplete", "/search/autocomplete"),
         @view.attr("autocomplete", "off"),
@@ -83,16 +82,16 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
         )
       }
       let account_items : Array[@view.VNode] = [
-        @view.a(safe_url("/unread"), [@view.text("Unread")], attrs=[
+        @view.a(safe_url("/unread"), [@view.text(frame.t("layout.nav.unread"))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/new"), [@view.text("New")], attrs=[
+        @view.a(safe_url("/new"), [@view.text(frame.t("layout.nav.new"))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/my/bookmarks"), [@view.text("Bookmarks")], attrs=[
+        @view.a(safe_url("/my/bookmarks"), [@view.text(frame.t("layout.nav.bookmarks"))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/my/likes"), [@view.text("My Likes")], attrs=[
+        @view.a(safe_url("/my/likes"), [@view.text(frame.t("layout.nav.my_likes"))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
         @view.a(safe_url("/my/messages"), [@view.text(frame.t("nav.messages"))], attrs=[
@@ -152,18 +151,18 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
             @view.attr_class("nav-link bell-button"),
             @view.attr("type", "button"),
             @view.attr("data-notifications", "/notifications.json"),
-            @view.attr("aria-label", "Notifications"),
+            @view.attr("aria-label", frame.t("layout.nav.notifications_aria")),
           ]),
           @view.div([], attrs=[
             @view.attr_id("notification-dropdown"),
             @view.attr_class("dropdown-panel hidden"),
           ]),
         ], attrs=[@view.attr_class("notification-wrap")]),
-        @view.button([@view.text("Dark")], attrs=[
+        @view.button([@view.text(frame.t("layout.nav.dark"))], attrs=[
           @view.attr_id("theme-toggle"),
           @view.attr_class("nav-link theme-toggle"),
           @view.attr("type", "button"),
-          @view.attr("aria-label", "Toggle dark mode"),
+          @view.attr("aria-label", frame.t("layout.nav.toggle_dark_mode")),
         ]),
         account_menu,
       ]
@@ -248,28 +247,34 @@ pub fn page(
     ]),
     nav_link(frame, "/latest", frame.t("nav.latest"), "latest"),
     nav_link(frame, "/top", frame.t("nav.top"), "top"),
-    nav_link(frame, "/categories", "Categories", "categories"),
+    nav_link(frame, "/categories", frame.t("layout.nav.categories"), "categories"),
     ui_dropdown([
       @view.span([
-        @view.text("More"),
+        @view.text(frame.t("layout.nav.more")),
         @view.icon(name="chevron-right", size=12L),
       ], attrs=[@view.attr_class("nav-link")]),
     ], [
       @view.a(safe_url("/tags"), [@view.text(frame.t("nav.tags"))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
-      @view.a(safe_url("/u"), [@view.text("Members")], attrs=[
+      @view.a(safe_url("/u"), [@view.text(frame.t("layout.nav.members"))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
-      @view.a(safe_url("/g"), [@view.text("Groups")], attrs=[
+      @view.a(safe_url("/g"), [@view.text(frame.t("layout.nav.groups"))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
-      @view.a(safe_url("/badges"), [@view.text("Badges")], attrs=[
+      @view.a(safe_url("/badges"), [@view.text(frame.t("layout.nav.badges"))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
     ]),
     search_form(frame),
   ]
+  let locale_path = if frame.locale() == "zh" { "/locale/en" } else { "/locale/zh" }
+  navbar_children.push(
+    @view.a(safe_url(locale_path), [@view.text(frame.t("layout.locale.switch"))], attrs=[
+      @view.attr_class("nav-link locale-switch"),
+    ]),
+  )
   for node in viewer_menu(frame) {
     navbar_children.push(node)
   }
@@ -282,10 +287,10 @@ pub fn page(
   content.push(@view.main_tag(body, attrs=[@view.attr_class("page")]))
   content.push(
     @view.footer([
-      @view.text(frame.site_name + " · built with MoonLite for MoonBit"),
+      @view.text(frame.site_name + " · " + frame.t("layout.footer.built_with")),
     ], attrs=[@view.attr_class("footer")]),
   )
-  @view.document(title=title, head~, body=content, lang="en")
+  @view.document(title=title, head~, body=content, lang=if frame.locale() == "zh" { "zh-CN" } else { "en" })
 }
 
 ///|
@@ -325,7 +330,7 @@ fn unread_badge(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
   [
     @view.span([@view.text(card.unread.to_string())], attrs=[
       @view.attr_class("unread-badge"),
-      @view.attr("title", "unread replies"),
+      @view.attr("title", frame.t("layout.topic.unread_replies")),
     ]),
   ]
 }
@@ -343,18 +348,17 @@ fn flag_icon(icon_name : String, label : String) -> @view.VNode {
 fn topic_flags(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = []
   if card.topic.pinned {
-    nodes.push(flag_icon("pin", "pinned"))
+    nodes.push(flag_icon("pin", frame.t("layout.topic.pinned")))
   }
   if card.topic.closed {
-    nodes.push(flag_icon("lock", "closed"))
+    nodes.push(flag_icon("lock", frame.t("layout.topic.closed")))
   }
   if card.topic.archived {
-    nodes.push(flag_icon("archive", "archived"))
+    nodes.push(flag_icon("archive", frame.t("layout.topic.archived")))
   }
   if card.bookmarked {
-    nodes.push(flag_icon("bookmark", "bookmarked"))
+    nodes.push(flag_icon("bookmark", frame.t("layout.topic.bookmarked")))
   }
-  ignore(frame)
   nodes
 }
 
@@ -385,15 +389,15 @@ pub fn topic_row(frame : Frame, card : TopicCard) -> @view.VNode {
       @view.a(safe_url(topic_path_view(topic)), [
         @view.text(topic.reply_count.to_string()),
       ], attrs=[@view.attr_class("topic-replies-link")]),
-      @view.span([@view.text("replies")], attrs=[
+      @view.span([@view.text(frame.t("layout.topic.replies"))], attrs=[
         @view.attr_class("topic-stat-label"),
       ]),
     ], attrs=[@view.attr_class("topic-stats")]),
     @view.div([
       @view.a(safe_url(topic_path_view(topic)), [
-        @view.text(time_ago(frame.now(), topic.last_posted_at)),
+        @view.text(time_ago(frame.now(), topic.last_posted_at, i18n=Some(frame.i18n))),
       ], attrs=[@view.attr_class("topic-age-link")]),
-      @view.span([@view.text(topic.views.to_string() + " views")], attrs=[
+      @view.span([@view.text(topic.views.to_string() + " " + frame.t("layout.topic.views_suffix"))], attrs=[
         @view.attr_class("topic-stat-label"),
       ]),
     ], attrs=[@view.attr_class("topic-age")]),
@@ -449,20 +453,19 @@ pub fn pagination(
   let nodes : Array[@view.VNode] = []
   if page > 1 {
     let previous = query_path(base_path, extra, page - 1)
-    nodes.push(@view.a(safe_url(previous), [@view.text("Previous")], attrs=[
+    nodes.push(@view.a(safe_url(previous), [@view.text(frame.t("layout.pagination.previous"))], attrs=[
       @view.attr_class("button"),
     ]))
   }
-  nodes.push(@view.span([@view.text("Page " + page.to_string())], attrs=[
+  nodes.push(@view.span([@view.text(frame.t("layout.pagination.page_prefix") + page.to_string() + frame.t("layout.pagination.page_suffix"))], attrs=[
     @view.attr_class("page-indicator"),
   ]))
   if has_more {
     let next = query_path(base_path, extra, page + 1)
-    nodes.push(@view.a(safe_url(next), [@view.text("Next")], attrs=[
+    nodes.push(@view.a(safe_url(next), [@view.text(frame.t("layout.pagination.next"))], attrs=[
       @view.attr_class("button"),
     ]))
   }
-  ignore(frame)
   @view.nav(nodes, attrs=[@view.attr_class("pagination")])
 }
 
@@ -471,7 +474,7 @@ pub fn pagination(
 ///|
 pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = [
-    @view.h3([@view.text("Categories")]),
+    @view.h3([@view.text(frame.t("layout.sidebar.categories"))]),
   ]
   let link = fn(category : CategoryView, child : Bool) -> @view.VNode {
     @view.a(safe_url(category_path(category)), [
@@ -497,7 +500,7 @@ pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Arra
   }
   if frame.staff() {
     nodes.push(
-      @view.a(safe_url("/admin/categories"), [@view.text("Manage categories")], attrs=[
+      @view.a(safe_url("/admin/categories"), [@view.text(frame.t("layout.sidebar.manage_categories"))], attrs=[
         @view.attr_class("sidebar-link muted"),
       ]),
     )
@@ -506,16 +509,16 @@ pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Arra
 }
 
 ///|
-pub fn about_sidebar(_frame : Frame) -> @view.VNode {
+pub fn about_sidebar(frame : Frame) -> @view.VNode {
   @view.div([
-    @view.h3([@view.text("About")]),
+    @view.h3([@view.text(frame.t("layout.about.title"))]),
     @view.p([
       @view.text(
-        "A community forum in the spirit of Discourse: categories, topics, replies, likes, notifications and moderation.",
+        frame.t("layout.about.description"),
       ),
     ]),
     @view.p([
-      @view.a(safe_url("/latest"), [@view.text("Browse the latest topics")]),
+      @view.a(safe_url("/latest"), [@view.text(frame.t("layout.about.browse_latest"))]),
     ]),
   ], attrs=[@view.attr_class("about-card")])
 }
@@ -552,9 +555,9 @@ pub fn notifications_page(
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text("Notifications")]),
+      @view.h1([@view.text(frame.t("layout.notifications.title"))]),
       @view.form_with_csrf(safe_url("/notifications/read_all"), frame.csrf_token, [
-        @view.button([@view.text("Mark all read")], attrs=[
+        @view.button([@view.text(frame.t("layout.notifications.mark_all_read"))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button"),
         ]),
@@ -562,7 +565,7 @@ pub fn notifications_page(
     ], attrs=[@view.attr_class("page-header")]),
   ]
   if entries.is_empty() {
-    content.push(@view.p([@view.text("No notifications yet.")], attrs=[
+    content.push(@view.p([@view.text(frame.t("layout.notifications.empty"))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
@@ -572,7 +575,7 @@ pub fn notifications_page(
       @view.div([
         @view.strong([@view.text(entry.actor_name)]),
         @view.span([@view.text(" " + entry.summary)]),
-        @view.span([@view.text(" · " + time_ago(frame.now(), notification.created_at))], attrs=[
+        @view.span([@view.text(" · " + time_ago(frame.now(), notification.created_at, i18n=Some(frame.i18n)))], attrs=[
           @view.attr_class("topic-age"),
         ]),
       ], attrs=[@view.attr_class("notification-text")]),
@@ -587,7 +590,7 @@ pub fn notifications_page(
           safe_url("/notifications/" + notification.id.to_string() + "/read"),
           frame.csrf_token,
           [
-            @view.button([@view.text("Mark read")], attrs=[
+            @view.button([@view.text(frame.t("layout.notifications.mark_read"))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -605,7 +608,7 @@ pub fn notifications_page(
       ]),
     )
   }
-  page(frame, "Notifications", content)
+  page(frame, frame.t("layout.notifications.title"), content)
 }
 
 //! Search results and tags.
@@ -618,7 +621,7 @@ pub fn search_page(
   categories : Array[CategoryView],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text("Search")]),
+    @view.h1([@view.text(frame.t("layout.search.title"))]),
     @view.form(safe_url("/search"), [
       @view.input(attrs=[
         @view.attr("type", "search"),
@@ -626,11 +629,11 @@ pub fn search_page(
         @view.attr("value", query),
         @view.attr_class("search-input wide"),
       ]),
-      @view.button([@view.text("Search")], attrs=[@view.attr("type", "submit")]),
+      @view.button([@view.text(frame.t("layout.search.button"))], attrs=[@view.attr("type", "submit")]),
     ], http_method="get", attrs=[@view.attr_class("search-page-form")]),
   ]
   if query.is_empty() {
-    content.push(@view.p([@view.text("Type a word to search topics and posts.")], attrs=[
+    content.push(@view.p([@view.text(frame.t("layout.search.hint"))], attrs=[
       @view.attr_class("meta"),
     ]))
   } else {
@@ -638,18 +641,18 @@ pub fn search_page(
       @view.p([
         @view.text(
           if cards.is_empty() {
-            "No results for \"" + query + "\"."
+            frame.t("layout.search.no_results_for") + "\"" + query + "\"" + frame.t("layout.search.no_results_for_end")
           } else {
-            cards.length().to_string() + " results for \"" + query + "\""
+            cards.length().to_string() + " " + frame.t("layout.search.results_for") + "\"" + query + "\""
           },
         ),
       ], attrs=[@view.attr_class("meta")]),
     )
-    for node in topic_list(frame, cards, "No results.") {
+    for node in topic_list(frame, cards, frame.t("layout.search.no_results")) {
       content.push(node)
     }
   }
-  page_with_sidebar(frame, "Search", content, category_sidebar(frame, categories))
+  page_with_sidebar(frame, frame.t("layout.search.title"), content, category_sidebar(frame, categories))
 }
 
 ///|
@@ -670,8 +673,8 @@ pub fn tags_page(
     )
   }
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text("Tags")]),
-    @view.p([@view.text("Browse topics by tag.")], attrs=[
+    @view.h1([@view.text(frame.t("layout.tags.title"))]),
+    @view.p([@view.text(frame.t("layout.tags.description"))], attrs=[
       @view.attr_class("page-description"),
     ]),
     @view.div(pills, attrs=[@view.attr_class("tag-grid")]),

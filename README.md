@@ -94,13 +94,25 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | Notifications | Reply, quote, mention, like, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
 | Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, daily and weekly digests, staff email log at /admin/emails |
 | Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, watched words, muted users, staff action log |
-| Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors, English and Chinese strings with a `locale` cookie |
+| Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors, complete English and Simplified Chinese UI with a language switcher |
 | Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
 | Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
 | Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
 | Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles, plus staff managed bearer API keys |
+
+## Internationalization
+
+All UI copy, flash messages, validation errors, notification summaries and email text live in the
+`shared/views/i18n_*.mbt` catalogs. `shared/views/i18n_catalog.mbt` merges them into the request
+dictionary, and `app/server/i18n.mbt` resolves the locale from `?lang=`, the `ml-locale` cookie and
+`Accept-Language`. Views call `frame.t("key")`; server handlers call `t_req(ctx.request(), "key")`
+or `t_args_req(...)` for `{name}` substitution. To add a language, add a catalog file with both
+English and translated messages plus a merged dictionary in `i18n_catalog.mbt`.
+
+The navbar has a language switcher linked to `/locale/:lang`, which sets the cookie and returns to
+the latest listing. The document `lang` attribute and RSS `<language>` follow the active locale.
 
 ## Routes
 

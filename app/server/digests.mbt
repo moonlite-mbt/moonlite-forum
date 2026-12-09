@@ -1,14 +1,15 @@
 //! Daily and weekly digest emails for members who opted into them.
 
 ///
-pub async fn send_digest(state : AppState, period : String) -> Int64 {
+pub async fn send_digest(state : AppState, period : String, locale~ : String = "en") -> Int64 {
+  let dict = i18n_for(locale)
   let level = if period == "weekly" { 4L } else { 3L }
   let window = if period == "weekly" { 7L } else { 1L }
   let cutoff = state.now_micros() - window * 86400000000L
   let repo = state.repo()
   let users = repo.all(@model.user_model(), order=Some("id"))
-  let title = if period == "weekly" { "Weekly" } else { "Daily" }
-  let subject = "[" + state.site_name() + "] " + title + " digest"
+  let title = if period == "weekly" { dict.t("server.email.digest_weekly") } else { dict.t("server.email.digest_daily") }
+  let subject = dict.t_args("server.email.digest_subject", Map([("site", state.site_name()), ("period", title)]))
   let mut sent = 0L
   for user in users {
     if user.email_level != level || user.email.is_empty() {
@@ -28,22 +29,21 @@ pub async fn send_digest(state : AppState, period : String) -> Int64 {
       continue
     }
     let body = StringBuilder()
-    body.write_string("Hi " + user.name + ",\n\n")
-    body.write_string("Here is what happened while you were away:\n\n")
+    body.write_string(dict.t_args("server.email.greeting", Map([("name", user.name)])))
+    body.write_string(dict.t("server.email.digest_intro"))
     for note in notes {
       let topic = repo.find(@model.topic_model(), note.topic_id) catch { _ => None }
       let title_of_note = match topic {
         Some(value) => value.title
-        None => "a topic"
+        None => dict.t("server.email.unknown_topic")
       }
       body.write_string(
-        "- " + notification_summary(note) + " in \"" + title_of_note + "\"\n",
+        dict.t_args("server.email.digest_item", Map([("summary", notification_summary(note, locale=locale)), ("topic", title_of_note)])),
       )
     }
     body.write_string(
-      "\nOpen " + state.base_url() + "/notifications to catch up.\n" +
-      "Change email settings at " + state.base_url() +
-      "/preferences/notifications\n",
+      dict.t_args("server.email.digest_footer_open", Map([("base", state.base_url())])) +
+      dict.t_args("server.email.digest_footer_settings", Map([("base", state.base_url())])),
     )
     let id = send_email(
       state,
@@ -74,9 +74,9 @@ pub fn send_digest_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let period = ctx.param_required("period")
     if period != "daily" && period != "weekly" {
-      raise @controller.InvalidParam(field="period", message="unknown digest")
+      raise @controller.InvalidParam(field="period", message=t_req(ctx.request(), "server.error.unknown_digest"))
     }
-    let sent = send_digest(state, period)
+    let sent = send_digest(state, period, locale=locale_for(ctx.request()))
     log_staff(
       state,
       staff,
@@ -85,12 +85,10 @@ pub fn send_digest_action() -> @controller.Action[AppState] {
       0L,
       period + " · " + sent.to_string() + " emails",
     )
-    ctx.flash().notice(title_case(period) + " digest sent to " + sent.to_string() + " members.")
+    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.digest_sent", Map([("period", t_req(ctx.request(), if period == "weekly" { "server.email.digest_weekly" } else { "server.email.digest_daily" })), ("count", sent.to_string())])))
     ctx.redirect_to("/admin/emails")
   }
 }
 
 ///|
-fn title_case(period : String) -> String {
-  if period == "weekly" { "Weekly" } else { "Daily" }
-}
+

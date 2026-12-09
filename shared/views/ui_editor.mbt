@@ -37,6 +37,7 @@ pub fn markdown_editor(
   upload_url~ : String = "",
   editor_script~ : String? = None,
   attrs~ : Array[@view.Attr] = [],
+  i18n~ : @view.I18n? = None,
 ) -> @view.VNode {
   let textarea_attrs : Array[@view.Attr] = [
     ui_class(["ui-textarea", "ml-editor-input"]),
@@ -53,7 +54,7 @@ pub fn markdown_editor(
     upload.push(
       @view.label([
         @view.icon(name="image", size=15L),
-        @view.text("Attach"),
+        @view.text(i18n_or(i18n, "layout.editor.attach", "Attach")),
         @view.input(attrs=[
           @view.attr("type", "file"),
           @view.attr("name", "file"),
@@ -77,13 +78,13 @@ pub fn markdown_editor(
       @view.span([@view.text(value.length().to_string())], attrs=[
         @view.attr("data-editor-count", ""),
       ]),
-      @view.text(" chars"),
+      @view.text(i18n_or(i18n, "layout.editor.chars", " chars")),
     ], attrs=[ui_class(["ml-editor-count"])]),
     @view.span([], attrs=[
       @view.attr_id("draft-status"),
       @view.attr_class("draft-status"),
     ]),
-    @view.span([@view.text("Markdown formatting is supported.")], attrs=[
+    @view.span([@view.text(i18n_or(i18n, "layout.editor.hint", "Markdown formatting is supported."))], attrs=[
       ui_class(["ml-editor-hint"]),
     ]),
   ]
@@ -92,26 +93,26 @@ pub fn markdown_editor(
   }
   let root : Array[@view.VNode] = [
     @view.div([
-      editor_tab("Write", "write", true),
-      editor_tab("Preview", "preview", false),
-      @view.span([@view.text("Markdown")], attrs=[ui_class(["ml-editor-badge"])]),
+      editor_tab(i18n_or(i18n, "layout.editor.write", "Write"), "write", true),
+      editor_tab(i18n_or(i18n, "layout.editor.preview", "Preview"), "preview", false),
+      @view.span([@view.text(i18n_or(i18n, "layout.editor.badge", "Markdown"))], attrs=[ui_class(["ml-editor-badge"])]),
     ], attrs=[
       ui_class(["ui-tabs", "ml-editor-tabs"]),
       @view.attr("role", "tablist"),
     ]),
     @view.div([
-      editor_tool("bold", "bold", "Bold (Ctrl+B)"),
-      editor_tool("italic", "italic", "Italic (Ctrl+I)"),
-      editor_tool("heading", "heading", "Heading"),
-      editor_tool("link", "link", "Link (Ctrl+K)"),
-      editor_tool("quote", "quote", "Quote"),
-      editor_tool("code", "code", "Inline code"),
-      editor_tool("list", "list", "Bulleted list"),
-      editor_tool("list-ordered", "ordered", "Numbered list"),
+      editor_tool("bold", "bold", i18n_or(i18n, "layout.editor.bold", "Bold (Ctrl+B)")),
+      editor_tool("italic", "italic", i18n_or(i18n, "layout.editor.italic", "Italic (Ctrl+I)")),
+      editor_tool("heading", "heading", i18n_or(i18n, "layout.editor.heading", "Heading")),
+      editor_tool("link", "link", i18n_or(i18n, "layout.editor.link", "Link (Ctrl+K)")),
+      editor_tool("quote", "quote", i18n_or(i18n, "layout.editor.quote", "Quote")),
+      editor_tool("code", "code", i18n_or(i18n, "layout.editor.inline_code", "Inline code")),
+      editor_tool("list", "list", i18n_or(i18n, "layout.editor.bulleted_list", "Bulleted list")),
+      editor_tool("list-ordered", "ordered", i18n_or(i18n, "layout.editor.numbered_list", "Numbered list")),
     ], attrs=[
       ui_class(["ml-editor-toolbar"]),
       @view.attr("role", "toolbar"),
-      @view.attr("aria-label", "Formatting"),
+      @view.attr("aria-label", i18n_or(i18n, "layout.editor.formatting", "Formatting")),
     ]),
     @view.div([
       @view.textarea([@view.text(value)], attrs=textarea_attrs),

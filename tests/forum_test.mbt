@@ -1063,6 +1063,29 @@ async test "the interface follows Accept-Language, ?lang and the locale cookie h
   }
 }
 
+///
+async test "localized pages expose a language switcher and translated forms" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_i18n_forms")
+  let client = fixture.client
+  let zh = client.get("/login?lang=zh").assert_status(200).text()
+  if !zh.contains("用户名或邮箱") {
+    fail("the login form must be translated")
+  }
+  if !zh.contains("lang=\"zh-CN\"") {
+    fail("the document language must follow the locale")
+  }
+  if !zh.contains("/locale/en") {
+    fail("Chinese pages must offer a switch back to English")
+  }
+  let en = client.get("/login?lang=en").assert_status(200).text()
+  if !en.contains("Username or email") {
+    fail("the English login form must stay unchanged")
+  }
+  if !en.contains("/locale/zh") {
+    fail("English pages must offer a switch to Chinese")
+  }
+}
+
 ///|
 async test "the markdown editor ships a toolbar, tabs and a preview endpoint" {
   let fixture = open_fixture(".test_tmp/forum_e2e_editor")

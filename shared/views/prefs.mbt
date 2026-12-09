@@ -33,6 +33,14 @@ pub fn pref_disabled(prefs : String, notification_type : String) -> Bool {
 }
 
 
+/// Translate a preference label, keeping English when no catalog is present.
+fn prefs_t(i18n : @view.I18n?, key : String, fallback : String) -> String {
+  match i18n {
+    Some(dict) => if dict.has(key) { dict.t(key) } else { fallback }
+    None => fallback
+  }
+}
+
 ///|
 pub fn notification_preferences_page(
   frame : Frame,
@@ -43,27 +51,28 @@ pub fn notification_preferences_page(
   let checks : Array[@view.VNode] = []
   for item in preference_types {
     let (name, label) = item
+    let key = "users.prefs.type." + name
     checks.push(
       @view.checkbox_field(
         "notify_" + name,
-        label,
+        prefs_t(Some(frame.i18n), key, label),
         checked=!disabled.contains(name),
         errors~,
       ),
     )
   }
   let levels : Array[(String, String)] = [
-    ("0", "Never"),
-    ("1", "When away (recommended)"),
-    ("2", "Always"),
-    ("3", "Daily digest"),
-    ("4", "Weekly digest"),
+    ("0", frame.t("users.prefs.level.never")),
+    ("1", frame.t("users.prefs.level.away_recommended")),
+    ("2", frame.t("users.prefs.level.always")),
+    ("3", frame.t("users.prefs.level.daily_digest")),
+    ("4", frame.t("users.prefs.level.weekly_digest")),
   ]
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text("Notifications")]),
+      @view.h1([@view.text(frame.t("users.prefs.title"))]),
       @view.a(safe_url("/preferences"), [
-        @view.text("Back to preferences"),
+        @view.text(frame.t("users.prefs.back")),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(
@@ -71,31 +80,30 @@ pub fn notification_preferences_page(
       frame.csrf_token,
       [
         @view.div([
-          @view.h2([@view.text("Notify me about")]),
+          @view.h2([@view.text(frame.t("users.prefs.notify_about"))]),
           @view.p([
             @view.text(
-              "Turning an event off only stops the inbox entry; the topic " +
-              "still keeps your read state.",
+              frame.t("users.prefs.hint"),
             ),
           ], attrs=[@view.attr_class("hint")]),
           @view.div(checks, attrs=[@view.attr_class("checkbox-list")]),
         ], attrs=[@view.attr_class("panel")]),
         @view.div([
-          @view.h2([@view.text("Email digest")]),
+          @view.h2([@view.text(frame.t("users.prefs.email_digest"))]),
           @view.select_field(
             "email_level",
             levels,
-            label=Some("Send email notifications"),
+            label=Some(frame.t("users.prefs.send_email")),
             selected=Some(user.email_level.to_string()),
           ),
           @view.p([
             @view.text(
-              "Current setting: " + email_level_label(user.email_level) +
-              ". Outbound mail requires SMTP configuration on the server.",
+              frame.t("users.prefs.current_setting") + email_level_label(user.email_level, i18n=Some(frame.i18n)) +
+              frame.t("users.prefs.smtp_hint"),
             ),
           ], attrs=[@view.attr_class("hint")]),
         ], attrs=[@view.attr_class("panel")]),
-        @view.button([@view.text("Save notifications")], attrs=[
+        @view.button([@view.text(frame.t("users.prefs.save"))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-primary"),
         ]),
@@ -103,16 +111,16 @@ pub fn notification_preferences_page(
       attrs=[@view.attr_class("stacked")],
     ),
   ]
-  page(frame, "Notifications", body)
+  page(frame, frame.t("users.prefs.title"), body)
 }
 
 ///|
-fn email_level_label(level : Int64) -> String {
+fn email_level_label(level : Int64, i18n~ : @view.I18n? = None) -> String {
   match level {
-    0 => "Never"
-    2 => "Always"
-    3 => "Daily digest"
-    4 => "Weekly digest"
-    _ => "When away"
+    0 => prefs_t(i18n, "users.prefs.level.never", "Never")
+    2 => prefs_t(i18n, "users.prefs.level.always", "Always")
+    3 => prefs_t(i18n, "users.prefs.level.daily_digest", "Daily digest")
+    4 => prefs_t(i18n, "users.prefs.level.weekly_digest", "Weekly digest")
+    _ => prefs_t(i18n, "users.prefs.level.away", "When away")
   }
 }

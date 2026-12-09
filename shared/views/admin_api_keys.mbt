@@ -31,13 +31,13 @@ fn api_key_row(frame : Frame, entry : ApiKeyEntry) -> @view.VNode {
     @view.td([@view.text(last_used)]),
     @view.td([
       if entry.revoked {
-        @view.span([@view.text("revoked")], attrs=[@view.attr_class("topic-flag")])
+        @view.span([@view.text(frame.t("admin.api_keys.revoked"))], attrs=[@view.attr_class("topic-flag")])
       } else {
         @view.form_with_csrf(
           safe_url("/admin/api-keys/" + entry.id.to_string() + "/revoke"),
           frame.csrf_token,
           [
-            @view.button([@view.text("Revoke")], attrs=[
+            @view.button([@view.text(frame.t("admin.api_keys.revoke"))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -61,17 +61,17 @@ pub fn admin_api_keys_page(
     rows.push(api_key_row(frame, entry))
   }
   let table = if rows.is_empty() {
-    @view.p([@view.text("No API keys yet.")])
+    @view.p([@view.text(frame.t("admin.api_keys.empty"))])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text("Prefix")]),
-          @view.th([@view.text("Name")]),
-          @view.th([@view.text("Owner")]),
-          @view.th([@view.text("Scopes")]),
-          @view.th([@view.text("Last used")]),
-          @view.th([@view.text("Status")]),
+          @view.th([@view.text(frame.t("admin.api_keys.col.prefix"))]),
+          @view.th([@view.text(frame.t("admin.api_keys.col.name"))]),
+          @view.th([@view.text(frame.t("admin.api_keys.col.owner"))]),
+          @view.th([@view.text(frame.t("admin.api_keys.col.scopes"))]),
+          @view.th([@view.text(frame.t("admin.api_keys.col.last_used"))]),
+          @view.th([@view.text(frame.t("admin.api_keys.col.status"))]),
         ]),
       ]),
       @view.tbody(rows),
@@ -82,20 +82,20 @@ pub fn admin_api_keys_page(
     Some(key) =>
       created.push(
         @view.div([
-          @view.strong([@view.text("Copy this key now:")]),
+          @view.strong([@view.text(frame.t("admin.api_keys.copy_key"))]),
           @view.code([@view.text(key)]),
           @view.p([
-            @view.text("Only the hash is stored; the key is shown once."),
+            @view.text(frame.t("admin.api_keys.key_notice")),
           ]),
         ], attrs=[@view.attr_class("new-api-key")]),
       )
     None => ()
   }
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text("API keys")]),
+    @view.h1([@view.text(frame.t("admin.api_keys.title"))]),
     @view.p([
       @view.text(
-        "Bearer keys for /api/v1. The scope limits what a key may do (read or write).",
+        frame.t("admin.api_keys.description"),
       ),
     ], attrs=[@view.attr_class("page-description")]),
   ]
@@ -106,20 +106,20 @@ pub fn admin_api_keys_page(
     @view.form_with_csrf(safe_url("/admin/api-keys"), frame.csrf_token, [
       @view.text_field(
         "username",
-        label=Some("Owner username"),
+        label=Some(frame.t("admin.api_keys.owner_username")),
         errors~,
         required=true,
       ),
-      @view.text_field("name", label=Some("Key name"), errors~, required=true),
+      @view.text_field("name", label=Some(frame.t("admin.api_keys.key_name")), errors~, required=true),
       @view.text_field(
         "scopes",
-        label=Some("Scopes (read or write)"),
+        label=Some(frame.t("admin.api_keys.scopes_label")),
         value="read",
         errors~,
       ),
       @view.button([
         @view.icon(name="check", size=16L),
-        @view.text("Create key"),
+        @view.text(frame.t("admin.api_keys.create")),
       ], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),

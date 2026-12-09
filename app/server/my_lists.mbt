@@ -5,13 +5,14 @@
 //! over data that already exists; nothing is duplicated.
 
 ///|
-fn my_list_title(kind : String) -> (String, String) {
+fn my_list_title(kind : String, locale~ : String = "en") -> (String, String) {
+  let dict = i18n_for(locale)
   match kind {
-    "unread" => ("Unread", "Topics with posts you have not read yet.")
-    "new" => ("New", "Topics you have never opened.")
-    "bookmarked" => ("Bookmarks", "Topics you bookmarked for later.")
-    "likes" => ("My Likes", "Topics where you liked a post.")
-    _ => ("My Topics", "Your personal topics.")
+    "unread" => (dict.t("server.page.unread_title"), dict.t("server.page.unread_description"))
+    "new" => (dict.t("server.page.new_title"), dict.t("server.page.new_description"))
+    "bookmarked" => (dict.t("server.page.bookmarks_title"), dict.t("server.page.bookmarks_description"))
+    "likes" => (dict.t("server.page.my_likes_title"), dict.t("server.page.my_likes_description"))
+    _ => (dict.t("server.page.my_topics_title"), dict.t("server.page.my_topics_description"))
   }
 }
 
@@ -151,7 +152,7 @@ pub fn my_list_action(kind : String) -> @controller.Action[AppState] {
           "likes" => "/my/likes"
           _ => "/latest"
         }
-        let (title, description) = my_list_title(kind)
+        let (title, description) = my_list_title(kind, locale=locale_for(ctx.request()))
         let next_url = if has_more {
           base_path + "?page=" + (page + 1).to_string() + "&partial=1"
         } else {
@@ -160,7 +161,7 @@ pub fn my_list_action(kind : String) -> @controller.Action[AppState] {
         let frame = frame_for(state, ctx, Some(viewer))
         if ctx.query_param("partial") == Some("1") {
           return ctx.fragment([
-            @view.div(@views.topic_list(frame, cards, "No topics here yet."), attrs=[
+            @view.div(@views.topic_list(frame, cards, frame.t("empty.topics")), attrs=[
               @view.attr_id("topic-list"),
               @view.attr("data-next-url", next_url),
             ]),

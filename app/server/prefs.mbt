@@ -45,7 +45,7 @@ pub fn update_notification_preferences_action() -> @controller.Action[AppState] 
         ],
       ),
     )
-    ctx.flash().notice("Notification preferences saved.")
+    ctx.flash().notice(t_req(ctx.request(), "server.flash.notification_prefs_saved"))
     ctx.redirect_to("/preferences/notifications")
   }
 }

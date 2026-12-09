@@ -1,6 +1,6 @@
 ///|
 fn sample_frame(viewer : @view.Viewer?) -> Frame {
-  Frame::new(i18n=@view.I18n::new(), site_name="MoonLite", viewer~, now=1000000000000L, path="/t/hello/7")
+  Frame::new(i18n=en_i18n(), site_name="MoonLite", viewer~, now=1000000000000L, path="/t/hello/7")
 }
 
 ///|

@@ -29,6 +29,7 @@ pub async fn notify(
   topic_id : Int64,
   post_id : Int64,
   actor_id : Int64,
+  locale~ : String = "en",
 ) -> Unit {
   if user_id == actor_id || user_id == 0L {
     return
@@ -68,12 +69,12 @@ pub async fn notify(
   let found_actor = repo.find(@model.user_model(), actor_id) catch { _ => None }
   let actor_name = match found_actor {
     Some(value) => value.username
-    None => "someone"
+    None => i18n_for(locale).t("server.common.someone")
   }
   let found_topic = repo.find(@model.topic_model(), topic_id) catch { _ => None }
   let topic_title = match found_topic {
     Some(value) => value.title
-    None => "a topic"
+    None => i18n_for(locale).t("server.common.topic_fallback")
   }
   let href = if topic_id > 0L {
     "/t/" + @core.slugify(topic_title) + "/" + topic_id.to_string()
@@ -94,7 +95,7 @@ pub async fn notify(
   let payload : Array[(String, Json)] = [
     ("id", Json::number(notification_id.to_double())),
     ("type", Json::string(notification_type)),
-    ("summary", Json::string(notification_summary_of(row))),
+    ("summary", Json::string(notification_summary_of(row, locale=locale))),
     ("actor", Json::string(actor_name)),
     ("href", Json::string(href)),
     ("unread", Json::number(unread_count.to_double())),
@@ -120,6 +121,7 @@ pub async fn notify(
         actor_name,
         topic_title,
         href,
+        locale=locale,
       )
     [] => ()
   }

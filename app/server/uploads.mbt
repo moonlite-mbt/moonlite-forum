@@ -53,11 +53,11 @@ pub fn upload_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     let content_type = ctx.request().header("content-type").unwrap_or("")
     if !content_type.has_prefix("multipart/form-data") {
-      raise @controller.InvalidParam(field="file", message="must be multipart/form-data")
+      raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.multipart_required"))
     }
     let boundary = match multipart_boundary(content_type) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="file", message="missing boundary")
+      None => raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.missing_boundary"))
     }
     let body = ctx.request().body().to_bytes() catch {
       err => raise @controller.InvalidParam(field="file", message=@http.HttpError::message(err))
@@ -68,15 +68,15 @@ pub fn upload_action() -> @controller.Action[AppState] {
     let files = form.files()
     let file = match files {
       [first, ..] => first
-      [] => raise @controller.InvalidParam(field="file", message="no file was uploaded")
+      [] => raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.no_file_uploaded"))
     }
     let allowed = ["image/png", "image/jpeg", "image/gif", "image/webp"]
     let media_type = file.content_type().to_lower()
     if !allowed.contains(media_type) {
-      raise @controller.InvalidParam(field="file", message="only png, jpeg, gif and webp images are accepted")
+      raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.invalid_image_type"))
     }
     if file.size() > 1048576 {
-      raise @controller.InvalidParam(field="file", message="images must be smaller than 1 MB")
+      raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.image_too_large"))
     }
     let file_name = basename(file.file_name())
     let extension = upload_extension(file_name, media_type)
