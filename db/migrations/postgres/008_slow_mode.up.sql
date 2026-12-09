@@ -1,0 +1,1 @@
+ALTER TABLE topics ADD COLUMN slow_mode_seconds BIGINT NOT NULL DEFAULT 0;

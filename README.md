@@ -61,6 +61,27 @@ Discourse's `rake admin:create`. Missing or too short credentials make the
 process print what is missing and exit, so a production deployment never carries
 the well known `moonlite-demo` password.
 
+### PostgreSQL
+
+`DATABASE_URL=postgres://user:pass@host/db` moves every layer to PostgreSQL:
+`Forum::open` replays `db/migrations/postgres` instead of the SQLite set, the
+repository compiles `$n` placeholders, and `db/schema.postgres.sql` is the
+matching schema snapshot.
+
+```bash
+moonlite migrate      --url=postgres://moonlite:moonlite@127.0.0.1:5432/forum
+moonlite schema:check --schema=db/schema.postgres.sql --url=postgres://...
+moonlite schema:pull  --url=postgres://... --out=db/schema.postgres.sql
+```
+
+The hand written SQL stays dialect neutral: statements use `?` placeholders and
+booleans are written as `TRUE`/`FALSE`, both of which SQLite and PostgreSQL
+accept. Instants are stored as `TIMESTAMP` while the models keep UTC
+microseconds, so `Int64` arithmetic on `now_micros` keeps working.
+
+> This needs `laplaceliu/moonlite` 0.2.1 or newer, the release that rewrites `?`
+> into `$n` for PostgreSQL. On 0.2.0 the statements reach the server unchanged.
+
 ## What is implemented
 
 | Area | Behaviour |
@@ -157,7 +178,7 @@ app/islands   the shared page island compiled to JS/Wasm-GC
 app/assets    the stylesheet, the progressive enhancement script and fonts
 shared/views  view components shared by the server and the islands
 config        the import map
-db            schema snapshot and SQLite migrations
+db            schema snapshots and the SQLite / PostgreSQL migrations
 editor        the Vite project that builds the composer bundle
 tests         end to end assertions through the real router and database
 ```

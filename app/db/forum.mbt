@@ -58,13 +58,13 @@ pub async fn Forum::recount(self : Forum) -> Unit raise @record.DbError {
   let repo = self.repo
   ignore(
     repo.execute(
-      "UPDATE users SET topic_count = (SELECT COUNT(*) FROM topics WHERE topics.user_id = users.id AND topics.deleted = 0), post_count = (SELECT COUNT(*) FROM posts WHERE posts.user_id = users.id AND posts.deleted = 0), likes_given = (SELECT COUNT(*) FROM post_actions WHERE post_actions.user_id = users.id AND post_actions.action_type = 'like'), likes_received = (SELECT COUNT(*) FROM post_actions JOIN posts ON posts.id = post_actions.post_id WHERE posts.user_id = users.id AND post_actions.action_type = 'like')",
+      "UPDATE users SET topic_count = (SELECT COUNT(*) FROM topics WHERE topics.user_id = users.id AND topics.deleted = FALSE), post_count = (SELECT COUNT(*) FROM posts WHERE posts.user_id = users.id AND posts.deleted = FALSE), likes_given = (SELECT COUNT(*) FROM post_actions WHERE post_actions.user_id = users.id AND post_actions.action_type = 'like'), likes_received = (SELECT COUNT(*) FROM post_actions JOIN posts ON posts.id = post_actions.post_id WHERE posts.user_id = users.id AND post_actions.action_type = 'like')",
       [],
     ),
   )
   ignore(
     repo.execute(
-      "UPDATE categories SET topic_count = (SELECT COUNT(*) FROM topics WHERE topics.category_id = categories.id AND topics.deleted = 0), post_count = (SELECT COUNT(*) FROM posts JOIN topics ON topics.id = posts.topic_id WHERE topics.category_id = categories.id AND topics.deleted = 0 AND posts.deleted = 0)",
+      "UPDATE categories SET topic_count = (SELECT COUNT(*) FROM topics WHERE topics.category_id = categories.id AND topics.deleted = FALSE), post_count = (SELECT COUNT(*) FROM posts JOIN topics ON topics.id = posts.topic_id WHERE topics.category_id = categories.id AND topics.deleted = FALSE AND posts.deleted = FALSE)",
       [],
     ),
   )
@@ -76,7 +76,7 @@ pub async fn Forum::recount(self : Forum) -> Unit raise @record.DbError {
   )
   ignore(
     repo.execute(
-      "UPDATE tags SET topic_count = (SELECT COUNT(*) FROM topic_tags JOIN topics ON topics.id = topic_tags.topic_id WHERE topic_tags.tag_id = tags.id AND topics.deleted = 0)",
+      "UPDATE tags SET topic_count = (SELECT COUNT(*) FROM topic_tags JOIN topics ON topics.id = topic_tags.topic_id WHERE topic_tags.tag_id = tags.id AND topics.deleted = FALSE)",
       [],
     ),
   )

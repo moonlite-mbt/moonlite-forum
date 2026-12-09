@@ -118,7 +118,7 @@ pub fn notifications_json_action() -> @controller.Action[AppState] {
     let repo = state.repo()
     let unread = repo.raw_query(
       @model.count_row_model(),
-      "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read = 0",
+      "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read = FALSE",
       [@record.Int64(user.id)],
     )
     let unread_count = match unread {

@@ -16,7 +16,7 @@ async fn find_reset_token(
     conditions=[
       @record.where_eq("token", @record.Text(token)),
       @record.where_eq("kind", @record.Text("reset")),
-      @record.where_eq("used_at", @record.Int64(0L)),
+      @record.where_eq("used_at", @record.TimestampUtc(0L)),
     ],
     limit=Some(1),
   ) catch {

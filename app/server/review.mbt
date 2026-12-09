@@ -42,7 +42,7 @@ async fn pending_score(
   )
   let totals = state.repo().raw_query(
     @model.count_row_model(),
-    "SELECT COALESCE(SUM(score), 0) FROM reviewables WHERE target_type = ? AND target_id = ? AND status = 'pending'",
+    "SELECT CAST(COALESCE(SUM(score), 0) AS BIGINT) FROM reviewables WHERE target_type = ? AND target_id = ? AND status = 'pending'",
     params,
   )
   let count = match counts {
@@ -217,7 +217,7 @@ async fn auto_hide_post(
     Some(post) =>
       if !post.deleted {
         ignore(
-          repo.execute("UPDATE posts SET deleted = 1 WHERE id = ?", [
+          repo.execute("UPDATE posts SET deleted = TRUE WHERE id = ?", [
             @record.Int64(post.id),
           ]),
         )

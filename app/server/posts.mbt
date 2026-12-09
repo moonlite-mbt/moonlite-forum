@@ -283,13 +283,13 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
     }
     let repo = state.repo()
     ignore(
-      repo.execute("UPDATE posts SET deleted = 1 WHERE id = ?", [
+      repo.execute("UPDATE posts SET deleted = TRUE WHERE id = ?", [
         @record.Int64(post.id),
       ]),
     )
     if post.post_number == 1L {
       ignore(
-        repo.execute("UPDATE topics SET deleted = 1 WHERE id = ?", [
+        repo.execute("UPDATE topics SET deleted = TRUE WHERE id = ?", [
           @record.Int64(topic.id),
         ]),
       )

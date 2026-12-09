@@ -1,0 +1,10 @@
+DROP TABLE topic_tags;
+DROP TABLE tags;
+DROP TABLE notifications;
+DROP TABLE flags;
+DROP TABLE post_actions;
+DROP TABLE topic_users;
+DROP TABLE posts;
+DROP TABLE topics;
+DROP TABLE categories;
+DROP TABLE users;

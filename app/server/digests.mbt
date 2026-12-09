@@ -19,7 +19,7 @@ pub async fn send_digest(state : AppState, period : String) -> Int64 {
       conditions=[
         @record.where_eq("user_id", @record.Int64(user.id)),
         @record.where_eq("read", @record.Bool(false)),
-        @record.where_gte("created_at", @record.Int64(cutoff)),
+        @record.where_gte("created_at", @record.TimestampUtc(cutoff)),
       ],
       order=Some("id"),
       limit=Some(50),
@@ -57,7 +57,7 @@ pub async fn send_digest(state : AppState, period : String) -> Int64 {
       sent = sent + 1L
       for note in notes {
         ignore(
-          repo.execute("UPDATE notifications SET read = 1 WHERE id = ?", [
+          repo.execute("UPDATE notifications SET read = TRUE WHERE id = ?", [
             @record.Int64(note.id),
           ]),
         )

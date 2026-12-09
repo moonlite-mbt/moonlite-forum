@@ -166,7 +166,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
     match created {
       Some(id) => {
         ignore(
-          state.repo().execute("UPDATE users SET approved = 0 WHERE id = ?", [
+          state.repo().execute("UPDATE users SET approved = FALSE WHERE id = ?", [
             @record.Int64(id),
           ]),
         )

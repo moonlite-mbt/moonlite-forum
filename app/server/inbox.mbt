@@ -108,7 +108,7 @@ pub fn mark_notification_read_action() -> @controller.Action[AppState] {
     }
     ignore(
       state.repo().execute(
-        "UPDATE notifications SET read = 1 WHERE id = ? AND user_id = ?",
+        "UPDATE notifications SET read = TRUE WHERE id = ? AND user_id = ?",
         [@record.Int64(id), @record.Int64(user.id)],
       ),
     )
@@ -123,7 +123,7 @@ pub fn mark_all_read_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     ignore(
       state.repo().execute(
-        "UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0",
+        "UPDATE notifications SET read = TRUE WHERE user_id = ? AND read = FALSE",
         [@record.Int64(user.id)],
       ),
     )

@@ -267,7 +267,7 @@ pub async fn mark_read(
   let now = state.now_micros()
   ignore(
     state.repo().execute(
-      "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, ?, 1, 0, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET last_read_post_number = CASE WHEN excluded.last_read_post_number > topic_users.last_read_post_number THEN excluded.last_read_post_number ELSE topic_users.last_read_post_number END, updated_at = excluded.updated_at",
+      "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, ?, 1, FALSE, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET last_read_post_number = CASE WHEN excluded.last_read_post_number > topic_users.last_read_post_number THEN excluded.last_read_post_number ELSE topic_users.last_read_post_number END, updated_at = excluded.updated_at",
       [
         @record.Int64(topic.id),
         @record.Int64(viewer.id),
@@ -713,8 +713,10 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     let words = @markdown.word_count(raw).to_int64()
     let topic_id = state.repo().transaction(
       async fn(tx) -> Int64 raise @record.DbError {
-        let inserted = tx.execute(
-          "INSERT INTO topics (title, slug, category_id, user_id, posts_count, reply_count, like_count, views, highest_post_number, last_posted_at, created_at, updated_at, pinned, closed, archived, deleted, excerpt) VALUES (?, ?, ?, ?, 1, 0, 0, 0, 1, ?, ?, ?, 0, 0, 0, 0, ?)",
+        let id = insert_row_id(
+          tx.connection(),
+          state.repo().dialect(),
+          "INSERT INTO topics (title, slug, category_id, user_id, posts_count, reply_count, like_count, views, highest_post_number, last_posted_at, created_at, updated_at, pinned, closed, archived, deleted, excerpt) VALUES (?, ?, ?, ?, 1, 0, 0, 0, 1, ?, ?, ?, FALSE, FALSE, FALSE, FALSE, ?)",
           [
             @record.Text(title),
             @record.Text(slug),
@@ -726,10 +728,9 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
             @record.Text(excerpt),
           ],
         )
-        let id = inserted.last_insert_id().unwrap_or(0L)
         ignore(
           tx.execute(
-            "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, 1, ?, ?, 0, 0, 0, ?, 1, 0, ?, ?)",
+            "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, 1, ?, ?, 0, 0, 0, ?, 1, FALSE, ?, ?)",
             [
               @record.Int64(id),
               @record.Int64(user.id),
@@ -875,8 +876,10 @@ pub fn reply_action() -> @controller.Action[AppState] {
     let number = topic.highest_post_number + 1L
     let post_id = state.repo().transaction(
       async fn(tx) -> Int64 raise @record.DbError {
-        let inserted = tx.execute(
-          "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 1, 0, ?, ?)",
+        let id = insert_row_id(
+          tx.connection(),
+          state.repo().dialect(),
+          "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 1, FALSE, ?, ?)",
           [
             @record.Int64(topic.id),
             @record.Int64(user.id),
@@ -889,7 +892,6 @@ pub fn reply_action() -> @controller.Action[AppState] {
             @record.TimestampUtc(now),
           ],
         )
-        let id = inserted.last_insert_id().unwrap_or(0L)
         ignore(
           tx.execute(
             "UPDATE topics SET posts_count = posts_count + 1, reply_count = reply_count + 1, highest_post_number = ?, last_posted_at = ?, updated_at = ? WHERE id = ?",
@@ -947,13 +949,13 @@ pub fn moderate_action() -> @controller.Action[AppState] {
     }
     let statement = match action {
       "pin" =>
-        "UPDATE topics SET pinned = CASE WHEN pinned = 1 THEN 0 ELSE 1 END WHERE id = ?"
+        "UPDATE topics SET pinned = NOT pinned WHERE id = ?"
       "close" =>
-        "UPDATE topics SET closed = CASE WHEN closed = 1 THEN 0 ELSE 1 END WHERE id = ?"
+        "UPDATE topics SET closed = NOT closed WHERE id = ?"
       "archive" =>
-        "UPDATE topics SET archived = CASE WHEN archived = 1 THEN 0 ELSE 1 END WHERE id = ?"
-      "delete" => "UPDATE topics SET deleted = 1 WHERE id = ?"
-      "restore" => "UPDATE topics SET deleted = 0 WHERE id = ?"
+        "UPDATE topics SET archived = NOT archived WHERE id = ?"
+      "delete" => "UPDATE topics SET deleted = TRUE WHERE id = ?"
+      "restore" => "UPDATE topics SET deleted = FALSE WHERE id = ?"
       "slow" => ""
       _ => ""
     }
@@ -982,14 +984,14 @@ pub fn moderate_action() -> @controller.Action[AppState] {
     log_staff(state, user, "moderate_" + action, "topic", topic.id, "")
     if action == "restore" {
       ignore(
-        state.repo().execute("UPDATE posts SET deleted = 0 WHERE topic_id = ?", [
+        state.repo().execute("UPDATE posts SET deleted = FALSE WHERE topic_id = ?", [
           @record.Int64(topic.id),
         ]),
       )
     }
     if action == "delete" {
       ignore(
-        state.repo().execute("UPDATE posts SET deleted = 1 WHERE topic_id = ?", [
+        state.repo().execute("UPDATE posts SET deleted = TRUE WHERE topic_id = ?", [
           @record.Int64(topic.id),
         ]),
       )
@@ -1012,7 +1014,7 @@ pub fn bookmark_action() -> @controller.Action[AppState] {
     let now = state.now_micros()
     ignore(
       state.repo().execute(
-        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 1, 1, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET bookmarked = CASE WHEN topic_users.bookmarked = 1 THEN 0 ELSE 1 END, updated_at = excluded.updated_at",
+        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 1, TRUE, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET bookmarked = NOT topic_users.bookmarked, updated_at = excluded.updated_at",
         [
           @record.Int64(topic.id),
           @record.Int64(user.id),
@@ -1049,7 +1051,7 @@ pub fn watch_action() -> @controller.Action[AppState] {
     let now = state.now_micros()
     ignore(
       state.repo().execute(
-        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 3, 0, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET notification_level = CASE WHEN topic_users.notification_level >= 2 THEN 1 ELSE 3 END, updated_at = excluded.updated_at",
+        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 3, FALSE, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET notification_level = CASE WHEN topic_users.notification_level >= 2 THEN 1 ELSE 3 END, updated_at = excluded.updated_at",
         [
           @record.Int64(topic.id),
           @record.Int64(user.id),
@@ -1110,7 +1112,7 @@ pub fn merge_topic_action() -> @controller.Action[AppState] {
           }
           ignore(
             repo.execute(
-              "UPDATE topics SET deleted = 1, closed = 1, posts_count = 0, reply_count = 0 WHERE id = ?",
+              "UPDATE topics SET deleted = TRUE, closed = TRUE, posts_count = 0, reply_count = 0 WHERE id = ?",
               [@record.Int64(source.id)],
             ),
           )

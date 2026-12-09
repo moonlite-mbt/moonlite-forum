@@ -84,7 +84,7 @@ async test "migrations, seed and counters round trip" {
   // Reading state survives the upsert rewrite used by `mark_read`.
   ignore(
     repo.execute(
-      "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 2, 1, 0, 0, 0) ON CONFLICT (topic_id, user_id) DO UPDATE SET last_read_post_number = excluded.last_read_post_number",
+      "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 2, 1, FALSE, 0, 0) ON CONFLICT (topic_id, user_id) DO UPDATE SET last_read_post_number = excluded.last_read_post_number",
       [@record.Int64(welcome.id), @record.Int64(users[0].id)],
     ),
   ) catch {

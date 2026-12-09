@@ -367,7 +367,7 @@ pub async fn unread_notification_count(
     Some(user) => {
       let rows = state.repo().raw_query(
         @model.count_row_model(),
-        "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read = 0",
+        "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read = FALSE",
         [@record.Int64(user.id)],
       ) catch {
         _ => []

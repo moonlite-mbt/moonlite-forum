@@ -103,7 +103,7 @@ pub async fn queue_post_review(
     ignore(repo.insert(@model.reviewable_model(), row) catch { _ => None })
     if reason == "queued_post" {
       ignore(
-        repo.execute("UPDATE posts SET deleted = 1 WHERE id = ?", [
+        repo.execute("UPDATE posts SET deleted = TRUE WHERE id = ?", [
           @record.Int64(post.id),
         ]),
       )

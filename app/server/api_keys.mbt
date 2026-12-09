@@ -133,7 +133,7 @@ pub fn revoke_api_key_action() -> @controller.Action[AppState] {
     ignore(staff)
     let id = ctx.param_int("id").to_int64()
     ignore(
-      state.repo().execute("UPDATE api_keys SET revoked = 1 WHERE id = ?", [
+      state.repo().execute("UPDATE api_keys SET revoked = TRUE WHERE id = ?", [
         @record.Int64(id),
       ]),
     )

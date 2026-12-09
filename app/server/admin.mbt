@@ -26,12 +26,12 @@ pub fn dashboard_action() -> @controller.Action[AppState] {
     ) catch { _ => 0L }
     let topics = scalar_count(
       state,
-      "SELECT COUNT(*) FROM topics WHERE deleted = 0",
+      "SELECT COUNT(*) FROM topics WHERE deleted = FALSE",
       [],
     ) catch { _ => 0L }
     let posts = scalar_count(
       state,
-      "SELECT COUNT(*) FROM posts WHERE deleted = 0",
+      "SELECT COUNT(*) FROM posts WHERE deleted = FALSE",
       [],
     ) catch { _ => 0L }
     let pending = scalar_count(
@@ -434,7 +434,7 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
     let category = require_category_id(state, ctx)
     let topics = scalar_count(
       state,
-      "SELECT COUNT(*) FROM topics WHERE category_id = ? AND deleted = 0",
+      "SELECT COUNT(*) FROM topics WHERE category_id = ? AND deleted = FALSE",
       [@record.Int64(category.id)],
     ) catch { _ => 0L }
     if topics > 0L {
@@ -673,7 +673,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
           state.forum().recount() catch { _ => () }
         }
         "topic" => ignore(
-          repo.execute("UPDATE topics SET closed = 1 WHERE id = ?", [
+          repo.execute("UPDATE topics SET closed = TRUE WHERE id = ?", [
             @record.Int64(reviewable.target_id),
           ]),
         )
@@ -763,7 +763,7 @@ pub fn admin_users_action() -> @controller.Action[AppState] {
     )
     let pending_rows = state.repo().raw_query(
       @model.count_row_model(),
-      "SELECT id FROM users WHERE approved = 0",
+      "SELECT id FROM users WHERE approved = FALSE",
       [],
     ) catch { _ => [] }
     let pending : Array[Int64] = []
@@ -790,7 +790,7 @@ pub fn approve_user_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="user")
     }
     ignore(
-      state.repo().execute("UPDATE users SET approved = 1 WHERE id = ?", [
+      state.repo().execute("UPDATE users SET approved = TRUE WHERE id = ?", [
         @record.Int64(target.id),
       ]),
     )
@@ -822,13 +822,13 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
     let role = form_text(pairs, "role")
     let statement = match role {
       "promote_admin" =>
-        "UPDATE users SET admin = 1 WHERE id = ?"
+        "UPDATE users SET admin = TRUE WHERE id = ?"
       "demote_admin" =>
-        "UPDATE users SET admin = 0 WHERE id = ?"
+        "UPDATE users SET admin = FALSE WHERE id = ?"
       "promote_moderator" =>
-        "UPDATE users SET moderator = 1 WHERE id = ?"
+        "UPDATE users SET moderator = TRUE WHERE id = ?"
       "demote_moderator" =>
-        "UPDATE users SET moderator = 0 WHERE id = ?"
+        "UPDATE users SET moderator = FALSE WHERE id = ?"
       _ => ""
     }
     if statement.is_empty() {

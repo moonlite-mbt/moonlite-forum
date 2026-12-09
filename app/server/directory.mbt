@@ -20,7 +20,7 @@ pub fn directory_action() -> @controller.Action[AppState] {
     let conditions : Array[@record.Condition] = []
     let cutoff = directory_cutoff(period, state.now_micros())
     if cutoff > 0L {
-      conditions.push(@record.where_gte("last_seen_at", @record.Int64(cutoff)))
+      conditions.push(@record.where_gte("last_seen_at", @record.TimestampUtc(cutoff)))
     }
     let order_field = match order {
       "likes" => "likes_received"
