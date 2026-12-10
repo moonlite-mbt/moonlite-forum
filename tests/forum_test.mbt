@@ -1820,8 +1820,10 @@ async test "topic flag select uses the dark header control style" {
   let client = fixture.client
   ignore(login(client, "admin", demo_password))
   let html = client.get("/t/dark-mode-contrast-on-the-topic-list/4").assert_status(200).text()
-  if !html.contains("class=\"flag-reason topic-header-select\"") {
-    fail("the topic flag select is missing its header control class")
+  for needle in ["ui-select", "flag-reason", "topic-header-select"] {
+    if !html.contains(needle) {
+      fail("the topic flag select is missing " + needle)
+    }
   }
   let layout_url = match html.find("/assets/styles/layout-") {
     Some(index) => {

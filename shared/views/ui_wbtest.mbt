@@ -93,6 +93,27 @@ test "form and status components render their ui classes" {
       fail("select output is missing " + needle)
     }
   }
+  let select_field_html = @view.render(
+    select_field(
+      "visibility",
+      [("0", "Public"), ("1", "Private")],
+      label=Some("Visibility"),
+      selected=Some("1"),
+    ),
+  )
+  for needle in [
+    "ui-field",
+    "ui-label",
+    "for=\"visibility\"",
+    "id=\"visibility\"",
+    "ui-select",
+    "selected",
+    ">Private<",
+  ] {
+    if !select_field_html.contains(needle) {
+      fail("select field output is missing " + needle)
+    }
+  }
   let toggle = @view.render(ui_switch(name="watching", checked=true, label="Watch"))
   for needle in ["ui-switch", "checked", ">Watch<"] {
     if !toggle.contains(needle) {

@@ -259,6 +259,33 @@ pub fn ui_field(
 }
 
 ///|
+/// Shared select field: every combo in the forum goes through `ui_select` so
+/// the control keeps the same themed look, caret and option colours.
+pub fn select_field(
+  name : String,
+  options : Array[(String, String)],
+  label~ : String? = None,
+  selected~ : String? = None,
+  errors~ : Map[String, Array[String]] = Map([]),
+  attrs~ : Array[@view.Attr] = [],
+) -> @view.VNode {
+  let selected_value = match selected {
+    Some(value) => value
+    None => ""
+  }
+  let control_attrs : Array[@view.Attr] = [@view.attr("id", name)]
+  for attr in attrs {
+    control_attrs.push(attr)
+  }
+  ui_field(
+    label.unwrap_or(name),
+    [ui_select(name=name, options=options, selected=selected_value, errors=errors, attrs=control_attrs)],
+    name=name,
+    errors=errors,
+  )
+}
+
+///|
 pub fn ui_checkbox(
   name~ : String,
   checked~ : Bool = false,

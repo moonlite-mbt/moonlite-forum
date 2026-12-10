@@ -165,7 +165,7 @@ fn profile_actions(
             safe_url("/u/" + user.username + "/flag"),
             frame.csrf_token,
             [
-              @view.select_field(
+              select_field(
                 "reason",
                 [("spam", frame.t_key(@gen.I18nKey::UsersProfileFlagSpam)), ("inappropriate", frame.t_key(@gen.I18nKey::UsersProfileFlagInappropriate))],
                 label=Some(frame.t_key(@gen.I18nKey::UsersProfileFlagMember)),

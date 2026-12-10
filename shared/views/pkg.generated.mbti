@@ -133,6 +133,8 @@ pub fn sanction_state(AuthorView, Int64) -> String
 
 pub fn search_page(Frame, String, Array[TopicCard], Array[CategoryView]) -> @view.VNode
 
+pub fn select_field(String, Array[(String, String)], label? : String?, selected? : String?, errors? : Map[String, Array[String]], attrs? : Array[@view.Attr]) -> @view.VNode
+
 pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
 
 pub fn slug_or(String, String) -> String

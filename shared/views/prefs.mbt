@@ -106,7 +106,7 @@ pub fn notification_preferences_page(
         ], attrs=[@view.attr_class("panel")]),
         @view.div([
           @view.h2([@view.text(frame.t_key(@gen.I18nKey::UsersPrefsEmailDigest))]),
-          @view.select_field(
+          select_field(
             "email_level",
             levels,
             label=Some(frame.t_key(@gen.I18nKey::UsersPrefsSendEmail)),

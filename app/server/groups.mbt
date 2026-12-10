@@ -358,7 +358,7 @@ pub fn admin_group_page(
           @view.text_field("slug", label=Some("Slug"), value=group.slug),
           @view.text_field("color", label=Some("Color"), value=group.color),
           @view.text_field("bio", label=Some(frame.t_key(@gen.I18nKey::ServerFieldDescription)), value=group.bio),
-          @view.select_field("visibility", [
+          @views.select_field("visibility", [
             ("0", "Public"),
             ("1", frame.t_key(@gen.I18nKey::ServerAdminVisibilityMembers)),
             ("2", frame.t_key(@gen.I18nKey::ServerAdminVisibilityStaff)),

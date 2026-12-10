@@ -107,7 +107,7 @@ fn category_form(
       value=values.position,
       errors~,
     ),
-    @view.select_field(
+    select_field(
       "parent_id",
       parents,
       label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesParentCategory)),
@@ -258,7 +258,7 @@ pub fn admin_watched_words_page(
     frame.csrf_token,
     [
       @view.text_field("word", label=Some(frame.t_key(@gen.I18nKey::AdminWatchedWordsWordLabel))),
-      @view.select_field(
+      select_field(
         "action",
         [
           ("block", frame.t_key(@gen.I18nKey::AdminWatchedWordsActionBlock)),

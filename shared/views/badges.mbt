@@ -167,7 +167,7 @@ pub fn admin_badges_page(
         @view.text_field("icon", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesIcon)), value="award"),
         @view.text_field("color", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesColor)), value="E45735"),
         @view.text_field("description", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesDescription))),
-        @view.select_field("badge_type", [
+        select_field("badge_type", [
           ("1", "Gold"),
           ("2", "Silver"),
           ("3", "Bronze"),
@@ -181,7 +181,7 @@ pub fn admin_badges_page(
     @view.div([
       @view.h2([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesGrantTitle))]),
       @view.form_with_csrf(safe_url("/admin/badges/grant"), frame.csrf_token, [
-        @view.select_field("badge_id", options, label=Some(frame.t_key(@gen.I18nKey::PagesBadgesBadge))),
+        select_field("badge_id", options, label=Some(frame.t_key(@gen.I18nKey::PagesBadgesBadge))),
         @view.text_field("username", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesUsername))),
         @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesGrant))], attrs=[
           @view.attr("type", "submit"),

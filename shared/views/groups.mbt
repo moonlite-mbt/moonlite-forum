@@ -189,7 +189,7 @@ pub fn admin_groups_page(
         @view.text_field("slug", label=Some(frame.t_key(@gen.I18nKey::PagesGroupsSlugOptional))),
         @view.text_field("color", label=Some(frame.t_key(@gen.I18nKey::PagesGroupsColor)), value="0088CC"),
         @view.text_field("bio", label=Some(frame.t_key(@gen.I18nKey::PagesGroupsDescription))),
-        @view.select_field("visibility", [
+        select_field("visibility", [
           ("0", frame.t_key(@gen.I18nKey::PagesGroupsPublic)),
           ("1", frame.t_key(@gen.I18nKey::PagesGroupsMembersOnly)),
           ("2", frame.t_key(@gen.I18nKey::PagesGroupsStaffOnly)),

@@ -205,7 +205,7 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
             safe_url("/posts/" + post.id.to_string() + "/flag"),
             frame.csrf_token,
             [
-              @view.select_field("reason", [
+              select_field("reason", [
                 ("inappropriate", frame.t_key(@gen.I18nKey::TopicsFlagInappropriate)),
                 ("off_topic", frame.t_key(@gen.I18nKey::TopicsFlagOffTopic)),
                 ("spam", frame.t_key(@gen.I18nKey::TopicsFlagSpam)),
@@ -514,7 +514,7 @@ pub fn topic_page(
             safe_url(topic_path_view(topic) + "/flag"),
             frame.csrf_token,
             [
-              @view.select_field(
+              select_field(
                 "reason",
                 [
                   ("inappropriate", frame.t_key(@gen.I18nKey::TopicsFlagInappropriate)),
@@ -631,7 +631,7 @@ pub fn new_topic_page(
         required=true,
         attrs=[@view.attr_class("title-input")],
       ),
-      @view.select_field(
+      select_field(
         "category_id",
         options,
         label=Some(frame.t_key(@gen.I18nKey::TopicsNewTopicCategoryLabel)),
