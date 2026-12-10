@@ -156,6 +156,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="topic_moderate",
   )
   router.post(
+    "/t/:slug/:id<int>/timer",
+    handle(state, timer_action()),
+    name="topic_timer",
+  )
+  router.post(
     "/t/:slug/:id<int>/flag",
     handle(state, flag_topic_action()),
     name="flag_topic",
@@ -191,6 +196,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/posts/:post_id<int>/move",
     handle(state, move_post_action()),
     name="move_post",
+  )
+  router.post(
+    "/posts/:post_id<int>/wiki",
+    handle(state, toggle_wiki_action()),
+    name="toggle_post_wiki",
   )
   router.post(
     "/t/:slug/:id<int>/merge",

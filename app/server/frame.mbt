@@ -104,6 +104,7 @@ pub fn view_post(post : @gen.Post) -> @views.PostRowView {
     word_count: post.word_count, version: post.version,
     deleted: post.deleted, created_at: post.created_at,
     updated_at: post.updated_at,
+    wiki: post.wiki, whisper: post.post_type == 4L,
   }
 }
 

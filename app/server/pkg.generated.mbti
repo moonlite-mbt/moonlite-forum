@@ -102,6 +102,8 @@ pub async fn category_permission_map(AppState, @gen.User?) -> Map[Int64, Categor
 
 pub fn claim_reviewable_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn close_timer_for(AppState, Int64) -> @gen.TopicTimer?
+
 pub fn create_api_key_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn create_badge_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -294,6 +296,8 @@ pub fn preview_action() -> async (@controller.Context[AppState]) -> @http.Respon
 
 pub async fn private_participant(AppState, Int64, Int64) -> Bool raise @record.DbError
 
+pub async fn process_due_timers(AppState) -> Unit
+
 pub fn profile_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn queue_post_review(AppState, Int64, Int64, @gen.User, String, Int64) -> Unit
@@ -385,6 +389,10 @@ pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 pub async fn target_user_by_username(AppState, @controller.Context[AppState]) -> @gen.User raise @controller.ControllerError
 
 pub fn theme_stylesheets(AppState, String) -> Array[@view.VNode]
+
+pub fn timer_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn toggle_wiki_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn topic_last_path(@gen.Topic) -> String
 

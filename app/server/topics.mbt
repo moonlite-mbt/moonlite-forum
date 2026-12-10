@@ -210,13 +210,18 @@ pub fn post_views(
       Some(value) => value
       None => placeholder_user(post.user_id, "deleted")
     }
+    let is_staff = match viewer {
+      Some(user) => user.admin || user.moderator
+      None => false
+    }
     let can_edit = match viewer {
       Some(user) =>
-        (user.id == post.user_id || user.admin || user.moderator) && !topic.archived
+        (user.id == post.user_id || is_staff || (post.wiki && user.trust_level >= 1L)) &&
+          !topic.archived
       None => false
     }
     let can_flag = match viewer {
-      Some(user) => user.id != post.user_id && post.post_number > 1L
+      Some(user) => user.id != post.user_id && post.post_number > 1L && post.post_type != 4L
       None => false
     }
     views.push(@views.PostView::{
@@ -354,10 +359,17 @@ async fn render_topic(
 ) -> @http.Response {
   let repo = state.repo()
   let page_size = state.page_size()
-  let conditions = [
+  let viewer_is_staff = match viewer {
+    Some(user) => user.admin || user.moderator
+    None => false
+  }
+  let conditions : Array[@record.Condition] = [
     @record.where_eq("topic_id", @record.Int64(topic.id)),
     @record.where_eq("deleted", @record.Bool(false)),
   ]
+  if !viewer_is_staff {
+    conditions.push(@record.where_ne("post_type", @record.Int64(4L)))
+  }
   let total = repo.count(@gen.post_model(), conditions~)
   let page_count = if total <= 0L {
     1
@@ -443,6 +455,11 @@ async fn render_topic(
       None => None
     }
   }
+  let timer_close_at = match close_timer_for(state, topic.id) {
+    Some(timer) =>
+      if timer.execute_at > state.now_micros() { Some(timer.execute_at) } else { None }
+    None => None
+  }
   let options = @views.TopicPageOptions::{
     author: view_author(author),
     category: view_category(category),
@@ -457,6 +474,8 @@ async fn render_topic(
     watching,
     can_moderate,
     can_reply,
+    can_whisper: viewer_is_staff,
+    timer_close_at,
     draft,
     reply_to,
     errors,
@@ -471,6 +490,7 @@ pub fn listing_action(
 ) -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    process_due_timers(state)
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let category = match category_slug {
       Some(slug) =>
@@ -599,6 +619,7 @@ pub fn listing_action(
 pub fn show_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    process_due_timers(state)
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let topic = require_topic(state, ctx)
     if hidden_category_ids(state, viewer).contains(topic.category_id) {
@@ -743,7 +764,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
         )
         ignore(
           tx.execute(
-            "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, 1, ?, ?, 0, 0, 0, ?, 1, FALSE, ?, ?)",
+            "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at, wiki, post_type) VALUES (?, ?, 1, ?, ?, 0, 0, 0, ?, 1, FALSE, ?, ?, FALSE, 1)",
             [
               @record.Int64(id),
               @record.Int64(user.id),
@@ -840,6 +861,7 @@ pub async fn attach_tag(
 pub fn reply_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    process_due_timers(state)
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let user = require_user(state, ctx.request())
     ensure_can_post(state, user)
@@ -888,12 +910,15 @@ pub fn reply_action() -> @controller.Action[AppState] {
     let cooked = @markdown.render_to_string(raw)
     let words = @markdown.word_count(raw).to_int64()
     let number = topic.highest_post_number + 1L
+    let is_whisper = (user.admin || user.moderator) &&
+      form_text(pairs, "whisper") == "1"
+    let post_type = if is_whisper { 4L } else { 1L }
     let post_id = state.repo().transaction(
       async fn(tx) -> Int64 raise @record.DbError {
         let id = insert_row_id(
           tx.connection(),
           state.repo().dialect(),
-          "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 1, FALSE, ?, ?)",
+          "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at, wiki, post_type) VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 1, FALSE, ?, ?, FALSE, ?)",
           [
             @record.Int64(topic.id),
             @record.Int64(user.id),
@@ -904,6 +929,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
             @record.Int64(words),
             @record.TimestampUtc(now),
             @record.TimestampUtc(now),
+            @record.Int64(post_type),
           ],
         )
         ignore(

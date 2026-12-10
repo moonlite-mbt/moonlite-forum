@@ -178,7 +178,9 @@ CREATE TABLE IF NOT EXISTS posts (
   version INTEGER NOT NULL DEFAULT 1,
   deleted BOOLEAN NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL,
+  wiki BOOLEAN NOT NULL DEFAULT 0,
+  post_type INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS reviewables (
@@ -214,6 +216,15 @@ CREATE TABLE IF NOT EXISTS tags (
 CREATE TABLE IF NOT EXISTS topic_tags (
   topic_id INTEGER PRIMARY KEY REFERENCES topics (id) ON DELETE CASCADE,
   tag_id INTEGER PRIMARY KEY REFERENCES tags (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS topic_timers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  topic_id INTEGER NOT NULL REFERENCES topics (id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users (id),
+  timer_type TEXT NOT NULL DEFAULT 'close',
+  execute_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS topic_users (
@@ -322,9 +333,12 @@ CREATE INDEX post_actions_user_idx ON post_actions (user_id, action_type);
 CREATE INDEX post_revisions_post_idx ON post_revisions (post_id, version);
 CREATE INDEX posts_author_idx ON posts (user_id, id);
 CREATE INDEX posts_topic_idx ON posts (topic_id, post_number);
+CREATE INDEX posts_type_idx ON posts (post_type, deleted);
 CREATE UNIQUE INDEX reviewables_flag_idx ON reviewables (flag_id) WHERE flag_id > 0;
 CREATE INDEX reviewables_status_idx ON reviewables (status, id);
 CREATE INDEX staff_logs_created_idx ON staff_logs (created_at);
+CREATE INDEX topic_timers_due_idx ON topic_timers (execute_at);
+CREATE INDEX topic_timers_topic_idx ON topic_timers (topic_id);
 CREATE INDEX topic_users_user_idx ON topic_users (user_id, bookmarked);
 CREATE INDEX topics_archetype_idx ON topics (archetype);
 CREATE INDEX topics_author_idx ON topics (user_id, id);

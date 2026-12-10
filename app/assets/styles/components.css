@@ -148,6 +148,29 @@
     width: 9rem;
   }
 
+  .post-wiki-badge,
+  .post-whisper-badge {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .post-whisper-badge {
+    background: rgba(139, 92, 246, 0.12);
+    color: #8b5cf6;
+  }
+
+  .whisper-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: auto;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
   .action-button {
     display: inline-flex;
     flex: 0 0 auto;

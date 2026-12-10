@@ -556,6 +556,8 @@ pub let en_layout_time_years : String
 
 pub let en_layout_topic_archived : String
 
+pub let en_layout_topic_auto_close : String
+
 pub let en_layout_topic_bookmarked : String
 
 pub let en_layout_topic_closed : String
@@ -1010,6 +1012,8 @@ pub let en_server_error_staff_only : String
 
 pub let en_server_error_suspended_login : String
 
+pub let en_server_error_timer_duration : String
+
 pub let en_server_error_title_too_long : String
 
 pub let en_server_error_title_too_short : String
@@ -1110,6 +1114,10 @@ pub let en_server_flash_post_deleted : String
 
 pub let en_server_flash_post_updated : String
 
+pub let en_server_flash_post_wiki_off : String
+
+pub let en_server_flash_post_wiki_on : String
+
 pub let en_server_flash_preferences_saved : String
 
 pub let en_server_flash_reply_posted : String
@@ -1127,6 +1135,10 @@ pub let en_server_flash_signed_in : String
 pub let en_server_flash_signed_out : String
 
 pub let en_server_flash_slow_mode_set : String
+
+pub let en_server_flash_timer_cancelled : String
+
+pub let en_server_flash_timer_scheduled : String
 
 pub let en_server_flash_topic_created : String
 
@@ -1149,6 +1161,8 @@ pub let en_server_flash_watched_word_added : String
 pub let en_server_flash_watched_word_removed : String
 
 pub let en_server_flash_welcome : String
+
+pub let en_server_flash_whisper_posted : String
 
 pub let en_server_notification_approved : String
 
@@ -1210,6 +1224,14 @@ pub let en_server_rss_description : String
 
 pub let en_topics_admin_archive : String
 
+pub let en_topics_admin_auto_cancel : String
+
+pub let en_topics_admin_auto_close : String
+
+pub let en_topics_admin_auto_hours : String
+
+pub let en_topics_admin_auto_schedule : String
+
 pub let en_topics_admin_close : String
 
 pub let en_topics_admin_delete : String
@@ -1265,6 +1287,8 @@ pub let en_topics_composer_or : String
 pub let en_topics_composer_sign_up : String
 
 pub let en_topics_composer_to_reply : String
+
+pub let en_topics_composer_whisper : String
 
 pub let en_topics_create_topic : String
 
@@ -1343,6 +1367,12 @@ pub let en_topics_post_singular : String
 pub let en_topics_post_topic_id_placeholder : String
 
 pub let en_topics_post_unlike : String
+
+pub let en_topics_post_whisper_badge : String
+
+pub let en_topics_post_wiki_badge : String
+
+pub let en_topics_post_wiki_toggle : String
 
 pub let en_topics_private_message : String
 
@@ -1720,6 +1750,8 @@ pub fn post_model() -> @repo.ModelDef[Post]
 
 pub let post_post_number : @repo.Column[Post, Int64]
 
+pub let post_post_type : @repo.Column[Post, Int64]
+
 pub let post_raw : @repo.Column[Post, String]
 
 pub let post_reads : @repo.Column[Post, Int64]
@@ -1753,6 +1785,8 @@ pub let post_updated_at : @repo.Column[Post, Int64]
 pub let post_user_id : @repo.Column[Post, Int64]
 
 pub let post_version : @repo.Column[Post, Int64]
+
+pub let post_wiki : @repo.Column[Post, Bool]
 
 pub let post_word_count : @repo.Column[Post, Int64]
 
@@ -1821,6 +1855,22 @@ pub let topic_tag_table : String
 pub let topic_tag_tag_id : @repo.Column[TopicTag, Int64]
 
 pub let topic_tag_topic_id : @repo.Column[TopicTag, Int64]
+
+pub let topic_timer_created_at : @repo.Column[TopicTimer, Int64]
+
+pub let topic_timer_execute_at : @repo.Column[TopicTimer, Int64]
+
+pub let topic_timer_id : @repo.Column[TopicTimer, Int64]
+
+pub fn topic_timer_model() -> @repo.ModelDef[TopicTimer]
+
+pub let topic_timer_table : String
+
+pub let topic_timer_timer_type : @repo.Column[TopicTimer, String]
+
+pub let topic_timer_topic_id : @repo.Column[TopicTimer, Int64]
+
+pub let topic_timer_user_id : @repo.Column[TopicTimer, Int64]
 
 pub let topic_user_bookmarked : @repo.Column[TopicUser, Bool]
 
@@ -2313,6 +2363,7 @@ pub(all) enum I18nKey {
   LayoutTimeWeeks
   LayoutTimeYears
   LayoutTopicArchived
+  LayoutTopicAutoClose
   LayoutTopicBookmarked
   LayoutTopicClosed
   LayoutTopicPinned
@@ -2539,6 +2590,7 @@ pub(all) enum I18nKey {
   ServerErrorSplitTitleInvalid
   ServerErrorStaffOnly
   ServerErrorSuspendedLogin
+  ServerErrorTimerDuration
   ServerErrorTitleTooLong
   ServerErrorTitleTooShort
   ServerErrorTopicClosed
@@ -2589,6 +2641,8 @@ pub(all) enum I18nKey {
   ServerFlashPickBadge
   ServerFlashPostDeleted
   ServerFlashPostUpdated
+  ServerFlashPostWikiOff
+  ServerFlashPostWikiOn
   ServerFlashPreferencesSaved
   ServerFlashReplyPosted
   ServerFlashReviewClaimed
@@ -2598,6 +2652,8 @@ pub(all) enum I18nKey {
   ServerFlashSignedIn
   ServerFlashSignedOut
   ServerFlashSlowModeSet
+  ServerFlashTimerCancelled
+  ServerFlashTimerScheduled
   ServerFlashTopicCreated
   ServerFlashTopicDeleted
   ServerFlashTopicRemoved
@@ -2609,6 +2665,7 @@ pub(all) enum I18nKey {
   ServerFlashWatchedWordAdded
   ServerFlashWatchedWordRemoved
   ServerFlashWelcome
+  ServerFlashWhisperPosted
   ServerNotificationApproved
   ServerNotificationBadgeGranted
   ServerNotificationBookmarked
@@ -2639,6 +2696,10 @@ pub(all) enum I18nKey {
   ServerPageUnreadTitle
   ServerRssDescription
   TopicsAdminArchive
+  TopicsAdminAutoCancel
+  TopicsAdminAutoClose
+  TopicsAdminAutoHours
+  TopicsAdminAutoSchedule
   TopicsAdminClose
   TopicsAdminDelete
   TopicsAdminMerge
@@ -2667,6 +2728,7 @@ pub(all) enum I18nKey {
   TopicsComposerOr
   TopicsComposerSignUp
   TopicsComposerToReply
+  TopicsComposerWhisper
   TopicsCreateTopic
   TopicsEditPostSave
   TopicsEditPostTitle
@@ -2706,6 +2768,9 @@ pub(all) enum I18nKey {
   TopicsPostSingular
   TopicsPostTopicIdPlaceholder
   TopicsPostUnlike
+  TopicsPostWhisperBadge
+  TopicsPostWikiBadge
+  TopicsPostWikiToggle
   TopicsPrivateMessage
   TopicsReply
   TopicsReplyPlural
@@ -2876,6 +2941,8 @@ pub(all) struct Post {
   deleted : Bool
   created_at : Int64
   updated_at : Int64
+  wiki : Bool
+  post_type : Int64
 }
 
 #derive(Eq, @debug.Debug)
@@ -2960,6 +3027,16 @@ pub(all) struct Topic {
 pub(all) struct TopicTag {
   topic_id : Int64
   tag_id : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TopicTimer {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  timer_type : String
+  execute_at : Int64
+  created_at : Int64
 }
 
 #derive(Eq, @debug.Debug)

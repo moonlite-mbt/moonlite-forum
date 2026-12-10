@@ -89,6 +89,8 @@ test "topic pages render the post, author, category and actions" {
     deleted: false,
     created_at: 0L,
     updated_at: 0L,
+    wiki: false,
+    whisper: false,
   }
   let view : PostView = {
     post,
@@ -111,6 +113,8 @@ test "topic pages render the post, author, category and actions" {
     watching: false,
     can_moderate: false,
     can_reply: true,
+    can_whisper: false,
+    timer_close_at: None,
     draft: "",
     reply_to: 0L,
     errors: Map([]),

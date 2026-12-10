@@ -45,7 +45,9 @@ pub async fn topic_of(
 ///|
 pub fn can_edit_post(viewer : @gen.User?, post : @gen.Post) -> Bool {
   match viewer {
-    Some(user) => user.id == post.user_id || user.admin || user.moderator
+    Some(user) =>
+      user.id == post.user_id || user.admin || user.moderator ||
+        (post.wiki && user.trust_level >= 1L)
     None => false
   }
 }

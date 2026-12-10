@@ -24,6 +24,8 @@ pub(all) struct TopicPageOptions {
   watching : Bool
   can_moderate : Bool
   can_reply : Bool
+  can_whisper : Bool
+  timer_close_at : Int64?
   draft : String
   reply_to : Int64
   errors : Map[String, Array[String]]
@@ -124,7 +126,7 @@ pub fn listing_page(
 ///|
 fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
   let post = view.post
-  [
+  let nodes = [
     ui_badge("#" + post.post_number.to_string(), attrs=[@view.attr_class("post-number")]),
     @view.span([
       @view.a(safe_url(author_path(view.author)), [
@@ -133,6 +135,17 @@ fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
     ], attrs=[@view.attr_class("post-author")]),
     ui_badge(time_ago_long(frame.now(), post.created_at), attrs=[@view.attr_class("post-age")]),
   ]
+  if post.wiki {
+    nodes.push(ui_badge(frame.t_key(@gen.I18nKey::TopicsPostWikiBadge), attrs=[
+      @view.attr_class("post-wiki-badge"),
+    ]))
+  }
+  if post.whisper {
+    nodes.push(ui_badge(frame.t_key(@gen.I18nKey::TopicsPostWhisperBadge), attrs=[
+      @view.attr_class("post-whisper-badge"),
+    ]))
+  }
+  nodes
 }
 
 ///|
@@ -192,6 +205,19 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
                 ],
               ),
               ui_button(frame.t_key(@gen.I18nKey::TopicsPostMove), attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("action-button"),
+              ]),
+            ],
+            attrs=[@view.attr_class("inline-form")],
+          ),
+        )
+        nodes.push(
+          @view.form_with_csrf(
+            safe_url("/posts/" + post.id.to_string() + "/wiki"),
+            frame.csrf_token,
+            [
+              ui_button(frame.t_key(@gen.I18nKey::TopicsPostWikiToggle), attrs=[
                 @view.attr("type", "submit"),
                 @view.attr_class("action-button"),
               ]),
@@ -301,6 +327,8 @@ fn post_card(
   @view.article(body, attrs=[
     @view.attr_id(post_anchor(view.post.post_number)),
     @view.attr_class("post"),
+    @view.attr("data-wiki", if view.post.wiki { "true" } else { "false" }),
+    @view.attr("data-whisper", if view.post.whisper { "true" } else { "false" }),
   ])
 }
 
@@ -340,6 +368,53 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
       @view.attr_class("action-button"),
     ]),
   ], attrs=[@view.attr_class("inline-form slow-mode-form")])
+  let timer_form = @view.form_with_csrf(
+    safe_url(topic_path_view(topic) + "/timer"),
+    frame.csrf_token,
+    [
+      @view.input(attrs=[
+        @view.attr("type", "hidden"),
+        @view.attr("name", "action"),
+        @view.attr("value", "schedule"),
+      ]),
+      ui_input(
+        name="hours",
+        value="24",
+        input_type="number",
+        attrs=[
+          @view.attr("min", "1"),
+          @view.attr("max", "8760"),
+          @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminAutoHours)),
+          @view.attr_class("slow-mode-input topic-id-input"),
+        ],
+      ),
+      ui_button(frame.t_key(@gen.I18nKey::TopicsAdminAutoSchedule), attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("action-button"),
+      ]),
+    ],
+    attrs=[@view.attr_class("inline-form")],
+  )
+  let timer_cancel = match options.timer_close_at {
+    Some(_) =>
+      @view.form_with_csrf(
+        safe_url(topic_path_view(topic) + "/timer"),
+        frame.csrf_token,
+        [
+          @view.input(attrs=[
+            @view.attr("type", "hidden"),
+            @view.attr("name", "action"),
+            @view.attr("value", "cancel"),
+          ]),
+          ui_button(frame.t_key(@gen.I18nKey::TopicsAdminAutoCancel), attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("action-button"),
+          ]),
+        ],
+        attrs=[@view.attr_class("inline-form")],
+      )
+    None => @view.VNode::Empty
+  }
   let merge = @view.form_with_csrf(
     safe_url(topic_path_view(topic) + "/merge"),
     frame.csrf_token,
@@ -400,6 +475,8 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
     toggle("restore", frame.t_key(@gen.I18nKey::TopicsAdminRestore)),
     toggle("delete", frame.t_key(@gen.I18nKey::TopicsAdminDelete)),
     slow_mode,
+    timer_form,
+    timer_cancel,
     merge,
     split,
   ], attrs=[@view.attr_class("moderation-bar")])
@@ -473,6 +550,18 @@ fn composer(frame : Frame, topic : TopicView, options : TopicPageOptions) -> @vi
             @view.attr("name", "reply_to"),
             @view.attr("value", options.reply_to.to_string()),
           ]),
+          if options.can_whisper {
+            @view.label([
+              @view.input(attrs=[
+                @view.attr("type", "checkbox"),
+                @view.attr("name", "whisper"),
+                @view.attr("value", "1"),
+              ]),
+              @view.text(frame.t_key(@gen.I18nKey::TopicsComposerWhisper)),
+            ], attrs=[@view.attr_class("whisper-toggle")])
+          } else {
+            @view.VNode::Empty
+          },
           ui_button(frame.t_key(@gen.I18nKey::TopicsReply), attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("button button-primary"),
@@ -527,6 +616,13 @@ pub fn topic_page(
           @view.text(frame.t_key(@gen.I18nKey::TopicsSplitFromPrefix) + title),
         ], attrs=[@view.attr_class("breadcrumb-link split-from")]),
       )
+    None => ()
+  }
+  match options.timer_close_at {
+    Some(_) =>
+      heading.push(ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicAutoClose), attrs=[
+        @view.attr_class("topic-flag"),
+      ]))
     None => ()
   }
   let tag_nodes : Array[@view.VNode] = []

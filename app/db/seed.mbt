@@ -133,6 +133,8 @@ async fn insert_post(
     deleted: false,
     created_at,
     updated_at: created_at,
+    wiki: false,
+    post_type: 1L,
   }
   match repo.insert(@gen.post_model(), row) {
     Some(id) => id

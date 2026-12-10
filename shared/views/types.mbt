@@ -196,4 +196,6 @@ pub(all) struct PostRowView {
   deleted : Bool
   created_at : Int64
   updated_at : Int64
+  wiki : Bool
+  whisper : Bool
 }

@@ -249,6 +249,8 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       deleted: false,
       created_at: now,
       updated_at: now,
+      wiki: false,
+      post_type: 1L,
     }
     let inserted_post = repo.insert(@gen.post_model(), post) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))

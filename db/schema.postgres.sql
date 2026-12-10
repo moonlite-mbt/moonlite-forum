@@ -178,7 +178,9 @@ CREATE TABLE IF NOT EXISTS posts (
   version bigint NOT NULL DEFAULT 1,
   deleted boolean NOT NULL DEFAULT false,
   created_at timestamp without time zone NOT NULL,
-  updated_at timestamp without time zone NOT NULL
+  updated_at timestamp without time zone NOT NULL,
+  wiki boolean NOT NULL DEFAULT false,
+  post_type bigint NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS reviewables (
@@ -226,6 +228,15 @@ CREATE TABLE IF NOT EXISTS topic_users (
   created_at timestamp without time zone NOT NULL,
   updated_at timestamp without time zone NOT NULL,
   UNIQUE (topic_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS topic_timers (
+  id bigserial PRIMARY KEY,
+  topic_id bigint NOT NULL REFERENCES topics (id) ON DELETE CASCADE,
+  user_id bigint NOT NULL REFERENCES users (id),
+  timer_type text NOT NULL DEFAULT 'close',
+  execute_at timestamp without time zone NOT NULL,
+  created_at timestamp without time zone NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS topics (
@@ -321,9 +332,12 @@ CREATE INDEX notifications_user_idx ON notifications (user_id, read, id);
 CREATE INDEX post_actions_user_idx ON post_actions (user_id, action_type);
 CREATE INDEX post_revisions_post_idx ON post_revisions (post_id, version);
 CREATE INDEX posts_author_idx ON posts (user_id, id);
+CREATE INDEX posts_type_idx ON posts (post_type, deleted);
 CREATE INDEX posts_topic_idx ON posts (topic_id, post_number);
 CREATE INDEX reviewables_status_idx ON reviewables (status, id);
 CREATE INDEX staff_logs_created_idx ON staff_logs (created_at);
+CREATE INDEX topic_timers_due_idx ON topic_timers (execute_at);
+CREATE INDEX topic_timers_topic_idx ON topic_timers (topic_id);
 CREATE INDEX topic_users_user_idx ON topic_users (user_id, bookmarked);
 CREATE INDEX topics_archetype_idx ON topics (archetype);
 CREATE INDEX topics_author_idx ON topics (user_id, id);

@@ -1163,6 +1163,15 @@
     flex: 0 0 auto;
   }
 
+  .post[data-whisper="true"] {
+    border-left: 3px solid #8b5cf6;
+    background: rgba(139, 92, 246, 0.04);
+  }
+
+  .post[data-wiki="true"] {
+    border-left: 3px solid var(--brand);
+  }
+
   .closed-notice,
   .join-notice {
     margin: 20px 0;

@@ -1284,6 +1284,8 @@ pub(all) struct Post {
   deleted : Bool
   created_at : Int64
   updated_at : Int64
+  wiki : Bool
+  post_type : Int64
 }
 
 ///|
@@ -1332,14 +1334,20 @@ pub let post_created_at : @repo.Column[Post, Int64] = @repo.Column::new("posts",
 pub let post_updated_at : @repo.Column[Post, Int64] = @repo.Column::new("posts", "updated_at")
 
 ///|
+pub let post_wiki : @repo.Column[Post, Bool] = @repo.Column::new("posts", "wiki")
+
+///|
+pub let post_post_type : @repo.Column[Post, Int64] = @repo.Column::new("posts", "post_type")
+
+///|
 pub fn post_model() -> @repo.ModelDef[Post] {
   @repo.ModelDef::new(
     "posts",
     "id",
-    ["id", "topic_id", "user_id", "post_number", "raw", "cooked", "reply_to_post_number", "like_count", "reads", "word_count", "version", "deleted", "created_at", "updated_at"],
+    ["id", "topic_id", "user_id", "post_number", "raw", "cooked", "reply_to_post_number", "like_count", "reads", "word_count", "version", "deleted", "created_at", "updated_at", "wiki", "post_type"],
     fn(row) raise @record.DbError {
-      if row.length() < 14 {
-        raise @record.DecodeFailed(message="posts row has fewer than 14 columns")
+      if row.length() < 16 {
+        raise @record.DecodeFailed(message="posts row has fewer than 16 columns")
       }
       {
         id: row[0].as_int().unwrap_or(0L),
@@ -1356,6 +1364,8 @@ pub fn post_model() -> @repo.ModelDef[Post] {
         deleted: row[11].as_bool().unwrap_or(false),
         created_at: row[12].as_int().unwrap_or(0L),
         updated_at: row[13].as_int().unwrap_or(0L),
+        wiki: row[14].as_bool().unwrap_or(false),
+        post_type: row[15].as_int().unwrap_or(0L),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -1374,6 +1384,8 @@ pub fn post_model() -> @repo.ModelDef[Post] {
         ("deleted", @record.Bool(value.deleted)),
         ("created_at", @record.Int64(value.created_at)),
         ("updated_at", @record.Int64(value.updated_at)),
+        ("wiki", @record.Bool(value.wiki)),
+        ("post_type", @record.Int64(value.post_type)),
       ]
     },
     fn(value) {
@@ -1391,6 +1403,8 @@ pub fn post_model() -> @repo.ModelDef[Post] {
         ("deleted", @record.Bool(value.deleted)),
         ("created_at", @record.Int64(value.created_at)),
         ("updated_at", @record.Int64(value.updated_at)),
+        ("wiki", @record.Bool(value.wiki)),
+        ("post_type", @record.Int64(value.post_type)),
       ]
     },
   )
@@ -1678,6 +1692,79 @@ pub fn topic_tag_model() -> @repo.ModelDef[TopicTag] {
       [
         ("topic_id", @record.Int64(value.topic_id)),
         ("tag_id", @record.Int64(value.tag_id)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct TopicTimer {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  timer_type : String
+  execute_at : Int64
+  created_at : Int64
+}
+
+///|
+pub let topic_timer_table : String = "topic_timers"
+
+///|
+pub let topic_timer_id : @repo.Column[TopicTimer, Int64] = @repo.Column::new("topic_timers", "id")
+
+///|
+pub let topic_timer_topic_id : @repo.Column[TopicTimer, Int64] = @repo.Column::new("topic_timers", "topic_id")
+
+///|
+pub let topic_timer_user_id : @repo.Column[TopicTimer, Int64] = @repo.Column::new("topic_timers", "user_id")
+
+///|
+pub let topic_timer_timer_type : @repo.Column[TopicTimer, String] = @repo.Column::new("topic_timers", "timer_type")
+
+///|
+pub let topic_timer_execute_at : @repo.Column[TopicTimer, Int64] = @repo.Column::new("topic_timers", "execute_at")
+
+///|
+pub let topic_timer_created_at : @repo.Column[TopicTimer, Int64] = @repo.Column::new("topic_timers", "created_at")
+
+///|
+pub fn topic_timer_model() -> @repo.ModelDef[TopicTimer] {
+  @repo.ModelDef::new(
+    "topic_timers",
+    "id",
+    ["id", "topic_id", "user_id", "timer_type", "execute_at", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 6 {
+        raise @record.DecodeFailed(message="topic_timers row has fewer than 6 columns")
+      }
+      {
+        id: row[0].as_int().unwrap_or(0L),
+        topic_id: row[1].as_int().unwrap_or(0L),
+        user_id: row[2].as_int().unwrap_or(0L),
+        timer_type: row[3].as_text().unwrap_or(""),
+        execute_at: row[4].as_int().unwrap_or(0L),
+        created_at: row[5].as_int().unwrap_or(0L),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("topic_id", @record.Int64(value.topic_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("timer_type", @record.Text(value.timer_type)),
+        ("execute_at", @record.Int64(value.execute_at)),
+        ("created_at", @record.Int64(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("topic_id", @record.Int64(value.topic_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("timer_type", @record.Text(value.timer_type)),
+        ("execute_at", @record.Int64(value.execute_at)),
+        ("created_at", @record.Int64(value.created_at)),
       ]
     },
   )

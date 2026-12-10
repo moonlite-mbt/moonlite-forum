@@ -605,6 +605,9 @@ pub let en_layout_time_years : String = "layout.time.years"
 pub let en_layout_topic_archived : String = "layout.topic.archived"
 
 ///|
+pub let en_layout_topic_auto_close : String = "layout.topic.auto_close"
+
+///|
 pub let en_layout_topic_bookmarked : String = "layout.topic.bookmarked"
 
 ///|
@@ -1283,6 +1286,9 @@ pub let en_server_error_staff_only : String = "server.error.staff_only"
 pub let en_server_error_suspended_login : String = "server.error.suspended_login"
 
 ///|
+pub let en_server_error_timer_duration : String = "server.error.timer_duration"
+
+///|
 pub let en_server_error_title_too_long : String = "server.error.title_too_long"
 
 ///|
@@ -1433,6 +1439,12 @@ pub let en_server_flash_post_deleted : String = "server.flash.post_deleted"
 pub let en_server_flash_post_updated : String = "server.flash.post_updated"
 
 ///|
+pub let en_server_flash_post_wiki_off : String = "server.flash.post_wiki_off"
+
+///|
+pub let en_server_flash_post_wiki_on : String = "server.flash.post_wiki_on"
+
+///|
 pub let en_server_flash_preferences_saved : String = "server.flash.preferences_saved"
 
 ///|
@@ -1458,6 +1470,12 @@ pub let en_server_flash_signed_out : String = "server.flash.signed_out"
 
 ///|
 pub let en_server_flash_slow_mode_set : String = "server.flash.slow_mode_set"
+
+///|
+pub let en_server_flash_timer_cancelled : String = "server.flash.timer_cancelled"
+
+///|
+pub let en_server_flash_timer_scheduled : String = "server.flash.timer_scheduled"
 
 ///|
 pub let en_server_flash_topic_created : String = "server.flash.topic_created"
@@ -1491,6 +1509,9 @@ pub let en_server_flash_watched_word_removed : String = "server.flash.watched_wo
 
 ///|
 pub let en_server_flash_welcome : String = "server.flash.welcome"
+
+///|
+pub let en_server_flash_whisper_posted : String = "server.flash.whisper_posted"
 
 ///|
 pub let en_server_notification_approved : String = "server.notification.approved"
@@ -1583,6 +1604,18 @@ pub let en_server_rss_description : String = "server.rss.description"
 pub let en_topics_admin_archive : String = "topics.admin.archive"
 
 ///|
+pub let en_topics_admin_auto_cancel : String = "topics.admin.auto_cancel"
+
+///|
+pub let en_topics_admin_auto_close : String = "topics.admin.auto_close"
+
+///|
+pub let en_topics_admin_auto_hours : String = "topics.admin.auto_hours"
+
+///|
+pub let en_topics_admin_auto_schedule : String = "topics.admin.auto_schedule"
+
+///|
 pub let en_topics_admin_close : String = "topics.admin.close"
 
 ///|
@@ -1665,6 +1698,9 @@ pub let en_topics_composer_sign_up : String = "topics.composer.sign_up"
 
 ///|
 pub let en_topics_composer_to_reply : String = "topics.composer.to_reply"
+
+///|
+pub let en_topics_composer_whisper : String = "topics.composer.whisper"
 
 ///|
 pub let en_topics_create_topic : String = "topics.create_topic"
@@ -1782,6 +1818,15 @@ pub let en_topics_post_topic_id_placeholder : String = "topics.post.topic_id_pla
 
 ///|
 pub let en_topics_post_unlike : String = "topics.post.unlike"
+
+///|
+pub let en_topics_post_whisper_badge : String = "topics.post.whisper_badge"
+
+///|
+pub let en_topics_post_wiki_badge : String = "topics.post.wiki_badge"
+
+///|
+pub let en_topics_post_wiki_toggle : String = "topics.post.wiki_toggle"
 
 ///|
 pub let en_topics_private_message : String = "topics.private_message"
@@ -2346,6 +2391,7 @@ pub(all) enum I18nKey {
   LayoutTimeWeeks
   LayoutTimeYears
   LayoutTopicArchived
+  LayoutTopicAutoClose
   LayoutTopicBookmarked
   LayoutTopicClosed
   LayoutTopicPinned
@@ -2572,6 +2618,7 @@ pub(all) enum I18nKey {
   ServerErrorSplitTitleInvalid
   ServerErrorStaffOnly
   ServerErrorSuspendedLogin
+  ServerErrorTimerDuration
   ServerErrorTitleTooLong
   ServerErrorTitleTooShort
   ServerErrorTopicClosed
@@ -2622,6 +2669,8 @@ pub(all) enum I18nKey {
   ServerFlashPickBadge
   ServerFlashPostDeleted
   ServerFlashPostUpdated
+  ServerFlashPostWikiOff
+  ServerFlashPostWikiOn
   ServerFlashPreferencesSaved
   ServerFlashReplyPosted
   ServerFlashReviewClaimed
@@ -2631,6 +2680,8 @@ pub(all) enum I18nKey {
   ServerFlashSignedIn
   ServerFlashSignedOut
   ServerFlashSlowModeSet
+  ServerFlashTimerCancelled
+  ServerFlashTimerScheduled
   ServerFlashTopicCreated
   ServerFlashTopicDeleted
   ServerFlashTopicRemoved
@@ -2642,6 +2693,7 @@ pub(all) enum I18nKey {
   ServerFlashWatchedWordAdded
   ServerFlashWatchedWordRemoved
   ServerFlashWelcome
+  ServerFlashWhisperPosted
   ServerNotificationApproved
   ServerNotificationBadgeGranted
   ServerNotificationBookmarked
@@ -2672,6 +2724,10 @@ pub(all) enum I18nKey {
   ServerPageUnreadTitle
   ServerRssDescription
   TopicsAdminArchive
+  TopicsAdminAutoCancel
+  TopicsAdminAutoClose
+  TopicsAdminAutoHours
+  TopicsAdminAutoSchedule
   TopicsAdminClose
   TopicsAdminDelete
   TopicsAdminMerge
@@ -2700,6 +2756,7 @@ pub(all) enum I18nKey {
   TopicsComposerOr
   TopicsComposerSignUp
   TopicsComposerToReply
+  TopicsComposerWhisper
   TopicsCreateTopic
   TopicsEditPostSave
   TopicsEditPostTitle
@@ -2739,6 +2796,9 @@ pub(all) enum I18nKey {
   TopicsPostSingular
   TopicsPostTopicIdPlaceholder
   TopicsPostUnlike
+  TopicsPostWhisperBadge
+  TopicsPostWikiBadge
+  TopicsPostWikiToggle
   TopicsPrivateMessage
   TopicsReply
   TopicsReplyPlural
@@ -3065,6 +3125,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     LayoutTimeWeeks => "layout.time.weeks"
     LayoutTimeYears => "layout.time.years"
     LayoutTopicArchived => "layout.topic.archived"
+    LayoutTopicAutoClose => "layout.topic.auto_close"
     LayoutTopicBookmarked => "layout.topic.bookmarked"
     LayoutTopicClosed => "layout.topic.closed"
     LayoutTopicPinned => "layout.topic.pinned"
@@ -3291,6 +3352,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorSplitTitleInvalid => "server.error.split_title_invalid"
     ServerErrorStaffOnly => "server.error.staff_only"
     ServerErrorSuspendedLogin => "server.error.suspended_login"
+    ServerErrorTimerDuration => "server.error.timer_duration"
     ServerErrorTitleTooLong => "server.error.title_too_long"
     ServerErrorTitleTooShort => "server.error.title_too_short"
     ServerErrorTopicClosed => "server.error.topic_closed"
@@ -3341,6 +3403,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashPickBadge => "server.flash.pick_badge"
     ServerFlashPostDeleted => "server.flash.post_deleted"
     ServerFlashPostUpdated => "server.flash.post_updated"
+    ServerFlashPostWikiOff => "server.flash.post_wiki_off"
+    ServerFlashPostWikiOn => "server.flash.post_wiki_on"
     ServerFlashPreferencesSaved => "server.flash.preferences_saved"
     ServerFlashReplyPosted => "server.flash.reply_posted"
     ServerFlashReviewClaimed => "server.flash.review_claimed"
@@ -3350,6 +3414,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashSignedIn => "server.flash.signed_in"
     ServerFlashSignedOut => "server.flash.signed_out"
     ServerFlashSlowModeSet => "server.flash.slow_mode_set"
+    ServerFlashTimerCancelled => "server.flash.timer_cancelled"
+    ServerFlashTimerScheduled => "server.flash.timer_scheduled"
     ServerFlashTopicCreated => "server.flash.topic_created"
     ServerFlashTopicDeleted => "server.flash.topic_deleted"
     ServerFlashTopicRemoved => "server.flash.topic_removed"
@@ -3361,6 +3427,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashWatchedWordAdded => "server.flash.watched_word_added"
     ServerFlashWatchedWordRemoved => "server.flash.watched_word_removed"
     ServerFlashWelcome => "server.flash.welcome"
+    ServerFlashWhisperPosted => "server.flash.whisper_posted"
     ServerNotificationApproved => "server.notification.approved"
     ServerNotificationBadgeGranted => "server.notification.badge_granted"
     ServerNotificationBookmarked => "server.notification.bookmarked"
@@ -3391,6 +3458,10 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerPageUnreadTitle => "server.page.unread_title"
     ServerRssDescription => "server.rss.description"
     TopicsAdminArchive => "topics.admin.archive"
+    TopicsAdminAutoCancel => "topics.admin.auto_cancel"
+    TopicsAdminAutoClose => "topics.admin.auto_close"
+    TopicsAdminAutoHours => "topics.admin.auto_hours"
+    TopicsAdminAutoSchedule => "topics.admin.auto_schedule"
     TopicsAdminClose => "topics.admin.close"
     TopicsAdminDelete => "topics.admin.delete"
     TopicsAdminMerge => "topics.admin.merge"
@@ -3419,6 +3490,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsComposerOr => "topics.composer.or"
     TopicsComposerSignUp => "topics.composer.sign_up"
     TopicsComposerToReply => "topics.composer.to_reply"
+    TopicsComposerWhisper => "topics.composer.whisper"
     TopicsCreateTopic => "topics.create_topic"
     TopicsEditPostSave => "topics.edit_post.save"
     TopicsEditPostTitle => "topics.edit_post.title"
@@ -3458,6 +3530,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsPostSingular => "topics.post.singular"
     TopicsPostTopicIdPlaceholder => "topics.post.topic_id_placeholder"
     TopicsPostUnlike => "topics.post.unlike"
+    TopicsPostWhisperBadge => "topics.post.whisper_badge"
+    TopicsPostWikiBadge => "topics.post.wiki_badge"
+    TopicsPostWikiToggle => "topics.post.wiki_toggle"
     TopicsPrivateMessage => "topics.private_message"
     TopicsReply => "topics.reply"
     TopicsReplyPlural => "topics.reply.plural"
@@ -3785,6 +3860,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     LayoutTimeWeeks => "layout.time.weeks"
     LayoutTimeYears => "layout.time.years"
     LayoutTopicArchived => "layout.topic.archived"
+    LayoutTopicAutoClose => "layout.topic.auto_close"
     LayoutTopicBookmarked => "layout.topic.bookmarked"
     LayoutTopicClosed => "layout.topic.closed"
     LayoutTopicPinned => "layout.topic.pinned"
@@ -4011,6 +4087,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorSplitTitleInvalid => "server.error.split_title_invalid"
     ServerErrorStaffOnly => "server.error.staff_only"
     ServerErrorSuspendedLogin => "server.error.suspended_login"
+    ServerErrorTimerDuration => "server.error.timer_duration"
     ServerErrorTitleTooLong => "server.error.title_too_long"
     ServerErrorTitleTooShort => "server.error.title_too_short"
     ServerErrorTopicClosed => "server.error.topic_closed"
@@ -4061,6 +4138,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashPickBadge => "server.flash.pick_badge"
     ServerFlashPostDeleted => "server.flash.post_deleted"
     ServerFlashPostUpdated => "server.flash.post_updated"
+    ServerFlashPostWikiOff => "server.flash.post_wiki_off"
+    ServerFlashPostWikiOn => "server.flash.post_wiki_on"
     ServerFlashPreferencesSaved => "server.flash.preferences_saved"
     ServerFlashReplyPosted => "server.flash.reply_posted"
     ServerFlashReviewClaimed => "server.flash.review_claimed"
@@ -4070,6 +4149,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashSignedIn => "server.flash.signed_in"
     ServerFlashSignedOut => "server.flash.signed_out"
     ServerFlashSlowModeSet => "server.flash.slow_mode_set"
+    ServerFlashTimerCancelled => "server.flash.timer_cancelled"
+    ServerFlashTimerScheduled => "server.flash.timer_scheduled"
     ServerFlashTopicCreated => "server.flash.topic_created"
     ServerFlashTopicDeleted => "server.flash.topic_deleted"
     ServerFlashTopicRemoved => "server.flash.topic_removed"
@@ -4081,6 +4162,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashWatchedWordAdded => "server.flash.watched_word_added"
     ServerFlashWatchedWordRemoved => "server.flash.watched_word_removed"
     ServerFlashWelcome => "server.flash.welcome"
+    ServerFlashWhisperPosted => "server.flash.whisper_posted"
     ServerNotificationApproved => "server.notification.approved"
     ServerNotificationBadgeGranted => "server.notification.badge_granted"
     ServerNotificationBookmarked => "server.notification.bookmarked"
@@ -4111,6 +4193,10 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerPageUnreadTitle => "server.page.unread_title"
     ServerRssDescription => "server.rss.description"
     TopicsAdminArchive => "topics.admin.archive"
+    TopicsAdminAutoCancel => "topics.admin.auto_cancel"
+    TopicsAdminAutoClose => "topics.admin.auto_close"
+    TopicsAdminAutoHours => "topics.admin.auto_hours"
+    TopicsAdminAutoSchedule => "topics.admin.auto_schedule"
     TopicsAdminClose => "topics.admin.close"
     TopicsAdminDelete => "topics.admin.delete"
     TopicsAdminMerge => "topics.admin.merge"
@@ -4139,6 +4225,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsComposerOr => "topics.composer.or"
     TopicsComposerSignUp => "topics.composer.sign_up"
     TopicsComposerToReply => "topics.composer.to_reply"
+    TopicsComposerWhisper => "topics.composer.whisper"
     TopicsCreateTopic => "topics.create_topic"
     TopicsEditPostSave => "topics.edit_post.save"
     TopicsEditPostTitle => "topics.edit_post.title"
@@ -4178,6 +4265,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsPostSingular => "topics.post.singular"
     TopicsPostTopicIdPlaceholder => "topics.post.topic_id_placeholder"
     TopicsPostUnlike => "topics.post.unlike"
+    TopicsPostWhisperBadge => "topics.post.whisper_badge"
+    TopicsPostWikiBadge => "topics.post.wiki_badge"
+    TopicsPostWikiToggle => "topics.post.wiki_toggle"
     TopicsPrivateMessage => "topics.private_message"
     TopicsReply => "topics.reply"
     TopicsReplyPlural => "topics.reply.plural"
@@ -4505,6 +4595,7 @@ pub fn en_messages() -> Map[String, String] {
     ("layout.time.weeks", "w"),
     ("layout.time.years", "y"),
     ("layout.topic.archived", "archived"),
+    ("layout.topic.auto_close", "auto-closes"),
     ("layout.topic.bookmarked", "bookmarked"),
     ("layout.topic.closed", "closed"),
     ("layout.topic.pinned", "pinned"),
@@ -4731,6 +4822,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.split_title_invalid", "title must be 3 to 200 characters"),
     ("server.error.staff_only", "staff only"),
     ("server.error.suspended_login", "this account is suspended"),
+    ("server.error.timer_duration", "duration must be between 1 and 8760 hours"),
     ("server.error.title_too_long", "must be at most 200 characters"),
     ("server.error.title_too_short", "must be at least 3 characters"),
     ("server.error.topic_closed", "this topic is closed"),
@@ -4781,6 +4873,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.pick_badge", "Pick a badge first."),
     ("server.flash.post_deleted", "Post deleted."),
     ("server.flash.post_updated", "Post updated."),
+    ("server.flash.post_wiki_off", "Wiki mode disabled."),
+    ("server.flash.post_wiki_on", "Wiki mode enabled."),
     ("server.flash.preferences_saved", "Preferences saved."),
     ("server.flash.reply_posted", "Reply posted."),
     ("server.flash.review_claimed", "Review item claimed."),
@@ -4790,6 +4884,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.signed_in", "Signed in as @{username}."),
     ("server.flash.signed_out", "Signed out."),
     ("server.flash.slow_mode_set", "Slow mode set."),
+    ("server.flash.timer_cancelled", "Automatic close cancelled."),
+    ("server.flash.timer_scheduled", "Automatic close scheduled."),
     ("server.flash.topic_created", "Topic created."),
     ("server.flash.topic_deleted", "Topic deleted."),
     ("server.flash.topic_removed", "Topic removed."),
@@ -4801,6 +4897,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.watched_word_added", "Watched word added."),
     ("server.flash.watched_word_removed", "Watched word removed."),
     ("server.flash.welcome", "Welcome to the community!"),
+    ("server.flash.whisper_posted", "Whisper posted."),
     ("server.notification.approved", "approved your account or post"),
     ("server.notification.badge_granted", "granted you a badge"),
     ("server.notification.bookmarked", "bookmarked your topic"),
@@ -4831,6 +4928,10 @@ pub fn en_messages() -> Map[String, String] {
     ("server.page.unread_title", "Unread"),
     ("server.rss.description", "Recent topics from {site}"),
     ("topics.admin.archive", "Archive"),
+    ("topics.admin.auto_cancel", "Cancel auto-close"),
+    ("topics.admin.auto_close", "Auto-close"),
+    ("topics.admin.auto_hours", "Hours until close"),
+    ("topics.admin.auto_schedule", "Schedule"),
     ("topics.admin.close", "Close"),
     ("topics.admin.delete", "Delete"),
     ("topics.admin.merge", "Merge"),
@@ -4859,6 +4960,7 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.composer.or", " or "),
     ("topics.composer.sign_up", "sign up"),
     ("topics.composer.to_reply", " to reply."),
+    ("topics.composer.whisper", "Post as whisper (staff only)"),
     ("topics.create_topic", "Create a topic"),
     ("topics.edit_post.save", "Save changes"),
     ("topics.edit_post.title", "Edit post"),
@@ -4898,6 +5000,9 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.post.singular", "post"),
     ("topics.post.topic_id_placeholder", "Topic id"),
     ("topics.post.unlike", "Unlike · "),
+    ("topics.post.whisper_badge", "whisper"),
+    ("topics.post.wiki_badge", "wiki"),
+    ("topics.post.wiki_toggle", "Wiki"),
     ("topics.private_message", "Private message"),
     ("topics.reply", "Reply"),
     ("topics.reply.plural", "replies"),
@@ -5225,6 +5330,7 @@ pub fn en_keys() -> Array[String] {
     "layout.time.weeks",
     "layout.time.years",
     "layout.topic.archived",
+    "layout.topic.auto_close",
     "layout.topic.bookmarked",
     "layout.topic.closed",
     "layout.topic.pinned",
@@ -5451,6 +5557,7 @@ pub fn en_keys() -> Array[String] {
     "server.error.split_title_invalid",
     "server.error.staff_only",
     "server.error.suspended_login",
+    "server.error.timer_duration",
     "server.error.title_too_long",
     "server.error.title_too_short",
     "server.error.topic_closed",
@@ -5501,6 +5608,8 @@ pub fn en_keys() -> Array[String] {
     "server.flash.pick_badge",
     "server.flash.post_deleted",
     "server.flash.post_updated",
+    "server.flash.post_wiki_off",
+    "server.flash.post_wiki_on",
     "server.flash.preferences_saved",
     "server.flash.reply_posted",
     "server.flash.review_claimed",
@@ -5510,6 +5619,8 @@ pub fn en_keys() -> Array[String] {
     "server.flash.signed_in",
     "server.flash.signed_out",
     "server.flash.slow_mode_set",
+    "server.flash.timer_cancelled",
+    "server.flash.timer_scheduled",
     "server.flash.topic_created",
     "server.flash.topic_deleted",
     "server.flash.topic_removed",
@@ -5521,6 +5632,7 @@ pub fn en_keys() -> Array[String] {
     "server.flash.watched_word_added",
     "server.flash.watched_word_removed",
     "server.flash.welcome",
+    "server.flash.whisper_posted",
     "server.notification.approved",
     "server.notification.badge_granted",
     "server.notification.bookmarked",
@@ -5551,6 +5663,10 @@ pub fn en_keys() -> Array[String] {
     "server.page.unread_title",
     "server.rss.description",
     "topics.admin.archive",
+    "topics.admin.auto_cancel",
+    "topics.admin.auto_close",
+    "topics.admin.auto_hours",
+    "topics.admin.auto_schedule",
     "topics.admin.close",
     "topics.admin.delete",
     "topics.admin.merge",
@@ -5579,6 +5695,7 @@ pub fn en_keys() -> Array[String] {
     "topics.composer.or",
     "topics.composer.sign_up",
     "topics.composer.to_reply",
+    "topics.composer.whisper",
     "topics.create_topic",
     "topics.edit_post.save",
     "topics.edit_post.title",
@@ -5618,6 +5735,9 @@ pub fn en_keys() -> Array[String] {
     "topics.post.singular",
     "topics.post.topic_id_placeholder",
     "topics.post.unlike",
+    "topics.post.whisper_badge",
+    "topics.post.wiki_badge",
+    "topics.post.wiki_toggle",
     "topics.private_message",
     "topics.reply",
     "topics.reply.plural",
@@ -5945,6 +6065,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("layout.time.weeks", "周"),
     ("layout.time.years", "年"),
     ("layout.topic.archived", "已归档"),
+    ("layout.topic.auto_close", "自动关闭"),
     ("layout.topic.bookmarked", "已收藏"),
     ("layout.topic.closed", "已关闭"),
     ("layout.topic.pinned", "已置顶"),
@@ -6171,6 +6292,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.split_title_invalid", "标题长度需为 3 到 200 个字符"),
     ("server.error.staff_only", "仅限管理员"),
     ("server.error.suspended_login", "该账号已被封禁"),
+    ("server.error.timer_duration", "时长必须在 1 到 8760 小时之间"),
     ("server.error.title_too_long", "最多 200 个字符"),
     ("server.error.title_too_short", "至少需要 3 个字符"),
     ("server.error.topic_closed", "该主题已关闭"),
@@ -6221,6 +6343,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.pick_badge", "请先选择一个徽章。"),
     ("server.flash.post_deleted", "帖子已删除。"),
     ("server.flash.post_updated", "帖子已更新。"),
+    ("server.flash.post_wiki_off", "已关闭 Wiki 模式。"),
+    ("server.flash.post_wiki_on", "已开启 Wiki 模式。"),
     ("server.flash.preferences_saved", "偏好设置已保存。"),
     ("server.flash.reply_posted", "回复已发布。"),
     ("server.flash.review_claimed", "已认领审核条目。"),
@@ -6230,6 +6354,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.signed_in", "已以 @{username} 身份登录。"),
     ("server.flash.signed_out", "已退出登录。"),
     ("server.flash.slow_mode_set", "慢速模式已设置。"),
+    ("server.flash.timer_cancelled", "已取消自动关闭。"),
+    ("server.flash.timer_scheduled", "已设置自动关闭。"),
     ("server.flash.topic_created", "主题已创建。"),
     ("server.flash.topic_deleted", "主题已删除。"),
     ("server.flash.topic_removed", "主题已移除。"),
@@ -6241,6 +6367,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.watched_word_added", "已添加监听词。"),
     ("server.flash.watched_word_removed", "已移除监听词。"),
     ("server.flash.welcome", "欢迎加入社区！"),
+    ("server.flash.whisper_posted", "悄悄话已发布。"),
     ("server.notification.approved", "通过了你的账号或帖子审核"),
     ("server.notification.badge_granted", "授予了你一枚徽章"),
     ("server.notification.bookmarked", "收藏了你的主题"),
@@ -6271,6 +6398,10 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.page.unread_title", "未读"),
     ("server.rss.description", "{site} 的最新主题"),
     ("topics.admin.archive", "归档"),
+    ("topics.admin.auto_cancel", "取消自动关闭"),
+    ("topics.admin.auto_close", "自动关闭"),
+    ("topics.admin.auto_hours", "关闭前的小时数"),
+    ("topics.admin.auto_schedule", "设置"),
     ("topics.admin.close", "关闭"),
     ("topics.admin.delete", "删除"),
     ("topics.admin.merge", "合并"),
@@ -6299,6 +6430,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.composer.or", " 或 "),
     ("topics.composer.sign_up", "注册"),
     ("topics.composer.to_reply", " 后回复。"),
+    ("topics.composer.whisper", "以悄悄话发布（仅工作人员）"),
     ("topics.create_topic", "创建主题"),
     ("topics.edit_post.save", "保存修改"),
     ("topics.edit_post.title", "编辑帖子"),
@@ -6338,6 +6470,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.post.singular", "篇帖子"),
     ("topics.post.topic_id_placeholder", "主题 ID"),
     ("topics.post.unlike", "取消点赞 · "),
+    ("topics.post.whisper_badge", "悄悄话"),
+    ("topics.post.wiki_badge", "wiki"),
+    ("topics.post.wiki_toggle", "Wiki"),
     ("topics.private_message", "私信"),
     ("topics.reply", "回复"),
     ("topics.reply.plural", "条回复"),
@@ -6665,6 +6800,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "layout.time.weeks",
     "layout.time.years",
     "layout.topic.archived",
+    "layout.topic.auto_close",
     "layout.topic.bookmarked",
     "layout.topic.closed",
     "layout.topic.pinned",
@@ -6891,6 +7027,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.split_title_invalid",
     "server.error.staff_only",
     "server.error.suspended_login",
+    "server.error.timer_duration",
     "server.error.title_too_long",
     "server.error.title_too_short",
     "server.error.topic_closed",
@@ -6941,6 +7078,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.pick_badge",
     "server.flash.post_deleted",
     "server.flash.post_updated",
+    "server.flash.post_wiki_off",
+    "server.flash.post_wiki_on",
     "server.flash.preferences_saved",
     "server.flash.reply_posted",
     "server.flash.review_claimed",
@@ -6950,6 +7089,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.signed_in",
     "server.flash.signed_out",
     "server.flash.slow_mode_set",
+    "server.flash.timer_cancelled",
+    "server.flash.timer_scheduled",
     "server.flash.topic_created",
     "server.flash.topic_deleted",
     "server.flash.topic_removed",
@@ -6961,6 +7102,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.watched_word_added",
     "server.flash.watched_word_removed",
     "server.flash.welcome",
+    "server.flash.whisper_posted",
     "server.notification.approved",
     "server.notification.badge_granted",
     "server.notification.bookmarked",
@@ -6991,6 +7133,10 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.page.unread_title",
     "server.rss.description",
     "topics.admin.archive",
+    "topics.admin.auto_cancel",
+    "topics.admin.auto_close",
+    "topics.admin.auto_hours",
+    "topics.admin.auto_schedule",
     "topics.admin.close",
     "topics.admin.delete",
     "topics.admin.merge",
@@ -7019,6 +7165,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.composer.or",
     "topics.composer.sign_up",
     "topics.composer.to_reply",
+    "topics.composer.whisper",
     "topics.create_topic",
     "topics.edit_post.save",
     "topics.edit_post.title",
@@ -7058,6 +7205,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.post.singular",
     "topics.post.topic_id_placeholder",
     "topics.post.unlike",
+    "topics.post.whisper_badge",
+    "topics.post.wiki_badge",
+    "topics.post.wiki_toggle",
     "topics.private_message",
     "topics.reply",
     "topics.reply.plural",

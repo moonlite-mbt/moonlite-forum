@@ -5,15 +5,22 @@ to end with the MoonLite framework for MoonBit. The server is a single native
 binary: server rendered pages, a cookie session store, CSRF protected forms,
 SQLite persistence and a small moderation workflow.
 
+Source: [github.com/moonlite-mbt/moonlite-forum](https://github.com/moonlite-mbt/moonlite-forum)
+
 ## Quick start
 
-The project depends on the published framework (`laplaceliu/moonlite@0.2.0` from
+```bash
+git clone https://github.com/moonlite-mbt/moonlite-forum.git
+cd moonlite-forum
+```
+
+The project depends on the published framework (`laplaceliu/moonlite@0.2.3` from
 mooncakes), so a fresh clone builds on its own — no sibling checkout of the
 framework and no `moon.work` workspace is needed.
 
 ```bash
 moon check               # type check
-moon test                # 76 end to end tests
+moon test                # 82 end to end tests
 moon run app/main        # http://127.0.0.1:3000
 ```
 
@@ -98,8 +105,10 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
 | Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
-| Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
+| Composer | Plain-text Write tab with autosaved drafts, server rendered live preview, search suggestions, @mentions |
 | Conversations | Staff topic splitting with a link back to the source, participant lists on topic pages, and a staff-wide private message inbox |
+| Automation | Staff can schedule automatic topic close timers (1–8760 hours) with cancel support; due timers fire on the next page visit, close the topic and record a staff log entry |
+| Collaboration | Wiki posts that any trusted member (trust level 1+) can edit, with revision history; staff whispers (post type 4) visible only to staff |
 | Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), reusable component kits in `shared/views/component_ui.mbt` and `shared/views/component_moonlight.mbt` used across all views, light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles, plus staff managed bearer API keys |
 
@@ -132,10 +141,12 @@ Topics     GET /t/new  POST /t
            POST /t/:slug/:id/bookmark  /watch  /moderate  /flag
            POST /t/:slug/:id/merge            merge another topic into this one
            POST /t/:slug/:id/split            split posts from a number into a new topic
+           POST /t/:slug/:id/timer            schedule or cancel auto-close
 
 Posts      GET /posts/:post_id/edit  /posts/:post_id/revisions
            PATCH|DELETE /posts/:post_id
            POST /posts/:post_id/flag  /posts/:post_id/move
+           POST /posts/:post_id/wiki          toggle wiki (collaborative editing)
 
 Accounts   GET /signup  POST /users      GET /login  POST /login  DELETE /logout
            GET|POST /forgot-password     GET|POST /reset-password/:token
@@ -197,7 +208,7 @@ app/assets    the stylesheet, the progressive enhancement script and fonts
 shared/views  view components shared by the server and the islands
 config        the import map and locale catalogs
 db            schema snapshots and the SQLite / PostgreSQL migrations
-gen           generated row models, typed i18n keys and the agent manifest
+gen           generated row models, typed i18n keys and package interfaces
 editor        the Vite project that builds the composer bundle
 tests         end to end assertions through the real router and database
 ```
@@ -205,7 +216,7 @@ tests         end to end assertions through the real router and database
 ## Framework pieces added while building this
 
 Two gaps were closed inside the framework rather than worked around here, and
-both ship in the published `laplaceliu/moonlite@0.2.0`:
+both first shipped in the published `laplaceliu/moonlite@0.2.0`:
 
 - `laplaceliu/moonlite/view/markdown`: an escaped CommonMark subset renderer (headings, fences,
   quotes, lists, inline emphasis, links and images with scheme restrictions,
@@ -219,7 +230,7 @@ both ship in the published `laplaceliu/moonlite@0.2.0`:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # 76 tests, all passing
+moon test                # 87 tests, all passing
 moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
 moonlite verify          # check + test + lint in one gate

@@ -462,6 +462,8 @@ pub(all) struct PostRowView {
   deleted : Bool
   created_at : Int64
   updated_at : Int64
+  wiki : Bool
+  whisper : Bool
 }
 
 pub(all) struct PostView {
@@ -569,6 +571,8 @@ pub(all) struct TopicPageOptions {
   watching : Bool
   can_moderate : Bool
   can_reply : Bool
+  can_whisper : Bool
+  timer_close_at : Int64?
   draft : String
   reply_to : Int64
   errors : Map[String, Array[String]]
