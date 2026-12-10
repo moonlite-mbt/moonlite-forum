@@ -608,6 +608,9 @@ pub let en_layout_topic_archived : String = "layout.topic.archived"
 pub let en_layout_topic_auto_close : String = "layout.topic.auto_close"
 
 ///|
+pub let en_layout_topic_bookmark_reminder_due : String = "layout.topic.bookmark_reminder_due"
+
+///|
 pub let en_layout_topic_bookmarked : String = "layout.topic.bookmarked"
 
 ///|
@@ -618,6 +621,9 @@ pub let en_layout_topic_pinned : String = "layout.topic.pinned"
 
 ///|
 pub let en_layout_topic_replies : String = "layout.topic.replies"
+
+///|
+pub let en_layout_topic_solved : String = "layout.topic.solved"
 
 ///|
 pub let en_layout_topic_unread_replies : String = "layout.topic.unread_replies"
@@ -971,6 +977,9 @@ pub let en_server_email_body_approved : String = "server.email.body.approved"
 pub let en_server_email_body_badge_granted : String = "server.email.body.badge_granted"
 
 ///|
+pub let en_server_email_body_bookmark_reminder : String = "server.email.body.bookmark_reminder"
+
+///|
 pub let en_server_email_body_bookmarked : String = "server.email.body.bookmarked"
 
 ///|
@@ -1001,7 +1010,13 @@ pub let en_server_email_body_private_message : String = "server.email.body.priva
 pub let en_server_email_body_quoted : String = "server.email.body.quoted"
 
 ///|
+pub let en_server_email_body_reacted : String = "server.email.body.reacted"
+
+///|
 pub let en_server_email_body_replied : String = "server.email.body.replied"
+
+///|
+pub let en_server_email_body_solved : String = "server.email.body.solved"
 
 ///|
 pub let en_server_email_digest_daily : String = "server.email.digest_daily"
@@ -1043,6 +1058,9 @@ pub let en_server_email_subject_approved : String = "server.email.subject.approv
 pub let en_server_email_subject_badge_granted : String = "server.email.subject.badge_granted"
 
 ///|
+pub let en_server_email_subject_bookmark_reminder : String = "server.email.subject.bookmark_reminder"
+
+///|
 pub let en_server_email_subject_bookmarked : String = "server.email.subject.bookmarked"
 
 ///|
@@ -1070,7 +1088,13 @@ pub let en_server_email_subject_private_message : String = "server.email.subject
 pub let en_server_email_subject_quoted : String = "server.email.subject.quoted"
 
 ///|
+pub let en_server_email_subject_reacted : String = "server.email.subject.reacted"
+
+///|
 pub let en_server_email_subject_replied : String = "server.email.subject.replied"
+
+///|
+pub let en_server_email_subject_solved : String = "server.email.subject.solved"
 
 ///|
 pub let en_server_email_unknown_topic : String = "server.email.unknown_topic"
@@ -1104,6 +1128,9 @@ pub let en_server_error_body_too_short_2 : String = "server.error.body_too_short
 
 ///|
 pub let en_server_error_can_moderate_own_categories : String = "server.error.can_moderate_own_categories"
+
+///|
+pub let en_server_error_cannot_accept_solution : String = "server.error.cannot_accept_solution"
 
 ///|
 pub let en_server_error_cannot_be_blank : String = "server.error.cannot_be_blank"
@@ -1238,6 +1265,9 @@ pub let en_server_error_pick_a_reason : String = "server.error.pick_a_reason"
 pub let en_server_error_quoted_post_missing : String = "server.error.quoted_post_missing"
 
 ///|
+pub let en_server_error_reaction_invalid : String = "server.error.reaction_invalid"
+
+///|
 pub let en_server_error_remove_subcategories_first : String = "server.error.remove_subcategories_first"
 
 ///|
@@ -1263,6 +1293,9 @@ pub let en_server_error_slow_mode_wait : String = "server.error.slow_mode_wait"
 
 ///|
 pub let en_server_error_slug_invalid : String = "server.error.slug_invalid"
+
+///|
+pub let en_server_error_solution_invalid_post : String = "server.error.solution_invalid_post"
 
 ///|
 pub let en_server_error_split_failed : String = "server.error.split_failed"
@@ -1358,6 +1391,12 @@ pub let en_server_flash_badge_created : String = "server.flash.badge_created"
 pub let en_server_flash_badge_revoked : String = "server.flash.badge_revoked"
 
 ///|
+pub let en_server_flash_bookmark_removed : String = "server.flash.bookmark_removed"
+
+///|
+pub let en_server_flash_bookmark_saved : String = "server.flash.bookmark_saved"
+
+///|
 pub let en_server_flash_category_created : String = "server.flash.category_created"
 
 ///|
@@ -1448,6 +1487,12 @@ pub let en_server_flash_post_wiki_on : String = "server.flash.post_wiki_on"
 pub let en_server_flash_preferences_saved : String = "server.flash.preferences_saved"
 
 ///|
+pub let en_server_flash_reaction_added : String = "server.flash.reaction_added"
+
+///|
+pub let en_server_flash_reaction_removed : String = "server.flash.reaction_removed"
+
+///|
 pub let en_server_flash_reply_posted : String = "server.flash.reply_posted"
 
 ///|
@@ -1470,6 +1515,12 @@ pub let en_server_flash_signed_out : String = "server.flash.signed_out"
 
 ///|
 pub let en_server_flash_slow_mode_set : String = "server.flash.slow_mode_set"
+
+///|
+pub let en_server_flash_solution_marked : String = "server.flash.solution_marked"
+
+///|
+pub let en_server_flash_solution_unmarked : String = "server.flash.solution_unmarked"
 
 ///|
 pub let en_server_flash_timer_cancelled : String = "server.flash.timer_cancelled"
@@ -1520,6 +1571,9 @@ pub let en_server_notification_approved : String = "server.notification.approved
 pub let en_server_notification_badge_granted : String = "server.notification.badge_granted"
 
 ///|
+pub let en_server_notification_bookmark_reminder : String = "server.notification.bookmark_reminder"
+
+///|
 pub let en_server_notification_bookmarked : String = "server.notification.bookmarked"
 
 ///|
@@ -1547,7 +1601,13 @@ pub let en_server_notification_private_message : String = "server.notification.p
 pub let en_server_notification_quoted : String = "server.notification.quoted"
 
 ///|
+pub let en_server_notification_reacted : String = "server.notification.reacted"
+
+///|
 pub let en_server_notification_replied : String = "server.notification.replied"
+
+///|
+pub let en_server_notification_solved : String = "server.notification.solved"
 
 ///|
 pub let en_server_page_bookmarks_description : String = "server.page.bookmarks_description"
@@ -1667,6 +1727,36 @@ pub let en_topics_back_to_top : String = "topics.back_to_top"
 pub let en_topics_bookmark : String = "topics.bookmark"
 
 ///|
+pub let en_topics_bookmark_note_label : String = "topics.bookmark_note_label"
+
+///|
+pub let en_topics_bookmark_note_placeholder : String = "topics.bookmark_note_placeholder"
+
+///|
+pub let en_topics_bookmark_options : String = "topics.bookmark_options"
+
+///|
+pub let en_topics_bookmark_reminder_168h : String = "topics.bookmark_reminder_168h"
+
+///|
+pub let en_topics_bookmark_reminder_1h : String = "topics.bookmark_reminder_1h"
+
+///|
+pub let en_topics_bookmark_reminder_24h : String = "topics.bookmark_reminder_24h"
+
+///|
+pub let en_topics_bookmark_reminder_label : String = "topics.bookmark_reminder_label"
+
+///|
+pub let en_topics_bookmark_reminder_none : String = "topics.bookmark_reminder_none"
+
+///|
+pub let en_topics_bookmark_remove : String = "topics.bookmark_remove"
+
+///|
+pub let en_topics_bookmark_save : String = "topics.bookmark_save"
+
+///|
 pub let en_topics_bookmarked : String = "topics.bookmarked"
 
 ///|
@@ -1713,6 +1803,15 @@ pub let en_topics_edit_post_title : String = "topics.edit_post.title"
 
 ///|
 pub let en_topics_edit_post_title_prefix : String = "topics.edit_post.title_prefix"
+
+///|
+pub let en_topics_filter_all : String = "topics.filter.all"
+
+///|
+pub let en_topics_filter_solved : String = "topics.filter.solved"
+
+///|
+pub let en_topics_filter_unsolved : String = "topics.filter.unsolved"
 
 ///|
 pub let en_topics_flag : String = "topics.flag"
@@ -1778,6 +1877,12 @@ pub let en_topics_pager_page_prefix : String = "topics.pager.page_prefix"
 pub let en_topics_pager_previous : String = "topics.pager.previous"
 
 ///|
+pub let en_topics_post_copied : String = "topics.post.copied"
+
+///|
+pub let en_topics_post_copy_link : String = "topics.post.copy_link"
+
+///|
 pub let en_topics_post_edit : String = "topics.post.edit"
 
 ///|
@@ -1808,7 +1913,25 @@ pub let en_topics_post_quote : String = "topics.post.quote"
 pub let en_topics_post_quoted_by : String = "topics.post.quoted_by"
 
 ///|
+pub let en_topics_post_react : String = "topics.post.react"
+
+///|
+pub let en_topics_post_react_aria : String = "topics.post.react_aria"
+
+///|
+pub let en_topics_post_replies_count_suffix : String = "topics.post.replies_count_suffix"
+
+///|
+pub let en_topics_post_reply_singular_suffix : String = "topics.post.reply_singular_suffix"
+
+///|
 pub let en_topics_post_replying_to : String = "topics.post.replying_to"
+
+///|
+pub let en_topics_post_share : String = "topics.post.share"
+
+///|
+pub let en_topics_post_share_title : String = "topics.post.share_title"
 
 ///|
 pub let en_topics_post_singular : String = "topics.post.singular"
@@ -1818,6 +1941,9 @@ pub let en_topics_post_topic_id_placeholder : String = "topics.post.topic_id_pla
 
 ///|
 pub let en_topics_post_unlike : String = "topics.post.unlike"
+
+///|
+pub let en_topics_post_view_parent : String = "topics.post.view_parent"
 
 ///|
 pub let en_topics_post_whisper_badge : String = "topics.post.whisper_badge"
@@ -1841,10 +1967,43 @@ pub let en_topics_reply_plural : String = "topics.reply.plural"
 pub let en_topics_reply_singular : String = "topics.reply.singular"
 
 ///|
+pub let en_topics_solved_accepted_badge : String = "topics.solved.accepted_badge"
+
+///|
+pub let en_topics_solved_accepted_by : String = "topics.solved.accepted_by"
+
+///|
+pub let en_topics_solved_accepted_in : String = "topics.solved.accepted_in"
+
+///|
+pub let en_topics_solved_jump_to : String = "topics.solved.jump_to"
+
+///|
+pub let en_topics_solved_mark : String = "topics.solved.mark"
+
+///|
+pub let en_topics_solved_unmark : String = "topics.solved.unmark"
+
+///|
 pub let en_topics_split_from_prefix : String = "topics.split_from_prefix"
 
 ///|
 pub let en_topics_started_by : String = "topics.started_by"
+
+///|
+pub let en_topics_timeline_first : String = "topics.timeline.first"
+
+///|
+pub let en_topics_timeline_jump : String = "topics.timeline.jump"
+
+///|
+pub let en_topics_timeline_jump_label : String = "topics.timeline.jump_label"
+
+///|
+pub let en_topics_timeline_last : String = "topics.timeline.last"
+
+///|
+pub let en_topics_timeline_of : String = "topics.timeline.of"
 
 ///|
 pub let en_topics_timeline_participants : String = "topics.timeline.participants"
@@ -1877,6 +2036,9 @@ pub let en_users_directory_stat_likes : String = "users.directory.stat.likes"
 pub let en_users_directory_stat_posts : String = "users.directory.stat.posts"
 
 ///|
+pub let en_users_directory_stat_solutions : String = "users.directory.stat.solutions"
+
+///|
 pub let en_users_directory_tab_all_time : String = "users.directory.tab.all_time"
 
 ///|
@@ -1884,6 +2046,9 @@ pub let en_users_directory_tab_most_liked : String = "users.directory.tab.most_l
 
 ///|
 pub let en_users_directory_tab_most_posts : String = "users.directory.tab.most_posts"
+
+///|
+pub let en_users_directory_tab_most_solutions : String = "users.directory.tab.most_solutions"
 
 ///|
 pub let en_users_directory_tab_most_topics : String = "users.directory.tab.most_topics"
@@ -2100,6 +2265,9 @@ pub let en_users_profile_stat_likes_received : String = "users.profile.stat_like
 
 ///|
 pub let en_users_profile_stat_posts : String = "users.profile.stat_posts"
+
+///|
+pub let en_users_profile_stat_solutions : String = "users.profile.stat_solutions"
 
 ///|
 pub let en_users_profile_stat_topics : String = "users.profile.stat_topics"
@@ -2392,10 +2560,12 @@ pub(all) enum I18nKey {
   LayoutTimeYears
   LayoutTopicArchived
   LayoutTopicAutoClose
+  LayoutTopicBookmarkReminderDue
   LayoutTopicBookmarked
   LayoutTopicClosed
   LayoutTopicPinned
   LayoutTopicReplies
+  LayoutTopicSolved
   LayoutTopicUnreadReplies
   LayoutTopicViewsSuffix
   NavAdmin
@@ -2513,6 +2683,7 @@ pub(all) enum I18nKey {
   ServerCommonUnsuspend
   ServerEmailBodyApproved
   ServerEmailBodyBadgeGranted
+  ServerEmailBodyBookmarkReminder
   ServerEmailBodyBookmarked
   ServerEmailBodyDefault
   ServerEmailBodyEdited
@@ -2523,7 +2694,9 @@ pub(all) enum I18nKey {
   ServerEmailBodyMentioned
   ServerEmailBodyPrivateMessage
   ServerEmailBodyQuoted
+  ServerEmailBodyReacted
   ServerEmailBodyReplied
+  ServerEmailBodySolved
   ServerEmailDigestDaily
   ServerEmailDigestFooterOpen
   ServerEmailDigestFooterSettings
@@ -2537,6 +2710,7 @@ pub(all) enum I18nKey {
   ServerEmailResetNotice
   ServerEmailSubjectApproved
   ServerEmailSubjectBadgeGranted
+  ServerEmailSubjectBookmarkReminder
   ServerEmailSubjectBookmarked
   ServerEmailSubjectDefault
   ServerEmailSubjectEdited
@@ -2546,7 +2720,9 @@ pub(all) enum I18nKey {
   ServerEmailSubjectMentioned
   ServerEmailSubjectPrivateMessage
   ServerEmailSubjectQuoted
+  ServerEmailSubjectReacted
   ServerEmailSubjectReplied
+  ServerEmailSubjectSolved
   ServerEmailUnknownTopic
   ServerEmptyTagTopics
   ServerEmptyTopics
@@ -2558,6 +2734,7 @@ pub(all) enum I18nKey {
   ServerErrorBodyTooShort15
   ServerErrorBodyTooShort2
   ServerErrorCanModerateOwnCategories
+  ServerErrorCannotAcceptSolution
   ServerErrorCannotBeBlank
   ServerErrorCannotBeEmpty
   ServerErrorCannotRemoveOwnAdmin
@@ -2602,6 +2779,7 @@ pub(all) enum I18nKey {
   ServerErrorPasswordTooShort
   ServerErrorPickAReason
   ServerErrorQuotedPostMissing
+  ServerErrorReactionInvalid
   ServerErrorRemoveSubcategoriesFirst
   ServerErrorResetPasswordTooShort
   ServerErrorReviewAlreadyClaimed
@@ -2611,6 +2789,7 @@ pub(all) enum I18nKey {
   ServerErrorSlowModeRange
   ServerErrorSlowModeWait
   ServerErrorSlugInvalid
+  ServerErrorSolutionInvalidPost
   ServerErrorSplitFailed
   ServerErrorSplitNoPosts
   ServerErrorSplitPostRange
@@ -2642,6 +2821,8 @@ pub(all) enum I18nKey {
   ServerFlashBadgeAwarded
   ServerFlashBadgeCreated
   ServerFlashBadgeRevoked
+  ServerFlashBookmarkRemoved
+  ServerFlashBookmarkSaved
   ServerFlashCategoryCreated
   ServerFlashCategoryDeleted
   ServerFlashCategoryUpdated
@@ -2672,6 +2853,8 @@ pub(all) enum I18nKey {
   ServerFlashPostWikiOff
   ServerFlashPostWikiOn
   ServerFlashPreferencesSaved
+  ServerFlashReactionAdded
+  ServerFlashReactionRemoved
   ServerFlashReplyPosted
   ServerFlashReviewClaimed
   ServerFlashReviewDecision
@@ -2680,6 +2863,8 @@ pub(all) enum I18nKey {
   ServerFlashSignedIn
   ServerFlashSignedOut
   ServerFlashSlowModeSet
+  ServerFlashSolutionMarked
+  ServerFlashSolutionUnmarked
   ServerFlashTimerCancelled
   ServerFlashTimerScheduled
   ServerFlashTopicCreated
@@ -2696,6 +2881,7 @@ pub(all) enum I18nKey {
   ServerFlashWhisperPosted
   ServerNotificationApproved
   ServerNotificationBadgeGranted
+  ServerNotificationBookmarkReminder
   ServerNotificationBookmarked
   ServerNotificationDefault
   ServerNotificationEdited
@@ -2705,7 +2891,9 @@ pub(all) enum I18nKey {
   ServerNotificationMentioned
   ServerNotificationPrivateMessage
   ServerNotificationQuoted
+  ServerNotificationReacted
   ServerNotificationReplied
+  ServerNotificationSolved
   ServerPageBookmarksDescription
   ServerPageBookmarksTitle
   ServerPageEditGroup
@@ -2745,6 +2933,16 @@ pub(all) enum I18nKey {
   TopicsBackTo
   TopicsBackToTop
   TopicsBookmark
+  TopicsBookmarkNoteLabel
+  TopicsBookmarkNotePlaceholder
+  TopicsBookmarkOptions
+  TopicsBookmarkReminder168h
+  TopicsBookmarkReminder1h
+  TopicsBookmarkReminder24h
+  TopicsBookmarkReminderLabel
+  TopicsBookmarkReminderNone
+  TopicsBookmarkRemove
+  TopicsBookmarkSave
   TopicsBookmarked
   TopicsCategories
   TopicsCategoriesDescription
@@ -2761,6 +2959,9 @@ pub(all) enum I18nKey {
   TopicsEditPostSave
   TopicsEditPostTitle
   TopicsEditPostTitlePrefix
+  TopicsFilterAll
+  TopicsFilterSolved
+  TopicsFilterUnsolved
   TopicsFlag
   TopicsFlagInappropriate
   TopicsFlagOffTopic
@@ -2782,6 +2983,8 @@ pub(all) enum I18nKey {
   TopicsPagerPageOf
   TopicsPagerPagePrefix
   TopicsPagerPrevious
+  TopicsPostCopied
+  TopicsPostCopyLink
   TopicsPostEdit
   TopicsPostEditedPrefix
   TopicsPostEditedSuffix
@@ -2792,10 +2995,17 @@ pub(all) enum I18nKey {
   TopicsPostPlural
   TopicsPostQuote
   TopicsPostQuotedBy
+  TopicsPostReact
+  TopicsPostReactAria
+  TopicsPostRepliesCountSuffix
+  TopicsPostReplySingularSuffix
   TopicsPostReplyingTo
+  TopicsPostShare
+  TopicsPostShareTitle
   TopicsPostSingular
   TopicsPostTopicIdPlaceholder
   TopicsPostUnlike
+  TopicsPostViewParent
   TopicsPostWhisperBadge
   TopicsPostWikiBadge
   TopicsPostWikiToggle
@@ -2803,8 +3013,19 @@ pub(all) enum I18nKey {
   TopicsReply
   TopicsReplyPlural
   TopicsReplySingular
+  TopicsSolvedAcceptedBadge
+  TopicsSolvedAcceptedBy
+  TopicsSolvedAcceptedIn
+  TopicsSolvedJumpTo
+  TopicsSolvedMark
+  TopicsSolvedUnmark
   TopicsSplitFromPrefix
   TopicsStartedBy
+  TopicsTimelineFirst
+  TopicsTimelineJump
+  TopicsTimelineJumpLabel
+  TopicsTimelineLast
+  TopicsTimelineOf
   TopicsTimelineParticipants
   TopicsTimelinePosts
   TopicsViewsSuffix
@@ -2815,9 +3036,11 @@ pub(all) enum I18nKey {
   UsersDirectoryFilterPeriod
   UsersDirectoryStatLikes
   UsersDirectoryStatPosts
+  UsersDirectoryStatSolutions
   UsersDirectoryTabAllTime
   UsersDirectoryTabMostLiked
   UsersDirectoryTabMostPosts
+  UsersDirectoryTabMostSolutions
   UsersDirectoryTabMostTopics
   UsersDirectoryTabThisMonth
   UsersDirectoryTabThisWeek
@@ -2890,6 +3113,7 @@ pub(all) enum I18nKey {
   UsersProfileStatLikesGiven
   UsersProfileStatLikesReceived
   UsersProfileStatPosts
+  UsersProfileStatSolutions
   UsersProfileStatTopics
   UsersProfileTrust
   UsersProfileUnmute
@@ -3126,10 +3350,12 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     LayoutTimeYears => "layout.time.years"
     LayoutTopicArchived => "layout.topic.archived"
     LayoutTopicAutoClose => "layout.topic.auto_close"
+    LayoutTopicBookmarkReminderDue => "layout.topic.bookmark_reminder_due"
     LayoutTopicBookmarked => "layout.topic.bookmarked"
     LayoutTopicClosed => "layout.topic.closed"
     LayoutTopicPinned => "layout.topic.pinned"
     LayoutTopicReplies => "layout.topic.replies"
+    LayoutTopicSolved => "layout.topic.solved"
     LayoutTopicUnreadReplies => "layout.topic.unread_replies"
     LayoutTopicViewsSuffix => "layout.topic.views_suffix"
     NavAdmin => "nav.admin"
@@ -3247,6 +3473,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerCommonUnsuspend => "server.common.unsuspend"
     ServerEmailBodyApproved => "server.email.body.approved"
     ServerEmailBodyBadgeGranted => "server.email.body.badge_granted"
+    ServerEmailBodyBookmarkReminder => "server.email.body.bookmark_reminder"
     ServerEmailBodyBookmarked => "server.email.body.bookmarked"
     ServerEmailBodyDefault => "server.email.body.default"
     ServerEmailBodyEdited => "server.email.body.edited"
@@ -3257,7 +3484,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerEmailBodyMentioned => "server.email.body.mentioned"
     ServerEmailBodyPrivateMessage => "server.email.body.private_message"
     ServerEmailBodyQuoted => "server.email.body.quoted"
+    ServerEmailBodyReacted => "server.email.body.reacted"
     ServerEmailBodyReplied => "server.email.body.replied"
+    ServerEmailBodySolved => "server.email.body.solved"
     ServerEmailDigestDaily => "server.email.digest_daily"
     ServerEmailDigestFooterOpen => "server.email.digest_footer_open"
     ServerEmailDigestFooterSettings => "server.email.digest_footer_settings"
@@ -3271,6 +3500,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerEmailResetNotice => "server.email.reset_notice"
     ServerEmailSubjectApproved => "server.email.subject.approved"
     ServerEmailSubjectBadgeGranted => "server.email.subject.badge_granted"
+    ServerEmailSubjectBookmarkReminder => "server.email.subject.bookmark_reminder"
     ServerEmailSubjectBookmarked => "server.email.subject.bookmarked"
     ServerEmailSubjectDefault => "server.email.subject.default"
     ServerEmailSubjectEdited => "server.email.subject.edited"
@@ -3280,7 +3510,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerEmailSubjectMentioned => "server.email.subject.mentioned"
     ServerEmailSubjectPrivateMessage => "server.email.subject.private_message"
     ServerEmailSubjectQuoted => "server.email.subject.quoted"
+    ServerEmailSubjectReacted => "server.email.subject.reacted"
     ServerEmailSubjectReplied => "server.email.subject.replied"
+    ServerEmailSubjectSolved => "server.email.subject.solved"
     ServerEmailUnknownTopic => "server.email.unknown_topic"
     ServerEmptyTagTopics => "server.empty.tag_topics"
     ServerEmptyTopics => "server.empty.topics"
@@ -3292,6 +3524,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorBodyTooShort15 => "server.error.body_too_short_15"
     ServerErrorBodyTooShort2 => "server.error.body_too_short_2"
     ServerErrorCanModerateOwnCategories => "server.error.can_moderate_own_categories"
+    ServerErrorCannotAcceptSolution => "server.error.cannot_accept_solution"
     ServerErrorCannotBeBlank => "server.error.cannot_be_blank"
     ServerErrorCannotBeEmpty => "server.error.cannot_be_empty"
     ServerErrorCannotRemoveOwnAdmin => "server.error.cannot_remove_own_admin"
@@ -3336,6 +3569,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorPasswordTooShort => "server.error.password_too_short"
     ServerErrorPickAReason => "server.error.pick_a_reason"
     ServerErrorQuotedPostMissing => "server.error.quoted_post_missing"
+    ServerErrorReactionInvalid => "server.error.reaction_invalid"
     ServerErrorRemoveSubcategoriesFirst => "server.error.remove_subcategories_first"
     ServerErrorResetPasswordTooShort => "server.error.reset_password_too_short"
     ServerErrorReviewAlreadyClaimed => "server.error.review_already_claimed"
@@ -3345,6 +3579,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorSlowModeRange => "server.error.slow_mode_range"
     ServerErrorSlowModeWait => "server.error.slow_mode_wait"
     ServerErrorSlugInvalid => "server.error.slug_invalid"
+    ServerErrorSolutionInvalidPost => "server.error.solution_invalid_post"
     ServerErrorSplitFailed => "server.error.split_failed"
     ServerErrorSplitNoPosts => "server.error.split_no_posts"
     ServerErrorSplitPostRange => "server.error.split_post_range"
@@ -3376,6 +3611,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashBadgeAwarded => "server.flash.badge_awarded"
     ServerFlashBadgeCreated => "server.flash.badge_created"
     ServerFlashBadgeRevoked => "server.flash.badge_revoked"
+    ServerFlashBookmarkRemoved => "server.flash.bookmark_removed"
+    ServerFlashBookmarkSaved => "server.flash.bookmark_saved"
     ServerFlashCategoryCreated => "server.flash.category_created"
     ServerFlashCategoryDeleted => "server.flash.category_deleted"
     ServerFlashCategoryUpdated => "server.flash.category_updated"
@@ -3406,6 +3643,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashPostWikiOff => "server.flash.post_wiki_off"
     ServerFlashPostWikiOn => "server.flash.post_wiki_on"
     ServerFlashPreferencesSaved => "server.flash.preferences_saved"
+    ServerFlashReactionAdded => "server.flash.reaction_added"
+    ServerFlashReactionRemoved => "server.flash.reaction_removed"
     ServerFlashReplyPosted => "server.flash.reply_posted"
     ServerFlashReviewClaimed => "server.flash.review_claimed"
     ServerFlashReviewDecision => "server.flash.review_decision"
@@ -3414,6 +3653,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashSignedIn => "server.flash.signed_in"
     ServerFlashSignedOut => "server.flash.signed_out"
     ServerFlashSlowModeSet => "server.flash.slow_mode_set"
+    ServerFlashSolutionMarked => "server.flash.solution_marked"
+    ServerFlashSolutionUnmarked => "server.flash.solution_unmarked"
     ServerFlashTimerCancelled => "server.flash.timer_cancelled"
     ServerFlashTimerScheduled => "server.flash.timer_scheduled"
     ServerFlashTopicCreated => "server.flash.topic_created"
@@ -3430,6 +3671,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashWhisperPosted => "server.flash.whisper_posted"
     ServerNotificationApproved => "server.notification.approved"
     ServerNotificationBadgeGranted => "server.notification.badge_granted"
+    ServerNotificationBookmarkReminder => "server.notification.bookmark_reminder"
     ServerNotificationBookmarked => "server.notification.bookmarked"
     ServerNotificationDefault => "server.notification.default"
     ServerNotificationEdited => "server.notification.edited"
@@ -3439,7 +3681,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerNotificationMentioned => "server.notification.mentioned"
     ServerNotificationPrivateMessage => "server.notification.private_message"
     ServerNotificationQuoted => "server.notification.quoted"
+    ServerNotificationReacted => "server.notification.reacted"
     ServerNotificationReplied => "server.notification.replied"
+    ServerNotificationSolved => "server.notification.solved"
     ServerPageBookmarksDescription => "server.page.bookmarks_description"
     ServerPageBookmarksTitle => "server.page.bookmarks_title"
     ServerPageEditGroup => "server.page.edit_group"
@@ -3479,6 +3723,16 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsBackTo => "topics.back_to"
     TopicsBackToTop => "topics.back_to_top"
     TopicsBookmark => "topics.bookmark"
+    TopicsBookmarkNoteLabel => "topics.bookmark_note_label"
+    TopicsBookmarkNotePlaceholder => "topics.bookmark_note_placeholder"
+    TopicsBookmarkOptions => "topics.bookmark_options"
+    TopicsBookmarkReminder168h => "topics.bookmark_reminder_168h"
+    TopicsBookmarkReminder1h => "topics.bookmark_reminder_1h"
+    TopicsBookmarkReminder24h => "topics.bookmark_reminder_24h"
+    TopicsBookmarkReminderLabel => "topics.bookmark_reminder_label"
+    TopicsBookmarkReminderNone => "topics.bookmark_reminder_none"
+    TopicsBookmarkRemove => "topics.bookmark_remove"
+    TopicsBookmarkSave => "topics.bookmark_save"
     TopicsBookmarked => "topics.bookmarked"
     TopicsCategories => "topics.categories"
     TopicsCategoriesDescription => "topics.categories.description"
@@ -3495,6 +3749,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsEditPostSave => "topics.edit_post.save"
     TopicsEditPostTitle => "topics.edit_post.title"
     TopicsEditPostTitlePrefix => "topics.edit_post.title_prefix"
+    TopicsFilterAll => "topics.filter.all"
+    TopicsFilterSolved => "topics.filter.solved"
+    TopicsFilterUnsolved => "topics.filter.unsolved"
     TopicsFlag => "topics.flag"
     TopicsFlagInappropriate => "topics.flag.inappropriate"
     TopicsFlagOffTopic => "topics.flag.off_topic"
@@ -3516,6 +3773,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsPagerPageOf => "topics.pager.page_of"
     TopicsPagerPagePrefix => "topics.pager.page_prefix"
     TopicsPagerPrevious => "topics.pager.previous"
+    TopicsPostCopied => "topics.post.copied"
+    TopicsPostCopyLink => "topics.post.copy_link"
     TopicsPostEdit => "topics.post.edit"
     TopicsPostEditedPrefix => "topics.post.edited_prefix"
     TopicsPostEditedSuffix => "topics.post.edited_suffix"
@@ -3526,10 +3785,17 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsPostPlural => "topics.post.plural"
     TopicsPostQuote => "topics.post.quote"
     TopicsPostQuotedBy => "topics.post.quoted_by"
+    TopicsPostReact => "topics.post.react"
+    TopicsPostReactAria => "topics.post.react_aria"
+    TopicsPostRepliesCountSuffix => "topics.post.replies_count_suffix"
+    TopicsPostReplySingularSuffix => "topics.post.reply_singular_suffix"
     TopicsPostReplyingTo => "topics.post.replying_to"
+    TopicsPostShare => "topics.post.share"
+    TopicsPostShareTitle => "topics.post.share_title"
     TopicsPostSingular => "topics.post.singular"
     TopicsPostTopicIdPlaceholder => "topics.post.topic_id_placeholder"
     TopicsPostUnlike => "topics.post.unlike"
+    TopicsPostViewParent => "topics.post.view_parent"
     TopicsPostWhisperBadge => "topics.post.whisper_badge"
     TopicsPostWikiBadge => "topics.post.wiki_badge"
     TopicsPostWikiToggle => "topics.post.wiki_toggle"
@@ -3537,8 +3803,19 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsReply => "topics.reply"
     TopicsReplyPlural => "topics.reply.plural"
     TopicsReplySingular => "topics.reply.singular"
+    TopicsSolvedAcceptedBadge => "topics.solved.accepted_badge"
+    TopicsSolvedAcceptedBy => "topics.solved.accepted_by"
+    TopicsSolvedAcceptedIn => "topics.solved.accepted_in"
+    TopicsSolvedJumpTo => "topics.solved.jump_to"
+    TopicsSolvedMark => "topics.solved.mark"
+    TopicsSolvedUnmark => "topics.solved.unmark"
     TopicsSplitFromPrefix => "topics.split_from_prefix"
     TopicsStartedBy => "topics.started_by"
+    TopicsTimelineFirst => "topics.timeline.first"
+    TopicsTimelineJump => "topics.timeline.jump"
+    TopicsTimelineJumpLabel => "topics.timeline.jump_label"
+    TopicsTimelineLast => "topics.timeline.last"
+    TopicsTimelineOf => "topics.timeline.of"
     TopicsTimelineParticipants => "topics.timeline.participants"
     TopicsTimelinePosts => "topics.timeline.posts"
     TopicsViewsSuffix => "topics.views_suffix"
@@ -3549,9 +3826,11 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersDirectoryFilterPeriod => "users.directory.filter.period"
     UsersDirectoryStatLikes => "users.directory.stat.likes"
     UsersDirectoryStatPosts => "users.directory.stat.posts"
+    UsersDirectoryStatSolutions => "users.directory.stat.solutions"
     UsersDirectoryTabAllTime => "users.directory.tab.all_time"
     UsersDirectoryTabMostLiked => "users.directory.tab.most_liked"
     UsersDirectoryTabMostPosts => "users.directory.tab.most_posts"
+    UsersDirectoryTabMostSolutions => "users.directory.tab.most_solutions"
     UsersDirectoryTabMostTopics => "users.directory.tab.most_topics"
     UsersDirectoryTabThisMonth => "users.directory.tab.this_month"
     UsersDirectoryTabThisWeek => "users.directory.tab.this_week"
@@ -3624,6 +3903,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersProfileStatLikesGiven => "users.profile.stat_likes_given"
     UsersProfileStatLikesReceived => "users.profile.stat_likes_received"
     UsersProfileStatPosts => "users.profile.stat_posts"
+    UsersProfileStatSolutions => "users.profile.stat_solutions"
     UsersProfileStatTopics => "users.profile.stat_topics"
     UsersProfileTrust => "users.profile.trust"
     UsersProfileUnmute => "users.profile.unmute"
@@ -3861,10 +4141,12 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     LayoutTimeYears => "layout.time.years"
     LayoutTopicArchived => "layout.topic.archived"
     LayoutTopicAutoClose => "layout.topic.auto_close"
+    LayoutTopicBookmarkReminderDue => "layout.topic.bookmark_reminder_due"
     LayoutTopicBookmarked => "layout.topic.bookmarked"
     LayoutTopicClosed => "layout.topic.closed"
     LayoutTopicPinned => "layout.topic.pinned"
     LayoutTopicReplies => "layout.topic.replies"
+    LayoutTopicSolved => "layout.topic.solved"
     LayoutTopicUnreadReplies => "layout.topic.unread_replies"
     LayoutTopicViewsSuffix => "layout.topic.views_suffix"
     NavAdmin => "nav.admin"
@@ -3982,6 +4264,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerCommonUnsuspend => "server.common.unsuspend"
     ServerEmailBodyApproved => "server.email.body.approved"
     ServerEmailBodyBadgeGranted => "server.email.body.badge_granted"
+    ServerEmailBodyBookmarkReminder => "server.email.body.bookmark_reminder"
     ServerEmailBodyBookmarked => "server.email.body.bookmarked"
     ServerEmailBodyDefault => "server.email.body.default"
     ServerEmailBodyEdited => "server.email.body.edited"
@@ -3992,7 +4275,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerEmailBodyMentioned => "server.email.body.mentioned"
     ServerEmailBodyPrivateMessage => "server.email.body.private_message"
     ServerEmailBodyQuoted => "server.email.body.quoted"
+    ServerEmailBodyReacted => "server.email.body.reacted"
     ServerEmailBodyReplied => "server.email.body.replied"
+    ServerEmailBodySolved => "server.email.body.solved"
     ServerEmailDigestDaily => "server.email.digest_daily"
     ServerEmailDigestFooterOpen => "server.email.digest_footer_open"
     ServerEmailDigestFooterSettings => "server.email.digest_footer_settings"
@@ -4006,6 +4291,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerEmailResetNotice => "server.email.reset_notice"
     ServerEmailSubjectApproved => "server.email.subject.approved"
     ServerEmailSubjectBadgeGranted => "server.email.subject.badge_granted"
+    ServerEmailSubjectBookmarkReminder => "server.email.subject.bookmark_reminder"
     ServerEmailSubjectBookmarked => "server.email.subject.bookmarked"
     ServerEmailSubjectDefault => "server.email.subject.default"
     ServerEmailSubjectEdited => "server.email.subject.edited"
@@ -4015,7 +4301,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerEmailSubjectMentioned => "server.email.subject.mentioned"
     ServerEmailSubjectPrivateMessage => "server.email.subject.private_message"
     ServerEmailSubjectQuoted => "server.email.subject.quoted"
+    ServerEmailSubjectReacted => "server.email.subject.reacted"
     ServerEmailSubjectReplied => "server.email.subject.replied"
+    ServerEmailSubjectSolved => "server.email.subject.solved"
     ServerEmailUnknownTopic => "server.email.unknown_topic"
     ServerEmptyTagTopics => "server.empty.tag_topics"
     ServerEmptyTopics => "server.empty.topics"
@@ -4027,6 +4315,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorBodyTooShort15 => "server.error.body_too_short_15"
     ServerErrorBodyTooShort2 => "server.error.body_too_short_2"
     ServerErrorCanModerateOwnCategories => "server.error.can_moderate_own_categories"
+    ServerErrorCannotAcceptSolution => "server.error.cannot_accept_solution"
     ServerErrorCannotBeBlank => "server.error.cannot_be_blank"
     ServerErrorCannotBeEmpty => "server.error.cannot_be_empty"
     ServerErrorCannotRemoveOwnAdmin => "server.error.cannot_remove_own_admin"
@@ -4071,6 +4360,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorPasswordTooShort => "server.error.password_too_short"
     ServerErrorPickAReason => "server.error.pick_a_reason"
     ServerErrorQuotedPostMissing => "server.error.quoted_post_missing"
+    ServerErrorReactionInvalid => "server.error.reaction_invalid"
     ServerErrorRemoveSubcategoriesFirst => "server.error.remove_subcategories_first"
     ServerErrorResetPasswordTooShort => "server.error.reset_password_too_short"
     ServerErrorReviewAlreadyClaimed => "server.error.review_already_claimed"
@@ -4080,6 +4370,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorSlowModeRange => "server.error.slow_mode_range"
     ServerErrorSlowModeWait => "server.error.slow_mode_wait"
     ServerErrorSlugInvalid => "server.error.slug_invalid"
+    ServerErrorSolutionInvalidPost => "server.error.solution_invalid_post"
     ServerErrorSplitFailed => "server.error.split_failed"
     ServerErrorSplitNoPosts => "server.error.split_no_posts"
     ServerErrorSplitPostRange => "server.error.split_post_range"
@@ -4111,6 +4402,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashBadgeAwarded => "server.flash.badge_awarded"
     ServerFlashBadgeCreated => "server.flash.badge_created"
     ServerFlashBadgeRevoked => "server.flash.badge_revoked"
+    ServerFlashBookmarkRemoved => "server.flash.bookmark_removed"
+    ServerFlashBookmarkSaved => "server.flash.bookmark_saved"
     ServerFlashCategoryCreated => "server.flash.category_created"
     ServerFlashCategoryDeleted => "server.flash.category_deleted"
     ServerFlashCategoryUpdated => "server.flash.category_updated"
@@ -4141,6 +4434,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashPostWikiOff => "server.flash.post_wiki_off"
     ServerFlashPostWikiOn => "server.flash.post_wiki_on"
     ServerFlashPreferencesSaved => "server.flash.preferences_saved"
+    ServerFlashReactionAdded => "server.flash.reaction_added"
+    ServerFlashReactionRemoved => "server.flash.reaction_removed"
     ServerFlashReplyPosted => "server.flash.reply_posted"
     ServerFlashReviewClaimed => "server.flash.review_claimed"
     ServerFlashReviewDecision => "server.flash.review_decision"
@@ -4149,6 +4444,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashSignedIn => "server.flash.signed_in"
     ServerFlashSignedOut => "server.flash.signed_out"
     ServerFlashSlowModeSet => "server.flash.slow_mode_set"
+    ServerFlashSolutionMarked => "server.flash.solution_marked"
+    ServerFlashSolutionUnmarked => "server.flash.solution_unmarked"
     ServerFlashTimerCancelled => "server.flash.timer_cancelled"
     ServerFlashTimerScheduled => "server.flash.timer_scheduled"
     ServerFlashTopicCreated => "server.flash.topic_created"
@@ -4165,6 +4462,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashWhisperPosted => "server.flash.whisper_posted"
     ServerNotificationApproved => "server.notification.approved"
     ServerNotificationBadgeGranted => "server.notification.badge_granted"
+    ServerNotificationBookmarkReminder => "server.notification.bookmark_reminder"
     ServerNotificationBookmarked => "server.notification.bookmarked"
     ServerNotificationDefault => "server.notification.default"
     ServerNotificationEdited => "server.notification.edited"
@@ -4174,7 +4472,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerNotificationMentioned => "server.notification.mentioned"
     ServerNotificationPrivateMessage => "server.notification.private_message"
     ServerNotificationQuoted => "server.notification.quoted"
+    ServerNotificationReacted => "server.notification.reacted"
     ServerNotificationReplied => "server.notification.replied"
+    ServerNotificationSolved => "server.notification.solved"
     ServerPageBookmarksDescription => "server.page.bookmarks_description"
     ServerPageBookmarksTitle => "server.page.bookmarks_title"
     ServerPageEditGroup => "server.page.edit_group"
@@ -4214,6 +4514,16 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsBackTo => "topics.back_to"
     TopicsBackToTop => "topics.back_to_top"
     TopicsBookmark => "topics.bookmark"
+    TopicsBookmarkNoteLabel => "topics.bookmark_note_label"
+    TopicsBookmarkNotePlaceholder => "topics.bookmark_note_placeholder"
+    TopicsBookmarkOptions => "topics.bookmark_options"
+    TopicsBookmarkReminder168h => "topics.bookmark_reminder_168h"
+    TopicsBookmarkReminder1h => "topics.bookmark_reminder_1h"
+    TopicsBookmarkReminder24h => "topics.bookmark_reminder_24h"
+    TopicsBookmarkReminderLabel => "topics.bookmark_reminder_label"
+    TopicsBookmarkReminderNone => "topics.bookmark_reminder_none"
+    TopicsBookmarkRemove => "topics.bookmark_remove"
+    TopicsBookmarkSave => "topics.bookmark_save"
     TopicsBookmarked => "topics.bookmarked"
     TopicsCategories => "topics.categories"
     TopicsCategoriesDescription => "topics.categories.description"
@@ -4230,6 +4540,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsEditPostSave => "topics.edit_post.save"
     TopicsEditPostTitle => "topics.edit_post.title"
     TopicsEditPostTitlePrefix => "topics.edit_post.title_prefix"
+    TopicsFilterAll => "topics.filter.all"
+    TopicsFilterSolved => "topics.filter.solved"
+    TopicsFilterUnsolved => "topics.filter.unsolved"
     TopicsFlag => "topics.flag"
     TopicsFlagInappropriate => "topics.flag.inappropriate"
     TopicsFlagOffTopic => "topics.flag.off_topic"
@@ -4251,6 +4564,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsPagerPageOf => "topics.pager.page_of"
     TopicsPagerPagePrefix => "topics.pager.page_prefix"
     TopicsPagerPrevious => "topics.pager.previous"
+    TopicsPostCopied => "topics.post.copied"
+    TopicsPostCopyLink => "topics.post.copy_link"
     TopicsPostEdit => "topics.post.edit"
     TopicsPostEditedPrefix => "topics.post.edited_prefix"
     TopicsPostEditedSuffix => "topics.post.edited_suffix"
@@ -4261,10 +4576,17 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsPostPlural => "topics.post.plural"
     TopicsPostQuote => "topics.post.quote"
     TopicsPostQuotedBy => "topics.post.quoted_by"
+    TopicsPostReact => "topics.post.react"
+    TopicsPostReactAria => "topics.post.react_aria"
+    TopicsPostRepliesCountSuffix => "topics.post.replies_count_suffix"
+    TopicsPostReplySingularSuffix => "topics.post.reply_singular_suffix"
     TopicsPostReplyingTo => "topics.post.replying_to"
+    TopicsPostShare => "topics.post.share"
+    TopicsPostShareTitle => "topics.post.share_title"
     TopicsPostSingular => "topics.post.singular"
     TopicsPostTopicIdPlaceholder => "topics.post.topic_id_placeholder"
     TopicsPostUnlike => "topics.post.unlike"
+    TopicsPostViewParent => "topics.post.view_parent"
     TopicsPostWhisperBadge => "topics.post.whisper_badge"
     TopicsPostWikiBadge => "topics.post.wiki_badge"
     TopicsPostWikiToggle => "topics.post.wiki_toggle"
@@ -4272,8 +4594,19 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsReply => "topics.reply"
     TopicsReplyPlural => "topics.reply.plural"
     TopicsReplySingular => "topics.reply.singular"
+    TopicsSolvedAcceptedBadge => "topics.solved.accepted_badge"
+    TopicsSolvedAcceptedBy => "topics.solved.accepted_by"
+    TopicsSolvedAcceptedIn => "topics.solved.accepted_in"
+    TopicsSolvedJumpTo => "topics.solved.jump_to"
+    TopicsSolvedMark => "topics.solved.mark"
+    TopicsSolvedUnmark => "topics.solved.unmark"
     TopicsSplitFromPrefix => "topics.split_from_prefix"
     TopicsStartedBy => "topics.started_by"
+    TopicsTimelineFirst => "topics.timeline.first"
+    TopicsTimelineJump => "topics.timeline.jump"
+    TopicsTimelineJumpLabel => "topics.timeline.jump_label"
+    TopicsTimelineLast => "topics.timeline.last"
+    TopicsTimelineOf => "topics.timeline.of"
     TopicsTimelineParticipants => "topics.timeline.participants"
     TopicsTimelinePosts => "topics.timeline.posts"
     TopicsViewsSuffix => "topics.views_suffix"
@@ -4284,9 +4617,11 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersDirectoryFilterPeriod => "users.directory.filter.period"
     UsersDirectoryStatLikes => "users.directory.stat.likes"
     UsersDirectoryStatPosts => "users.directory.stat.posts"
+    UsersDirectoryStatSolutions => "users.directory.stat.solutions"
     UsersDirectoryTabAllTime => "users.directory.tab.all_time"
     UsersDirectoryTabMostLiked => "users.directory.tab.most_liked"
     UsersDirectoryTabMostPosts => "users.directory.tab.most_posts"
+    UsersDirectoryTabMostSolutions => "users.directory.tab.most_solutions"
     UsersDirectoryTabMostTopics => "users.directory.tab.most_topics"
     UsersDirectoryTabThisMonth => "users.directory.tab.this_month"
     UsersDirectoryTabThisWeek => "users.directory.tab.this_week"
@@ -4359,6 +4694,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersProfileStatLikesGiven => "users.profile.stat_likes_given"
     UsersProfileStatLikesReceived => "users.profile.stat_likes_received"
     UsersProfileStatPosts => "users.profile.stat_posts"
+    UsersProfileStatSolutions => "users.profile.stat_solutions"
     UsersProfileStatTopics => "users.profile.stat_topics"
     UsersProfileTrust => "users.profile.trust"
     UsersProfileUnmute => "users.profile.unmute"
@@ -4596,10 +4932,12 @@ pub fn en_messages() -> Map[String, String] {
     ("layout.time.years", "y"),
     ("layout.topic.archived", "archived"),
     ("layout.topic.auto_close", "auto-closes"),
+    ("layout.topic.bookmark_reminder_due", "Reminder set"),
     ("layout.topic.bookmarked", "bookmarked"),
     ("layout.topic.closed", "closed"),
     ("layout.topic.pinned", "pinned"),
     ("layout.topic.replies", "replies"),
+    ("layout.topic.solved", "Solved"),
     ("layout.topic.unread_replies", "unread replies"),
     ("layout.topic.views_suffix", "views"),
     ("nav.admin", "Admin"),
@@ -4717,6 +5055,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.common.unsuspend", "unsuspend"),
     ("server.email.body.approved", "Your post or account was approved"),
     ("server.email.body.badge_granted", "You earned a badge"),
+    ("server.email.body.bookmark_reminder", "Reminder for your bookmarked topic \"{topic}\""),
     ("server.email.body.bookmarked", "{actor} bookmarked \"{topic}\""),
     ("server.email.body.default", "You have a new notification"),
     ("server.email.body.edited", "{actor} edited a post in \"{topic}\""),
@@ -4727,7 +5066,9 @@ pub fn en_messages() -> Map[String, String] {
     ("server.email.body.mentioned", "{actor} mentioned you in \"{topic}\""),
     ("server.email.body.private_message", "{actor} sent you a private message: \"{topic}\""),
     ("server.email.body.quoted", "{actor} quoted your post in \"{topic}\""),
+    ("server.email.body.reacted", "{actor} reacted to your post in \"{topic}\""),
     ("server.email.body.replied", "{actor} replied in \"{topic}\""),
+    ("server.email.body.solved", "{actor} accepted your post as the solution in \"{topic}\""),
     ("server.email.digest_daily", "Daily"),
     ("server.email.digest_footer_open", "\nOpen {base}/notifications to catch up.\n"),
     ("server.email.digest_footer_settings", "Change email settings at {base}/preferences/notifications\n"),
@@ -4741,6 +5082,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.email.reset_notice", "If that address belongs to an account, a reset link is on its way."),
     ("server.email.subject.approved", "Your post or account was approved"),
     ("server.email.subject.badge_granted", "You earned a badge"),
+    ("server.email.subject.bookmark_reminder", "Bookmark reminder: \"{topic}\""),
     ("server.email.subject.bookmarked", "{actor} bookmarked \"{topic}\""),
     ("server.email.subject.default", "New notification"),
     ("server.email.subject.edited", "{actor} edited a post in \"{topic}\""),
@@ -4750,7 +5092,9 @@ pub fn en_messages() -> Map[String, String] {
     ("server.email.subject.mentioned", "{actor} mentioned you in \"{topic}\""),
     ("server.email.subject.private_message", "{actor} sent you a private message"),
     ("server.email.subject.quoted", "{actor} quoted your post in \"{topic}\""),
+    ("server.email.subject.reacted", "{actor} reacted to your post in \"{topic}\""),
     ("server.email.subject.replied", "{actor} replied in \"{topic}\""),
+    ("server.email.subject.solved", "{actor} marked your post as the solution in \"{topic}\""),
     ("server.email.unknown_topic", "a topic"),
     ("server.empty.tag_topics", "No topics carry this tag yet."),
     ("server.empty.topics", "No topics here yet."),
@@ -4762,6 +5106,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.body_too_short_15", "must be at least 15 characters"),
     ("server.error.body_too_short_2", "must be at least 2 characters"),
     ("server.error.can_moderate_own_categories", "you can only moderate your own categories"),
+    ("server.error.cannot_accept_solution", "only the topic author or staff can mark a solution"),
     ("server.error.cannot_be_blank", "cannot be blank"),
     ("server.error.cannot_be_empty", "cannot be empty"),
     ("server.error.cannot_remove_own_admin", "you cannot remove your own admin role"),
@@ -4806,6 +5151,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.password_too_short", "must be at least 8 characters"),
     ("server.error.pick_a_reason", "pick a reason"),
     ("server.error.quoted_post_missing", "the quoted post does not exist"),
+    ("server.error.reaction_invalid", "unsupported reaction"),
     ("server.error.remove_subcategories_first", "remove or reparent subcategories first"),
     ("server.error.reset_password_too_short", "Password must be at least 8 characters."),
     ("server.error.review_already_claimed", "this item is already claimed"),
@@ -4815,6 +5161,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.slow_mode_range", "slow mode must be between 0 and 3600 seconds"),
     ("server.error.slow_mode_wait", "slow mode is on: wait {seconds}s between replies"),
     ("server.error.slug_invalid", "must contain a latin letter or digit for the slug"),
+    ("server.error.solution_invalid_post", "that post cannot be marked as a solution"),
     ("server.error.split_failed", "could not split the topic: {error}"),
     ("server.error.split_no_posts", "no posts to split from that number"),
     ("server.error.split_post_range", "split from post 2 to {max}"),
@@ -4846,6 +5193,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.badge_awarded", "Awarded {badge} to @{username}."),
     ("server.flash.badge_created", "Badge created."),
     ("server.flash.badge_revoked", "Badge revoked."),
+    ("server.flash.bookmark_removed", "Bookmark removed."),
+    ("server.flash.bookmark_saved", "Bookmark saved."),
     ("server.flash.category_created", "Category created."),
     ("server.flash.category_deleted", "Category deleted."),
     ("server.flash.category_updated", "Category updated."),
@@ -4876,6 +5225,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.post_wiki_off", "Wiki mode disabled."),
     ("server.flash.post_wiki_on", "Wiki mode enabled."),
     ("server.flash.preferences_saved", "Preferences saved."),
+    ("server.flash.reaction_added", "Reaction saved."),
+    ("server.flash.reaction_removed", "Reaction removed."),
     ("server.flash.reply_posted", "Reply posted."),
     ("server.flash.review_claimed", "Review item claimed."),
     ("server.flash.review_decision", "Review {status}."),
@@ -4884,6 +5235,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.signed_in", "Signed in as @{username}."),
     ("server.flash.signed_out", "Signed out."),
     ("server.flash.slow_mode_set", "Slow mode set."),
+    ("server.flash.solution_marked", "Marked post as the accepted solution."),
+    ("server.flash.solution_unmarked", "Removed the accepted solution."),
     ("server.flash.timer_cancelled", "Automatic close cancelled."),
     ("server.flash.timer_scheduled", "Automatic close scheduled."),
     ("server.flash.topic_created", "Topic created."),
@@ -4900,6 +5253,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.whisper_posted", "Whisper posted."),
     ("server.notification.approved", "approved your account or post"),
     ("server.notification.badge_granted", "granted you a badge"),
+    ("server.notification.bookmark_reminder", "reminded you about a bookmarked topic"),
     ("server.notification.bookmarked", "bookmarked your topic"),
     ("server.notification.default", "sent you a notification"),
     ("server.notification.edited", "edited a post you follow"),
@@ -4909,7 +5263,9 @@ pub fn en_messages() -> Map[String, String] {
     ("server.notification.mentioned", "mentioned you"),
     ("server.notification.private_message", "sent you a private message"),
     ("server.notification.quoted", "quoted your post"),
+    ("server.notification.reacted", "reacted to your post"),
     ("server.notification.replied", "replied to a topic you follow"),
+    ("server.notification.solved", "marked your post as the solution"),
     ("server.page.bookmarks_description", "Topics you bookmarked for later."),
     ("server.page.bookmarks_title", "Bookmarks"),
     ("server.page.edit_group", "Edit group"),
@@ -4949,6 +5305,16 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.back_to", "Back to "),
     ("topics.back_to_top", "Back to top"),
     ("topics.bookmark", "Bookmark"),
+    ("topics.bookmark_note_label", "Note (optional)"),
+    ("topics.bookmark_note_placeholder", "Why are you bookmarking this?"),
+    ("topics.bookmark_options", "Note & reminder"),
+    ("topics.bookmark_reminder_168h", "Next week (7d)"),
+    ("topics.bookmark_reminder_1h", "In 1 hour"),
+    ("topics.bookmark_reminder_24h", "Tomorrow (24h)"),
+    ("topics.bookmark_reminder_label", "Reminder"),
+    ("topics.bookmark_reminder_none", "No reminder"),
+    ("topics.bookmark_remove", "Remove bookmark"),
+    ("topics.bookmark_save", "Save bookmark"),
     ("topics.bookmarked", "Bookmarked"),
     ("topics.categories", "Categories"),
     ("topics.categories.description", "Every category and its latest activity."),
@@ -4965,6 +5331,9 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.edit_post.save", "Save changes"),
     ("topics.edit_post.title", "Edit post"),
     ("topics.edit_post.title_prefix", "Edit post #"),
+    ("topics.filter.all", "All"),
+    ("topics.filter.solved", "Solved"),
+    ("topics.filter.unsolved", "Unsolved"),
     ("topics.flag", "Flag"),
     ("topics.flag.inappropriate", "Inappropriate"),
     ("topics.flag.off_topic", "Off topic"),
@@ -4986,6 +5355,8 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.pager.page_of", " of "),
     ("topics.pager.page_prefix", "Page "),
     ("topics.pager.previous", "Previous"),
+    ("topics.post.copied", "Copied!"),
+    ("topics.post.copy_link", "Copy link"),
     ("topics.post.edit", "Edit"),
     ("topics.post.edited_prefix", "edited "),
     ("topics.post.edited_suffix", " ago"),
@@ -4996,10 +5367,17 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.post.plural", "posts"),
     ("topics.post.quote", "Quote"),
     ("topics.post.quoted_by", "Quoted by"),
+    ("topics.post.react", "React"),
+    ("topics.post.react_aria", "Add reaction"),
+    ("topics.post.replies_count_suffix", " replies"),
+    ("topics.post.reply_singular_suffix", " reply"),
     ("topics.post.replying_to", "replying to post #"),
+    ("topics.post.share", "Share"),
+    ("topics.post.share_title", "Share a link to this post"),
     ("topics.post.singular", "post"),
     ("topics.post.topic_id_placeholder", "Topic id"),
     ("topics.post.unlike", "Unlike · "),
+    ("topics.post.view_parent", "Show parent post"),
     ("topics.post.whisper_badge", "whisper"),
     ("topics.post.wiki_badge", "wiki"),
     ("topics.post.wiki_toggle", "Wiki"),
@@ -5007,8 +5385,19 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.reply", "Reply"),
     ("topics.reply.plural", "replies"),
     ("topics.reply.singular", "reply"),
+    ("topics.solved.accepted_badge", "Solution"),
+    ("topics.solved.accepted_by", "Solved by "),
+    ("topics.solved.accepted_in", " in post #"),
+    ("topics.solved.jump_to", "Jump to solution"),
+    ("topics.solved.mark", "Mark solution"),
+    ("topics.solved.unmark", "Unmark solution"),
     ("topics.split_from_prefix", "Split from "),
     ("topics.started_by", "started by "),
+    ("topics.timeline.first", "First"),
+    ("topics.timeline.jump", "Go"),
+    ("topics.timeline.jump_label", "Jump to post #"),
+    ("topics.timeline.last", "Last"),
+    ("topics.timeline.of", " / "),
     ("topics.timeline.participants", "Participants"),
     ("topics.timeline.posts", " posts"),
     ("topics.views_suffix", " views"),
@@ -5019,9 +5408,11 @@ pub fn en_messages() -> Map[String, String] {
     ("users.directory.filter.period", "Time"),
     ("users.directory.stat.likes", "likes"),
     ("users.directory.stat.posts", "posts"),
+    ("users.directory.stat.solutions", "solutions"),
     ("users.directory.tab.all_time", "All time"),
     ("users.directory.tab.most_liked", "Most liked"),
     ("users.directory.tab.most_posts", "Most posts"),
+    ("users.directory.tab.most_solutions", "Most solutions"),
     ("users.directory.tab.most_topics", "Most topics"),
     ("users.directory.tab.this_month", "This month"),
     ("users.directory.tab.this_week", "This week"),
@@ -5094,6 +5485,7 @@ pub fn en_messages() -> Map[String, String] {
     ("users.profile.stat_likes_given", "likes given"),
     ("users.profile.stat_likes_received", "likes received"),
     ("users.profile.stat_posts", "posts"),
+    ("users.profile.stat_solutions", "solutions"),
     ("users.profile.stat_topics", "topics"),
     ("users.profile.trust", "Trust"),
     ("users.profile.unmute", "Unmute"),
@@ -5331,10 +5723,12 @@ pub fn en_keys() -> Array[String] {
     "layout.time.years",
     "layout.topic.archived",
     "layout.topic.auto_close",
+    "layout.topic.bookmark_reminder_due",
     "layout.topic.bookmarked",
     "layout.topic.closed",
     "layout.topic.pinned",
     "layout.topic.replies",
+    "layout.topic.solved",
     "layout.topic.unread_replies",
     "layout.topic.views_suffix",
     "nav.admin",
@@ -5452,6 +5846,7 @@ pub fn en_keys() -> Array[String] {
     "server.common.unsuspend",
     "server.email.body.approved",
     "server.email.body.badge_granted",
+    "server.email.body.bookmark_reminder",
     "server.email.body.bookmarked",
     "server.email.body.default",
     "server.email.body.edited",
@@ -5462,7 +5857,9 @@ pub fn en_keys() -> Array[String] {
     "server.email.body.mentioned",
     "server.email.body.private_message",
     "server.email.body.quoted",
+    "server.email.body.reacted",
     "server.email.body.replied",
+    "server.email.body.solved",
     "server.email.digest_daily",
     "server.email.digest_footer_open",
     "server.email.digest_footer_settings",
@@ -5476,6 +5873,7 @@ pub fn en_keys() -> Array[String] {
     "server.email.reset_notice",
     "server.email.subject.approved",
     "server.email.subject.badge_granted",
+    "server.email.subject.bookmark_reminder",
     "server.email.subject.bookmarked",
     "server.email.subject.default",
     "server.email.subject.edited",
@@ -5485,7 +5883,9 @@ pub fn en_keys() -> Array[String] {
     "server.email.subject.mentioned",
     "server.email.subject.private_message",
     "server.email.subject.quoted",
+    "server.email.subject.reacted",
     "server.email.subject.replied",
+    "server.email.subject.solved",
     "server.email.unknown_topic",
     "server.empty.tag_topics",
     "server.empty.topics",
@@ -5497,6 +5897,7 @@ pub fn en_keys() -> Array[String] {
     "server.error.body_too_short_15",
     "server.error.body_too_short_2",
     "server.error.can_moderate_own_categories",
+    "server.error.cannot_accept_solution",
     "server.error.cannot_be_blank",
     "server.error.cannot_be_empty",
     "server.error.cannot_remove_own_admin",
@@ -5541,6 +5942,7 @@ pub fn en_keys() -> Array[String] {
     "server.error.password_too_short",
     "server.error.pick_a_reason",
     "server.error.quoted_post_missing",
+    "server.error.reaction_invalid",
     "server.error.remove_subcategories_first",
     "server.error.reset_password_too_short",
     "server.error.review_already_claimed",
@@ -5550,6 +5952,7 @@ pub fn en_keys() -> Array[String] {
     "server.error.slow_mode_range",
     "server.error.slow_mode_wait",
     "server.error.slug_invalid",
+    "server.error.solution_invalid_post",
     "server.error.split_failed",
     "server.error.split_no_posts",
     "server.error.split_post_range",
@@ -5581,6 +5984,8 @@ pub fn en_keys() -> Array[String] {
     "server.flash.badge_awarded",
     "server.flash.badge_created",
     "server.flash.badge_revoked",
+    "server.flash.bookmark_removed",
+    "server.flash.bookmark_saved",
     "server.flash.category_created",
     "server.flash.category_deleted",
     "server.flash.category_updated",
@@ -5611,6 +6016,8 @@ pub fn en_keys() -> Array[String] {
     "server.flash.post_wiki_off",
     "server.flash.post_wiki_on",
     "server.flash.preferences_saved",
+    "server.flash.reaction_added",
+    "server.flash.reaction_removed",
     "server.flash.reply_posted",
     "server.flash.review_claimed",
     "server.flash.review_decision",
@@ -5619,6 +6026,8 @@ pub fn en_keys() -> Array[String] {
     "server.flash.signed_in",
     "server.flash.signed_out",
     "server.flash.slow_mode_set",
+    "server.flash.solution_marked",
+    "server.flash.solution_unmarked",
     "server.flash.timer_cancelled",
     "server.flash.timer_scheduled",
     "server.flash.topic_created",
@@ -5635,6 +6044,7 @@ pub fn en_keys() -> Array[String] {
     "server.flash.whisper_posted",
     "server.notification.approved",
     "server.notification.badge_granted",
+    "server.notification.bookmark_reminder",
     "server.notification.bookmarked",
     "server.notification.default",
     "server.notification.edited",
@@ -5644,7 +6054,9 @@ pub fn en_keys() -> Array[String] {
     "server.notification.mentioned",
     "server.notification.private_message",
     "server.notification.quoted",
+    "server.notification.reacted",
     "server.notification.replied",
+    "server.notification.solved",
     "server.page.bookmarks_description",
     "server.page.bookmarks_title",
     "server.page.edit_group",
@@ -5684,6 +6096,16 @@ pub fn en_keys() -> Array[String] {
     "topics.back_to",
     "topics.back_to_top",
     "topics.bookmark",
+    "topics.bookmark_note_label",
+    "topics.bookmark_note_placeholder",
+    "topics.bookmark_options",
+    "topics.bookmark_reminder_168h",
+    "topics.bookmark_reminder_1h",
+    "topics.bookmark_reminder_24h",
+    "topics.bookmark_reminder_label",
+    "topics.bookmark_reminder_none",
+    "topics.bookmark_remove",
+    "topics.bookmark_save",
     "topics.bookmarked",
     "topics.categories",
     "topics.categories.description",
@@ -5700,6 +6122,9 @@ pub fn en_keys() -> Array[String] {
     "topics.edit_post.save",
     "topics.edit_post.title",
     "topics.edit_post.title_prefix",
+    "topics.filter.all",
+    "topics.filter.solved",
+    "topics.filter.unsolved",
     "topics.flag",
     "topics.flag.inappropriate",
     "topics.flag.off_topic",
@@ -5721,6 +6146,8 @@ pub fn en_keys() -> Array[String] {
     "topics.pager.page_of",
     "topics.pager.page_prefix",
     "topics.pager.previous",
+    "topics.post.copied",
+    "topics.post.copy_link",
     "topics.post.edit",
     "topics.post.edited_prefix",
     "topics.post.edited_suffix",
@@ -5731,10 +6158,17 @@ pub fn en_keys() -> Array[String] {
     "topics.post.plural",
     "topics.post.quote",
     "topics.post.quoted_by",
+    "topics.post.react",
+    "topics.post.react_aria",
+    "topics.post.replies_count_suffix",
+    "topics.post.reply_singular_suffix",
     "topics.post.replying_to",
+    "topics.post.share",
+    "topics.post.share_title",
     "topics.post.singular",
     "topics.post.topic_id_placeholder",
     "topics.post.unlike",
+    "topics.post.view_parent",
     "topics.post.whisper_badge",
     "topics.post.wiki_badge",
     "topics.post.wiki_toggle",
@@ -5742,8 +6176,19 @@ pub fn en_keys() -> Array[String] {
     "topics.reply",
     "topics.reply.plural",
     "topics.reply.singular",
+    "topics.solved.accepted_badge",
+    "topics.solved.accepted_by",
+    "topics.solved.accepted_in",
+    "topics.solved.jump_to",
+    "topics.solved.mark",
+    "topics.solved.unmark",
     "topics.split_from_prefix",
     "topics.started_by",
+    "topics.timeline.first",
+    "topics.timeline.jump",
+    "topics.timeline.jump_label",
+    "topics.timeline.last",
+    "topics.timeline.of",
     "topics.timeline.participants",
     "topics.timeline.posts",
     "topics.views_suffix",
@@ -5754,9 +6199,11 @@ pub fn en_keys() -> Array[String] {
     "users.directory.filter.period",
     "users.directory.stat.likes",
     "users.directory.stat.posts",
+    "users.directory.stat.solutions",
     "users.directory.tab.all_time",
     "users.directory.tab.most_liked",
     "users.directory.tab.most_posts",
+    "users.directory.tab.most_solutions",
     "users.directory.tab.most_topics",
     "users.directory.tab.this_month",
     "users.directory.tab.this_week",
@@ -5829,6 +6276,7 @@ pub fn en_keys() -> Array[String] {
     "users.profile.stat_likes_given",
     "users.profile.stat_likes_received",
     "users.profile.stat_posts",
+    "users.profile.stat_solutions",
     "users.profile.stat_topics",
     "users.profile.trust",
     "users.profile.unmute",
@@ -6066,10 +6514,12 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("layout.time.years", "年"),
     ("layout.topic.archived", "已归档"),
     ("layout.topic.auto_close", "自动关闭"),
+    ("layout.topic.bookmark_reminder_due", "已设提醒"),
     ("layout.topic.bookmarked", "已收藏"),
     ("layout.topic.closed", "已关闭"),
     ("layout.topic.pinned", "已置顶"),
     ("layout.topic.replies", "条回复"),
+    ("layout.topic.solved", "已解决"),
     ("layout.topic.unread_replies", "条未读回复"),
     ("layout.topic.views_suffix", "次浏览"),
     ("nav.admin", "管理"),
@@ -6187,6 +6637,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.common.unsuspend", "解除封禁"),
     ("server.email.body.approved", "你的帖子或账号已通过审核"),
     ("server.email.body.badge_granted", "你获得了一枚徽章"),
+    ("server.email.body.bookmark_reminder", "你为「{topic}」设置的收藏提醒已到期"),
     ("server.email.body.bookmarked", "{actor} 收藏了“{topic}”"),
     ("server.email.body.default", "你有一条新通知"),
     ("server.email.body.edited", "{actor} 编辑了“{topic}”中的一个帖子"),
@@ -6197,7 +6648,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.email.body.mentioned", "{actor} 在“{topic}”中提到了你"),
     ("server.email.body.private_message", "{actor} 给你发送了私信：“{topic}”"),
     ("server.email.body.quoted", "{actor} 引用了你在“{topic}”中的帖子"),
+    ("server.email.body.reacted", "{actor} 在「{topic}」中对你的帖子作出了表情回应"),
     ("server.email.body.replied", "{actor} 回复了“{topic}”"),
+    ("server.email.body.solved", "{actor} 在「{topic}」中采纳了你的帖子作为最佳答案"),
     ("server.email.digest_daily", "每日"),
     ("server.email.digest_footer_open", "\n打开 {base}/notifications 查看全部通知。\n"),
     ("server.email.digest_footer_settings", "可在 {base}/preferences/notifications 修改邮件设置\n"),
@@ -6211,6 +6664,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.email.reset_notice", "如果该邮箱对应某个账号，重置链接即将发送。"),
     ("server.email.subject.approved", "你的帖子或账号已通过审核"),
     ("server.email.subject.badge_granted", "你获得了一枚徽章"),
+    ("server.email.subject.bookmark_reminder", "收藏提醒：「{topic}」"),
     ("server.email.subject.bookmarked", "{actor} 收藏了“{topic}”"),
     ("server.email.subject.default", "新通知"),
     ("server.email.subject.edited", "{actor} 编辑了“{topic}”中的一个帖子"),
@@ -6220,7 +6674,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.email.subject.mentioned", "{actor} 在“{topic}”中提到了你"),
     ("server.email.subject.private_message", "{actor} 给你发送了私信"),
     ("server.email.subject.quoted", "{actor} 引用了你在“{topic}”中的帖子"),
+    ("server.email.subject.reacted", "{actor} 在「{topic}」中回应了你的帖子"),
     ("server.email.subject.replied", "{actor} 回复了“{topic}”"),
+    ("server.email.subject.solved", "{actor} 将你在「{topic}」中的帖子设为最佳答案"),
     ("server.email.unknown_topic", "一个主题"),
     ("server.empty.tag_topics", "还没有主题带有这个标签。"),
     ("server.empty.topics", "这里还没有主题。"),
@@ -6232,6 +6688,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.body_too_short_15", "至少需要 15 个字符"),
     ("server.error.body_too_short_2", "至少需要 2 个字符"),
     ("server.error.can_moderate_own_categories", "你只能管理自己负责的分类"),
+    ("server.error.cannot_accept_solution", "只有主题作者或管理员可以设置最佳答案"),
     ("server.error.cannot_be_blank", "不能为空"),
     ("server.error.cannot_be_empty", "不能为空"),
     ("server.error.cannot_remove_own_admin", "不能移除自己的管理员身份"),
@@ -6276,6 +6733,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.password_too_short", "至少需要 8 个字符"),
     ("server.error.pick_a_reason", "请选择举报理由"),
     ("server.error.quoted_post_missing", "引用的帖子不存在"),
+    ("server.error.reaction_invalid", "不支持的表情回应"),
     ("server.error.remove_subcategories_first", "请先删除或重新归属子分类"),
     ("server.error.reset_password_too_short", "密码至少需要 8 个字符。"),
     ("server.error.review_already_claimed", "该条目已被认领"),
@@ -6285,6 +6743,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.slow_mode_range", "慢速模式必须在 0 到 3600 秒之间"),
     ("server.error.slow_mode_wait", "慢速模式已开启：两次回复之间请等待 {seconds} 秒"),
     ("server.error.slug_invalid", "Slug 必须包含至少一个英文字母或数字"),
+    ("server.error.solution_invalid_post", "该帖子不能被设为最佳答案"),
     ("server.error.split_failed", "无法拆分话题：{error}"),
     ("server.error.split_no_posts", "该楼层之后没有可拆分的帖子"),
     ("server.error.split_post_range", "请从第 2 到 {max} 楼之间拆分"),
@@ -6316,6 +6775,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.badge_awarded", "已将 {badge} 授予 @{username}。"),
     ("server.flash.badge_created", "徽章已创建。"),
     ("server.flash.badge_revoked", "徽章已撤销。"),
+    ("server.flash.bookmark_removed", "已取消收藏。"),
+    ("server.flash.bookmark_saved", "已保存收藏与提醒。"),
     ("server.flash.category_created", "分类已创建。"),
     ("server.flash.category_deleted", "分类已删除。"),
     ("server.flash.category_updated", "分类已更新。"),
@@ -6346,6 +6807,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.post_wiki_off", "已关闭 Wiki 模式。"),
     ("server.flash.post_wiki_on", "已开启 Wiki 模式。"),
     ("server.flash.preferences_saved", "偏好设置已保存。"),
+    ("server.flash.reaction_added", "已添加表情回应。"),
+    ("server.flash.reaction_removed", "已取消表情回应。"),
     ("server.flash.reply_posted", "回复已发布。"),
     ("server.flash.review_claimed", "已认领审核条目。"),
     ("server.flash.review_decision", "审核结果：{status}"),
@@ -6354,6 +6817,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.signed_in", "已以 @{username} 身份登录。"),
     ("server.flash.signed_out", "已退出登录。"),
     ("server.flash.slow_mode_set", "慢速模式已设置。"),
+    ("server.flash.solution_marked", "已将该帖设为最佳答案。"),
+    ("server.flash.solution_unmarked", "已取消最佳答案。"),
     ("server.flash.timer_cancelled", "已取消自动关闭。"),
     ("server.flash.timer_scheduled", "已设置自动关闭。"),
     ("server.flash.topic_created", "主题已创建。"),
@@ -6370,6 +6835,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.whisper_posted", "悄悄话已发布。"),
     ("server.notification.approved", "通过了你的账号或帖子审核"),
     ("server.notification.badge_granted", "授予了你一枚徽章"),
+    ("server.notification.bookmark_reminder", "提醒你查看收藏的主题"),
     ("server.notification.bookmarked", "收藏了你的主题"),
     ("server.notification.default", "给你发送了一条通知"),
     ("server.notification.edited", "编辑了你关注的帖子"),
@@ -6379,7 +6845,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.notification.mentioned", "提到了你"),
     ("server.notification.private_message", "给你发送了私信"),
     ("server.notification.quoted", "引用了你的帖子"),
+    ("server.notification.reacted", "回应了你的帖子"),
     ("server.notification.replied", "回复了你关注的主题"),
+    ("server.notification.solved", "将你的帖子设为最佳答案"),
     ("server.page.bookmarks_description", "你收藏待看的主题。"),
     ("server.page.bookmarks_title", "收藏"),
     ("server.page.edit_group", "编辑群组"),
@@ -6419,6 +6887,16 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.back_to", "返回："),
     ("topics.back_to_top", "回到顶部"),
     ("topics.bookmark", "收藏"),
+    ("topics.bookmark_note_label", "备注（选填）"),
+    ("topics.bookmark_note_placeholder", "记录收藏原因或待办事项…"),
+    ("topics.bookmark_options", "备注与提醒"),
+    ("topics.bookmark_reminder_168h", "下周（7 天后）"),
+    ("topics.bookmark_reminder_1h", "1 小时后"),
+    ("topics.bookmark_reminder_24h", "明天（24 小时后）"),
+    ("topics.bookmark_reminder_label", "定时提醒"),
+    ("topics.bookmark_reminder_none", "不设置提醒"),
+    ("topics.bookmark_remove", "移除收藏"),
+    ("topics.bookmark_save", "保存收藏"),
     ("topics.bookmarked", "已收藏"),
     ("topics.categories", "分类"),
     ("topics.categories.description", "浏览所有分类及其最新动态。"),
@@ -6435,6 +6913,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.edit_post.save", "保存修改"),
     ("topics.edit_post.title", "编辑帖子"),
     ("topics.edit_post.title_prefix", "编辑帖子 #"),
+    ("topics.filter.all", "全部"),
+    ("topics.filter.solved", "已解决"),
+    ("topics.filter.unsolved", "未解决"),
     ("topics.flag", "举报"),
     ("topics.flag.inappropriate", "不当内容"),
     ("topics.flag.off_topic", "偏离主题"),
@@ -6456,6 +6937,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.pager.page_of", " 页，共 "),
     ("topics.pager.page_prefix", "第 "),
     ("topics.pager.previous", "上一页"),
+    ("topics.post.copied", "已复制！"),
+    ("topics.post.copy_link", "复制链接"),
     ("topics.post.edit", "编辑"),
     ("topics.post.edited_prefix", "编辑于 "),
     ("topics.post.edited_suffix", "前"),
@@ -6466,10 +6949,17 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.post.plural", "篇帖子"),
     ("topics.post.quote", "引用"),
     ("topics.post.quoted_by", "引用自"),
+    ("topics.post.react", "回应"),
+    ("topics.post.react_aria", "添加表情回应"),
+    ("topics.post.replies_count_suffix", " 条回复"),
+    ("topics.post.reply_singular_suffix", " 条回复"),
     ("topics.post.replying_to", "回复帖子 #"),
+    ("topics.post.share", "分享"),
+    ("topics.post.share_title", "分享此楼层的永久链接"),
     ("topics.post.singular", "篇帖子"),
     ("topics.post.topic_id_placeholder", "主题 ID"),
     ("topics.post.unlike", "取消点赞 · "),
+    ("topics.post.view_parent", "展开父帖"),
     ("topics.post.whisper_badge", "悄悄话"),
     ("topics.post.wiki_badge", "wiki"),
     ("topics.post.wiki_toggle", "Wiki"),
@@ -6477,8 +6967,19 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.reply", "回复"),
     ("topics.reply.plural", "条回复"),
     ("topics.reply.singular", "条回复"),
+    ("topics.solved.accepted_badge", "最佳答案"),
+    ("topics.solved.accepted_by", "由 "),
+    ("topics.solved.accepted_in", " 解决于楼层 #"),
+    ("topics.solved.jump_to", "直达最佳答案"),
+    ("topics.solved.mark", "设为最佳答案"),
+    ("topics.solved.unmark", "取消最佳答案"),
     ("topics.split_from_prefix", "拆自 "),
     ("topics.started_by", "由 "),
+    ("topics.timeline.first", "首楼"),
+    ("topics.timeline.jump", "跳转"),
+    ("topics.timeline.jump_label", "跳转到楼层 #"),
+    ("topics.timeline.last", "末楼"),
+    ("topics.timeline.of", " / "),
     ("topics.timeline.participants", "参与者"),
     ("topics.timeline.posts", " 篇帖子"),
     ("topics.views_suffix", " 次浏览"),
@@ -6489,9 +6990,11 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.directory.filter.period", "时间"),
     ("users.directory.stat.likes", "获赞"),
     ("users.directory.stat.posts", "帖子"),
+    ("users.directory.stat.solutions", "最佳答案"),
     ("users.directory.tab.all_time", "全部时间"),
     ("users.directory.tab.most_liked", "最多点赞"),
     ("users.directory.tab.most_posts", "最多帖子"),
+    ("users.directory.tab.most_solutions", "最多最佳答案"),
     ("users.directory.tab.most_topics", "最多主题"),
     ("users.directory.tab.this_month", "本月"),
     ("users.directory.tab.this_week", "本周"),
@@ -6564,6 +7067,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.profile.stat_likes_given", "给出的赞"),
     ("users.profile.stat_likes_received", "收到的赞"),
     ("users.profile.stat_posts", "帖子"),
+    ("users.profile.stat_solutions", "最佳答案"),
     ("users.profile.stat_topics", "主题"),
     ("users.profile.trust", "信任等级"),
     ("users.profile.unmute", "取消静音"),
@@ -6801,10 +7305,12 @@ pub fn zh_cn_keys() -> Array[String] {
     "layout.time.years",
     "layout.topic.archived",
     "layout.topic.auto_close",
+    "layout.topic.bookmark_reminder_due",
     "layout.topic.bookmarked",
     "layout.topic.closed",
     "layout.topic.pinned",
     "layout.topic.replies",
+    "layout.topic.solved",
     "layout.topic.unread_replies",
     "layout.topic.views_suffix",
     "nav.admin",
@@ -6922,6 +7428,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.common.unsuspend",
     "server.email.body.approved",
     "server.email.body.badge_granted",
+    "server.email.body.bookmark_reminder",
     "server.email.body.bookmarked",
     "server.email.body.default",
     "server.email.body.edited",
@@ -6932,7 +7439,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.email.body.mentioned",
     "server.email.body.private_message",
     "server.email.body.quoted",
+    "server.email.body.reacted",
     "server.email.body.replied",
+    "server.email.body.solved",
     "server.email.digest_daily",
     "server.email.digest_footer_open",
     "server.email.digest_footer_settings",
@@ -6946,6 +7455,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.email.reset_notice",
     "server.email.subject.approved",
     "server.email.subject.badge_granted",
+    "server.email.subject.bookmark_reminder",
     "server.email.subject.bookmarked",
     "server.email.subject.default",
     "server.email.subject.edited",
@@ -6955,7 +7465,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.email.subject.mentioned",
     "server.email.subject.private_message",
     "server.email.subject.quoted",
+    "server.email.subject.reacted",
     "server.email.subject.replied",
+    "server.email.subject.solved",
     "server.email.unknown_topic",
     "server.empty.tag_topics",
     "server.empty.topics",
@@ -6967,6 +7479,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.body_too_short_15",
     "server.error.body_too_short_2",
     "server.error.can_moderate_own_categories",
+    "server.error.cannot_accept_solution",
     "server.error.cannot_be_blank",
     "server.error.cannot_be_empty",
     "server.error.cannot_remove_own_admin",
@@ -7011,6 +7524,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.password_too_short",
     "server.error.pick_a_reason",
     "server.error.quoted_post_missing",
+    "server.error.reaction_invalid",
     "server.error.remove_subcategories_first",
     "server.error.reset_password_too_short",
     "server.error.review_already_claimed",
@@ -7020,6 +7534,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.slow_mode_range",
     "server.error.slow_mode_wait",
     "server.error.slug_invalid",
+    "server.error.solution_invalid_post",
     "server.error.split_failed",
     "server.error.split_no_posts",
     "server.error.split_post_range",
@@ -7051,6 +7566,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.badge_awarded",
     "server.flash.badge_created",
     "server.flash.badge_revoked",
+    "server.flash.bookmark_removed",
+    "server.flash.bookmark_saved",
     "server.flash.category_created",
     "server.flash.category_deleted",
     "server.flash.category_updated",
@@ -7081,6 +7598,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.post_wiki_off",
     "server.flash.post_wiki_on",
     "server.flash.preferences_saved",
+    "server.flash.reaction_added",
+    "server.flash.reaction_removed",
     "server.flash.reply_posted",
     "server.flash.review_claimed",
     "server.flash.review_decision",
@@ -7089,6 +7608,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.signed_in",
     "server.flash.signed_out",
     "server.flash.slow_mode_set",
+    "server.flash.solution_marked",
+    "server.flash.solution_unmarked",
     "server.flash.timer_cancelled",
     "server.flash.timer_scheduled",
     "server.flash.topic_created",
@@ -7105,6 +7626,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.whisper_posted",
     "server.notification.approved",
     "server.notification.badge_granted",
+    "server.notification.bookmark_reminder",
     "server.notification.bookmarked",
     "server.notification.default",
     "server.notification.edited",
@@ -7114,7 +7636,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.notification.mentioned",
     "server.notification.private_message",
     "server.notification.quoted",
+    "server.notification.reacted",
     "server.notification.replied",
+    "server.notification.solved",
     "server.page.bookmarks_description",
     "server.page.bookmarks_title",
     "server.page.edit_group",
@@ -7154,6 +7678,16 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.back_to",
     "topics.back_to_top",
     "topics.bookmark",
+    "topics.bookmark_note_label",
+    "topics.bookmark_note_placeholder",
+    "topics.bookmark_options",
+    "topics.bookmark_reminder_168h",
+    "topics.bookmark_reminder_1h",
+    "topics.bookmark_reminder_24h",
+    "topics.bookmark_reminder_label",
+    "topics.bookmark_reminder_none",
+    "topics.bookmark_remove",
+    "topics.bookmark_save",
     "topics.bookmarked",
     "topics.categories",
     "topics.categories.description",
@@ -7170,6 +7704,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.edit_post.save",
     "topics.edit_post.title",
     "topics.edit_post.title_prefix",
+    "topics.filter.all",
+    "topics.filter.solved",
+    "topics.filter.unsolved",
     "topics.flag",
     "topics.flag.inappropriate",
     "topics.flag.off_topic",
@@ -7191,6 +7728,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.pager.page_of",
     "topics.pager.page_prefix",
     "topics.pager.previous",
+    "topics.post.copied",
+    "topics.post.copy_link",
     "topics.post.edit",
     "topics.post.edited_prefix",
     "topics.post.edited_suffix",
@@ -7201,10 +7740,17 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.post.plural",
     "topics.post.quote",
     "topics.post.quoted_by",
+    "topics.post.react",
+    "topics.post.react_aria",
+    "topics.post.replies_count_suffix",
+    "topics.post.reply_singular_suffix",
     "topics.post.replying_to",
+    "topics.post.share",
+    "topics.post.share_title",
     "topics.post.singular",
     "topics.post.topic_id_placeholder",
     "topics.post.unlike",
+    "topics.post.view_parent",
     "topics.post.whisper_badge",
     "topics.post.wiki_badge",
     "topics.post.wiki_toggle",
@@ -7212,8 +7758,19 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.reply",
     "topics.reply.plural",
     "topics.reply.singular",
+    "topics.solved.accepted_badge",
+    "topics.solved.accepted_by",
+    "topics.solved.accepted_in",
+    "topics.solved.jump_to",
+    "topics.solved.mark",
+    "topics.solved.unmark",
     "topics.split_from_prefix",
     "topics.started_by",
+    "topics.timeline.first",
+    "topics.timeline.jump",
+    "topics.timeline.jump_label",
+    "topics.timeline.last",
+    "topics.timeline.of",
     "topics.timeline.participants",
     "topics.timeline.posts",
     "topics.views_suffix",
@@ -7224,9 +7781,11 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.directory.filter.period",
     "users.directory.stat.likes",
     "users.directory.stat.posts",
+    "users.directory.stat.solutions",
     "users.directory.tab.all_time",
     "users.directory.tab.most_liked",
     "users.directory.tab.most_posts",
+    "users.directory.tab.most_solutions",
     "users.directory.tab.most_topics",
     "users.directory.tab.this_month",
     "users.directory.tab.this_week",
@@ -7299,6 +7858,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.profile.stat_likes_given",
     "users.profile.stat_likes_received",
     "users.profile.stat_posts",
+    "users.profile.stat_solutions",
     "users.profile.stat_topics",
     "users.profile.trust",
     "users.profile.unmute",

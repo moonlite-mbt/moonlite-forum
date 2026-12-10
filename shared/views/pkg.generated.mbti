@@ -93,7 +93,7 @@ pub fn history_page(Frame, TopicView, PostRowView, Array[RevisionEntry]) -> @vie
 
 pub fn i18n_or(@view.I18n?, @gen.I18nKey, String) -> String
 
-pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String) -> @view.VNode
+pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String, status_filter? : String) -> @view.VNode
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
@@ -262,6 +262,14 @@ pub fn zh_i18n() -> @view.I18n
 // Errors
 
 // Types and methods
+pub(all) struct AcceptedSolutionView {
+  post_id : Int64
+  post_number : Int64
+  author : AuthorView
+  excerpt : String
+  created_at : Int64
+}
+
 pub(all) struct ApiKeyEntry {
   id : Int64
   prefix : String
@@ -294,6 +302,7 @@ pub(all) struct AuthorView {
   last_seen_at : Int64
   silenced_until : Int64
   suspended_until : Int64
+  solutions_count : Int64
 }
 
 pub(all) struct BadgeView {
@@ -472,6 +481,12 @@ pub(all) struct PostView {
   liked : Bool
   can_edit : Bool
   can_flag : Bool
+  is_accepted : Bool
+  can_accept : Bool
+  reactions : Array[ReactionSummary]
+  direct_reply_count : Int64
+  reply_to_author : String
+  reply_to_excerpt : String
 }
 
 pub(all) struct PreferenceValues {
@@ -486,6 +501,14 @@ pub(all) struct ProfileActivity {
   posts : Array[PostRowView]
   topic_titles : Map[Int64, String]
   topics_by_id : Map[Int64, TopicView]
+}
+
+pub(all) struct ReactionSummary {
+  key : String
+  emoji : String
+  count : Int64
+  reacted_by_me : Bool
+  users : Array[String]
 }
 
 pub(all) struct ReviewEntry {
@@ -548,6 +571,8 @@ pub(all) struct TopicCard {
   tags : Array[String]
   unread : Int64
   bookmarked : Bool
+  bookmark_name : String
+  bookmark_reminder_at : Int64
 }
 
 pub(all) struct TopicLink {
@@ -568,11 +593,14 @@ pub(all) struct TopicPageOptions {
   page : Int32
   page_count : Int32
   bookmarked : Bool
+  bookmark_name : String
+  bookmark_reminder_at : Int64
   watching : Bool
   can_moderate : Bool
   can_reply : Bool
   can_whisper : Bool
   timer_close_at : Int64?
+  accepted_solution : AcceptedSolutionView?
   draft : String
   reply_to : Int64
   errors : Map[String, Array[String]]
@@ -600,6 +628,7 @@ pub(all) struct TopicView {
   archetype : String
   slow_mode_seconds : Int64
   split_from_topic_id : Int64
+  accepted_post_id : Int64
 }
 
 pub(all) struct TrustProgress {

@@ -24,6 +24,9 @@ pub fn notification_email_subject(
     "approved" => "server.email.subject.approved"
     "badge_granted" => "server.email.subject.badge_granted"
     "private_message" => "server.email.subject.private_message"
+    "solved" => "server.email.subject.solved"
+    "reacted" => "server.email.subject.reacted"
+    "bookmark_reminder" => "server.email.subject.bookmark_reminder"
     _ => "server.email.subject.default"
   }
   prefix + dict.t_args(key, args)
@@ -54,6 +57,9 @@ fn notification_email_body(
     "approved" => "server.email.body.approved"
     "badge_granted" => "server.email.body.badge_granted"
     "private_message" => "server.email.body.private_message"
+    "solved" => "server.email.body.solved"
+    "reacted" => "server.email.body.reacted"
+    "bookmark_reminder" => "server.email.body.bookmark_reminder"
     _ => "server.email.body.default"
   }
   dict.t_args(@gen.I18nKey::ServerEmailGreeting.key(), Map([("name", user.name)])) +

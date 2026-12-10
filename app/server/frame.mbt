@@ -24,6 +24,7 @@ pub fn view_author(user : @gen.User) -> @views.AuthorView {
     last_seen_at: user.last_seen_at,
     silenced_until: user.silenced_until,
     suspended_until: user.suspended_until,
+    solutions_count: user.solutions_count,
   }
 }
 
@@ -70,6 +71,7 @@ pub fn view_topic(topic : @gen.Topic) -> @views.TopicView {
     archetype: topic.archetype,
     slow_mode_seconds: topic.slow_mode_seconds,
     split_from_topic_id: topic.split_from_topic_id,
+    accepted_post_id: topic.accepted_post_id,
   }
 }
 

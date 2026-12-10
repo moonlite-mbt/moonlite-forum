@@ -44,6 +44,8 @@ fn directory_card(
       @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersDirectoryStatPosts))], attrs=[@view.attr_class("stat-label")]),
       @view.span([@view.text(user.likes_received.to_string())], attrs=[@view.attr_class("stat-value")]),
       @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersDirectoryStatLikes))], attrs=[@view.attr_class("stat-label")]),
+      @view.span([@view.text(user.solutions_count.to_string())], attrs=[@view.attr_class("stat-value")]),
+      @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersDirectoryStatSolutions))], attrs=[@view.attr_class("stat-label")]),
     ], attrs=[@view.attr_class("directory-stats")]),
   ], attrs=[@view.attr_class("directory-card")])
 }
@@ -106,6 +108,7 @@ pub fn directory_page(
           directory_tab(order_path + frame.t_key(@gen.I18nKey::UsersDirectoryStatLikes), frame.t_key(@gen.I18nKey::UsersDirectoryTabMostLiked), order == frame.t_key(@gen.I18nKey::UsersDirectoryStatLikes)),
           directory_tab(order_path + frame.t_key(@gen.I18nKey::UsersDirectoryStatPosts), frame.t_key(@gen.I18nKey::UsersDirectoryTabMostPosts), order == frame.t_key(@gen.I18nKey::UsersDirectoryStatPosts)),
           directory_tab(order_path + "topics", frame.t_key(@gen.I18nKey::UsersDirectoryTabMostTopics), order == "topics"),
+          directory_tab(order_path + "solutions", frame.t_key(@gen.I18nKey::UsersDirectoryTabMostSolutions), order == "solutions"),
         ], class="tabs", tab_class="tab", active_class="tab-active", attrs=[
           @view.attr_class("directory-tabs"),
           @view.attr("aria-label", frame.t_key(@gen.I18nKey::UsersDirectoryFilterOrder)),

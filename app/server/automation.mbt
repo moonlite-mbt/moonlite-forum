@@ -39,6 +39,32 @@ pub async fn process_due_timers(state : AppState) -> Unit {
     }
     ignore(repo.delete(@gen.topic_timer_model(), timer))
   }
+  let due_bookmarks = repo.all(
+    @gen.topic_user_model(),
+    conditions=[
+      @record.where_eq("bookmarked", @record.Bool(true)),
+      @record.where_gt("bookmark_reminder_at", @record.Int64(0L)),
+      @record.where_lte("bookmark_reminder_at", @record.Int64(now)),
+      @record.where_eq("bookmark_reminder_sent", @record.Bool(false)),
+    ],
+    order=Some("bookmark_reminder_at"),
+    limit=Some(100),
+  ) catch {
+    _ => []
+  }
+  for item in due_bookmarks {
+    notify(state, item.user_id, "bookmark_reminder", item.topic_id, 0L, 0L) catch {
+      _ => ()
+    }
+    ignore(
+      repo.execute(
+        "UPDATE topic_users SET bookmark_reminder_sent = TRUE, updated_at = ? WHERE id = ?",
+        [@record.TimestampUtc(now), @record.Int64(item.id)],
+      ) catch {
+        _ => @record.ExecResult::new(0)
+      },
+    )
+  }
 }
 
 ///|

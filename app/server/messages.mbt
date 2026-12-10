@@ -226,6 +226,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       archetype: "private_message",
       slow_mode_seconds: 0L,
       split_from_topic_id: 0L,
+      accepted_post_id: 0L,
     }
     let inserted_topic = repo.insert(@gen.topic_model(), topic) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -272,6 +273,9 @@ pub fn create_message_action() -> @controller.Action[AppState] {
             bookmarked: false,
             created_at: now,
             updated_at: now,
+            bookmark_name: "",
+            bookmark_reminder_at: 0L,
+            bookmark_reminder_sent: false,
           },
         ),
       )

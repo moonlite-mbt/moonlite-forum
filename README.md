@@ -95,14 +95,14 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | :--- | :--- |
 | Accounts | Signup with username/email/password validation, login by username or email, logout, bcrypt hashing, throttled presence, password reset by email token, invite codes, editable profile (name, bio, location, website) |
 | Categories | Colour coded categories with descriptions and ordering, topic and post counters, admin CRUD, category pages |
-| Topics | Latest / Top / New / Unread / category listings with pinned first ordering, pagination, read tracking with unread badges, bookmark and watch levels, pin/close/archive/delete moderation, topic merge |
-| Posts | Markdown composers, replies with quotes, likes and unlikes, revision history, soft deletion, move to another topic, per post flags |
+| Topics | Latest / Top / New / Unread / category listings (`?status=solved|unsolved`) with pinned first ordering, pagination, read tracking with unread badges, timeline scrubber with `?post=N` jump, bookmark notes & timed reminders, accepted answers (`?status=solved|unsolved`), watch levels, pin/close/archive/delete moderation, topic merge |
+| Posts | Markdown composers, replies with quotes, inline parent preview and reply drawers, permalink share popovers, likes, multi-emoji reactions (❤️ 👍 🎉 😄 🤔 🚀), solved answers, revision history, soft deletion, move to another topic, per post flags |
 | Discovery | Substring search across titles and bodies, tag pages and a tag directory |
-| Notifications | Reply, quote, mention, like, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
+| Notifications | Reply, quote, mention, like, reaction, accepted solution, due bookmark reminder, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
 | Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, daily and weekly digests, staff email log at /admin/emails |
 | Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, watched words, muted users, staff action log |
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors, complete English and Simplified Chinese UI with a language switcher |
-| Community | Member directory with periods and ordering, groups with visibility and membership, gold/silver/bronze badges with automatic and staff grants, trust levels with progress, hover profile cards |
+| Community | Member directory with periods and ordering (`solutions`), groups with visibility and membership, gold/silver/bronze badges with automatic (`First Solution` / `Problem Solver`) and staff grants, trust levels with progress, hover profile cards |
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
 | Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
 | Composer | Plain-text Write tab with autosaved drafts, server rendered live preview, search suggestions, @mentions |
@@ -131,13 +131,17 @@ the latest listing. The document `lang` attribute and RSS `<language>` follow th
 ## Routes
 
 ```
-Listings   GET /  /latest  /top  /new  /unread  /categories  /c/:slug
+Listings   GET /  /latest  /top  /new  /unread  /categories  /c/:slug (?status=solved|unsolved)
            GET /my/bookmarks  /my/likes      GET /locale/:lang (switch the UI language)
 
 Topics     GET /t/new  POST /t
-           GET /t/:slug/:id                   topic detail (?page=N, ?quote=N)
+           GET /t/:slug/:id                   topic detail (?page=N, ?post=N, ?quote=N)
            POST /t/:slug/:id/posts            reply (optionally quoting a post number)
            POST /t/:slug/:id/posts/:post_id/like
+           POST /t/:slug/:id/posts/:post_id/react
+           POST|DELETE /t/:slug/:id/posts/:post_id/accept
+           GET /t/:slug/:id/posts/:post_number/replies.json
+           GET /t/:slug/:id/posts/:post_number/summary.json
            POST /t/:slug/:id/bookmark  /watch  /moderate  /flag
            POST /t/:slug/:id/merge            merge another topic into this one
            POST /t/:slug/:id/split            split posts from a number into a new topic
@@ -230,7 +234,7 @@ both first shipped in the published `laplaceliu/moonlite@0.2.0`:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # 87 tests, all passing
+moon test                # 91 tests, all passing
 moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
 moonlite verify          # check + test + lint in one gate

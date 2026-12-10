@@ -260,6 +260,7 @@ pub fn profile_page(
     stat(frame.t_key(@gen.I18nKey::UsersProfileStatPosts), user.post_count),
     stat(frame.t_key(@gen.I18nKey::UsersProfileStatLikesGiven), user.likes_given),
     stat(frame.t_key(@gen.I18nKey::UsersProfileStatLikesReceived), user.likes_received),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatSolutions), user.solutions_count),
   ]
   let topics : Array[@view.VNode] = [
     @view.h2([@view.text(frame.t_key(@gen.I18nKey::UsersProfileRecentTopics))]),

@@ -7,6 +7,12 @@ pub(all) struct PostView {
   liked : Bool
   can_edit : Bool
   can_flag : Bool
+  is_accepted : Bool
+  can_accept : Bool
+  reactions : Array[ReactionSummary]
+  direct_reply_count : Int64
+  reply_to_author : String
+  reply_to_excerpt : String
 }
 
 ///|
@@ -21,30 +27,86 @@ pub(all) struct TopicPageOptions {
   page : Int32
   page_count : Int32
   bookmarked : Bool
+  bookmark_name : String
+  bookmark_reminder_at : Int64
   watching : Bool
   can_moderate : Bool
   can_reply : Bool
   can_whisper : Bool
   timer_close_at : Int64?
+  accepted_solution : AcceptedSolutionView?
   draft : String
   reply_to : Int64
   errors : Map[String, Array[String]]
 }
 
 ///|
-fn listing_tabs(frame : Frame, category : CategoryView?, sort : String) -> @view.VNode {
+fn listing_tabs(
+  frame : Frame,
+  category : CategoryView?,
+  sort : String,
+  status_filter : String,
+) -> @view.VNode {
   let base = match category {
     Some(value) => category_path(value)
     None => "/latest"
   }
-  let latest = if sort == "top" { base + "?sort=latest" } else { base }
-  let top = if sort == "top" { base + "?sort=top" } else { base + "?sort=top" }
+  let suffix = if status_filter == "solved" || status_filter == "unsolved" {
+    "status=" + status_filter
+  } else {
+    ""
+  }
+  let latest = if suffix.is_empty() {
+    if sort == "top" { base + "?sort=latest" } else { base }
+  } else if sort == "top" {
+    base + "?sort=latest&" + suffix
+  } else {
+    base + "?" + suffix
+  }
+  let top = if suffix.is_empty() {
+    base + "?sort=top"
+  } else {
+    base + "?sort=top&" + suffix
+  }
   ui_tabs(
     [
       (frame.t_key(@gen.I18nKey::NavLatest), latest, sort != "top"),
       (frame.t_key(@gen.I18nKey::NavTop), top, sort == "top"),
     ],
     class="tabs",
+    tab_class="tab",
+    active_class="tab-active",
+  )
+}
+
+///|
+fn listing_status_tabs(
+  frame : Frame,
+  base_path : String,
+  sort : String,
+  status_filter : String,
+) -> @view.VNode {
+  let mk = fn(status : String) -> String {
+    let parts : Array[String] = []
+    if sort == "top" && base_path.has_prefix("/c/") {
+      parts.push("sort=top")
+    }
+    if !status.is_empty() {
+      parts.push("status=" + status)
+    }
+    if parts.is_empty() {
+      base_path
+    } else {
+      base_path + "?" + parts.join("&")
+    }
+  }
+  ui_tabs(
+    [
+      (frame.t_key(@gen.I18nKey::TopicsFilterAll), mk(""), status_filter != "solved" && status_filter != "unsolved"),
+      (frame.t_key(@gen.I18nKey::TopicsFilterSolved), mk("solved"), status_filter == "solved"),
+      (frame.t_key(@gen.I18nKey::TopicsFilterUnsolved), mk("unsolved"), status_filter == "unsolved"),
+    ],
+    class="tabs status-filter-tabs",
     tab_class="tab",
     active_class="tab-active",
   )
@@ -63,6 +125,7 @@ pub fn listing_page(
   has_more : Bool,
   base_path : String,
   next_url : String,
+  status_filter~ : String = "",
 ) -> @view.VNode {
   let heading : Array[@view.VNode] = []
   match category {
@@ -105,16 +168,27 @@ pub fn listing_page(
     @view.div(heading, attrs=[@view.attr_class("page-header")]),
   ]
   match category {
-    Some(_) => content.push(listing_tabs(frame, category, sort))
+    Some(_) => content.push(listing_tabs(frame, category, sort, status_filter))
     None => ()
   }
+  if base_path == "/latest" || base_path == "/top" || base_path.has_prefix("/c/") {
+    content.push(listing_status_tabs(frame, base_path, sort, status_filter))
+  }
+  let extra_parts : Array[String] = []
+  if sort == "top" && category is Some(_) {
+    extra_parts.push("sort=top")
+  }
+  if status_filter == "solved" || status_filter == "unsolved" {
+    extra_parts.push("status=" + status_filter)
+  }
+  let extra_query = extra_parts.join("&")
   content.push(
     @view.div(topic_list(frame, cards, frame.t_key(@gen.I18nKey::EmptyTopics)), attrs=[
       @view.attr_id("topic-list"),
       @view.attr("data-next-url", next_url),
     ]),
   )
-  content.push(pagination(frame, base_path, page, has_more))
+  content.push(pagination(frame, base_path, page, has_more, extra=extra_query))
   let sidebar : Array[@view.VNode] = []
   for node in category_sidebar(frame, categories) {
     sidebar.push(node)
@@ -135,6 +209,11 @@ fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
     ], attrs=[@view.attr_class("post-author")]),
     ui_badge(time_ago_long(frame.now(), post.created_at), attrs=[@view.attr_class("post-age")]),
   ]
+  if view.is_accepted {
+    nodes.push(ui_badge(frame.t_key(@gen.I18nKey::TopicsSolvedAcceptedBadge), attrs=[
+      @view.attr_class("post-solved-badge"),
+    ]))
+  }
   if post.wiki {
     nodes.push(ui_badge(frame.t_key(@gen.I18nKey::TopicsPostWikiBadge), attrs=[
       @view.attr_class("post-wiki-badge"),
@@ -152,6 +231,7 @@ fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
 fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view.VNode {
   let post = view.post
   let nodes : Array[@view.VNode] = []
+  let share_url = topic_path_view(topic) + "?post=" + post.post_number.to_string() + "#" + post_anchor(post.post_number)
   match frame.viewer {
     Some(_) => {
       let label = if view.liked {
@@ -179,6 +259,39 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
           attrs=[@view.attr_class("action-button")],
         ),
       )
+      if view.can_accept {
+        let accept_url = topic_path_view(topic) + "/posts/" + post.id.to_string() + "/accept"
+        if view.is_accepted {
+          nodes.push(
+            @view.form_with_csrf(
+              safe_url(accept_url),
+              frame.csrf_token,
+              [
+                ui_button(frame.t_key(@gen.I18nKey::TopicsSolvedUnmark), attrs=[
+                  @view.attr("type", "submit"),
+                  @view.attr_class("action-button solved-active"),
+                ]),
+              ],
+              http_method="delete",
+              attrs=[@view.attr_class("inline-form")],
+            ),
+          )
+        } else {
+          nodes.push(
+            @view.form_with_csrf(
+              safe_url(accept_url),
+              frame.csrf_token,
+              [
+                ui_button(frame.t_key(@gen.I18nKey::TopicsSolvedMark), attrs=[
+                  @view.attr("type", "submit"),
+                  @view.attr_class("action-button"),
+                ]),
+              ],
+              attrs=[@view.attr_class("inline-form")],
+            ),
+          )
+        }
+      }
       if view.can_edit {
         nodes.push(
           ui_link_button(
@@ -249,23 +362,163 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
     }
     None => ()
   }
+  nodes.push(
+    ui_button(frame.t_key(@gen.I18nKey::TopicsPostShare), attrs=[
+      @view.attr("type", "button"),
+      @view.attr_class("action-button share-trigger"),
+      @view.attr("data-share-post", post.post_number.to_string()),
+      @view.attr("data-share-url", share_url),
+    ]),
+  )
   @view.div(nodes, attrs=[@view.attr_class("post-actions")])
 }
 
 ///|
-fn reply_notice(frame : Frame, view : PostView) -> Array[@view.VNode] {
+fn reply_notice(frame : Frame, topic : TopicView, view : PostView) -> Array[@view.VNode] {
   if view.post.reply_to_post_number <= 0L {
     []
   } else {
+    let summary_url = topic_path_view(topic) + "/posts/" + view.post.reply_to_post_number.to_string() + "/summary.json"
+    let children : Array[@view.VNode] = [
+      @view.a(
+        safe_url("#" + post_anchor(view.post.reply_to_post_number)),
+        [@view.text(frame.t_key(@gen.I18nKey::TopicsPostReplyingTo) + view.post.reply_to_post_number.to_string())],
+      ),
+    ]
+    if !view.reply_to_author.is_empty() {
+      children.push(@view.span([@view.text(" (@" + view.reply_to_author + ")")], attrs=[
+        @view.attr_class("reply-parent-author"),
+      ]))
+    }
+    children.push(
+      ui_button(frame.t_key(@gen.I18nKey::TopicsPostViewParent), attrs=[
+        @view.attr("type", "button"),
+        @view.attr_class("link-button reply-parent-toggle"),
+        @view.attr("data-reply-parent-toggle", ""),
+        @view.attr("data-summary-url", summary_url),
+        @view.attr("aria-expanded", "false"),
+      ]),
+    )
+    let preview_nodes : Array[@view.VNode] = []
+    if !view.reply_to_excerpt.is_empty() {
+      preview_nodes.push(@view.p([@view.text(view.reply_to_excerpt)], attrs=[
+        @view.attr_class("reply-parent-excerpt"),
+      ]))
+    }
     [
       @view.div([
-        @view.a(
-          safe_url("#" + post_anchor(view.post.reply_to_post_number)),
-          [@view.text(frame.t_key(@gen.I18nKey::TopicsPostReplyingTo) + view.post.reply_to_post_number.to_string())],
-        ),
+        @view.div(children, attrs=[@view.attr_class("reply-notice-bar")]),
+        @view.div(preview_nodes, attrs=[
+          @view.attr_class("reply-parent-preview hidden"),
+          @view.attr("data-reply-parent-preview", ""),
+        ]),
       ], attrs=[@view.attr_class("reply-notice")]),
     ]
   }
+}
+
+///|
+fn post_reactions_bar(frame : Frame, topic : TopicView, view : PostView) -> @view.VNode {
+  let post = view.post
+  let react_url = topic_path_view(topic) + "/posts/" + post.id.to_string() + "/react"
+  let palette : Array[(String, String)] = [
+    ("heart", "❤️"),
+    ("thumbs_up", "👍"),
+    ("tada", "🎉"),
+    ("smile", "😄"),
+    ("thinking", "🤔"),
+    ("rocket", "🚀"),
+  ]
+  let chips : Array[@view.VNode] = []
+  for item in view.reactions {
+    let title = item.users.join(", ")
+    let label = item.emoji + " " + item.count.to_string()
+    match frame.viewer {
+      Some(_) =>
+        chips.push(
+          @view.form_with_csrf(
+            safe_url(react_url),
+            frame.csrf_token,
+            [
+              @view.input(attrs=[
+                @view.attr("type", "hidden"),
+                @view.attr("name", "reaction"),
+                @view.attr("value", item.key),
+              ]),
+              ui_button(label, attrs=[
+                @view.attr("type", "submit"),
+                @view.attr("title", title),
+                @view.attr_class(if item.reacted_by_me {
+                  "reaction-chip reaction-chip-active"
+                } else {
+                  "reaction-chip"
+                }),
+              ]),
+            ],
+            attrs=[
+              @view.attr_class("inline-form reaction-form"),
+              @view.attr("data-reaction-form", post.id.to_string()),
+            ],
+          ),
+        )
+      None =>
+        chips.push(
+          ui_badge(label, attrs=[
+            @view.attr_class("reaction-chip"),
+            @view.attr("title", title),
+          ]),
+        )
+    }
+  }
+  match frame.viewer {
+    Some(_) => {
+      let options : Array[@view.VNode] = []
+      for entry in palette {
+        let (key, emoji) = entry
+        options.push(
+          @view.form_with_csrf(
+            safe_url(react_url),
+            frame.csrf_token,
+            [
+              @view.input(attrs=[
+                @view.attr("type", "hidden"),
+                @view.attr("name", "reaction"),
+                @view.attr("value", key),
+              ]),
+              ui_button(emoji, attrs=[
+                @view.attr("type", "submit"),
+                @view.attr("aria-label", key),
+                @view.attr_class("reaction-option"),
+              ]),
+            ],
+            attrs=[
+              @view.attr_class("inline-form reaction-form"),
+              @view.attr("data-reaction-form", post.id.to_string()),
+            ],
+          ),
+        )
+      }
+      chips.push(
+        @view.VNode::element("details", [
+          @view.VNode::element("summary", [
+            @view.text("+ " + frame.t_key(@gen.I18nKey::TopicsPostReact)),
+          ], attrs=[
+            @view.attr_class("action-button reaction-add-btn"),
+            @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsPostReactAria)),
+          ]),
+          @view.div(options, attrs=[@view.attr_class("reaction-palette")]),
+        ], attrs=[@view.attr_class("reaction-picker")]),
+      )
+    }
+    None => ()
+  }
+  if chips.is_empty() {
+    return @view.VNode::Empty
+  }
+  @view.div(chips, attrs=[
+    @view.attr_class("post-reactions-bar"),
+    @view.attr("data-reactions-post", post.id.to_string()),
+  ])
 }
 
 ///|
@@ -275,6 +528,7 @@ fn post_card(
   view : PostView,
   quoted_by~ : Array[Int64] = [],
 ) -> @view.VNode {
+  let share_url = topic_path_view(topic) + "?post=" + view.post.post_number.to_string() + "#" + post_anchor(view.post.post_number)
   let body : Array[@view.VNode] = [
     @view.div([
       @view.a(safe_url(author_path(view.author)), [avatar(view.author)], attrs=[
@@ -285,13 +539,36 @@ fn post_card(
         @view.attr_class("post-header-actions"),
       ]),
     ], attrs=[@view.attr_class("post-head")]),
+    @view.div([
+      @view.p([@view.text(frame.t_key(@gen.I18nKey::TopicsPostShareTitle))], attrs=[
+        @view.attr_class("share-popover-title"),
+      ]),
+      @view.div([
+        ui_input(name="share_url", value=share_url, attrs=[
+          @view.attr("readonly", ""),
+          @view.attr_class("share-url-input"),
+          @view.attr("data-share-input", ""),
+        ]),
+        ui_button(frame.t_key(@gen.I18nKey::TopicsPostCopyLink), attrs=[
+          @view.attr("type", "button"),
+          @view.attr_class("button button-primary share-copy-btn"),
+          @view.attr("data-share-copy", ""),
+          @view.attr("data-label-copy", frame.t_key(@gen.I18nKey::TopicsPostCopyLink)),
+          @view.attr("data-label-copied", frame.t_key(@gen.I18nKey::TopicsPostCopied)),
+        ]),
+      ], attrs=[@view.attr_class("share-popover-row")]),
+    ], attrs=[
+      @view.attr_class("post-share-popover hidden"),
+      @view.attr("data-share-popover", view.post.post_number.to_string()),
+    ]),
   ]
-  for node in reply_notice(frame, view) {
+  for node in reply_notice(frame, topic, view) {
     body.push(node)
   }
   body.push(@view.div([@view.raw(@view.SafeHtml::trusted(view.post.cooked))], attrs=[
     @view.attr_class("post-body"),
   ]))
+  body.push(post_reactions_bar(frame, topic, view))
   if view.post.version > 1L {
     body.push(
       @view.div([
@@ -306,29 +583,57 @@ fn post_card(
       ], attrs=[@view.attr_class("post-edited")]),
     )
   }
-  if !quoted_by.is_empty() {
-    let links : Array[@view.VNode] = []
-    for number in quoted_by {
-      links.push(
-        @view.a(safe_url("#" + post_anchor(number)), [
-          @view.text("#" + number.to_string()),
-        ], attrs=[@view.attr_class("post-quoted-link")]),
+  if view.direct_reply_count > 0L || !quoted_by.is_empty() {
+    let footer_items : Array[@view.VNode] = []
+    if view.direct_reply_count > 0L {
+      let suffix = if view.direct_reply_count == 1L {
+        frame.t_key(@gen.I18nKey::TopicsPostReplySingularSuffix)
+      } else {
+        frame.t_key(@gen.I18nKey::TopicsPostRepliesCountSuffix)
+      }
+      let replies_url = topic_path_view(topic) + "/posts/" + view.post.post_number.to_string() + "/replies.json"
+      footer_items.push(
+        ui_button(view.direct_reply_count.to_string() + suffix + " ▾", attrs=[
+          @view.attr("type", "button"),
+          @view.attr_class("action-button post-replies-toggle"),
+          @view.attr("data-post-replies-toggle", view.post.post_number.to_string()),
+          @view.attr("data-replies-url", replies_url),
+          @view.attr("aria-expanded", "false"),
+        ]),
       )
     }
-    body.push(
-      @view.div([
+    if !quoted_by.is_empty() {
+      let links : Array[@view.VNode] = []
+      for number in quoted_by {
+        links.push(
+          @view.a(safe_url("#" + post_anchor(number)), [
+            @view.text("#" + number.to_string()),
+          ], attrs=[@view.attr_class("post-quoted-link")]),
+        )
+      }
+      footer_items.push(
         @view.span([@view.text(frame.t_key(@gen.I18nKey::TopicsPostQuotedBy))], attrs=[
           @view.attr_class("post-quoted-label"),
         ]),
-        @view.span(links, attrs=[@view.attr_class("post-quoted-links")]),
-      ], attrs=[@view.attr_class("post-quoted-by")]),
-    )
+      )
+      footer_items.push(@view.span(links, attrs=[@view.attr_class("post-quoted-links")]))
+    }
+    body.push(@view.div(footer_items, attrs=[@view.attr_class("post-quoted-by")]))
+    if view.direct_reply_count > 0L {
+      body.push(@view.div([], attrs=[
+        @view.attr_class("post-replies-drawer hidden"),
+        @view.attr("data-post-replies-drawer", view.post.post_number.to_string()),
+      ]))
+    }
   }
   @view.article(body, attrs=[
     @view.attr_id(post_anchor(view.post.post_number)),
-    @view.attr_class("post"),
+    @view.attr_class(if view.is_accepted { "post post-solved" } else { "post" }),
+    @view.attr("data-post-number", view.post.post_number.to_string()),
+    @view.attr("data-created-at", time_ago(frame.now(), view.post.created_at, i18n=Some(frame.i18n))),
     @view.attr("data-wiki", if view.post.wiki { "true" } else { "false" }),
     @view.attr("data-whisper", if view.post.whisper { "true" } else { "false" }),
+    @view.attr("data-accepted", if view.is_accepted { "true" } else { "false" }),
   ])
 }
 
@@ -580,6 +885,42 @@ fn composer(frame : Frame, topic : TopicView, options : TopicPageOptions) -> @vi
   }
 }
 
+fn accepted_solution_card(
+  frame : Frame,
+  topic : TopicView,
+  solution : AcceptedSolutionView,
+) -> @view.VNode {
+  let target = topic_path_view(topic) + "?post=" + solution.post_number.to_string() + "#" + post_anchor(solution.post_number)
+  @view.div([
+    @view.div([
+      ui_badge(frame.t_key(@gen.I18nKey::TopicsSolvedAcceptedBadge), attrs=[
+        @view.attr_class("post-solved-badge"),
+      ]),
+      @view.span([
+        @view.text(frame.t_key(@gen.I18nKey::TopicsSolvedAcceptedBy)),
+        @view.a(safe_url(author_path(solution.author)), [
+          @view.text("@" + solution.author.username),
+        ], attrs=[@view.attr("data-user-card", solution.author.username)]),
+        @view.text(frame.t_key(@gen.I18nKey::TopicsSolvedAcceptedIn) + solution.post_number.to_string()),
+      ], attrs=[@view.attr_class("accepted-solution-meta")]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::TopicsSolvedJumpTo),
+        target,
+        variant="secondary",
+        size="sm",
+        attrs=[@view.attr_class("accepted-solution-jump")],
+      ),
+    ], attrs=[@view.attr_class("accepted-solution-head")]),
+    if !solution.excerpt.is_empty() {
+      @view.p([@view.text(solution.excerpt)], attrs=[
+        @view.attr_class("accepted-solution-excerpt"),
+      ])
+    } else {
+      @view.VNode::Empty
+    },
+  ], attrs=[@view.attr_class("accepted-solution-card")])
+}
+
 ///|
 pub fn topic_page(
   frame : Frame,
@@ -609,6 +950,11 @@ pub fn topic_page(
     heading.push(category_pill(options.category))
   }
   heading.push(@view.h1([@view.text(topic.title)], attrs=[@view.attr_class("topic-title")]))
+  if topic.accepted_post_id > 0L {
+    heading.push(ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicSolved), attrs=[
+      @view.attr_class("topic-solved-badge"),
+    ]))
+  }
   match options.split_from {
     Some((title, path)) =>
       heading.push(
@@ -647,6 +993,77 @@ pub fn topic_page(
           ],
           attrs=[@view.attr_class("inline-form")],
         ),
+      )
+      let bookmark_panel_children : Array[@view.VNode] = [
+        @view.input(attrs=[
+          @view.attr("type", "hidden"),
+          @view.attr("name", "mode"),
+          @view.attr("value", "save"),
+        ]),
+        ui_field(
+          frame.t_key(@gen.I18nKey::TopicsBookmarkNoteLabel),
+          [
+            ui_input(
+              name="bookmark_name",
+              value=options.bookmark_name,
+              placeholder=frame.t_key(@gen.I18nKey::TopicsBookmarkNotePlaceholder),
+              attrs=[@view.attr("maxlength", "140")],
+            ),
+          ],
+          name="bookmark_name",
+        ),
+        select_field(
+          "reminder_hours",
+          [
+            ("0", frame.t_key(@gen.I18nKey::TopicsBookmarkReminderNone)),
+            ("1", frame.t_key(@gen.I18nKey::TopicsBookmarkReminder1h)),
+            ("24", frame.t_key(@gen.I18nKey::TopicsBookmarkReminder24h)),
+            ("168", frame.t_key(@gen.I18nKey::TopicsBookmarkReminder168h)),
+          ],
+          label=Some(frame.t_key(@gen.I18nKey::TopicsBookmarkReminderLabel)),
+        ),
+        @view.div([
+          ui_button(frame.t_key(@gen.I18nKey::TopicsBookmarkSave), attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("button button-primary"),
+          ]),
+        ], attrs=[@view.attr_class("bookmark-popover-actions")]),
+      ]
+      let bookmark_popover_body : Array[@view.VNode] = [
+        @view.form_with_csrf(
+          safe_url(topic_path_view(topic) + "/bookmark"),
+          frame.csrf_token,
+          bookmark_panel_children,
+          attrs=[@view.attr_class("bookmark-save-form")],
+        ),
+      ]
+      if options.bookmarked {
+        bookmark_popover_body.push(
+          @view.form_with_csrf(
+            safe_url(topic_path_view(topic) + "/bookmark"),
+            frame.csrf_token,
+            [
+              @view.input(attrs=[
+                @view.attr("type", "hidden"),
+                @view.attr("name", "mode"),
+                @view.attr("value", "remove"),
+              ]),
+              ui_button(frame.t_key(@gen.I18nKey::TopicsBookmarkRemove), attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("action-button danger"),
+              ]),
+            ],
+            attrs=[@view.attr_class("bookmark-remove-form")],
+          ),
+        )
+      }
+      subscribe.push(
+        @view.VNode::element("details", [
+          @view.VNode::element("summary", [
+            @view.text(frame.t_key(@gen.I18nKey::TopicsBookmarkOptions)),
+          ], attrs=[@view.attr_class("action-button bookmark-options-btn")]),
+          @view.div(bookmark_popover_body, attrs=[@view.attr_class("bookmark-popover")]),
+        ], attrs=[@view.attr_class("bookmark-details")]),
       )
       subscribe.push(
         @view.form_with_csrf(
@@ -723,12 +1140,28 @@ pub fn topic_page(
     }
   }
   let posts : Array[@view.VNode] = []
+  let mut inserted_solution = false
   for view in options.posts {
     let quoted : Array[Int64] = match quoted_by.get(view.post.post_number) {
       Some(list) => list
       None => []
     }
     posts.push(post_card(frame, topic, view, quoted_by=quoted))
+    if view.post.post_number == 1L {
+      match options.accepted_solution {
+        Some(solution) => {
+          posts.push(accepted_solution_card(frame, topic, solution))
+          inserted_solution = true
+        }
+        None => ()
+      }
+    }
+  }
+  if !inserted_solution {
+    match options.accepted_solution {
+      Some(solution) => posts.insert(0, accepted_solution_card(frame, topic, solution))
+      None => ()
+    }
   }
   let posts_column : Array[@view.VNode] = [
     @view.div(posts, attrs=[@view.attr_id("topic-posts")]),
@@ -746,12 +1179,72 @@ pub fn topic_page(
       ]),
     )
   }
+  let max_post = if topic.highest_post_number > 0L { topic.highest_post_number } else { 1L }
+  let current_post = match options.posts {
+    [first, ..] => first.post.post_number
+    [] => 1L
+  }
+  let start_label = time_ago(frame.now(), topic.created_at, i18n=Some(frame.i18n))
+  let end_label = time_ago(frame.now(), topic.last_posted_at, i18n=Some(frame.i18n))
+  let topic_url = topic_path_view(topic)
   let timeline : Array[@view.VNode] = [
     @view.div([
-      @view.strong([@view.text(topic.posts_count.to_string())]),
-      @view.text(frame.t_key(@gen.I18nKey::TopicsTimelinePosts)),
+      @view.div([
+        @view.strong([@view.text(current_post.to_string())], attrs=[
+          @view.attr("data-timeline-current", ""),
+        ]),
+        @view.span([@view.text(frame.t_key(@gen.I18nKey::TopicsTimelineOf) + max_post.to_string())], attrs=[
+          @view.attr("data-timeline-total", max_post.to_string()),
+        ]),
+      ], attrs=[@view.attr_class("timeline-fraction")]),
+      @view.div([
+        @view.text(topic.posts_count.to_string() + frame.t_key(@gen.I18nKey::TopicsTimelinePosts)),
+      ], attrs=[@view.attr_class("timeline-subcount")]),
     ], attrs=[@view.attr_class("timeline-count")]),
-    ui_progress(options.posts.length().to_int64(), max=topic.posts_count),
+    @view.div([
+      @view.span([@view.text(start_label)], attrs=[@view.attr_class("timeline-date-start")]),
+      @view.div([
+        @view.input(attrs=[
+          @view.attr("type", "range"),
+          @view.attr("min", "1"),
+          @view.attr("max", max_post.to_string()),
+          @view.attr("value", current_post.to_string()),
+          @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsTimelineJumpLabel)),
+          @view.attr_class("timeline-range"),
+          @view.attr("data-timeline-range", ""),
+          @view.attr("data-topic-url", topic_url),
+        ]),
+      ], attrs=[@view.attr_class("timeline-track")]),
+      @view.span([@view.text(end_label)], attrs=[
+        @view.attr_class("timeline-date-end"),
+        @view.attr("data-timeline-current-date", ""),
+      ]),
+    ], attrs=[@view.attr_class("timeline-scrubber")]),
+    @view.div([
+      @view.a(safe_url(topic_url + "?post=1#post-1"), [
+        @view.text(frame.t_key(@gen.I18nKey::TopicsTimelineFirst)),
+      ], attrs=[@view.attr_class("timeline-jump-link")]),
+      @view.a(safe_url(topic_url + "?post=" + max_post.to_string() + "#" + post_anchor(max_post)), [
+        @view.text(frame.t_key(@gen.I18nKey::TopicsTimelineLast)),
+      ], attrs=[@view.attr_class("timeline-jump-link")]),
+    ], attrs=[@view.attr_class("timeline-jumps")]),
+    @view.form(safe_url(topic_url), [
+      ui_input(
+        name="post",
+        value=current_post.to_string(),
+        input_type="number",
+        attrs=[
+          @view.attr("min", "1"),
+          @view.attr("max", max_post.to_string()),
+          @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsTimelineJumpLabel)),
+          @view.attr_class("timeline-jump-input"),
+        ],
+      ),
+      ui_button(frame.t_key(@gen.I18nKey::TopicsTimelineJump), attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("action-button"),
+      ]),
+    ], http_method="get", attrs=[@view.attr_class("timeline-jump-form")]),
     @view.div([
       @view.span([@view.text(frame.t_key(@gen.I18nKey::TopicsTimelineParticipants))], attrs=[
         @view.attr_class("timeline-participants-label"),

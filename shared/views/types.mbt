@@ -37,6 +37,7 @@ pub(all) struct AuthorView {
   last_seen_at : Int64
   silenced_until : Int64
   suspended_until : Int64
+  solutions_count : Int64
 }
 
 ///|
@@ -178,6 +179,7 @@ pub(all) struct TopicView {
   archetype : String
   slow_mode_seconds : Int64
   split_from_topic_id : Int64
+  accepted_post_id : Int64
 }
 
 ///|
@@ -198,4 +200,22 @@ pub(all) struct PostRowView {
   updated_at : Int64
   wiki : Bool
   whisper : Bool
+}
+
+///|
+pub(all) struct ReactionSummary {
+  key : String
+  emoji : String
+  count : Int64
+  reacted_by_me : Bool
+  users : Array[String]
+}
+
+///|
+pub(all) struct AcceptedSolutionView {
+  post_id : Int64
+  post_number : Int64
+  author : AuthorView
+  excerpt : String
+  created_at : Int64
 }

@@ -80,4 +80,10 @@ pub async fn Forum::recount(self : Forum) -> Unit raise @record.DbError {
       [],
     ),
   )
+  ignore(
+    repo.execute(
+      "UPDATE users SET solutions_count = (SELECT COUNT(*) FROM topics JOIN posts ON posts.id = topics.accepted_post_id WHERE posts.user_id = users.id AND topics.deleted = FALSE AND posts.deleted = FALSE)",
+      [],
+    ),
+  )
 }

@@ -1,0 +1,10 @@
+DROP INDEX IF EXISTS post_reactions_user_idx;
+DROP INDEX IF EXISTS post_reactions_post_idx;
+DROP TABLE IF EXISTS post_reactions;
+DROP INDEX IF EXISTS topic_users_reminder_idx;
+ALTER TABLE topic_users DROP COLUMN bookmark_reminder_sent;
+ALTER TABLE topic_users DROP COLUMN bookmark_reminder_at;
+ALTER TABLE topic_users DROP COLUMN bookmark_name;
+ALTER TABLE users DROP COLUMN solutions_count;
+DROP INDEX IF EXISTS topics_accepted_post_idx;
+ALTER TABLE topics DROP COLUMN accepted_post_id;

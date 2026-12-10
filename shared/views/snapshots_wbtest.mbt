@@ -26,6 +26,7 @@ fn sample_author(username : String) -> AuthorView {
     last_seen_at: 0L,
     silenced_until: 0L,
     suspended_until: 0L,
+    solutions_count: 0L,
   }
 }
 
@@ -68,6 +69,7 @@ fn sample_topic() -> TopicView {
     archetype: "regular",
     slow_mode_seconds: 0L,
     split_from_topic_id: 0L,
+    accepted_post_id: 0L,
   }
 }
 
@@ -98,6 +100,12 @@ test "topic pages render the post, author, category and actions" {
     liked: false,
     can_edit: false,
     can_flag: false,
+    is_accepted: false,
+    can_accept: false,
+    reactions: [],
+    direct_reply_count: 0L,
+    reply_to_author: "",
+    reply_to_excerpt: "",
   }
   let options : TopicPageOptions = {
     author,
@@ -110,11 +118,14 @@ test "topic pages render the post, author, category and actions" {
     page: 1,
     page_count: 1,
     bookmarked: false,
+    bookmark_name: "",
+    bookmark_reminder_at: 0L,
     watching: false,
     can_moderate: false,
     can_reply: true,
     can_whisper: false,
     timer_close_at: None,
+    accepted_solution: None,
     draft: "",
     reply_to: 0L,
     errors: Map([]),

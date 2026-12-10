@@ -72,6 +72,7 @@ async fn liked_topic_ids(
 pub fn my_list_action(kind : String) -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    process_due_timers(state)
     let current = current_viewer(state, ctx.request()) catch { _ => None }
     match current {
       None => ctx.redirect_to("/login")

@@ -406,4 +406,244 @@
       all[focusIndex].scrollIntoView({ block: "nearest" });
     }
   });
+
+  // --- Topic timeline scrubber -----------------------------------------
+  const timelineRange = $("[data-timeline-range]");
+  const timelineCurrent = $("[data-timeline-current]");
+  const timelineDate = $("[data-timeline-current-date]");
+  const streamPosts = $$("#topic-posts .post[data-post-number]");
+  if (timelineRange && timelineCurrent && streamPosts.length) {
+    const syncTimeline = (postEl) => {
+      if (!postEl) return;
+      const num = postEl.dataset.postNumber || "1";
+      timelineCurrent.textContent = num;
+      timelineRange.value = num;
+      if (timelineDate && postEl.dataset.createdAt) {
+        timelineDate.textContent = postEl.dataset.createdAt;
+      }
+    };
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            syncTimeline(visible[0].target);
+          }
+        },
+        { rootMargin: "-20% 0px -65% 0px" },
+      );
+      streamPosts.forEach((post) => observer.observe(post));
+    }
+    timelineRange.addEventListener("input", () => {
+      timelineCurrent.textContent = timelineRange.value;
+    });
+    timelineRange.addEventListener("change", () => {
+      const targetNum = timelineRange.value;
+      const localPost = document.getElementById("post-" + targetNum);
+      if (localPost) {
+        localPost.scrollIntoView({ behavior: "smooth", block: "start" });
+        syncTimeline(localPost);
+      } else if (timelineRange.dataset.topicUrl) {
+        window.location.href =
+          timelineRange.dataset.topicUrl + "?post=" + encodeURIComponent(targetNum) + "#post-" + targetNum;
+      }
+    });
+  }
+
+  // --- Permalink share popovers ----------------------------------------
+  const closeSharePopovers = () => {
+    $$("[data-share-popover]").forEach((panel) => panel.classList.add("hidden"));
+  };
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-share-post]");
+    if (trigger) {
+      event.preventDefault();
+      event.stopPropagation();
+      const postNum = trigger.dataset.sharePost;
+      const popover = $(`[data-share-popover="${postNum}"]`);
+      const wasOpen = popover && !popover.classList.contains("hidden");
+      closeSharePopovers();
+      if (popover && !wasOpen) {
+        const input = $("[data-share-input]", popover);
+        if (input && trigger.dataset.shareUrl) {
+          input.value = window.location.origin + trigger.dataset.shareUrl;
+        }
+        popover.classList.remove("hidden");
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }
+      return;
+    }
+    const copyBtn = event.target.closest("[data-share-copy]");
+    if (copyBtn) {
+      const popover = copyBtn.closest("[data-share-popover]");
+      const input = popover ? $("[data-share-input]", popover) : null;
+      if (input) {
+        const text = input.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+          input.select();
+          try { document.execCommand("copy"); } catch (_) {}
+        }
+        const copiedLabel = copyBtn.dataset.labelCopied || "Copied!";
+        const defaultLabel = copyBtn.dataset.labelCopy || "Copy link";
+        copyBtn.textContent = copiedLabel;
+        setTimeout(() => { copyBtn.textContent = defaultLabel; }, 1600);
+      }
+      return;
+    }
+    if (!event.target.closest("[data-share-popover]")) {
+      closeSharePopovers();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSharePopovers();
+  });
+
+  // --- Inline parent post preview & threaded replies drawer ------------
+  const summaryCache = new Map();
+  const repliesCache = new Map();
+  document.addEventListener("click", async (event) => {
+    const parentBtn = event.target.closest("[data-reply-parent-toggle]");
+    if (parentBtn) {
+      const notice = parentBtn.closest(".reply-notice");
+      const preview = notice ? $("[data-reply-parent-preview]", notice) : null;
+      if (!preview) return;
+      const hidden = preview.classList.toggle("hidden");
+      parentBtn.setAttribute("aria-expanded", String(!hidden));
+      const url = parentBtn.dataset.summaryUrl;
+      if (!hidden && url && !preview.dataset.loaded) {
+        try {
+          if (!summaryCache.has(url)) {
+            const resp = await fetch(url, { credentials: "same-origin" });
+            if (resp.ok) summaryCache.set(url, await resp.json());
+          }
+          const data = summaryCache.get(url);
+          if (data) {
+            preview.replaceChildren();
+            const head = document.createElement("div");
+            head.className = "reply-parent-meta";
+            const link = document.createElement("a");
+            link.href = data.href;
+            link.textContent = "@" + data.username + " · #" + data.post_number;
+            head.appendChild(link);
+            const body = document.createElement("p");
+            body.className = "reply-parent-excerpt";
+            body.textContent = data.excerpt;
+            preview.append(head, body);
+            preview.dataset.loaded = "1";
+          }
+        } catch (_) {}
+      }
+      return;
+    }
+
+    const repliesBtn = event.target.closest("[data-post-replies-toggle]");
+    if (repliesBtn) {
+      const postNum = repliesBtn.dataset.postRepliesToggle;
+      const drawer = $(`[data-post-replies-drawer="${postNum}"]`);
+      if (!drawer) return;
+      const hidden = drawer.classList.toggle("hidden");
+      repliesBtn.setAttribute("aria-expanded", String(!hidden));
+      const url = repliesBtn.dataset.repliesUrl;
+      if (!hidden && url && !drawer.dataset.loaded) {
+        try {
+          if (!repliesCache.has(url)) {
+            const resp = await fetch(url, { credentials: "same-origin" });
+            if (resp.ok) repliesCache.set(url, await resp.json());
+          }
+          const data = repliesCache.get(url);
+          if (data && Array.isArray(data.replies)) {
+            drawer.replaceChildren();
+            data.replies.forEach((reply) => {
+              const card = document.createElement("div");
+              card.className = "reply-drawer-item";
+              const head = document.createElement("div");
+              head.className = "reply-drawer-meta";
+              const link = document.createElement("a");
+              link.href = reply.href;
+              link.textContent = "#" + reply.post_number + " @" + reply.username;
+              head.appendChild(link);
+              const excerpt = document.createElement("p");
+              excerpt.className = "reply-drawer-excerpt";
+              excerpt.textContent = reply.excerpt;
+              card.append(head, excerpt);
+              drawer.appendChild(card);
+            });
+            drawer.dataset.loaded = "1";
+          }
+        } catch (_) {}
+      }
+    }
+  });
+
+  // --- Progressive AJAX post reactions ---------------------------------
+  document.addEventListener("submit", async (event) => {
+    const form = event.target.closest("form[data-reaction-form]");
+    if (!form) return;
+    event.preventDefault();
+    const postId = form.dataset.reactionForm;
+    const bar = $(`.post-reactions-bar[data-reactions-post="${postId}"]`);
+    if (!bar) {
+      form.submit();
+      return;
+    }
+    const csrfInput = form.querySelector('input[name="_csrf"]');
+    const csrfToken = csrfInput ? csrfInput.value : "";
+    try {
+      const body = new URLSearchParams(new FormData(form));
+      const resp = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: body.toString(),
+        credentials: "same-origin",
+      });
+      if (!resp.ok) {
+        form.submit();
+        return;
+      }
+      const payload = await resp.json();
+      const picker = $(".reaction-picker", bar);
+      if (picker) picker.open = false;
+      $$(".reaction-chip-wrap, .reaction-form:not(.reaction-palette .reaction-form)", bar).forEach((el) => {
+        if (!el.closest(".reaction-picker")) el.remove();
+      });
+      (payload.reactions || []).forEach((item) => {
+        const chipForm = document.createElement("form");
+        chipForm.method = "post";
+        chipForm.action = form.action;
+        chipForm.className = "inline-form reaction-form";
+        chipForm.dataset.reactionForm = postId;
+        const csrf = document.createElement("input");
+        csrf.type = "hidden";
+        csrf.name = "_csrf";
+        csrf.value = csrfToken;
+        const reactInput = document.createElement("input");
+        reactInput.type = "hidden";
+        reactInput.name = "reaction";
+        reactInput.value = item.key;
+        const btn = document.createElement("button");
+        btn.type = "submit";
+        btn.title = (item.users || []).join(", ");
+        btn.className = "ui-btn ui-btn-default reaction-chip" + (item.reacted_by_me ? " reaction-chip-active" : "");
+        btn.textContent = item.emoji + " " + item.count;
+        chipForm.append(csrf, reactInput, btn);
+        if (picker) {
+          bar.insertBefore(chipForm, picker);
+        } else {
+          bar.appendChild(chipForm);
+        }
+      });
+    } catch (_) {
+      form.submit();
+    }
+  });
 })();

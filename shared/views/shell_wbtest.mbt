@@ -74,6 +74,7 @@ test "topic and category paths are derived from ids and slugs" {
     archetype: "regular",
     slow_mode_seconds: 0L,
     split_from_topic_id: 0L,
+    accepted_post_id: 0L,
   }
   if topic_path_view(topic) != "/t/hello/7" {
     fail("topic paths use the slug and id")

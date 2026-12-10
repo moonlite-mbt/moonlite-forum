@@ -141,6 +141,32 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     name="topic_post_like",
   )
   router.post(
+    "/t/:slug/:id<int>/posts/:post_id<int>/react",
+    handle(state, react_post_action()),
+    name="topic_post_react",
+    middlewares=[@security.RateLimiter::new(state.clock(), 60, window_seconds=60L)],
+  )
+  router.post(
+    "/t/:slug/:id<int>/posts/:post_id<int>/accept",
+    handle(state, accept_solution_action()),
+    name="topic_post_accept",
+  )
+  router.delete(
+    "/t/:slug/:id<int>/posts/:post_id<int>/accept",
+    handle(state, unaccept_solution_action()),
+    name="topic_post_unaccept",
+  )
+  router.get(
+    "/t/:slug/:id<int>/posts/:post_number<int>/replies.json",
+    handle(state, post_replies_json_action()),
+    name="topic_post_replies_json",
+  )
+  router.get(
+    "/t/:slug/:id<int>/posts/:post_number<int>/summary.json",
+    handle(state, post_summary_json_action()),
+    name="topic_post_summary_json",
+  )
+  router.post(
     "/t/:slug/:id<int>/bookmark",
     handle(state, bookmark_action()),
     name="topic_bookmark",

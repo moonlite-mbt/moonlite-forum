@@ -73,12 +73,20 @@ pub async fn load_post_view(
     Some(value) => value
     None => placeholder_user(post.user_id, "deleted")
   }
+  let reactions_map = load_post_reactions(state, viewer, [post])
+  let can_accept = can_accept_solution(state, viewer, topic) catch { _ => false }
   @views.PostView::{
     post: view_post(post),
     author: view_author(author),
     liked: likes.get(post.id).unwrap_or(false),
     can_edit: can_edit_post(viewer, post) && !topic.archived,
     can_flag: can_flag_post(viewer, post),
+    is_accepted: topic.accepted_post_id == post.id,
+    can_accept: can_accept && post.post_type != 4L,
+    reactions: reactions_map.get(post.id).unwrap_or([]),
+    direct_reply_count: 0L,
+    reply_to_author: "",
+    reply_to_excerpt: "",
   }
 }
 
@@ -311,6 +319,14 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
         [@record.Int64(post.user_id)],
       ),
     )
+    if topic.accepted_post_id == post.id {
+      ignore(
+        repo.execute("UPDATE topics SET accepted_post_id = 0 WHERE id = ?", [
+          @record.Int64(topic.id),
+        ]),
+      )
+      recount_user_solutions(state, post.user_id)
+    }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashPostDeleted))
     ctx.redirect_to(topic_path(topic))
   }

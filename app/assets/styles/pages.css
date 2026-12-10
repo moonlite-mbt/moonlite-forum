@@ -171,4 +171,74 @@
     margin-top: 12px;
   }
 
+  /* --------------------------------------------------------------------------
+     Solved badges, status filter tabs & bookmark notes
+     -------------------------------------------------------------------------- */
+
+  .status-filter-tabs {
+    margin-top: -6px;
+    margin-bottom: 18px;
+    gap: 8px;
+  }
+
+  .status-filter-tabs .tab {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .topic-solved-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(22, 163, 74, 0.14);
+    color: #15803d;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+  }
+
+  [data-theme="dark"] .topic-solved-badge {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.35);
+  }
+
+  .topic-header .topic-solved-badge {
+    background: rgba(34, 197, 94, 0.22);
+    color: #bbf7d0;
+    border-color: rgba(74, 222, 128, 0.45);
+  }
+
+  .topic-reminder-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(245, 158, 11, 0.16);
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+  }
+
+  [data-theme="dark"] .topic-reminder-badge {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+
+  .topic-bookmark-note {
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--brand);
+    border-radius: 6px;
+    background: var(--surface-sunken);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
 }

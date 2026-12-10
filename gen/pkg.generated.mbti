@@ -558,6 +558,8 @@ pub let en_layout_topic_archived : String
 
 pub let en_layout_topic_auto_close : String
 
+pub let en_layout_topic_bookmark_reminder_due : String
+
 pub let en_layout_topic_bookmarked : String
 
 pub let en_layout_topic_closed : String
@@ -565,6 +567,8 @@ pub let en_layout_topic_closed : String
 pub let en_layout_topic_pinned : String
 
 pub let en_layout_topic_replies : String
+
+pub let en_layout_topic_solved : String
 
 pub let en_layout_topic_unread_replies : String
 
@@ -802,6 +806,8 @@ pub let en_server_email_body_approved : String
 
 pub let en_server_email_body_badge_granted : String
 
+pub let en_server_email_body_bookmark_reminder : String
+
 pub let en_server_email_body_bookmarked : String
 
 pub let en_server_email_body_default : String
@@ -822,7 +828,11 @@ pub let en_server_email_body_private_message : String
 
 pub let en_server_email_body_quoted : String
 
+pub let en_server_email_body_reacted : String
+
 pub let en_server_email_body_replied : String
+
+pub let en_server_email_body_solved : String
 
 pub let en_server_email_digest_daily : String
 
@@ -850,6 +860,8 @@ pub let en_server_email_subject_approved : String
 
 pub let en_server_email_subject_badge_granted : String
 
+pub let en_server_email_subject_bookmark_reminder : String
+
 pub let en_server_email_subject_bookmarked : String
 
 pub let en_server_email_subject_default : String
@@ -868,7 +880,11 @@ pub let en_server_email_subject_private_message : String
 
 pub let en_server_email_subject_quoted : String
 
+pub let en_server_email_subject_reacted : String
+
 pub let en_server_email_subject_replied : String
+
+pub let en_server_email_subject_solved : String
 
 pub let en_server_email_unknown_topic : String
 
@@ -891,6 +907,8 @@ pub let en_server_error_body_too_short_15 : String
 pub let en_server_error_body_too_short_2 : String
 
 pub let en_server_error_can_moderate_own_categories : String
+
+pub let en_server_error_cannot_accept_solution : String
 
 pub let en_server_error_cannot_be_blank : String
 
@@ -980,6 +998,8 @@ pub let en_server_error_pick_a_reason : String
 
 pub let en_server_error_quoted_post_missing : String
 
+pub let en_server_error_reaction_invalid : String
+
 pub let en_server_error_remove_subcategories_first : String
 
 pub let en_server_error_reset_password_too_short : String
@@ -997,6 +1017,8 @@ pub let en_server_error_slow_mode_range : String
 pub let en_server_error_slow_mode_wait : String
 
 pub let en_server_error_slug_invalid : String
+
+pub let en_server_error_solution_invalid_post : String
 
 pub let en_server_error_split_failed : String
 
@@ -1060,6 +1082,10 @@ pub let en_server_flash_badge_created : String
 
 pub let en_server_flash_badge_revoked : String
 
+pub let en_server_flash_bookmark_removed : String
+
+pub let en_server_flash_bookmark_saved : String
+
 pub let en_server_flash_category_created : String
 
 pub let en_server_flash_category_deleted : String
@@ -1120,6 +1146,10 @@ pub let en_server_flash_post_wiki_on : String
 
 pub let en_server_flash_preferences_saved : String
 
+pub let en_server_flash_reaction_added : String
+
+pub let en_server_flash_reaction_removed : String
+
 pub let en_server_flash_reply_posted : String
 
 pub let en_server_flash_review_claimed : String
@@ -1135,6 +1165,10 @@ pub let en_server_flash_signed_in : String
 pub let en_server_flash_signed_out : String
 
 pub let en_server_flash_slow_mode_set : String
+
+pub let en_server_flash_solution_marked : String
+
+pub let en_server_flash_solution_unmarked : String
 
 pub let en_server_flash_timer_cancelled : String
 
@@ -1168,6 +1202,8 @@ pub let en_server_notification_approved : String
 
 pub let en_server_notification_badge_granted : String
 
+pub let en_server_notification_bookmark_reminder : String
+
 pub let en_server_notification_bookmarked : String
 
 pub let en_server_notification_default : String
@@ -1186,7 +1222,11 @@ pub let en_server_notification_private_message : String
 
 pub let en_server_notification_quoted : String
 
+pub let en_server_notification_reacted : String
+
 pub let en_server_notification_replied : String
+
+pub let en_server_notification_solved : String
 
 pub let en_server_page_bookmarks_description : String
 
@@ -1266,6 +1306,26 @@ pub let en_topics_back_to_top : String
 
 pub let en_topics_bookmark : String
 
+pub let en_topics_bookmark_note_label : String
+
+pub let en_topics_bookmark_note_placeholder : String
+
+pub let en_topics_bookmark_options : String
+
+pub let en_topics_bookmark_reminder_168h : String
+
+pub let en_topics_bookmark_reminder_1h : String
+
+pub let en_topics_bookmark_reminder_24h : String
+
+pub let en_topics_bookmark_reminder_label : String
+
+pub let en_topics_bookmark_reminder_none : String
+
+pub let en_topics_bookmark_remove : String
+
+pub let en_topics_bookmark_save : String
+
 pub let en_topics_bookmarked : String
 
 pub let en_topics_categories : String
@@ -1297,6 +1357,12 @@ pub let en_topics_edit_post_save : String
 pub let en_topics_edit_post_title : String
 
 pub let en_topics_edit_post_title_prefix : String
+
+pub let en_topics_filter_all : String
+
+pub let en_topics_filter_solved : String
+
+pub let en_topics_filter_unsolved : String
 
 pub let en_topics_flag : String
 
@@ -1340,6 +1406,10 @@ pub let en_topics_pager_page_prefix : String
 
 pub let en_topics_pager_previous : String
 
+pub let en_topics_post_copied : String
+
+pub let en_topics_post_copy_link : String
+
 pub let en_topics_post_edit : String
 
 pub let en_topics_post_edited_prefix : String
@@ -1360,13 +1430,27 @@ pub let en_topics_post_quote : String
 
 pub let en_topics_post_quoted_by : String
 
+pub let en_topics_post_react : String
+
+pub let en_topics_post_react_aria : String
+
+pub let en_topics_post_replies_count_suffix : String
+
+pub let en_topics_post_reply_singular_suffix : String
+
 pub let en_topics_post_replying_to : String
+
+pub let en_topics_post_share : String
+
+pub let en_topics_post_share_title : String
 
 pub let en_topics_post_singular : String
 
 pub let en_topics_post_topic_id_placeholder : String
 
 pub let en_topics_post_unlike : String
+
+pub let en_topics_post_view_parent : String
 
 pub let en_topics_post_whisper_badge : String
 
@@ -1382,9 +1466,31 @@ pub let en_topics_reply_plural : String
 
 pub let en_topics_reply_singular : String
 
+pub let en_topics_solved_accepted_badge : String
+
+pub let en_topics_solved_accepted_by : String
+
+pub let en_topics_solved_accepted_in : String
+
+pub let en_topics_solved_jump_to : String
+
+pub let en_topics_solved_mark : String
+
+pub let en_topics_solved_unmark : String
+
 pub let en_topics_split_from_prefix : String
 
 pub let en_topics_started_by : String
+
+pub let en_topics_timeline_first : String
+
+pub let en_topics_timeline_jump : String
+
+pub let en_topics_timeline_jump_label : String
+
+pub let en_topics_timeline_last : String
+
+pub let en_topics_timeline_of : String
 
 pub let en_topics_timeline_participants : String
 
@@ -1406,11 +1512,15 @@ pub let en_users_directory_stat_likes : String
 
 pub let en_users_directory_stat_posts : String
 
+pub let en_users_directory_stat_solutions : String
+
 pub let en_users_directory_tab_all_time : String
 
 pub let en_users_directory_tab_most_liked : String
 
 pub let en_users_directory_tab_most_posts : String
+
+pub let en_users_directory_tab_most_solutions : String
 
 pub let en_users_directory_tab_most_topics : String
 
@@ -1555,6 +1665,8 @@ pub let en_users_profile_stat_likes_given : String
 pub let en_users_profile_stat_likes_received : String
 
 pub let en_users_profile_stat_posts : String
+
+pub let en_users_profile_stat_solutions : String
 
 pub let en_users_profile_stat_topics : String
 
@@ -1754,6 +1866,20 @@ pub let post_post_type : @repo.Column[Post, Int64]
 
 pub let post_raw : @repo.Column[Post, String]
 
+pub let post_reaction_created_at : @repo.Column[PostReaction, Int64]
+
+pub let post_reaction_id : @repo.Column[PostReaction, Int64]
+
+pub fn post_reaction_model() -> @repo.ModelDef[PostReaction]
+
+pub let post_reaction_post_id : @repo.Column[PostReaction, Int64]
+
+pub let post_reaction_reaction : @repo.Column[PostReaction, String]
+
+pub let post_reaction_table : String
+
+pub let post_reaction_user_id : @repo.Column[PostReaction, Int64]
+
 pub let post_reads : @repo.Column[Post, Int64]
 
 pub let post_reply_to_post_number : @repo.Column[Post, Int64]
@@ -1872,6 +1998,12 @@ pub let topic_timer_topic_id : @repo.Column[TopicTimer, Int64]
 
 pub let topic_timer_user_id : @repo.Column[TopicTimer, Int64]
 
+pub let topic_user_bookmark_name : @repo.Column[TopicUser, String]
+
+pub let topic_user_bookmark_reminder_at : @repo.Column[TopicUser, Int64]
+
+pub let topic_user_bookmark_reminder_sent : @repo.Column[TopicUser, Bool]
+
 pub let topic_user_bookmarked : @repo.Column[TopicUser, Bool]
 
 pub let topic_user_created_at : @repo.Column[TopicUser, Int64]
@@ -1891,6 +2023,8 @@ pub let topic_user_topic_id : @repo.Column[TopicUser, Int64]
 pub let topic_user_updated_at : @repo.Column[TopicUser, Int64]
 
 pub let topic_user_user_id : @repo.Column[TopicUser, Int64]
+
+pub let topics_accepted_post_id : @repo.Column[Topic, Int64]
 
 pub let topics_archetype : @repo.Column[Topic, String]
 
@@ -1999,6 +2133,8 @@ pub let user_password_hash : @repo.Column[User, String]
 pub let user_post_count : @repo.Column[User, Int64]
 
 pub let user_silenced_until : @repo.Column[User, Int64]
+
+pub let user_solutions_count : @repo.Column[User, Int64]
 
 pub let user_suspended_until : @repo.Column[User, Int64]
 
@@ -2364,10 +2500,12 @@ pub(all) enum I18nKey {
   LayoutTimeYears
   LayoutTopicArchived
   LayoutTopicAutoClose
+  LayoutTopicBookmarkReminderDue
   LayoutTopicBookmarked
   LayoutTopicClosed
   LayoutTopicPinned
   LayoutTopicReplies
+  LayoutTopicSolved
   LayoutTopicUnreadReplies
   LayoutTopicViewsSuffix
   NavAdmin
@@ -2485,6 +2623,7 @@ pub(all) enum I18nKey {
   ServerCommonUnsuspend
   ServerEmailBodyApproved
   ServerEmailBodyBadgeGranted
+  ServerEmailBodyBookmarkReminder
   ServerEmailBodyBookmarked
   ServerEmailBodyDefault
   ServerEmailBodyEdited
@@ -2495,7 +2634,9 @@ pub(all) enum I18nKey {
   ServerEmailBodyMentioned
   ServerEmailBodyPrivateMessage
   ServerEmailBodyQuoted
+  ServerEmailBodyReacted
   ServerEmailBodyReplied
+  ServerEmailBodySolved
   ServerEmailDigestDaily
   ServerEmailDigestFooterOpen
   ServerEmailDigestFooterSettings
@@ -2509,6 +2650,7 @@ pub(all) enum I18nKey {
   ServerEmailResetNotice
   ServerEmailSubjectApproved
   ServerEmailSubjectBadgeGranted
+  ServerEmailSubjectBookmarkReminder
   ServerEmailSubjectBookmarked
   ServerEmailSubjectDefault
   ServerEmailSubjectEdited
@@ -2518,7 +2660,9 @@ pub(all) enum I18nKey {
   ServerEmailSubjectMentioned
   ServerEmailSubjectPrivateMessage
   ServerEmailSubjectQuoted
+  ServerEmailSubjectReacted
   ServerEmailSubjectReplied
+  ServerEmailSubjectSolved
   ServerEmailUnknownTopic
   ServerEmptyTagTopics
   ServerEmptyTopics
@@ -2530,6 +2674,7 @@ pub(all) enum I18nKey {
   ServerErrorBodyTooShort15
   ServerErrorBodyTooShort2
   ServerErrorCanModerateOwnCategories
+  ServerErrorCannotAcceptSolution
   ServerErrorCannotBeBlank
   ServerErrorCannotBeEmpty
   ServerErrorCannotRemoveOwnAdmin
@@ -2574,6 +2719,7 @@ pub(all) enum I18nKey {
   ServerErrorPasswordTooShort
   ServerErrorPickAReason
   ServerErrorQuotedPostMissing
+  ServerErrorReactionInvalid
   ServerErrorRemoveSubcategoriesFirst
   ServerErrorResetPasswordTooShort
   ServerErrorReviewAlreadyClaimed
@@ -2583,6 +2729,7 @@ pub(all) enum I18nKey {
   ServerErrorSlowModeRange
   ServerErrorSlowModeWait
   ServerErrorSlugInvalid
+  ServerErrorSolutionInvalidPost
   ServerErrorSplitFailed
   ServerErrorSplitNoPosts
   ServerErrorSplitPostRange
@@ -2614,6 +2761,8 @@ pub(all) enum I18nKey {
   ServerFlashBadgeAwarded
   ServerFlashBadgeCreated
   ServerFlashBadgeRevoked
+  ServerFlashBookmarkRemoved
+  ServerFlashBookmarkSaved
   ServerFlashCategoryCreated
   ServerFlashCategoryDeleted
   ServerFlashCategoryUpdated
@@ -2644,6 +2793,8 @@ pub(all) enum I18nKey {
   ServerFlashPostWikiOff
   ServerFlashPostWikiOn
   ServerFlashPreferencesSaved
+  ServerFlashReactionAdded
+  ServerFlashReactionRemoved
   ServerFlashReplyPosted
   ServerFlashReviewClaimed
   ServerFlashReviewDecision
@@ -2652,6 +2803,8 @@ pub(all) enum I18nKey {
   ServerFlashSignedIn
   ServerFlashSignedOut
   ServerFlashSlowModeSet
+  ServerFlashSolutionMarked
+  ServerFlashSolutionUnmarked
   ServerFlashTimerCancelled
   ServerFlashTimerScheduled
   ServerFlashTopicCreated
@@ -2668,6 +2821,7 @@ pub(all) enum I18nKey {
   ServerFlashWhisperPosted
   ServerNotificationApproved
   ServerNotificationBadgeGranted
+  ServerNotificationBookmarkReminder
   ServerNotificationBookmarked
   ServerNotificationDefault
   ServerNotificationEdited
@@ -2677,7 +2831,9 @@ pub(all) enum I18nKey {
   ServerNotificationMentioned
   ServerNotificationPrivateMessage
   ServerNotificationQuoted
+  ServerNotificationReacted
   ServerNotificationReplied
+  ServerNotificationSolved
   ServerPageBookmarksDescription
   ServerPageBookmarksTitle
   ServerPageEditGroup
@@ -2717,6 +2873,16 @@ pub(all) enum I18nKey {
   TopicsBackTo
   TopicsBackToTop
   TopicsBookmark
+  TopicsBookmarkNoteLabel
+  TopicsBookmarkNotePlaceholder
+  TopicsBookmarkOptions
+  TopicsBookmarkReminder168h
+  TopicsBookmarkReminder1h
+  TopicsBookmarkReminder24h
+  TopicsBookmarkReminderLabel
+  TopicsBookmarkReminderNone
+  TopicsBookmarkRemove
+  TopicsBookmarkSave
   TopicsBookmarked
   TopicsCategories
   TopicsCategoriesDescription
@@ -2733,6 +2899,9 @@ pub(all) enum I18nKey {
   TopicsEditPostSave
   TopicsEditPostTitle
   TopicsEditPostTitlePrefix
+  TopicsFilterAll
+  TopicsFilterSolved
+  TopicsFilterUnsolved
   TopicsFlag
   TopicsFlagInappropriate
   TopicsFlagOffTopic
@@ -2754,6 +2923,8 @@ pub(all) enum I18nKey {
   TopicsPagerPageOf
   TopicsPagerPagePrefix
   TopicsPagerPrevious
+  TopicsPostCopied
+  TopicsPostCopyLink
   TopicsPostEdit
   TopicsPostEditedPrefix
   TopicsPostEditedSuffix
@@ -2764,10 +2935,17 @@ pub(all) enum I18nKey {
   TopicsPostPlural
   TopicsPostQuote
   TopicsPostQuotedBy
+  TopicsPostReact
+  TopicsPostReactAria
+  TopicsPostRepliesCountSuffix
+  TopicsPostReplySingularSuffix
   TopicsPostReplyingTo
+  TopicsPostShare
+  TopicsPostShareTitle
   TopicsPostSingular
   TopicsPostTopicIdPlaceholder
   TopicsPostUnlike
+  TopicsPostViewParent
   TopicsPostWhisperBadge
   TopicsPostWikiBadge
   TopicsPostWikiToggle
@@ -2775,8 +2953,19 @@ pub(all) enum I18nKey {
   TopicsReply
   TopicsReplyPlural
   TopicsReplySingular
+  TopicsSolvedAcceptedBadge
+  TopicsSolvedAcceptedBy
+  TopicsSolvedAcceptedIn
+  TopicsSolvedJumpTo
+  TopicsSolvedMark
+  TopicsSolvedUnmark
   TopicsSplitFromPrefix
   TopicsStartedBy
+  TopicsTimelineFirst
+  TopicsTimelineJump
+  TopicsTimelineJumpLabel
+  TopicsTimelineLast
+  TopicsTimelineOf
   TopicsTimelineParticipants
   TopicsTimelinePosts
   TopicsViewsSuffix
@@ -2787,9 +2976,11 @@ pub(all) enum I18nKey {
   UsersDirectoryFilterPeriod
   UsersDirectoryStatLikes
   UsersDirectoryStatPosts
+  UsersDirectoryStatSolutions
   UsersDirectoryTabAllTime
   UsersDirectoryTabMostLiked
   UsersDirectoryTabMostPosts
+  UsersDirectoryTabMostSolutions
   UsersDirectoryTabMostTopics
   UsersDirectoryTabThisMonth
   UsersDirectoryTabThisWeek
@@ -2862,6 +3053,7 @@ pub(all) enum I18nKey {
   UsersProfileStatLikesGiven
   UsersProfileStatLikesReceived
   UsersProfileStatPosts
+  UsersProfileStatSolutions
   UsersProfileStatTopics
   UsersProfileTrust
   UsersProfileUnmute
@@ -2955,6 +3147,15 @@ pub(all) struct PostAction {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct PostReaction {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  reaction : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct PostRevision {
   id : Int64
   post_id : Int64
@@ -3021,6 +3222,7 @@ pub(all) struct Topic {
   archetype : String
   slow_mode_seconds : Int64
   split_from_topic_id : Int64
+  accepted_post_id : Int64
 }
 
 #derive(Eq, @debug.Debug)
@@ -3049,6 +3251,9 @@ pub(all) struct TopicUser {
   bookmarked : Bool
   created_at : Int64
   updated_at : Int64
+  bookmark_name : String
+  bookmark_reminder_at : Int64
+  bookmark_reminder_sent : Bool
 }
 
 #derive(Eq, @debug.Debug)
@@ -3087,6 +3292,7 @@ pub(all) struct User {
   suspended_until : Int64
   warnings : Int64
   approved : Int64
+  solutions_count : Int64
 }
 
 #derive(Eq, @debug.Debug)

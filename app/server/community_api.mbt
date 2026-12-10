@@ -110,6 +110,9 @@ fn notification_summary_of(
     "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
     "badge_granted" => dict.t_msg(@gen.I18nKey::ServerNotificationBadgeGranted)
     "private_message" => dict.t_msg(@gen.I18nKey::ServerNotificationPrivateMessage)
+    "solved" => dict.t_msg(@gen.I18nKey::ServerNotificationSolved)
+    "reacted" => dict.t_msg(@gen.I18nKey::ServerNotificationReacted)
+    "bookmark_reminder" => dict.t_msg(@gen.I18nKey::ServerNotificationBookmarkReminder)
     _ => dict.t_msg(@gen.I18nKey::ServerNotificationDefault)
   }
 }
@@ -118,6 +121,7 @@ fn notification_summary_of(
 pub fn notifications_json_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    process_due_timers(state)
     let user = require_user(state, ctx.request())
     let repo = state.repo()
     let unread = repo.raw_query(

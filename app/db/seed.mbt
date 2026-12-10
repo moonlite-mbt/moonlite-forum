@@ -41,6 +41,7 @@ async fn insert_user(
     suspended_until: 0L,
     warnings: 0L,
     approved: 1L,
+    solutions_count: 0L,
   }
   match repo.insert(@gen.user_model(), row) {
     Some(id) => id
@@ -194,6 +195,7 @@ async fn publish_topic(
     archetype: "regular",
     slow_mode_seconds: 0L,
     split_from_topic_id: 0L,
+    accepted_post_id: 0L,
   }
   let topic_id = match repo.insert(@gen.topic_model(), topic) {
     Some(id) => id

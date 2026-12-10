@@ -155,6 +155,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
       suspended_until: 0L,
       warnings: 0L,
       approved: 1L,
+      solutions_count: 0L,
     }
     let created = try {
       state.repo().insert(@gen.user_model(), row)

@@ -17,6 +17,9 @@ pub fn notification_summary(
     "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
     "approved" => dict.t_msg(@gen.I18nKey::ServerNotificationApproved)
     "private_message" => dict.t_msg(@gen.I18nKey::ServerNotificationPrivateMessage)
+    "solved" => dict.t_msg(@gen.I18nKey::ServerNotificationSolved)
+    "reacted" => dict.t_msg(@gen.I18nKey::ServerNotificationReacted)
+    "bookmark_reminder" => dict.t_msg(@gen.I18nKey::ServerNotificationBookmarkReminder)
     _ => dict.t_msg(@gen.I18nKey::ServerNotificationDefault)
   }
 }
@@ -25,6 +28,7 @@ pub fn notification_summary(
 pub fn inbox_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    process_due_timers(state)
     let user = require_user(state, ctx.request())
     let repo = state.repo()
     let notifications = repo.all(

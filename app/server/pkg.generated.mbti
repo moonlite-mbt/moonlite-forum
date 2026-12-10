@@ -24,6 +24,8 @@ import {
 // Values
 pub fn about_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn accept_solution_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn add_group_member_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn admin_badges_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -49,6 +51,8 @@ pub async fn all_badges(AppState) -> Array[@gen.Badge] raise @record.DbError
 pub async fn all_categories(AppState) -> Array[@gen.Category] raise @record.DbError
 
 pub async fn all_groups(AppState) -> Array[@gen.Group] raise @record.DbError
+
+pub fn allowed_reactions() -> Array[(String, String)]
 
 pub fn api_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -83,6 +87,8 @@ pub fn badges_action() -> async (@controller.Context[AppState]) -> @http.Respons
 pub async fn badges_for_user(AppState, @gen.User) -> Array[@gen.Badge] raise @record.DbError
 
 pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn can_accept_solution(AppState, @gen.User?, @gen.Topic) -> Bool
 
 pub async fn can_create_in(AppState, @gen.User?, Int64) -> Bool
 
@@ -148,7 +154,11 @@ pub fn edit_category_action() -> async (@controller.Context[AppState]) -> @http.
 
 pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn ensure_and_grant_badge(AppState, Int64, String, String, String, String, String, Int64) -> Bool raise @record.DbError
+
 pub async fn ensure_can_post(AppState, @gen.User) -> Unit raise @controller.ControllerError
+
+pub async fn ensure_can_view_topic(AppState, @gen.User?, @gen.Topic) -> Unit raise @controller.ControllerError
 
 pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -214,7 +224,11 @@ pub fn liked_post_ids(Array[@gen.PostAction]) -> Map[Int64, Bool]
 
 pub fn listing_action(String, String?) -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn load_accepted_solution(AppState, @gen.Topic) -> @views.AcceptedSolutionView?
+
 pub async fn load_liked(AppState, @gen.User?, Array[@gen.Post]) -> Map[Int64, Bool] raise @record.DbError
+
+pub async fn load_post_reactions(AppState, @gen.User?, Array[@gen.Post]) -> Map[Int64, Array[@views.ReactionSummary]] raise @record.DbError
 
 pub async fn load_post_view(AppState, @gen.User?, @gen.Post, @gen.Topic) -> @views.PostView raise @record.DbError
 
@@ -286,9 +300,13 @@ pub fn permission_of(Map[Int64, CategoryPermission], Int64) -> CategoryPermissio
 
 pub fn placeholder_user(Int64, String) -> @gen.User
 
+pub fn post_replies_json_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn post_revisions_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn post_views(Array[@gen.Post], @repo.Loaded[@gen.Post, @gen.User], Map[Int64, Bool], @gen.User?, @gen.Topic) -> Array[@views.PostView]
+pub fn post_summary_json_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn post_views(Array[@gen.Post], @repo.Loaded[@gen.Post, @gen.User], Map[Int64, Bool], @gen.User?, @gen.Topic, reactions? : Map[Int64, Array[@views.ReactionSummary]], direct_replies? : Map[Int64, Int64], reply_parents? : Map[Int64, (String, String)], can_accept? : Bool) -> Array[@views.PostView]
 
 pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -301,6 +319,14 @@ pub async fn process_due_timers(AppState) -> Unit
 pub fn profile_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn queue_post_review(AppState, Int64, Int64, @gen.User, String, Int64) -> Unit
+
+pub fn react_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn reaction_emoji(String) -> String?
+
+pub fn reaction_summaries_json(Array[@views.ReactionSummary]) -> @json.Json
+
+pub async fn recount_user_solutions(AppState, Int64) -> Unit
 
 pub async fn refresh_group_count(AppState, Int64) -> Unit raise @record.DbError
 
@@ -392,6 +418,8 @@ pub fn theme_stylesheets(AppState, String) -> Array[@view.VNode]
 
 pub fn timer_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn toggle_post_reaction(AppState, @gen.User, @gen.Topic, @gen.Post, String) -> (String, Array[@views.ReactionSummary]) raise @controller.ControllerError
+
 pub fn toggle_wiki_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn topic_last_path(@gen.Topic) -> String
@@ -403,6 +431,8 @@ pub async fn topic_participants(AppState, Int64) -> Array[@gen.User] raise @reco
 pub fn topic_path(@gen.Topic) -> String
 
 pub async fn touch_presence(AppState, @gen.User) -> Unit
+
+pub fn unaccept_solution_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn unmute_action() -> async (@controller.Context[AppState]) -> @http.Response
 

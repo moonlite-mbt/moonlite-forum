@@ -25,6 +25,7 @@ pub fn directory_action() -> @controller.Action[AppState] {
     let order_field = match order {
       "likes" => "likes_received"
       "topics" => "topic_count"
+      "solutions" => "solutions_count"
       _ => "post_count"
     }
     let users = state.repo().all(

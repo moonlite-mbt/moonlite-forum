@@ -154,6 +154,15 @@ CREATE TABLE IF NOT EXISTS post_actions (
   UNIQUE (post_id, user_id, action_type)
 );
 
+CREATE TABLE IF NOT EXISTS post_reactions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL REFERENCES posts (id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  reaction TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  UNIQUE (post_id, user_id, reaction)
+);
+
 CREATE TABLE IF NOT EXISTS post_revisions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id INTEGER NOT NULL,
@@ -236,6 +245,9 @@ CREATE TABLE IF NOT EXISTS topic_users (
   bookmarked BOOLEAN NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
+  bookmark_name TEXT NOT NULL DEFAULT '',
+  bookmark_reminder_at INTEGER NOT NULL DEFAULT 0,
+  bookmark_reminder_sent BOOLEAN NOT NULL DEFAULT 0,
   UNIQUE (topic_id, user_id)
 );
 
@@ -260,7 +272,8 @@ CREATE TABLE IF NOT EXISTS topics (
   excerpt TEXT NOT NULL DEFAULT '',
   archetype TEXT NOT NULL DEFAULT 'regular',
   slow_mode_seconds INTEGER NOT NULL DEFAULT 0,
-  split_from_topic_id INTEGER NOT NULL DEFAULT 0
+  split_from_topic_id INTEGER NOT NULL DEFAULT 0,
+  accepted_post_id INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS uploads (
@@ -304,7 +317,8 @@ CREATE TABLE IF NOT EXISTS users (
   silenced_until INTEGER NOT NULL DEFAULT 0,
   suspended_until INTEGER NOT NULL DEFAULT 0,
   warnings INTEGER NOT NULL DEFAULT 0,
-  approved INTEGER NOT NULL DEFAULT 1
+  approved INTEGER NOT NULL DEFAULT 1,
+  solutions_count INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS watched_words (
@@ -330,6 +344,8 @@ CREATE UNIQUE INDEX invites_code_idx ON invites (code);
 CREATE UNIQUE INDEX muted_users_pair_idx ON muted_users (user_id, muted_user_id);
 CREATE INDEX notifications_user_idx ON notifications (user_id, read, id);
 CREATE INDEX post_actions_user_idx ON post_actions (user_id, action_type);
+CREATE INDEX post_reactions_post_idx ON post_reactions (post_id);
+CREATE INDEX post_reactions_user_idx ON post_reactions (user_id);
 CREATE INDEX post_revisions_post_idx ON post_revisions (post_id, version);
 CREATE INDEX posts_author_idx ON posts (user_id, id);
 CREATE INDEX posts_topic_idx ON posts (topic_id, post_number);
@@ -339,7 +355,9 @@ CREATE INDEX reviewables_status_idx ON reviewables (status, id);
 CREATE INDEX staff_logs_created_idx ON staff_logs (created_at);
 CREATE INDEX topic_timers_due_idx ON topic_timers (execute_at);
 CREATE INDEX topic_timers_topic_idx ON topic_timers (topic_id);
+CREATE INDEX topic_users_reminder_idx ON topic_users (bookmark_reminder_at, bookmark_reminder_sent);
 CREATE INDEX topic_users_user_idx ON topic_users (user_id, bookmarked);
+CREATE INDEX topics_accepted_post_idx ON topics (accepted_post_id);
 CREATE INDEX topics_archetype_idx ON topics (archetype);
 CREATE INDEX topics_author_idx ON topics (user_id, id);
 CREATE INDEX topics_category_idx ON topics (category_id, deleted, last_posted_at);

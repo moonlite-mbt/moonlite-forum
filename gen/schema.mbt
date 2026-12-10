@@ -1189,6 +1189,72 @@ pub fn post_action_model() -> @repo.ModelDef[PostAction] {
 
 ///|
 #derive(Eq, Debug)
+pub(all) struct PostReaction {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  reaction : String
+  created_at : Int64
+}
+
+///|
+pub let post_reaction_table : String = "post_reactions"
+
+///|
+pub let post_reaction_id : @repo.Column[PostReaction, Int64] = @repo.Column::new("post_reactions", "id")
+
+///|
+pub let post_reaction_post_id : @repo.Column[PostReaction, Int64] = @repo.Column::new("post_reactions", "post_id")
+
+///|
+pub let post_reaction_user_id : @repo.Column[PostReaction, Int64] = @repo.Column::new("post_reactions", "user_id")
+
+///|
+pub let post_reaction_reaction : @repo.Column[PostReaction, String] = @repo.Column::new("post_reactions", "reaction")
+
+///|
+pub let post_reaction_created_at : @repo.Column[PostReaction, Int64] = @repo.Column::new("post_reactions", "created_at")
+
+///|
+pub fn post_reaction_model() -> @repo.ModelDef[PostReaction] {
+  @repo.ModelDef::new(
+    "post_reactions",
+    "id",
+    ["id", "post_id", "user_id", "reaction", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 5 {
+        raise @record.DecodeFailed(message="post_reactions row has fewer than 5 columns")
+      }
+      {
+        id: row[0].as_int().unwrap_or(0L),
+        post_id: row[1].as_int().unwrap_or(0L),
+        user_id: row[2].as_int().unwrap_or(0L),
+        reaction: row[3].as_text().unwrap_or(""),
+        created_at: row[4].as_int().unwrap_or(0L),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("post_id", @record.Int64(value.post_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("reaction", @record.Text(value.reaction)),
+        ("created_at", @record.Int64(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("post_id", @record.Int64(value.post_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("reaction", @record.Text(value.reaction)),
+        ("created_at", @record.Int64(value.created_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
 pub(all) struct PostRevision {
   id : Int64
   post_id : Int64
@@ -1781,6 +1847,9 @@ pub(all) struct TopicUser {
   bookmarked : Bool
   created_at : Int64
   updated_at : Int64
+  bookmark_name : String
+  bookmark_reminder_at : Int64
+  bookmark_reminder_sent : Bool
 }
 
 ///|
@@ -1811,14 +1880,23 @@ pub let topic_user_created_at : @repo.Column[TopicUser, Int64] = @repo.Column::n
 pub let topic_user_updated_at : @repo.Column[TopicUser, Int64] = @repo.Column::new("topic_users", "updated_at")
 
 ///|
+pub let topic_user_bookmark_name : @repo.Column[TopicUser, String] = @repo.Column::new("topic_users", "bookmark_name")
+
+///|
+pub let topic_user_bookmark_reminder_at : @repo.Column[TopicUser, Int64] = @repo.Column::new("topic_users", "bookmark_reminder_at")
+
+///|
+pub let topic_user_bookmark_reminder_sent : @repo.Column[TopicUser, Bool] = @repo.Column::new("topic_users", "bookmark_reminder_sent")
+
+///|
 pub fn topic_user_model() -> @repo.ModelDef[TopicUser] {
   @repo.ModelDef::new(
     "topic_users",
     "id",
-    ["id", "topic_id", "user_id", "last_read_post_number", "notification_level", "bookmarked", "created_at", "updated_at"],
+    ["id", "topic_id", "user_id", "last_read_post_number", "notification_level", "bookmarked", "created_at", "updated_at", "bookmark_name", "bookmark_reminder_at", "bookmark_reminder_sent"],
     fn(row) raise @record.DbError {
-      if row.length() < 8 {
-        raise @record.DecodeFailed(message="topic_users row has fewer than 8 columns")
+      if row.length() < 11 {
+        raise @record.DecodeFailed(message="topic_users row has fewer than 11 columns")
       }
       {
         id: row[0].as_int().unwrap_or(0L),
@@ -1829,6 +1907,9 @@ pub fn topic_user_model() -> @repo.ModelDef[TopicUser] {
         bookmarked: row[5].as_bool().unwrap_or(false),
         created_at: row[6].as_int().unwrap_or(0L),
         updated_at: row[7].as_int().unwrap_or(0L),
+        bookmark_name: row[8].as_text().unwrap_or(""),
+        bookmark_reminder_at: row[9].as_int().unwrap_or(0L),
+        bookmark_reminder_sent: row[10].as_bool().unwrap_or(false),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -1841,6 +1922,9 @@ pub fn topic_user_model() -> @repo.ModelDef[TopicUser] {
         ("bookmarked", @record.Bool(value.bookmarked)),
         ("created_at", @record.Int64(value.created_at)),
         ("updated_at", @record.Int64(value.updated_at)),
+        ("bookmark_name", @record.Text(value.bookmark_name)),
+        ("bookmark_reminder_at", @record.Int64(value.bookmark_reminder_at)),
+        ("bookmark_reminder_sent", @record.Bool(value.bookmark_reminder_sent)),
       ]
     },
     fn(value) {
@@ -1852,6 +1936,9 @@ pub fn topic_user_model() -> @repo.ModelDef[TopicUser] {
         ("bookmarked", @record.Bool(value.bookmarked)),
         ("created_at", @record.Int64(value.created_at)),
         ("updated_at", @record.Int64(value.updated_at)),
+        ("bookmark_name", @record.Text(value.bookmark_name)),
+        ("bookmark_reminder_at", @record.Int64(value.bookmark_reminder_at)),
+        ("bookmark_reminder_sent", @record.Bool(value.bookmark_reminder_sent)),
       ]
     },
   )
@@ -1881,6 +1968,7 @@ pub(all) struct Topic {
   archetype : String
   slow_mode_seconds : Int64
   split_from_topic_id : Int64
+  accepted_post_id : Int64
 }
 
 ///|
@@ -1950,14 +2038,17 @@ pub let topics_slow_mode_seconds : @repo.Column[Topic, Int64] = @repo.Column::ne
 pub let topics_split_from_topic_id : @repo.Column[Topic, Int64] = @repo.Column::new("topics", "split_from_topic_id")
 
 ///|
+pub let topics_accepted_post_id : @repo.Column[Topic, Int64] = @repo.Column::new("topics", "accepted_post_id")
+
+///|
 pub fn topic_model() -> @repo.ModelDef[Topic] {
   @repo.ModelDef::new(
     "topics",
     "id",
-    ["id", "title", "slug", "category_id", "user_id", "posts_count", "reply_count", "like_count", "views", "highest_post_number", "last_posted_at", "created_at", "updated_at", "pinned", "closed", "archived", "deleted", "excerpt", "archetype", "slow_mode_seconds", "split_from_topic_id"],
+    ["id", "title", "slug", "category_id", "user_id", "posts_count", "reply_count", "like_count", "views", "highest_post_number", "last_posted_at", "created_at", "updated_at", "pinned", "closed", "archived", "deleted", "excerpt", "archetype", "slow_mode_seconds", "split_from_topic_id", "accepted_post_id"],
     fn(row) raise @record.DbError {
-      if row.length() < 21 {
-        raise @record.DecodeFailed(message="topics row has fewer than 21 columns")
+      if row.length() < 22 {
+        raise @record.DecodeFailed(message="topics row has fewer than 22 columns")
       }
       {
         id: row[0].as_int().unwrap_or(0L),
@@ -1981,6 +2072,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         archetype: row[18].as_text().unwrap_or(""),
         slow_mode_seconds: row[19].as_int().unwrap_or(0L),
         split_from_topic_id: row[20].as_int().unwrap_or(0L),
+        accepted_post_id: row[21].as_int().unwrap_or(0L),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -2006,6 +2098,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         ("archetype", @record.Text(value.archetype)),
         ("slow_mode_seconds", @record.Int64(value.slow_mode_seconds)),
         ("split_from_topic_id", @record.Int64(value.split_from_topic_id)),
+        ("accepted_post_id", @record.Int64(value.accepted_post_id)),
       ]
     },
     fn(value) {
@@ -2030,6 +2123,7 @@ pub fn topic_model() -> @repo.ModelDef[Topic] {
         ("archetype", @record.Text(value.archetype)),
         ("slow_mode_seconds", @record.Int64(value.slow_mode_seconds)),
         ("split_from_topic_id", @record.Int64(value.split_from_topic_id)),
+        ("accepted_post_id", @record.Int64(value.accepted_post_id)),
       ]
     },
   )
@@ -2200,6 +2294,7 @@ pub(all) struct User {
   suspended_until : Int64
   warnings : Int64
   approved : Int64
+  solutions_count : Int64
 }
 
 ///|
@@ -2275,14 +2370,17 @@ pub let user_warnings : @repo.Column[User, Int64] = @repo.Column::new("users", "
 pub let user_approved : @repo.Column[User, Int64] = @repo.Column::new("users", "approved")
 
 ///|
+pub let user_solutions_count : @repo.Column[User, Int64] = @repo.Column::new("users", "solutions_count")
+
+///|
 pub fn user_model() -> @repo.ModelDef[User] {
   @repo.ModelDef::new(
     "users",
     "id",
-    ["id", "username", "email", "name", "password_hash", "bio", "location", "website", "admin", "moderator", "trust_level", "topic_count", "post_count", "likes_given", "likes_received", "created_at", "last_seen_at", "email_level", "notification_prefs", "silenced_until", "suspended_until", "warnings", "approved"],
+    ["id", "username", "email", "name", "password_hash", "bio", "location", "website", "admin", "moderator", "trust_level", "topic_count", "post_count", "likes_given", "likes_received", "created_at", "last_seen_at", "email_level", "notification_prefs", "silenced_until", "suspended_until", "warnings", "approved", "solutions_count"],
     fn(row) raise @record.DbError {
-      if row.length() < 23 {
-        raise @record.DecodeFailed(message="users row has fewer than 23 columns")
+      if row.length() < 24 {
+        raise @record.DecodeFailed(message="users row has fewer than 24 columns")
       }
       {
         id: row[0].as_int().unwrap_or(0L),
@@ -2308,6 +2406,7 @@ pub fn user_model() -> @repo.ModelDef[User] {
         suspended_until: row[20].as_int().unwrap_or(0L),
         warnings: row[21].as_int().unwrap_or(0L),
         approved: row[22].as_int().unwrap_or(0L),
+        solutions_count: row[23].as_int().unwrap_or(0L),
       }
     },
     fn(value) { @record.Int64(value.id) },
@@ -2335,6 +2434,7 @@ pub fn user_model() -> @repo.ModelDef[User] {
         ("suspended_until", @record.Int64(value.suspended_until)),
         ("warnings", @record.Int64(value.warnings)),
         ("approved", @record.Int64(value.approved)),
+        ("solutions_count", @record.Int64(value.solutions_count)),
       ]
     },
     fn(value) {
@@ -2361,6 +2461,7 @@ pub fn user_model() -> @repo.ModelDef[User] {
         ("suspended_until", @record.Int64(value.suspended_until)),
         ("warnings", @record.Int64(value.warnings)),
         ("approved", @record.Int64(value.approved)),
+        ("solutions_count", @record.Int64(value.solutions_count)),
       ]
     },
   )

@@ -343,6 +343,8 @@ pub(all) struct TopicCard {
   tags : Array[String]
   unread : Int64
   bookmarked : Bool
+  bookmark_name : String
+  bookmark_reminder_at : Int64
 }
 
 ///|
@@ -379,8 +381,22 @@ fn topic_flags(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
   if card.topic.archived {
     nodes.push(flag_icon("archive", frame.t_key(@gen.I18nKey::LayoutTopicArchived)))
   }
+  if card.topic.accepted_post_id > 0L {
+    nodes.push(
+      ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicSolved), attrs=[
+        @view.attr_class("topic-solved-badge"),
+      ]),
+    )
+  }
   if card.bookmarked {
     nodes.push(flag_icon("bookmark", frame.t_key(@gen.I18nKey::LayoutTopicBookmarked)))
+  }
+  if card.bookmarked && card.bookmark_reminder_at > 0L {
+    nodes.push(
+      ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicBookmarkReminderDue), attrs=[
+        @view.attr_class("topic-reminder-badge"),
+      ]),
+    )
   }
   nodes
 }
@@ -399,15 +415,23 @@ pub fn topic_row(frame : Frame, card : TopicCard) -> @view.VNode {
   for node in topic_flags(frame, card) {
     meta.push(node)
   }
-  @view.article([
+  let main_children : Array[@view.VNode] = [
     @view.div([
-      @view.div([
-        @view.a(safe_url(topic_path_view(topic)), title_children, attrs=[
-          @view.attr_class("topic-title-link"),
-        ]),
-      ], attrs=[@view.attr_class("topic-title-row")]),
-      @view.div(meta, attrs=[@view.attr_class("topic-meta-row")]),
-    ], attrs=[@view.attr_class("topic-main")]),
+      @view.a(safe_url(topic_path_view(topic)), title_children, attrs=[
+        @view.attr_class("topic-title-link"),
+      ]),
+    ], attrs=[@view.attr_class("topic-title-row")]),
+    @view.div(meta, attrs=[@view.attr_class("topic-meta-row")]),
+  ]
+  if card.bookmarked && !card.bookmark_name.is_empty() {
+    main_children.push(
+      @view.div([@view.text(card.bookmark_name)], attrs=[
+        @view.attr_class("topic-bookmark-note"),
+      ]),
+    )
+  }
+  @view.article([
+    @view.div(main_children, attrs=[@view.attr_class("topic-main")]),
     @view.div([
       @view.a(safe_url(topic_path_view(topic)), [
         @view.text(topic.reply_count.to_string()),

@@ -26,6 +26,7 @@ pub fn placeholder_user(id : Int64, username : String) -> @gen.User {
     suspended_until: 0L,
     warnings: 0L,
     approved: 1L,
+    solutions_count: 0L,
   }
 }
 
@@ -138,9 +139,13 @@ pub async fn load_topic_cards(
     }
     let mut unread = 0L
     let mut bookmarked = false
+    let mut bookmark_name = ""
+    let mut bookmark_reminder_at = 0L
     match read.get(topic.id) {
       Some(entry) => {
         bookmarked = entry.bookmarked
+        bookmark_name = entry.bookmark_name
+        bookmark_reminder_at = entry.bookmark_reminder_at
         let diff = topic.highest_post_number - entry.last_read_post_number
         unread = if diff > 0L { diff } else { 0L }
       }
@@ -149,7 +154,16 @@ pub async fn load_topic_cards(
           unread = topic.highest_post_number
         }
     }
-    cards.push({ topic: view_topic(topic), author: view_author(author), category: view_category(category), tags: tag_names, unread, bookmarked })
+    cards.push({
+      topic: view_topic(topic),
+      author: view_author(author),
+      category: view_category(category),
+      tags: tag_names,
+      unread,
+      bookmarked,
+      bookmark_name,
+      bookmark_reminder_at,
+    })
   }
   cards
 }
@@ -203,6 +217,10 @@ pub fn post_views(
   likes : Map[Int64, Bool],
   viewer : @gen.User?,
   topic : @gen.Topic,
+  reactions~ : Map[Int64, Array[@views.ReactionSummary]] = Map([]),
+  direct_replies~ : Map[Int64, Int64] = Map([]),
+  reply_parents~ : Map[Int64, (String, String)] = Map([]),
+  can_accept~ : Bool = false,
 ) -> Array[@views.PostView] {
   let views : Array[@views.PostView] = []
   for post in posts {
@@ -224,12 +242,23 @@ pub fn post_views(
       Some(user) => user.id != post.user_id && post.post_number > 1L && post.post_type != 4L
       None => false
     }
+    let (reply_to_author, reply_to_excerpt) = if post.reply_to_post_number > 0L {
+      reply_parents.get(post.reply_to_post_number).unwrap_or(("", ""))
+    } else {
+      ("", "")
+    }
     views.push(@views.PostView::{
       post: view_post(post),
       author: view_author(author),
       liked: likes.get(post.id).unwrap_or(false),
       can_edit,
       can_flag,
+      is_accepted: topic.accepted_post_id == post.id && post.id > 0L,
+      can_accept: can_accept && post.post_type != 4L,
+      reactions: reactions.get(post.id).unwrap_or([]),
+      direct_reply_count: direct_replies.get(post.post_number).unwrap_or(0L),
+      reply_to_author,
+      reply_to_excerpt,
     })
   }
   views
@@ -261,6 +290,25 @@ pub async fn require_topic(
     }
   }
   topic
+}
+
+///|
+pub async fn ensure_can_view_topic(
+  state : AppState,
+  viewer : @gen.User?,
+  topic : @gen.Topic,
+) -> Unit raise @controller.ControllerError {
+  if topic.archetype == "private_message" {
+    let visible = can_view_private_topic(state, viewer, topic) catch { _ => false }
+    if !visible {
+      raise @controller.NotFound(resource="topic")
+    }
+  } else {
+    let hidden = hidden_category_ids(state, viewer) catch { _ => [] }
+    if hidden.contains(topic.category_id) {
+      raise @controller.NotFound(resource="topic")
+    }
+  }
 }
 
 ///|
@@ -346,6 +394,60 @@ async fn quote_draft(
 }
 
 ///|
+async fn topic_reply_maps(
+  state : AppState,
+  topic_id : Int64,
+  viewer_is_staff : Bool,
+  page_posts : Array[@gen.Post],
+) -> (Map[Int64, Int64], Map[Int64, (String, String)]) {
+  let repo = state.repo()
+  let conditions : Array[@record.Condition] = [
+    @record.where_eq("topic_id", @record.Int64(topic_id)),
+    @record.where_eq("deleted", @record.Bool(false)),
+  ]
+  if !viewer_is_staff {
+    conditions.push(@record.where_ne("post_type", @record.Int64(4L)))
+  }
+  let all_posts = repo.all(@gen.post_model(), conditions~) catch { _ => [] }
+  let direct_replies : Map[Int64, Int64] = Map([])
+  let by_number : Map[Int64, @gen.Post] = Map([])
+  for item in all_posts {
+    by_number[item.post_number] = item
+    if item.reply_to_post_number > 0L {
+      let current = direct_replies.get(item.reply_to_post_number).unwrap_or(0L)
+      direct_replies[item.reply_to_post_number] = current + 1L
+    }
+  }
+  let needed_parents : Array[@gen.Post] = []
+  let seen_nums : Map[Int64, Bool] = Map([])
+  for post in page_posts {
+    let parent_num = post.reply_to_post_number
+    if parent_num > 0L && !seen_nums.contains(parent_num) {
+      seen_nums[parent_num] = true
+      match by_number.get(parent_num) {
+        Some(parent) => needed_parents.push(parent)
+        None => ()
+      }
+    }
+  }
+  let reply_parents : Map[Int64, (String, String)] = Map([])
+  if !needed_parents.is_empty() {
+    let parent_authors = repo.preload_belongs_to(needed_parents, @model.post_author()) catch {
+      _ => return (direct_replies, reply_parents)
+    }
+    for parent in needed_parents {
+      let uname = match parent_authors.get_one(parent) {
+        Some(author) => author.username
+        None => "deleted"
+      }
+      let excerpt = @core.truncate(@markdown.plain_text(parent.raw), 180)
+      reply_parents[parent.post_number] = (uname, excerpt)
+    }
+  }
+  (direct_replies, reply_parents)
+}
+
+///|
 async fn render_topic(
   state : AppState,
   ctx : @controller.Context[AppState],
@@ -387,7 +489,25 @@ async fn render_topic(
   )
   let authors = repo.preload_belongs_to(posts, @model.post_author())
   let likes = load_liked(state, viewer, posts)
-  let views = post_views(posts, authors, likes, viewer, topic)
+  let reactions = load_post_reactions(state, viewer, posts) catch { _ => Map([]) }
+  let (direct_replies, reply_parents) = topic_reply_maps(
+    state,
+    topic.id,
+    viewer_is_staff,
+    posts,
+  )
+  let can_accept = can_accept_solution(state, viewer, topic)
+  let views = post_views(
+    posts,
+    authors,
+    likes,
+    viewer,
+    topic,
+    reactions~,
+    direct_replies~,
+    reply_parents~,
+    can_accept~,
+  )
   let authors_of_topic = repo.preload_belongs_to([topic], @model.topic_author())
   let categories = repo.preload_belongs_to([topic], @model.topic_category_of())
   let tags = repo.preload_many_to_many([topic], @model.topic_tags())
@@ -401,6 +521,8 @@ async fn render_topic(
     tag_names.push(tag.name)
   }
   let mut bookmarked = false
+  let mut bookmark_name = ""
+  let mut bookmark_reminder_at = 0L
   let mut watching = false
   match viewer {
     Some(user) => {
@@ -420,6 +542,8 @@ async fn render_topic(
       match topic_user_row(state, viewer, topic) {
         Some(row) => {
           bookmarked = row.bookmarked
+          bookmark_name = row.bookmark_name
+          bookmark_reminder_at = row.bookmark_reminder_at
           watching = row.notification_level >= 2L
         }
         None => ()
@@ -460,6 +584,7 @@ async fn render_topic(
       if timer.execute_at > state.now_micros() { Some(timer.execute_at) } else { None }
     None => None
   }
+  let accepted_solution = load_accepted_solution(state, topic)
   let options = @views.TopicPageOptions::{
     author: view_author(author),
     category: view_category(category),
@@ -471,11 +596,14 @@ async fn render_topic(
     page: current,
     page_count,
     bookmarked,
+    bookmark_name,
+    bookmark_reminder_at,
     watching,
     can_moderate,
     can_reply,
     can_whisper: viewer_is_staff,
     timer_close_at,
+    accepted_solution,
     draft,
     reply_to,
     errors,
@@ -513,12 +641,23 @@ pub fn listing_action(
       None => sort
     }
     let active_sort = if requested == "top" { "top" } else { "latest" }
+    let raw_status = ctx.query_param("status").unwrap_or("")
+    let status_filter = if raw_status == "solved" || raw_status == "unsolved" {
+      raw_status
+    } else {
+      ""
+    }
     let page = page_param(ctx)
     let page_size = state.page_size()
     let conditions : Array[@record.Condition] = [
       @record.where_eq("deleted", @record.Bool(false)),
       @record.where_ne("archetype", @record.Text("private_message")),
     ]
+    if status_filter == "solved" {
+      conditions.push(@record.where_gt("accepted_post_id", @record.Int64(0L)))
+    } else if status_filter == "unsolved" {
+      conditions.push(@record.where_eq("accepted_post_id", @record.Int64(0L)))
+    }
     match category {
       Some(value) => conditions.push(
         @record.where_eq("category_id", @record.Int64(value.id)),
@@ -558,11 +697,6 @@ pub fn listing_action(
       Some(value) => @views.category_path(view_category(value))
       None => if active_sort == "top" { "/top" } else { "/latest" }
     }
-    let extra = if active_sort == "top" && category is Some(_) {
-      "sort=top"
-    } else {
-      ""
-    }
     let title = match category {
       Some(value) => value.name
       None => if active_sort == "top" { t_req_key(ctx.request(), @gen.I18nKey::ServerPageTopTitle) } else { t_req_key(ctx.request(), @gen.I18nKey::ServerPageLatestTitle) }
@@ -577,9 +711,20 @@ pub fn listing_action(
         }
     }
     let frame = frame_for(state, ctx, viewer)
-    let sort_part = if active_sort == "top" { "sort=top&" } else { "" }
+    let next_parts : Array[String] = []
+    if active_sort == "top" {
+      next_parts.push("sort=top")
+    }
+    if !status_filter.is_empty() {
+      next_parts.push("status=" + status_filter)
+    }
+    let next_prefix = if next_parts.is_empty() {
+      ""
+    } else {
+      next_parts.join("&") + "&"
+    }
     let next_url = if has_more {
-      base_path + "?" + sort_part + "page=" + (page + 1).to_string() +
+      base_path + "?" + next_prefix + "page=" + (page + 1).to_string() +
       "&partial=1"
     } else {
       ""
@@ -607,11 +752,40 @@ pub fn listing_action(
       has_more,
       base_path,
       next_url,
+      status_filter~,
     )
-    // The pagination inside `@views.listing_page` is rebuilt there; keep the extra
-    // query string on category top listings by using the same page links.
-    ignore(extra)
     ctx.html_ok(content)
+  }
+}
+
+///|
+async fn page_for_post_number(
+  state : AppState,
+  viewer : @gen.User?,
+  topic : @gen.Topic,
+  post_number : Int64,
+) -> Int32 {
+  if post_number <= 1L {
+    return 1
+  }
+  let viewer_is_staff = match viewer {
+    Some(user) => user.admin || user.moderator
+    None => false
+  }
+  let conditions : Array[@record.Condition] = [
+    @record.where_eq("topic_id", @record.Int64(topic.id)),
+    @record.where_eq("deleted", @record.Bool(false)),
+    @record.where_lte("post_number", @record.Int64(post_number)),
+  ]
+  if !viewer_is_staff {
+    conditions.push(@record.where_ne("post_type", @record.Int64(4L)))
+  }
+  let pos = state.repo().count(@gen.post_model(), conditions~) catch { _ => 1L }
+  let page_size = state.page_size().to_int64()
+  if pos <= 0L {
+    1
+  } else {
+    ((pos - 1L) / page_size + 1L).to_int()
   }
 }
 
@@ -625,7 +799,18 @@ pub fn show_action() -> @controller.Action[AppState] {
     if hidden_category_ids(state, viewer).contains(topic.category_id) {
       raise @controller.NotFound(resource="topic")
     }
-    let page = page_param(ctx)
+    let page = match ctx.query_param("page") {
+      Some(_) => page_param(ctx)
+      None =>
+        match ctx.query_param("post") {
+          Some(raw_post) =>
+            match parse_int64(raw_post) {
+              Some(num) => page_for_post_number(state, viewer, topic, num)
+              None => 1
+            }
+          None => 1
+        }
+    }
     let mut draft = ""
     let mut reply_to = 0L
     match ctx.query_param("quote") {
@@ -813,6 +998,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       archetype: "regular",
       slow_mode_seconds: 0L,
       split_from_topic_id: 0L,
+      accepted_post_id: 0L,
     }
     for tag in split_tags(tags_text) {
       attach_tag(state, topic_row, tag) catch { _ => () }
@@ -1051,10 +1237,60 @@ pub fn bookmark_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let user = require_user(state, ctx.request())
     let topic = require_topic(state, ctx)
+    ensure_can_view_topic(state, Some(user), topic)
     let now = state.now_micros()
+    let pairs = ctx.form_pairs()
+    let mode = form_text(pairs, "mode").trim().to_owned()
+    let has_note = form_value(pairs, "bookmark_name") is Some(_)
+    let has_reminder = form_value(pairs, "reminder_hours") is Some(_)
+    if mode == "remove" {
+      ignore(
+        state.repo().execute(
+          "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at, bookmark_name, bookmark_reminder_at, bookmark_reminder_sent) VALUES (?, ?, 0, 1, FALSE, ?, ?, '', 0, FALSE) ON CONFLICT (topic_id, user_id) DO UPDATE SET bookmarked = FALSE, bookmark_name = '', bookmark_reminder_at = 0, bookmark_reminder_sent = FALSE, updated_at = excluded.updated_at",
+          [
+            @record.Int64(topic.id),
+            @record.Int64(user.id),
+            @record.TimestampUtc(now),
+            @record.TimestampUtc(now),
+          ],
+        ),
+      )
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashBookmarkRemoved))
+      return ctx.redirect_to(topic_path(topic))
+    }
+    if mode == "save" || has_note || has_reminder {
+      let note = @core.truncate(form_text(pairs, "bookmark_name").trim().to_owned(), 140)
+      let hours = match form_int(pairs, "reminder_hours") {
+        Some(value) => if value < 0L { 0L } else if value > 8760L { 8760L } else { value }
+        None => 0L
+      }
+      let reminder_at = if hours > 0L {
+        now + hours * 3600L * 1000000L
+      } else {
+        0L
+      }
+      ignore(
+        state.repo().execute(
+          "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at, bookmark_name, bookmark_reminder_at, bookmark_reminder_sent) VALUES (?, ?, 0, 1, TRUE, ?, ?, ?, ?, FALSE) ON CONFLICT (topic_id, user_id) DO UPDATE SET bookmarked = TRUE, bookmark_name = excluded.bookmark_name, bookmark_reminder_at = excluded.bookmark_reminder_at, bookmark_reminder_sent = FALSE, updated_at = excluded.updated_at",
+          [
+            @record.Int64(topic.id),
+            @record.Int64(user.id),
+            @record.TimestampUtc(now),
+            @record.TimestampUtc(now),
+            @record.Text(note),
+            @record.Int64(reminder_at),
+          ],
+        ),
+      )
+      notify(state, topic.user_id, "bookmarked", topic.id, 0L, user.id) catch {
+        _ => ()
+      }
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashBookmarkSaved))
+      return ctx.redirect_to(topic_path(topic))
+    }
     ignore(
       state.repo().execute(
-        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 1, TRUE, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET bookmarked = NOT topic_users.bookmarked, updated_at = excluded.updated_at",
+        "INSERT INTO topic_users (topic_id, user_id, last_read_post_number, notification_level, bookmarked, created_at, updated_at) VALUES (?, ?, 0, 1, TRUE, ?, ?) ON CONFLICT (topic_id, user_id) DO UPDATE SET bookmarked = NOT topic_users.bookmarked, bookmark_name = CASE WHEN topic_users.bookmarked THEN '' ELSE topic_users.bookmark_name END, bookmark_reminder_at = CASE WHEN topic_users.bookmarked THEN 0 ELSE topic_users.bookmark_reminder_at END, bookmark_reminder_sent = CASE WHEN topic_users.bookmarked THEN FALSE ELSE topic_users.bookmark_reminder_sent END, updated_at = excluded.updated_at",
         [
           @record.Int64(topic.id),
           @record.Int64(user.id),
@@ -1088,6 +1324,7 @@ pub fn watch_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let user = require_user(state, ctx.request())
     let topic = require_topic(state, ctx)
+    ensure_can_view_topic(state, Some(user), topic)
     let now = state.now_micros()
     ignore(
       state.repo().execute(
@@ -1349,3 +1586,124 @@ pub fn split_topic_action() -> @controller.Action[AppState] {
     ctx.redirect_to("/t/" + slug + "/" + new_id.to_string())
   }
 }
+
+///|
+pub fn post_replies_json_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let topic = require_topic(state, ctx)
+    ensure_can_view_topic(state, viewer, topic)
+    let post_number = ctx.param_int("post_number").to_int64()
+    let viewer_is_staff = match viewer {
+      Some(user) => user.admin || user.moderator
+      None => false
+    }
+    let target_conds : Array[@record.Condition] = [
+      @record.where_eq("topic_id", @record.Int64(topic.id)),
+      @record.where_eq("post_number", @record.Int64(post_number)),
+      @record.where_eq("deleted", @record.Bool(false)),
+    ]
+    if !viewer_is_staff {
+      target_conds.push(@record.where_ne("post_type", @record.Int64(4L)))
+    }
+    let targets = state.repo().all(@gen.post_model(), conditions=target_conds, limit=Some(1))
+    if targets.is_empty() {
+      raise @controller.NotFound(resource="post")
+    }
+    let reply_conds : Array[@record.Condition] = [
+      @record.where_eq("topic_id", @record.Int64(topic.id)),
+      @record.where_eq("reply_to_post_number", @record.Int64(post_number)),
+      @record.where_eq("deleted", @record.Bool(false)),
+    ]
+    if !viewer_is_staff {
+      reply_conds.push(@record.where_ne("post_type", @record.Int64(4L)))
+    }
+    let replies = state.repo().all(
+      @gen.post_model(),
+      conditions=reply_conds,
+      order=Some("post_number"),
+      limit=Some(50),
+    )
+    let authors = state.repo().preload_belongs_to(replies, @model.post_author())
+    let items : Array[Json] = []
+    for reply in replies {
+      let author = match authors.get_one(reply) {
+        Some(value) => value
+        None => placeholder_user(reply.user_id, "deleted")
+      }
+      let href = topic_path(topic) + "?post=" + reply.post_number.to_string() + "#" + @views.post_anchor(reply.post_number)
+      items.push(
+        Json::object(
+          Map([
+            ("id", Json::number(reply.id.to_double())),
+            ("post_number", Json::number(reply.post_number.to_double())),
+            ("username", Json::string(author.username)),
+            ("name", Json::string(author.name)),
+            ("excerpt", Json::string(@core.truncate(@markdown.plain_text(reply.raw), 200))),
+            ("cooked", Json::string(reply.cooked)),
+            ("created_at", Json::string(@core.format_utc_timestamp(reply.created_at))),
+            ("href", Json::string(href)),
+          ]),
+        ),
+      )
+    }
+    ctx.json_response(
+      @http.Status::ok(),
+      Json::object(
+        Map([
+          ("post_number", Json::number(post_number.to_double())),
+          ("replies", Json::array(items)),
+        ]),
+      ),
+    )
+  }
+}
+
+///|
+pub fn post_summary_json_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let topic = require_topic(state, ctx)
+    ensure_can_view_topic(state, viewer, topic)
+    let post_number = ctx.param_int("post_number").to_int64()
+    let viewer_is_staff = match viewer {
+      Some(user) => user.admin || user.moderator
+      None => false
+    }
+    let conds : Array[@record.Condition] = [
+      @record.where_eq("topic_id", @record.Int64(topic.id)),
+      @record.where_eq("post_number", @record.Int64(post_number)),
+      @record.where_eq("deleted", @record.Bool(false)),
+    ]
+    if !viewer_is_staff {
+      conds.push(@record.where_ne("post_type", @record.Int64(4L)))
+    }
+    let rows = state.repo().all(@gen.post_model(), conditions=conds, limit=Some(1))
+    let post = match rows {
+      [first, ..] => first
+      [] => raise @controller.NotFound(resource="post")
+    }
+    let author = match (state.repo().find(@gen.user_model(), post.user_id) catch { _ => None }) {
+      Some(user) => user
+      None => placeholder_user(post.user_id, "deleted")
+    }
+    let href = topic_path(topic) + "?post=" + post.post_number.to_string() + "#" + @views.post_anchor(post.post_number)
+    ctx.json_response(
+      @http.Status::ok(),
+      Json::object(
+        Map([
+          ("post_number", Json::number(post.post_number.to_double())),
+          ("username", Json::string(author.username)),
+          ("name", Json::string(author.name)),
+          ("excerpt", Json::string(@core.truncate(@markdown.plain_text(post.raw), 240))),
+          ("cooked", Json::string(post.cooked)),
+          ("created_at", Json::string(@core.format_utc_timestamp(post.created_at))),
+          ("href", Json::string(href)),
+        ]),
+      ),
+    )
+  }
+}
+
