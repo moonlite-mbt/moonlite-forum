@@ -17,9 +17,11 @@
 
   // --- Theme -------------------------------------------------------------
   const root = document.documentElement;
-  const stored = localStorage.getItem("ml-theme");
-  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = stored || (prefersDark ? "dark" : "light");
+  if (!root.dataset.theme) {
+    const stored = localStorage.getItem("ml-theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = stored || (prefersDark ? "dark" : "light");
+  }
   const themeToggle = $("#theme-toggle");
   if (themeToggle) {
     const sync = () => {

@@ -222,6 +222,18 @@ pub fn page(
     Some(node) => head.push(node)
     None => ()
   }
+  let theme_attrs : Array[@view.Attr] = []
+  match frame.csp_nonce() {
+    Some(nonce) => theme_attrs.push(@view.attr("nonce", nonce))
+    None => ()
+  }
+  head.push(
+    @view.script([@view.raw(
+      @view.SafeHtml::trusted(
+        "try{var t=localStorage.getItem(\"ml-theme\");if(!t){t=window.matchMedia&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\"}document.documentElement.dataset.theme=t||\"light\"}catch(e){document.documentElement.dataset.theme=\"light\"}",
+      ),
+    )], attrs=theme_attrs),
+  )
   match frame.script {
     Some(node) => head.push(node)
     None => ()

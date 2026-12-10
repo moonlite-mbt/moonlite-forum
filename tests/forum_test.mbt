@@ -1776,3 +1776,40 @@ async test "category moderators moderate their own category" {
     None => fail("welcome topic missing")
   }
 }
+
+///
+async test "theme is applied before render and fonts do not swap" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_render_stability")
+  let client = fixture.client
+  let html = client.get("/latest").assert_status(200).text()
+  let theme_index = match html.find("document.documentElement.dataset.theme=t") {
+    Some(index) => index.to_int()
+    None => fail("the inline theme bootstrap is missing")
+  }
+  let css_index = match html.find("rel=\"stylesheet\"") {
+    Some(index) => index.to_int()
+    None => fail("stylesheets are missing")
+  }
+  let script_index = match html.find("<script src=\"/assets/app-") {
+    Some(index) => index.to_int()
+    None => fail("app module script is missing")
+  }
+  if theme_index > css_index || theme_index > script_index {
+    fail("theme must be set before stylesheets and module scripts load")
+  }
+  let font_url = match html.find("/assets/styles/fonts-") {
+    Some(index) => {
+      let rest = html[index.to_int():]
+      let end = match rest.find(".css") {
+        Some(value) => value.to_int() + 4
+        None => rest.length()
+      }
+      rest[:end].to_owned()
+    }
+    None => fail("fonts.css must be fingerprinted")
+  }
+  let css = client.get(font_url).assert_status(200).text()
+  if !css.contains("font-display: optional") || css.contains("font-display: swap") {
+    fail("webfonts must not swap after first paint")
+  }
+}
