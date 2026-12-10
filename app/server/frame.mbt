@@ -382,6 +382,27 @@ pub async fn unread_notification_count(
   }
 }
 
+///
+/// Moonlight stylesheets for any page shell: tokens, the theme, the forum skin
+/// and finally generated view CSS, with the path convention adding segment CSS.
+pub fn theme_stylesheets(state : AppState, path : String) -> Array[@view.VNode] {
+  let stylesheet_path = if path.has_prefix("/c/") { "/categories" } else { path }
+  @assets.stylesheet_tags(
+    state.assets().manifest(),
+    stylesheet_path,
+    always=[
+      "base.css",
+      "fonts.css",
+      "icons.css",
+      "moonlight.css",
+      "components.css",
+      "layout.css",
+      "pages.css",
+      "generated.css",
+    ],
+  )
+}
+
 ///|
 pub async fn frame_for(
   state : AppState,
@@ -404,11 +425,6 @@ pub async fn frame_for(
     None => None
   }
   let request_path = ctx.request().path()
-  let stylesheet_path = if request_path.has_prefix("/c/") {
-    "/categories"
-  } else {
-    request_path
-  }
   @views.Frame::new(
     i18n=i18n_for(locale_for(ctx.request())),
     site_name=state.site_name(),
@@ -417,24 +433,7 @@ pub async fn frame_for(
     notice=ctx.flash().notice_message(),
     alert=ctx.flash().alert_message(),
     stylesheet=None,
-    // Moonlight theme: `base.css` declares the cascade layers and tokens, then the
-    // vendored template (`moonlight.css`), its webfonts and icon font, and finally
-    // the forum skin layered on top. Segment files (t/u/admin/categories) are
-    // appended by the convention.
-    stylesheets=@assets.stylesheet_tags(
-      state.assets().manifest(),
-      stylesheet_path,
-      always=[
-        "base.css",
-        "fonts.css",
-        "icons.css",
-        "moonlight.css",
-        "components.css",
-        "layout.css",
-        "pages.css",
-        "generated.css",
-      ],
-    ),
+    stylesheets=theme_stylesheets(state, request_path),
     now=state.now_micros(),
     unread_notifications=unread,
     path=ctx.request().path(),

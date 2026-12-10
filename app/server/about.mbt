@@ -27,10 +27,13 @@ pub fn about_action() -> @controller.Action[AppState] {
       notice=ctx.flash().notice_message(),
       alert=ctx.flash().alert_message(),
     )
+    let head = theme_stylesheets(state, ctx.request().path())
+    head.push(@views.ml_theme_bootstrap(nonce=@security.csp_nonce(ctx.request())))
     ctx.page(
       @views.about(
         context,
         site_name=state.site_name(),
+        head=head,
         i18n=Some(i18n_for(locale_for(ctx.request()))),
       ),
     )

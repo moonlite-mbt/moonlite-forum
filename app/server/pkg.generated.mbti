@@ -384,6 +384,8 @@ pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn target_user_by_username(AppState, @controller.Context[AppState]) -> @gen.User raise @controller.ControllerError
 
+pub fn theme_stylesheets(AppState, String) -> Array[@view.VNode]
+
 pub fn topic_last_path(@gen.Topic) -> String
 
 pub async fn topic_of(AppState, @gen.Post) -> @gen.Topic raise @controller.ControllerError

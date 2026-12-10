@@ -600,6 +600,12 @@ pub let en_pages_about_about : String
 
 pub let en_pages_about_description : String
 
+pub let en_pages_about_faq_controllers : String
+
+pub let en_pages_about_faq_fragment : String
+
+pub let en_pages_about_faq_views : String
+
 pub let en_pages_about_heading_prefix : String
 
 pub let en_pages_about_latest : String
@@ -609,6 +615,8 @@ pub let en_pages_about_point_controllers : String
 pub let en_pages_about_point_fragment : String
 
 pub let en_pages_about_point_views : String
+
+pub let en_pages_about_showcase_title : String
 
 pub let en_pages_about_signed_in_prefix : String
 
@@ -2326,11 +2334,15 @@ pub(all) enum I18nKey {
   NavTop
   PagesAboutAbout
   PagesAboutDescription
+  PagesAboutFaqControllers
+  PagesAboutFaqFragment
+  PagesAboutFaqViews
   PagesAboutHeadingPrefix
   PagesAboutLatest
   PagesAboutPointControllers
   PagesAboutPointFragment
   PagesAboutPointViews
+  PagesAboutShowcaseTitle
   PagesAboutSignedInPrefix
   PagesAboutSignedInSuffix
   PagesAboutWelcomeGuest

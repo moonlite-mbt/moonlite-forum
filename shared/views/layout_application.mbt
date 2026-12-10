@@ -131,9 +131,11 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
         ], attrs=[@view.attr_class("nav-user")]),
       ], account_items)
       [
-        @view.a(safe_url("/t/new"), [@view.text(frame.t_key(@gen.I18nKey::NavNewTopic))], attrs=[
-          @view.attr_class("button button-primary"),
-        ]),
+        ui_link_button(
+          frame.t_key(@gen.I18nKey::NavNewTopic),
+          "/t/new",
+          attrs=[@view.attr_class("button button-primary")],
+        ),
         @view.div([
           @view.button([
             @view.span([@view.text(frame.t_key(@gen.I18nKey::NavAlerts))]),
@@ -165,9 +167,11 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
       @view.a(safe_url("/login"), [@view.text(frame.t_key(@gen.I18nKey::NavLogin))], attrs=[
         @view.attr_class("nav-link"),
       ]),
-      @view.a(safe_url("/signup"), [@view.text(frame.t_key(@gen.I18nKey::NavSignup))], attrs=[
-        @view.attr_class("button button-primary"),
-      ]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::NavSignup),
+        "/signup",
+        attrs=[@view.attr_class("button button-primary")],
+      ),
     ]
   }
 }
@@ -222,18 +226,7 @@ pub fn page(
     Some(node) => head.push(node)
     None => ()
   }
-  let theme_attrs : Array[@view.Attr] = []
-  match frame.csp_nonce() {
-    Some(nonce) => theme_attrs.push(@view.attr("nonce", nonce))
-    None => ()
-  }
-  head.push(
-    @view.script([@view.raw(
-      @view.SafeHtml::trusted(
-        "try{var t=localStorage.getItem(\"ml-theme\");if(!t){t=window.matchMedia&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\"}document.documentElement.dataset.theme=t||\"light\"}catch(e){document.documentElement.dataset.theme=\"light\"}",
-      ),
-    )], attrs=theme_attrs),
-  )
+  head.push(ml_theme_bootstrap(nonce=frame.csp_nonce()))
   match frame.script {
     Some(node) => head.push(node)
     None => ()
@@ -473,18 +466,24 @@ pub fn pagination(
   let nodes : Array[@view.VNode] = []
   if page > 1 {
     let previous = query_path(base_path, extra, page - 1)
-    nodes.push(@view.a(safe_url(previous), [@view.text(frame.t_key(@gen.I18nKey::LayoutPaginationPrevious))], attrs=[
-      @view.attr_class("button"),
-    ]))
+    nodes.push(ui_link_button(
+      frame.t_key(@gen.I18nKey::LayoutPaginationPrevious),
+      previous,
+      variant="secondary",
+      attrs=[@view.attr_class("button")],
+    ))
   }
   nodes.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::LayoutPaginationPagePrefix) + page.to_string() + frame.t_key(@gen.I18nKey::LayoutPaginationPageSuffix))], attrs=[
     @view.attr_class("page-indicator"),
   ]))
   if has_more {
     let next = query_path(base_path, extra, page + 1)
-    nodes.push(@view.a(safe_url(next), [@view.text(frame.t_key(@gen.I18nKey::LayoutPaginationNext))], attrs=[
-      @view.attr_class("button"),
-    ]))
+    nodes.push(ui_link_button(
+      frame.t_key(@gen.I18nKey::LayoutPaginationNext),
+      next,
+      variant="secondary",
+      attrs=[@view.attr_class("button")],
+    ))
   }
   @view.nav(nodes, attrs=[@view.attr_class("pagination")])
 }

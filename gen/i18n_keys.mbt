@@ -668,6 +668,15 @@ pub let en_pages_about_about : String = "pages.about.about"
 pub let en_pages_about_description : String = "pages.about.description"
 
 ///|
+pub let en_pages_about_faq_controllers : String = "pages.about.faq_controllers"
+
+///|
+pub let en_pages_about_faq_fragment : String = "pages.about.faq_fragment"
+
+///|
+pub let en_pages_about_faq_views : String = "pages.about.faq_views"
+
+///|
 pub let en_pages_about_heading_prefix : String = "pages.about.heading_prefix"
 
 ///|
@@ -681,6 +690,9 @@ pub let en_pages_about_point_fragment : String = "pages.about.point_fragment"
 
 ///|
 pub let en_pages_about_point_views : String = "pages.about.point_views"
+
+///|
+pub let en_pages_about_showcase_title : String = "pages.about.showcase_title"
 
 ///|
 pub let en_pages_about_signed_in_prefix : String = "pages.about.signed_in_prefix"
@@ -2355,11 +2367,15 @@ pub(all) enum I18nKey {
   NavTop
   PagesAboutAbout
   PagesAboutDescription
+  PagesAboutFaqControllers
+  PagesAboutFaqFragment
+  PagesAboutFaqViews
   PagesAboutHeadingPrefix
   PagesAboutLatest
   PagesAboutPointControllers
   PagesAboutPointFragment
   PagesAboutPointViews
+  PagesAboutShowcaseTitle
   PagesAboutSignedInPrefix
   PagesAboutSignedInSuffix
   PagesAboutWelcomeGuest
@@ -3070,11 +3086,15 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     NavTop => "nav.top"
     PagesAboutAbout => "pages.about.about"
     PagesAboutDescription => "pages.about.description"
+    PagesAboutFaqControllers => "pages.about.faq_controllers"
+    PagesAboutFaqFragment => "pages.about.faq_fragment"
+    PagesAboutFaqViews => "pages.about.faq_views"
     PagesAboutHeadingPrefix => "pages.about.heading_prefix"
     PagesAboutLatest => "pages.about.latest"
     PagesAboutPointControllers => "pages.about.point_controllers"
     PagesAboutPointFragment => "pages.about.point_fragment"
     PagesAboutPointViews => "pages.about.point_views"
+    PagesAboutShowcaseTitle => "pages.about.showcase_title"
     PagesAboutSignedInPrefix => "pages.about.signed_in_prefix"
     PagesAboutSignedInSuffix => "pages.about.signed_in_suffix"
     PagesAboutWelcomeGuest => "pages.about.welcome_guest"
@@ -3786,11 +3806,15 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     NavTop => "nav.top"
     PagesAboutAbout => "pages.about.about"
     PagesAboutDescription => "pages.about.description"
+    PagesAboutFaqControllers => "pages.about.faq_controllers"
+    PagesAboutFaqFragment => "pages.about.faq_fragment"
+    PagesAboutFaqViews => "pages.about.faq_views"
     PagesAboutHeadingPrefix => "pages.about.heading_prefix"
     PagesAboutLatest => "pages.about.latest"
     PagesAboutPointControllers => "pages.about.point_controllers"
     PagesAboutPointFragment => "pages.about.point_fragment"
     PagesAboutPointViews => "pages.about.point_views"
+    PagesAboutShowcaseTitle => "pages.about.showcase_title"
     PagesAboutSignedInPrefix => "pages.about.signed_in_prefix"
     PagesAboutSignedInSuffix => "pages.about.signed_in_suffix"
     PagesAboutWelcomeGuest => "pages.about.welcome_guest"
@@ -4502,11 +4526,15 @@ pub fn en_messages() -> Map[String, String] {
     ("nav.top", "Top"),
     ("pages.about.about", "About"),
     ("pages.about.description", "This page is rendered by app/views with the framework page shell."),
+    ("pages.about.faq_controllers", "Controllers project rows into display data and hand it to the page."),
+    ("pages.about.faq_fragment", "Yes. A view tree can be rendered on its own and embedded anywhere."),
+    ("pages.about.faq_views", "Views only receive display values, so they work on the server and in an island."),
     ("pages.about.heading_prefix", "About "),
     ("pages.about.latest", "Latest"),
     ("pages.about.point_controllers", "Controllers project data and render the page."),
     ("pages.about.point_fragment", "The same view tree can render as a fragment."),
     ("pages.about.point_views", "Views receive display values, never requests."),
+    ("pages.about.showcase_title", "Built from reusable components"),
     ("pages.about.signed_in_prefix", "Signed in as @"),
     ("pages.about.signed_in_suffix", "."),
     ("pages.about.welcome_guest", "Welcome, guest."),
@@ -5218,11 +5246,15 @@ pub fn en_keys() -> Array[String] {
     "nav.top",
     "pages.about.about",
     "pages.about.description",
+    "pages.about.faq_controllers",
+    "pages.about.faq_fragment",
+    "pages.about.faq_views",
     "pages.about.heading_prefix",
     "pages.about.latest",
     "pages.about.point_controllers",
     "pages.about.point_fragment",
     "pages.about.point_views",
+    "pages.about.showcase_title",
     "pages.about.signed_in_prefix",
     "pages.about.signed_in_suffix",
     "pages.about.welcome_guest",
@@ -5934,11 +5966,15 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("nav.top", "热门"),
     ("pages.about.about", "关于"),
     ("pages.about.description", "本页由 app/views 通过框架页面外壳渲染。"),
+    ("pages.about.faq_controllers", "控制器把数据行投影为展示数据，再交给页面渲染。"),
+    ("pages.about.faq_fragment", "可以。视图树可以单独渲染，并嵌入任何位置。"),
+    ("pages.about.faq_views", "视图只接收展示数据，因此服务端与岛屿组件都能使用。"),
     ("pages.about.heading_prefix", "关于 "),
     ("pages.about.latest", "最新"),
     ("pages.about.point_controllers", "控制器负责投影数据并渲染页面。"),
     ("pages.about.point_fragment", "同一棵视图树可以作为片段渲染。"),
     ("pages.about.point_views", "视图只接收展示数据，不接收请求。"),
+    ("pages.about.showcase_title", "由可复用组件构建"),
     ("pages.about.signed_in_prefix", "已登录为 @"),
     ("pages.about.signed_in_suffix", "。"),
     ("pages.about.welcome_guest", "欢迎，访客。"),
@@ -6650,11 +6686,15 @@ pub fn zh_cn_keys() -> Array[String] {
     "nav.top",
     "pages.about.about",
     "pages.about.description",
+    "pages.about.faq_controllers",
+    "pages.about.faq_fragment",
+    "pages.about.faq_views",
     "pages.about.heading_prefix",
     "pages.about.latest",
     "pages.about.point_controllers",
     "pages.about.point_fragment",
     "pages.about.point_views",
+    "pages.about.showcase_title",
     "pages.about.signed_in_prefix",
     "pages.about.signed_in_suffix",
     "pages.about.welcome_guest",

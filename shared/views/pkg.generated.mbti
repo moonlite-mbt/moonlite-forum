@@ -127,6 +127,8 @@ pub fn ml_team_card(String, String, String, profile_href? : String, socials? : A
 
 pub fn ml_testimonial(String, String, String, stars? : Int32, attrs? : Array[@view.Attr]) -> @view.VNode
 
+pub fn ml_theme_bootstrap(nonce? : String?) -> @view.VNode
+
 pub fn new_message_page(Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
 pub fn new_topic_page(Frame, Array[CategoryView], ComposerValues, Map[String, Array[String]]) -> @view.VNode

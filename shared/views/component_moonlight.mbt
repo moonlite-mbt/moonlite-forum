@@ -429,3 +429,20 @@ pub fn ml_stat(
   let carousel = @view.div([slider], attrs=[ml_class(["swiper", "swiper-progressbar"])])
   @view.div([carousel], attrs=@view.merge_attrs([[ml_class(["section-statistic"])], attrs]))
 }
+
+///
+/// Pre-paint theme bootstrap. Kept as a component so every page shell can
+/// apply the saved theme before the stylesheets load, with the CSP nonce.
+pub fn ml_theme_bootstrap(nonce~ : String? = None) -> @view.VNode {
+  let attrs : Array[@view.Attr] = []
+  match nonce {
+    Some(value) => attrs.push(@view.attr("nonce", value))
+    None => ()
+  }
+  @view.script(
+    [@view.raw(@view.SafeHtml::trusted(
+      "try{var t=localStorage.getItem(\"ml-theme\");if(!t){t=window.matchMedia&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\"}document.documentElement.dataset.theme=t||\"light\"}catch(e){document.documentElement.dataset.theme=\"light\"}",
+    ))],
+    attrs=attrs,
+  )
+}

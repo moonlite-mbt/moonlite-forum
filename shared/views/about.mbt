@@ -37,21 +37,64 @@ pub fn about(
     Some(viewer) => about_t(i18n, @gen.I18nKey::PagesAboutSignedInPrefix, "Signed in as @") + viewer.label + about_t(i18n, @gen.I18nKey::PagesAboutSignedInSuffix, ".")
     None => about_t(i18n, @gen.I18nKey::PagesAboutWelcomeGuest, "Welcome, guest.")
   }
+  let description = about_t(
+    i18n,
+    @gen.I18nKey::PagesAboutDescription,
+    "This page is rendered by app/views with the framework page shell.",
+  )
+  let entries : Array[(String, String)] = [
+    (
+      about_t(i18n, @gen.I18nKey::PagesAboutPointViews, "Views receive display values, never requests."),
+      about_t(i18n, @gen.I18nKey::PagesAboutFaqViews, "Views only receive display values, so they work on the server and in an island."),
+    ),
+    (
+      about_t(i18n, @gen.I18nKey::PagesAboutPointFragment, "The same view tree can render as a fragment."),
+      about_t(i18n, @gen.I18nKey::PagesAboutFaqFragment, "Yes. A view tree can be rendered on its own and embedded anywhere."),
+    ),
+    (
+      about_t(i18n, @gen.I18nKey::PagesAboutPointControllers, "Controllers project data and render the page."),
+      about_t(i18n, @gen.I18nKey::PagesAboutFaqControllers, "Controllers project rows into display data and hand it to the page."),
+    ),
+  ]
+  let features : Array[@view.VNode] = []
+  for entry in entries {
+    let (point, answer) = entry
+    features.push(ml_feature_item(
+      "check-solid",
+      point,
+      answer,
+      attrs=[@view.attr_class("col-lg-4")],
+    ))
+  }
   @view.Page::new(
     title=about_t(i18n, @gen.I18nKey::PagesAboutAbout, "About"),
     body=[
-      @view.h1([@view.text(about_t(i18n, @gen.I18nKey::PagesAboutHeadingPrefix, "About ") + site_name)]),
-      @view.p([@view.text(signed_in)]),
-      @view.p([
-        @view.text(
-          about_t(i18n, @gen.I18nKey::PagesAboutDescription, "This page is rendered by app/views with the framework page shell."),
-        ),
-      ]),
-      @view.ul([
-        @view.li([@view.text(about_t(i18n, @gen.I18nKey::PagesAboutPointViews, "Views receive display values, never requests."))]),
-        @view.li([@view.text(about_t(i18n, @gen.I18nKey::PagesAboutPointFragment, "The same view tree can render as a fragment."))]),
-        @view.li([@view.text(about_t(i18n, @gen.I18nKey::PagesAboutPointControllers, "Controllers project data and render the page."))]),
-      ]),
+      ml_hero(
+        about_t(i18n, @gen.I18nKey::PagesAboutHeadingPrefix, "About ") + site_name,
+        "",
+        signed_in,
+        about_t(i18n, @gen.I18nKey::PagesAboutLatest, "Latest"),
+        "/latest",
+        secondary_label=about_t(i18n, @gen.I18nKey::PagesAboutAbout, "About"),
+        secondary_href="/about",
+      ),
+      ml_section(
+        "views",
+        [
+          ml_container([
+            ml_section_heading(
+              "app/views",
+              about_t(i18n, @gen.I18nKey::PagesAboutShowcaseTitle, "Built from reusable components"),
+              centered=true,
+              gradient=2,
+              spacing="mb-64",
+            ),
+            @view.p([@view.text(description)], attrs=[@view.attr_class("about-intro")]),
+            @view.div(features, attrs=[@view.attr_class("row")]),
+            ml_accordion(entries, attrs=[@view.attr_class("about-faq")]),
+          ]),
+        ],
+      ),
     ],
     nav~,
     head~,

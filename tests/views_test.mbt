@@ -14,6 +14,11 @@ async test "views package pages render through the framework shell" {
     "<main class=\"page\">",
     "Welcome, guest.",
     "app/views",
+    "/styles/moonlight-",
+    "class=\"section-hero\"",
+    "class=\"heading-section center mb-64\"",
+    "class=\"features-item col-lg-4\"",
+    "accordion-asked",
   ] {
     if !html.contains(needle) {
       fail("about page is missing " + needle)

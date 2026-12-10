@@ -228,3 +228,13 @@ test "moonlight testimonial team blog accordion strip and stat render" {
     }
   }
 }
+
+///
+test "moonlight theme bootstrap carries the CSP nonce" {
+  let html = @view.render(ml_theme_bootstrap(nonce=Some("nonce-123")))
+  for needle in ["<script", "nonce=\"nonce-123\"", "ml-theme", "dataset.theme"] {
+    if !html.contains(needle) {
+      fail("theme bootstrap is missing " + needle)
+    }
+  }
+}
