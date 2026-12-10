@@ -43,11 +43,15 @@ pub async fn topic_of(
 }
 
 ///|
-pub fn can_edit_post(viewer : @gen.User?, post : @gen.Post) -> Bool {
+pub fn can_edit_post(
+  viewer : @gen.User?,
+  post : @gen.Post,
+  min_wiki_trust~ : Int64 = 1L,
+) -> Bool {
   match viewer {
     Some(user) =>
       user.id == post.user_id || user.admin || user.moderator ||
-        (post.wiki && user.trust_level >= 1L)
+        (post.wiki && user.trust_level >= min_wiki_trust)
     None => false
   }
 }
@@ -76,11 +80,12 @@ pub async fn load_post_view(
   let reactions_map = load_post_reactions(state, viewer, [post])
   let polls_map = load_post_polls(state, viewer, [post])
   let can_accept = can_accept_solution(state, viewer, topic) catch { _ => false }
+  let settings = load_site_settings(state)
   @views.PostView::{
     post: view_post(post),
     author: view_author(author),
     liked: likes.get(post.id).unwrap_or(false),
-    can_edit: can_edit_post(viewer, post) && !topic.archived,
+    can_edit: can_edit_post(viewer, post, min_wiki_trust=settings.min_trust_to_edit_wiki) && !topic.archived,
     can_flag: can_flag_post(viewer, post),
     is_accepted: topic.accepted_post_id == post.id,
     can_accept: can_accept && post.post_type != 4L,
@@ -199,7 +204,8 @@ pub fn edit_post_action() -> @controller.Action[AppState] {
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let post = require_post(state, ctx)
     let topic = topic_of(state, post)
-    if !can_edit_post(viewer, post) {
+    let settings = load_site_settings(state)
+    if !can_edit_post(viewer, post, min_wiki_trust=settings.min_trust_to_edit_wiki) {
       raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorEditPost))
     }
     let view = load_post_view(state, viewer, post, topic)
@@ -215,7 +221,8 @@ pub fn update_post_action() -> @controller.Action[AppState] {
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let post = require_post(state, ctx)
     let topic = topic_of(state, post)
-    if !can_edit_post(viewer, post) {
+    let settings = load_site_settings(state)
+    if !can_edit_post(viewer, post, min_wiki_trust=settings.min_trust_to_edit_wiki) {
       raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorEditPost))
     }
     let pairs = ctx.form_pairs()

@@ -27,6 +27,11 @@ pub fn placeholder_user(id : Int64, username : String) -> @gen.User {
     warnings: 0L,
     approved: 1L,
     solutions_count: 0L,
+    avatar_upload_id: 0L,
+    title: "",
+    totp_secret: "",
+    totp_enabled: false,
+    session_version: 1L,
   }
 }
 
@@ -91,6 +96,7 @@ fn category_option(found : @gen.Category?) -> @gen.Category {
       post_count: 0L,
       created_at: 0L,
       parent_id: 0L,
+      topic_template: "",
     }
   }
 }
@@ -222,6 +228,7 @@ pub fn post_views(
   direct_replies~ : Map[Int64, Int64] = Map([]),
   reply_parents~ : Map[Int64, (String, String)] = Map([]),
   can_accept~ : Bool = false,
+  min_wiki_trust~ : Int64 = 1L,
 ) -> Array[@views.PostView] {
   let views : Array[@views.PostView] = []
   for post in posts {
@@ -235,7 +242,7 @@ pub fn post_views(
     }
     let can_edit = match viewer {
       Some(user) =>
-        (user.id == post.user_id || is_staff || (post.wiki && user.trust_level >= 1L)) &&
+        (user.id == post.user_id || is_staff || (post.wiki && user.trust_level >= min_wiki_trust)) &&
           !topic.archived
       None => false
     }
@@ -499,7 +506,8 @@ async fn render_topic(
     viewer_is_staff,
     posts,
   )
-  let can_accept = can_accept_solution(state, viewer, topic)
+  let can_accept = can_accept_solution(state, viewer, topic) catch { _ => false }
+  let settings = load_site_settings(state)
   let views = post_views(
     posts,
     authors,
@@ -511,6 +519,7 @@ async fn render_topic(
     direct_replies~,
     reply_parents~,
     can_accept~,
+    min_wiki_trust=settings.min_trust_to_edit_wiki,
   )
   let authors_of_topic = repo.preload_belongs_to([topic], @model.topic_author())
   let categories = repo.preload_belongs_to([topic], @model.topic_category_of())
@@ -616,6 +625,116 @@ async fn render_topic(
 }
 
 ///|
+pub async fn category_watch_level(
+  state : AppState,
+  category_id : Int64,
+  user_id : Int64,
+) -> Int64 {
+  let rows = state.repo().all(
+    @gen.category_user_model(),
+    conditions=[
+      @record.where_eq("category_id", @record.Int64(category_id)),
+      @record.where_eq("user_id", @record.Int64(user_id)),
+    ],
+    limit=Some(1),
+  ) catch {
+    _ => []
+  }
+  match rows {
+    [row, ..] => row.notification_level
+    [] => 1L
+  }
+}
+
+///|
+pub async fn tag_watch_level(
+  state : AppState,
+  tag_name : String,
+  user_id : Int64,
+) -> Int64 {
+  let tags = state.repo().all(
+    @gen.tag_model(),
+    conditions=[@record.where_eq("name", @record.Text(tag_name.trim().to_lower().to_owned()))],
+    limit=Some(1),
+  ) catch {
+    _ => []
+  }
+  let tag_id = match tags {
+    [t, ..] => t.id
+    [] => return 1L
+  }
+  let rows = state.repo().all(
+    @gen.tag_user_model(),
+    conditions=[
+      @record.where_eq("tag_id", @record.Int64(tag_id)),
+      @record.where_eq("user_id", @record.Int64(user_id)),
+    ],
+    limit=Some(1),
+  ) catch {
+    _ => []
+  }
+  match rows {
+    [row, ..] => row.notification_level
+    [] => 1L
+  }
+}
+
+///|
+async fn muted_topic_ids_for_viewer(
+  state : AppState,
+  viewer : @gen.User?,
+) -> (Array[Int64], Array[Int64]) {
+  let muted_cats : Array[Int64] = []
+  let muted_topics : Array[Int64] = []
+  match viewer {
+    None => ()
+    Some(user) => {
+      let cu_rows = state.repo().all(
+        @gen.category_user_model(),
+        conditions=[
+          @record.where_eq("user_id", @record.Int64(user.id)),
+          @record.where_eq("notification_level", @record.Int64(0L)),
+        ],
+      ) catch {
+        _ => []
+      }
+      for row in cu_rows {
+        if !muted_cats.contains(row.category_id) {
+          muted_cats.push(row.category_id)
+        }
+      }
+      let tu_rows = state.repo().all(
+        @gen.tag_user_model(),
+        conditions=[
+          @record.where_eq("user_id", @record.Int64(user.id)),
+          @record.where_eq("notification_level", @record.Int64(0L)),
+        ],
+      ) catch {
+        _ => []
+      }
+      if !tu_rows.is_empty() {
+        let tag_ids : Array[@record.SqlValue] = []
+        for row in tu_rows {
+          tag_ids.push(@record.Int64(row.tag_id))
+        }
+        let links = state.repo().all(
+          @gen.topic_tag_model(),
+          conditions=[@record.where_in("tag_id", tag_ids)],
+        ) catch {
+          _ => []
+        }
+        for link in links {
+          if !muted_topics.contains(link.topic_id) {
+            muted_topics.push(link.topic_id)
+          }
+        }
+      }
+    }
+  }
+  (muted_cats, muted_topics)
+}
+
+///|
 pub fn listing_action(
   sort : String,
   category_slug : String?,
@@ -662,19 +781,38 @@ pub fn listing_action(
     } else if status_filter == "unsolved" {
       conditions.push(@record.where_eq("accepted_post_id", @record.Int64(0L)))
     }
+    let mut category_watch = 1L
     match category {
-      Some(value) => conditions.push(
-        @record.where_eq("category_id", @record.Int64(value.id)),
-      )
-      None => ()
+      Some(value) => {
+        conditions.push(
+          @record.where_eq("category_id", @record.Int64(value.id)),
+        )
+        match viewer {
+          Some(u) => category_watch = category_watch_level(state, value.id, u.id)
+          None => ()
+        }
+      }
+      None => {
+        let (muted_cats, muted_topics) = muted_topic_ids_for_viewer(state, viewer)
+        for cid in muted_cats {
+          conditions.push(@record.where_ne("category_id", @record.Int64(cid)))
+        }
+        for tid in muted_topics {
+          conditions.push(@record.where_ne("id", @record.Int64(tid)))
+        }
+      }
     }
     for id in hidden {
       conditions.push(@record.where_ne("category_id", @record.Int64(id)))
     }
+    let pin_col = match category {
+      Some(_) => "pinned"
+      None => "pinned_globally"
+    }
     let order_expr = if active_sort == "top" {
-      "pinned DESC, like_count DESC, last_posted_at DESC"
+      pin_col + " DESC, like_count DESC, last_posted_at DESC"
     } else {
-      "pinned DESC, last_posted_at DESC"
+      pin_col + " DESC, last_posted_at DESC"
     }
     let offset = (page - 1) * page_size
     let rows = state.repo().all(
@@ -757,6 +895,7 @@ pub fn listing_action(
       base_path,
       next_url,
       status_filter~,
+      category_watch_level=category_watch,
     )
     ctx.html_ok(content)
   }
@@ -853,28 +992,65 @@ pub fn new_topic_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let user = require_user(state, ctx.request())
-    ignore(user)
-    let categories = all_categories(state)
+    let hidden = hidden_category_ids(state, viewer)
+    let visible_categories : Array[@gen.Category] = []
+    for cat in all_categories(state) {
+      if !hidden.contains(cat.id) {
+        visible_categories.push(cat)
+      }
+    }
+    let requested_cat = ctx.query_param("category").unwrap_or("").trim().to_owned()
+    let mut selected_category : @gen.Category? = None
+    if !requested_cat.is_empty() {
+      let req_id = parse_int64(requested_cat)
+      for cat in visible_categories {
+        if cat.slug == requested_cat || req_id == Some(cat.id) {
+          selected_category = Some(cat)
+          break
+        }
+      }
+    }
+    let chosen = match selected_category {
+      Some(c) => Some(c)
+      None =>
+        match visible_categories {
+          [first, ..] => Some(first)
+          [] => None
+        }
+    }
     let draft = draft_for(state, user.id, "new_topic")
     let saved_title = match draft {
       Some(value) => value.title
       None => ""
     }
-    let saved_raw = match draft {
+    let mut saved_raw = match draft {
       Some(value) => value.raw
       None => ""
+    }
+    let selected_id = match chosen {
+      Some(c) => {
+        if saved_raw.trim().is_empty() && !c.topic_template.is_empty() {
+          saved_raw = c.topic_template
+        }
+        c.id
+      }
+      None => 0L
     }
     let values = @views.ComposerValues::{
       title: saved_title,
       raw: saved_raw,
-      category_id: match categories {
-        [first, ..] => first.id
-        [] => 0L
-      },
+      category_id: selected_id,
       tags: "",
     }
     let frame = frame_for(state, ctx, viewer)
-    ctx.html_ok(@views.new_topic_page(frame, view_categories(categories), values, Map([])))
+    ctx.html_ok(
+      @views.new_topic_page(
+        frame,
+        view_categories(visible_categories),
+        values,
+        Map([]),
+      ),
+    )
   }
 }
 
@@ -885,6 +1061,13 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let user = require_user(state, ctx.request())
     ensure_can_post(state, user)
+    let settings = load_site_settings(state)
+    if !user.admin && !user.moderator &&
+      user.trust_level < settings.min_trust_to_create_topic {
+      raise @controller.Forbidden(
+        t_req_key(ctx.request(), @gen.I18nKey::ServerErrorTopicTrustRequired),
+      )
+    }
     let pairs = ctx.form_pairs()
     let title = form_text(pairs, "title").trim().to_owned()
     let filtered = apply_words(state, form_text(pairs, "raw").trim().to_owned())
@@ -1003,9 +1186,11 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       slow_mode_seconds: 0L,
       split_from_topic_id: 0L,
       accepted_post_id: 0L,
+      pinned_globally: false,
     }
     sync_post_polls(state, post_id, raw) catch { _ => () }
-    for tag in split_tags(tags_text) {
+    let parsed_tags = split_tags(tags_text)
+    for tag in parsed_tags {
       attach_tag(state, topic_row, tag) catch { _ => () }
     }
     if first_post || filtered.flag {
@@ -1014,6 +1199,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     }
     notify_topic_mentions(state, topic_row, post_id, user, raw) catch { _ => () }
     notify_linked(state, topic_row, post_id, user, raw) catch { _ => () }
+    notify_category_and_tag_watchers(state, topic_row, post_id, user, parsed_tags) catch { _ => () }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicCreated))
     ctx.redirect_to(topic_path(topic_row))
   }
@@ -1182,7 +1368,13 @@ pub fn moderate_action() -> @controller.Action[AppState] {
     }
     let statement = match action {
       "pin" =>
-        "UPDATE topics SET pinned = NOT pinned WHERE id = ?"
+        "UPDATE topics SET pinned = NOT pinned, pinned_globally = NOT pinned WHERE id = ?"
+      "pin_globally" =>
+        "UPDATE topics SET pinned = TRUE, pinned_globally = TRUE WHERE id = ?"
+      "pin_category" =>
+        "UPDATE topics SET pinned = TRUE, pinned_globally = FALSE WHERE id = ?"
+      "unpin" =>
+        "UPDATE topics SET pinned = FALSE, pinned_globally = FALSE WHERE id = ?"
       "close" =>
         "UPDATE topics SET closed = NOT closed WHERE id = ?"
       "archive" =>
@@ -1711,6 +1903,102 @@ pub fn post_summary_json_action() -> @controller.Action[AppState] {
         ]),
       ),
     )
+  }
+}
+
+///|
+fn clamp_watch_level(raw : Int64?) -> Int64 {
+  match raw {
+    Some(v) => if v >= 0L && v <= 3L { v } else { 1L }
+    None => 1L
+  }
+}
+
+///|
+pub fn watch_category_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let slug = ctx.param_required("slug") catch {
+      _ => raise @controller.NotFound(resource="category")
+    }
+    let category = match category_by_slug(state, slug) {
+      Some(c) => c
+      None => raise @controller.NotFound(resource="category")
+    }
+    if hidden_category_ids(state, Some(user)).contains(category.id) {
+      raise @controller.NotFound(resource="category")
+    }
+    let pairs = ctx.form_pairs()
+    let level = clamp_watch_level(form_int(pairs, "notification_level"))
+    let now = state.now_micros()
+    ignore(
+      state.repo().execute(
+        "INSERT INTO category_users (category_id, user_id, notification_level, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (category_id, user_id) DO UPDATE SET notification_level = excluded.notification_level, updated_at = excluded.updated_at",
+        [
+          @record.Int64(category.id),
+          @record.Int64(user.id),
+          @record.Int64(level),
+          @record.TimestampUtc(now),
+          @record.TimestampUtc(now),
+        ],
+      ),
+    )
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashCategoryWatchSaved))
+    ctx.redirect_to(@views.category_path(view_category(category)))
+  }
+}
+
+///|
+pub fn watch_tag_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let name = ctx.param_required("name") catch {
+      _ => raise @controller.NotFound(resource="tag")
+    }
+    let clean = name.trim().to_lower().to_owned()
+    if clean.is_empty() {
+      raise @controller.NotFound(resource="tag")
+    }
+    let repo = state.repo()
+    let tags = repo.all(
+      @gen.tag_model(),
+      conditions=[@record.where_eq("name", @record.Text(clean))],
+      limit=Some(1),
+    )
+    let tag_id = match tags {
+      [found, ..] => found.id
+      [] =>
+        match (
+          repo.insert(
+            @gen.tag_model(),
+            { id: 0L, name: clean, topic_count: 0L },
+          ) catch {
+            _ => None
+          }
+        ) {
+          Some(id) => id
+          None => raise @controller.NotFound(resource="tag")
+        }
+    }
+    let pairs = ctx.form_pairs()
+    let level = clamp_watch_level(form_int(pairs, "notification_level"))
+    let now = state.now_micros()
+    ignore(
+      repo.execute(
+        "INSERT INTO tag_users (tag_id, user_id, notification_level, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (tag_id, user_id) DO UPDATE SET notification_level = excluded.notification_level, updated_at = excluded.updated_at",
+        [
+          @record.Int64(tag_id),
+          @record.Int64(user.id),
+          @record.Int64(level),
+          @record.TimestampUtc(now),
+          @record.TimestampUtc(now),
+        ],
+      ),
+    )
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTagWatchSaved))
+    ctx.redirect_to("/tag/" + clean)
   }
 }
 

@@ -93,22 +93,22 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 
 | Area | Behaviour |
 | :--- | :--- |
-| Accounts | Signup with username/email/password validation, login by username or email, logout, bcrypt hashing, throttled presence, password reset by email token, invite codes, editable profile (name, bio, location, website) |
-| Categories | Colour coded categories with descriptions and ordering, topic and post counters, admin CRUD, category pages |
-| Topics | Latest / Top / New / Unread / category listings (`?status=solved|unsolved`) with pinned first ordering, pagination, read tracking with unread badges, timeline scrubber with `?post=N` jump, bookmark notes & timed reminders, accepted answers (`?status=solved|unsolved`), watch levels, pin/close/archive/delete moderation, topic merge |
+| Accounts | Signup with username/email/password validation, invite-only gate, login by username/email, TOTP two-factor authentication (`/preferences/security`, `/login/2fa`), all-device session revocation (`/preferences/logout-all`), logout, bcrypt hashing, throttled presence, password reset by email token, invite codes, editable profile with uploaded avatar & badge/group-backed custom titles |
+| Categories | Colour coded categories with descriptions, ordering, per-category topic templates (auto-filled in composer), per-user watch levels (Watching / Tracking / Muted), topic and post counters, admin CRUD, category pages |
+| Topics | Latest / Top / New / Unread / category listings (`?status=solved|unsolved`) with muted category/tag filtering, global vs category-only pin ordering (`pin_globally` / `pin_category`), pagination, read tracking with unread badges, timeline scrubber with `?post=N` jump, bookmark notes & timed reminders, accepted answers, watch levels, pin/close/archive/delete moderation, topic merge, configurable minimum trust levels |
 | Posts | Markdown composers with Insert Poll builder, built-in polls (single/multiple choice, public/anonymous voters, auto/manual close), Discourse Markdown extensions (`[details]`, `[spoiler]`, tables, task lists) + code block copy, replies with quotes, inline parent preview and reply drawers, permalink share popovers, likes, multi-emoji reactions (❤️ 👍 🎉 😄 🤔 🚀), solved answers, revision history, soft deletion, move to another topic, per post flags |
-| Discovery | Advanced Discourse-style search (`in:title`, `category:`, `#tag`, `@author`, `status:`, `before:`/`after:`, quoted phrases, sorting, XSS-safe highlights, strict PM/hidden category/whisper ACL isolation), visibility-filtered autocomplete, tag pages and a tag directory |
-| Notifications | Reply, quote, `@user` and `@group` mention, like, reaction, accepted solution, due bookmark reminder, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
+| Discovery | Advanced Discourse-style search (`in:title`, `category:`, `#tag`, `@author`, `status:`, `before:`/`after:`, quoted phrases, sorting, XSS-safe highlights, strict PM/hidden category/whisper ACL isolation), visibility-filtered autocomplete, tag pages with watch controls and a tag directory |
+| Notifications | Reply, quote, `@user` and `@group` mention, watching category/tag alerts (ACL checked & deduplicated), like, reaction, accepted solution, due bookmark reminder, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
 | Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, daily and weekly digests, staff email log at /admin/emails |
-| Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, watched words, muted users, staff action log |
-| Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors, complete English and Simplified Chinese UI with a language switcher |
-| Community | Member directory with periods and ordering (`solutions`), groups with visibility and membership, gold/silver/bronze badges with automatic (`First Solution` / `Problem Solver`) and staff grants, trust levels with progress, hover profile cards |
+| Moderation | Persistent Site Settings center (`/admin/settings` with login-required mode, invite-only gate, default locale, trust thresholds, max upload size), flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, watched words, muted users, staff action log |
+| Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors, complete English and Simplified Chinese UI with configurable site default locale and language switcher |
+| Community | Member directory with periods and ordering (`solutions`), user activity Summary pages (`/u/:username/summary` with top replies/topics/interactions/categories & strict visibility isolation), groups with visibility and membership, gold/silver/bronze badges with automatic (`First Solution` / `Problem Solver`) and staff grants, trust levels with progress, hover profile cards |
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
-| Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
-| Composer | Plain-text Write tab with autosaved drafts, server rendered live preview, search suggestions, @mentions |
+| Uploads | Composer image & user avatar uploads (png/jpeg/gif/webp, configurable KB limit) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown or `<img class="avatar-img">` |
+| Composer | Plain-text Write tab with autosaved drafts, server rendered live preview, search suggestions, @mentions, automatic category topic template filling |
 | Conversations | Staff topic splitting with a link back to the source, participant lists on topic pages, and a staff-wide private message inbox |
 | Automation | Staff can schedule automatic topic close timers (1–8760 hours) with cancel support; due timers fire on the next page visit, close the topic and record a staff log entry |
-| Collaboration | Wiki posts that any trusted member (trust level 1+) can edit, with revision history; staff whispers (post type 4) visible only to staff |
+| Collaboration | Wiki posts editable above configurable trust level (`min_trust_to_edit_wiki`), with revision history; staff whispers (post type 4) visible only to staff |
 | Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), reusable component kits in `shared/views/component_ui.mbt` and `shared/views/component_moonlight.mbt` used across all views, light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles, plus staff managed bearer API keys |
 
@@ -132,6 +132,7 @@ the latest listing. The document `lang` attribute and RSS `<language>` follow th
 
 ```
 Listings   GET /  /latest  /top  /new  /unread  /categories  /c/:slug (?status=solved|unsolved)
+           POST /c/:slug/watch                category watch/track/mute preference
            GET /my/bookmarks  /my/likes      GET /locale/:lang (switch the UI language)
 
 Topics     GET /t/new  POST /t
@@ -156,19 +157,24 @@ Polls      POST /polls/:poll_id/vote        cast or update poll vote
            POST /polls/:poll_id/toggle      close or reopen a poll
 
 Accounts   GET /signup  POST /users      GET /login  POST /login  DELETE /logout
+           GET|POST /login/2fa            TOTP two-factor login verification
            GET|POST /forgot-password     GET|POST /reset-password/:token
            GET /invites/:code             sign up with an invite code
            GET|PATCH /preferences         GET|PATCH /preferences/notifications
+           POST|DELETE /preferences/avatar
+           GET /preferences/security      POST /preferences/2fa/setup  /enable  /disable
+           POST /preferences/logout-all   invalidate all active sessions
 
-Community  GET /u  /u/:username  /u/:username/card.json
+Community  GET /u  /u/:username  /u/:username/summary  /u/:username/card.json
            POST /u/:username/flag  /u/:username/mute   DELETE /u/:username/mute
            GET /g  /g/:slug  POST /g/:slug/join  DELETE /g/:slug/leave
            GET /badges
 
 Discovery  GET /search?q=&category=&status=&author=&tag=&in_title=&after=&before=&order=  /search/autocomplete  /tags  /tag/:name
+           POST /tag/:name/watch          tag watch/track/mute preference
 
 Composer   POST /preview                  render Markdown for the composer
-           POST /uploads  GET /uploads/:id    multipart image upload (1 MB cap)
+           POST /uploads  GET /uploads/:id    multipart image upload (configurable KB limit)
            GET /drafts  POST /drafts  DELETE /drafts/:key
 
 Inbox      GET /notifications  POST /notifications/read_all  /notifications/:id/read
@@ -179,6 +185,7 @@ Ops        GET /latest.rss  /top.rss  /sitemap.xml  /robots.txt
            GET /health  /assets/*path  /about (example page from `shared/views`)
 
 Admin      GET /admin  /admin/logs  /admin/messages
+           GET|POST /admin/settings       persistent site settings center
            GET|POST /admin/categories  GET /admin/categories/:id/edit  PATCH|DELETE /admin/categories/:id
            GET /admin/flags  POST /admin/flags/:id  /admin/flags/:id/claim
            GET|POST /admin/watched-words  POST /admin/watched-words/:id/delete
@@ -237,7 +244,7 @@ both first shipped in the published `laplaceliu/moonlite@0.2.0`:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # 103 tests, all passing
+moon test                # 109 tests, all passing
 moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
 moonlite verify          # check + test + lint in one gate

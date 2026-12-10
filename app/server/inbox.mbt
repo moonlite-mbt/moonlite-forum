@@ -14,6 +14,8 @@ pub fn notification_summary(
     "bookmarked" => dict.t_msg(@gen.I18nKey::ServerNotificationBookmarked)
     "mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationMentioned)
     "group_mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationGroupMentioned)
+    "watching_category" => dict.t_msg(@gen.I18nKey::ServerNotificationWatchingCategory)
+    "watching_tag" => dict.t_msg(@gen.I18nKey::ServerNotificationWatchingTag)
     "liked" => dict.t_msg(@gen.I18nKey::ServerNotificationLiked)
     "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
     "approved" => dict.t_msg(@gen.I18nKey::ServerNotificationApproved)
@@ -166,10 +168,12 @@ pub fn tag_action() -> @controller.Action[AppState] {
     let name = ctx.param_required("name") catch {
       _ => raise @controller.InvalidParam(field="name", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired))
     }
+    let clean_name = name.trim().to_lower().to_owned()
+    let hidden = hidden_category_ids(state, viewer)
     let rows = state.repo().raw_query(
       @model.count_row_model(),
       "SELECT topic_tags.topic_id AS value FROM topic_tags JOIN tags ON tags.id = topic_tags.tag_id WHERE tags.name = ?",
-      [@record.Text(name.to_lower())],
+      [@record.Text(clean_name)],
     ) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
@@ -179,13 +183,17 @@ pub fn tag_action() -> @controller.Action[AppState] {
       for row in rows {
         values.push(@record.Int64(row.value))
       }
+      let conds : Array[@record.Condition] = [
+        @record.where_in("id", values),
+        @record.where_eq("deleted", @record.Bool(false)),
+        @record.where_ne("archetype", @record.Text("private_message")),
+      ]
+      for hid in hidden {
+        conds.push(@record.where_ne("category_id", @record.Int64(hid)))
+      }
       let found = state.repo().all(
         @gen.topic_model(),
-        conditions=[
-          @record.where_in("id", values),
-          @record.where_eq("deleted", @record.Bool(false)),
-          @record.where_ne("archetype", @record.Text("private_message")),
-        ],
+        conditions=conds,
         order_expr=Some("pinned DESC, last_posted_at DESC"),
         limit=Some(state.page_size()),
       )
@@ -194,19 +202,45 @@ pub fn tag_action() -> @controller.Action[AppState] {
       }
     }
     let cards = load_topic_cards(state, viewer, topics)
-    let categories = all_categories(state)
+    let categories : Array[@gen.Category] = []
+    for cat in all_categories(state) {
+      if !hidden.contains(cat.id) {
+        categories.push(cat)
+      }
+    }
     let frame = frame_for(state, ctx, viewer)
+    let watch_level = match viewer {
+      Some(user) => tag_watch_level(state, clean_name, user.id)
+      None => 1L
+    }
+    let header_children : Array[@view.VNode] = [
+      @view.div([
+        @view.h1([@view.text("#" + clean_name)]),
+        @view.p([
+          @view.text(@views.pluralize(cards.length().to_int64(), "topic", "topics")),
+        ], attrs=[@view.attr_class("page-description")]),
+      ]),
+    ]
+    match viewer {
+      Some(_) =>
+        header_children.push(
+          @views.watch_level_form(
+            frame,
+            "/tag/" + clean_name + "/watch",
+            frame.t_key(@gen.I18nKey::WatchTagLabel),
+            watch_level,
+          ),
+        )
+      None => ()
+    }
     let content : Array[@view.VNode] = [
-      @view.h1([@view.text("#" + name.to_lower())]),
-      @view.p([
-        @view.text(@views.pluralize(cards.length().to_int64(), "topic", "topics")),
-      ], attrs=[@view.attr_class("page-description")]),
+      @view.div(header_children, attrs=[@view.attr_class("page-header watch-header")]),
     ]
     for node in @views.topic_list(frame, cards, t_req_key(ctx.request(), @gen.I18nKey::ServerEmptyTagTopics)) {
       content.push(node)
     }
     ctx.html_ok(
-      @views.page_with_sidebar(frame, "#" + name, content, @views.category_sidebar(frame, view_categories(categories))),
+      @views.page_with_sidebar(frame, "#" + clean_name, content, @views.category_sidebar(frame, view_categories(categories))),
     )
   }
 }

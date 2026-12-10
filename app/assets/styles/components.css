@@ -1875,5 +1875,108 @@
     .poll-builder-grid {
       grid-template-columns: 1fr;
     }
+    .watch-header,
+    .avatar-upload-box {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     Milestone 4: avatars, user titles, watch selector, global pins, 2FA
+     -------------------------------------------------------------------------- */
+
+  .avatar-img {
+    object-fit: cover;
+    border-radius: 9999px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .user-title-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--brand) 14%, transparent);
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .watch-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .watch-level-form {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .watch-level-form .field {
+    margin: 0;
+  }
+
+  .topic-pin-global {
+    background: color-mix(in srgb, var(--brand) 16%, transparent);
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .topic-pin-category {
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .prefs-tabs,
+  .profile-tabs {
+    margin-bottom: 20px;
+  }
+
+  .avatar-upload-box {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .avatar-upload-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .avatar-upload-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .totp-setup-panel {
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--surface-sunken);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .totp-secret-code,
+  .totp-uri-box {
+    display: block;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    word-break: break-all;
   }
 }

@@ -114,6 +114,38 @@ fn listing_status_tabs(
 }
 
 ///|
+pub fn watch_level_form(
+  frame : Frame,
+  action : String,
+  label : String,
+  current_level : Int64,
+) -> @view.VNode {
+  let options : Array[(String, String)] = [
+    ("3", frame.t_key(@gen.I18nKey::WatchLevelWatching)),
+    ("2", frame.t_key(@gen.I18nKey::WatchLevelTracking)),
+    ("1", frame.t_key(@gen.I18nKey::WatchLevelNormal)),
+    ("0", frame.t_key(@gen.I18nKey::WatchLevelMuted)),
+  ]
+  @view.form_with_csrf(
+    safe_url(action),
+    frame.csrf_token,
+    [
+      select_field(
+        "notification_level",
+        options,
+        label=Some(label),
+        selected=Some(current_level.to_string()),
+      ),
+      ui_button(frame.t_key(@gen.I18nKey::WatchUpdate), attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("action-button"),
+      ]),
+    ],
+    attrs=[@view.attr_class("inline-form watch-level-form")],
+  )
+}
+
+///|
 pub fn listing_page(
   frame : Frame,
   title : String,
@@ -127,6 +159,7 @@ pub fn listing_page(
   base_path : String,
   next_url : String,
   status_filter~ : String = "",
+  category_watch_level~ : Int64 = 1L,
 ) -> @view.VNode {
   let heading : Array[@view.VNode] = []
   match category {
@@ -150,6 +183,16 @@ pub fn listing_page(
         banner.push(@view.p([@view.text(value.description)], attrs=[
           @view.attr_class("category-banner-description"),
         ]))
+      }
+      if frame.viewer is Some(_) {
+        banner.push(
+          watch_level_form(
+            frame,
+            category_path(value) + "/watch",
+            frame.t_key(@gen.I18nKey::WatchCategoryLabel),
+            category_watch_level,
+          ),
+        )
       }
       heading.push(@view.div(banner, attrs=[
         @view.attr_class("category-banner"),
@@ -208,8 +251,13 @@ fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
         @view.text(view.author.username),
       ], attrs=[@view.attr("data-user-card", view.author.username)]),
     ], attrs=[@view.attr_class("post-author")]),
-    ui_badge(time_ago_long(frame.now(), post.created_at), attrs=[@view.attr_class("post-age")]),
   ]
+  if !view.author.title.is_empty() {
+    nodes.push(ui_badge(view.author.title, attrs=[@view.attr_class("user-title-badge")]))
+  }
+  nodes.push(
+    ui_badge(time_ago_long(frame.now(), post.created_at), attrs=[@view.attr_class("post-age")]),
+  )
   if view.is_accepted {
     nodes.push(ui_badge(frame.t_key(@gen.I18nKey::TopicsSolvedAcceptedBadge), attrs=[
       @view.attr_class("post-solved-badge"),
@@ -775,18 +823,36 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
     ],
     attrs=[@view.attr_class("inline-form split-form")],
   )
-  @view.div([
-    toggle("pin", if topic.pinned { frame.t_key(@gen.I18nKey::TopicsAdminUnpin) } else { frame.t_key(@gen.I18nKey::TopicsAdminPin) }),
+  let pin_buttons : Array[@view.VNode] = []
+  if !topic.pinned {
+    pin_buttons.push(toggle("pin_globally", frame.t_key(@gen.I18nKey::TopicsModPinGlobally)))
+    pin_buttons.push(toggle("pin_category", frame.t_key(@gen.I18nKey::TopicsModPinCategory)))
+  } else {
+    pin_buttons.push(toggle("unpin", frame.t_key(@gen.I18nKey::TopicsModUnpin)))
+    if topic.pinned_globally {
+      pin_buttons.push(toggle("pin_category", frame.t_key(@gen.I18nKey::TopicsModPinCategory)))
+    } else {
+      pin_buttons.push(toggle("pin_globally", frame.t_key(@gen.I18nKey::TopicsModPinGlobally)))
+    }
+  }
+  let bar_items : Array[@view.VNode] = []
+  for btn in pin_buttons {
+    bar_items.push(btn)
+  }
+  bar_items.push(
     toggle("close", if topic.closed { frame.t_key(@gen.I18nKey::TopicsAdminOpen) } else { frame.t_key(@gen.I18nKey::TopicsAdminClose) }),
+  )
+  bar_items.push(
     toggle("archive", if topic.archived { frame.t_key(@gen.I18nKey::TopicsAdminUnarchive) } else { frame.t_key(@gen.I18nKey::TopicsAdminArchive) }),
-    toggle("restore", frame.t_key(@gen.I18nKey::TopicsAdminRestore)),
-    toggle("delete", frame.t_key(@gen.I18nKey::TopicsAdminDelete)),
-    slow_mode,
-    timer_form,
-    timer_cancel,
-    merge,
-    split,
-  ], attrs=[@view.attr_class("moderation-bar")])
+  )
+  bar_items.push(toggle("restore", frame.t_key(@gen.I18nKey::TopicsAdminRestore)))
+  bar_items.push(toggle("delete", frame.t_key(@gen.I18nKey::TopicsAdminDelete)))
+  bar_items.push(slow_mode)
+  bar_items.push(timer_form)
+  bar_items.push(timer_cancel)
+  bar_items.push(merge)
+  bar_items.push(split)
+  @view.div(bar_items, attrs=[@view.attr_class("moderation-bar")])
 }
 
 ///|
@@ -952,6 +1018,15 @@ pub fn topic_page(
     heading.push(category_pill(options.category))
   }
   heading.push(@view.h1([@view.text(topic.title)], attrs=[@view.attr_class("topic-title")]))
+  if topic.pinned_globally {
+    heading.push(ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicPinnedGlobally), attrs=[
+      @view.attr_class("topic-flag topic-pin-global"),
+    ]))
+  } else if topic.pinned {
+    heading.push(ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicPinnedCategory), attrs=[
+      @view.attr_class("topic-flag topic-pin-category"),
+    ]))
+  }
   if topic.accepted_post_id > 0L {
     heading.push(ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicSolved), attrs=[
       @view.attr_class("topic-solved-badge"),
@@ -1286,9 +1361,14 @@ pub fn new_topic_page(
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let options : Array[(String, String)] = []
+  let template_entries : Map[String, Json] = Map([])
   for category in categories {
     options.push((category.id.to_string(), category.name))
+    if !category.topic_template.is_empty() {
+      template_entries[category.id.to_string()] = Json::string(category.topic_template)
+    }
   }
+  let templates_json = Json::object(template_entries).stringify()
   let content : Array[@view.VNode] = [
     @view.h1([@view.text(frame.t_key(@gen.I18nKey::TopicsCreateTopic))]),
     @view.form_with_csrf(safe_url("/t"), frame.csrf_token, [
@@ -1325,7 +1405,10 @@ pub fn new_topic_page(
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
-    ], attrs=[@view.attr_class("stacked composer-page")]),
+    ], attrs=[
+      @view.attr_class("stacked composer-page"),
+      @view.attr("data-category-templates", templates_json),
+    ]),
   ]
   page(frame, frame.t_key(@gen.I18nKey::TopicsCreateTopic), content)
 }

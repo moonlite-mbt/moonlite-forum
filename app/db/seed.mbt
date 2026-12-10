@@ -42,6 +42,11 @@ async fn insert_user(
     warnings: 0L,
     approved: 1L,
     solutions_count: 0L,
+    avatar_upload_id: 0L,
+    title: "",
+    totp_secret: "",
+    totp_enabled: false,
+    session_version: 1L,
   }
   match repo.insert(@gen.user_model(), row) {
     Some(id) => id
@@ -70,6 +75,7 @@ async fn insert_category(
     post_count: 0L,
     created_at,
     parent_id: 0L,
+    topic_template: "",
   }
   match repo.insert(@gen.category_model(), row) {
     Some(id) => id
@@ -196,6 +202,7 @@ async fn publish_topic(
     slow_mode_seconds: 0L,
     split_from_topic_id: 0L,
     accepted_post_id: 0L,
+    pinned_globally: pinned,
   }
   let topic_id = match repo.insert(@gen.topic_model(), topic) {
     Some(id) => id

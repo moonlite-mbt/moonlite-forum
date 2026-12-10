@@ -25,8 +25,11 @@ fn cookie_locale(req : @http.Request) -> String? {
 
 ///
 /// Resolves the request locale: `?lang=`, then the cookie, then
-/// Accept-Language, then en.
-pub fn locale_for(req : @http.Request) -> String {
+/// Accept-Language, then `default_locale`.
+pub fn locale_for(
+  req : @http.Request,
+  default_locale~ : String = "en",
+) -> String {
   match req.query_param("lang") {
     Some(value) =>
       if value.to_lower().has_prefix("zh") {
@@ -47,7 +50,7 @@ pub fn locale_for(req : @http.Request) -> String {
               } else {
                 "en"
               }
-            None => "en"
+            None => if default_locale == "zh" { "zh" } else { "en" }
           }
       }
   }

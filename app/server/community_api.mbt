@@ -139,6 +139,8 @@ fn notification_summary_of(
     "replied" => dict.t_msg(@gen.I18nKey::ServerNotificationReplied)
     "mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationMentioned)
     "group_mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationGroupMentioned)
+    "watching_category" => dict.t_msg(@gen.I18nKey::ServerNotificationWatchingCategory)
+    "watching_tag" => dict.t_msg(@gen.I18nKey::ServerNotificationWatchingTag)
     "liked" => dict.t_msg(@gen.I18nKey::ServerNotificationLiked)
     "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
     "badge_granted" => dict.t_msg(@gen.I18nKey::ServerNotificationBadgeGranted)

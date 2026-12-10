@@ -396,3 +396,102 @@ pub async fn notify_linked(
     }
   }
 }
+
+///|
+/// Notifies users watching the topic's category or any of its attached tags,
+/// deduplicating recipients and respecting category visibility permissions.
+pub async fn notify_category_and_tag_watchers(
+  state : AppState,
+  topic : @gen.Topic,
+  post_id : Int64,
+  actor : @gen.User,
+  tag_names : Array[String],
+) -> Unit {
+  if topic.archetype == "private_message" {
+    return
+  }
+  let repo = state.repo()
+  let category_watchers : Array[Int64] = []
+  let cat_rows = repo.all(
+    @gen.category_user_model(),
+    conditions=[
+      @record.where_eq("category_id", @record.Int64(topic.category_id)),
+      @record.where_eq("notification_level", @record.Int64(3L)),
+    ],
+  ) catch {
+    _ => []
+  }
+  for row in cat_rows {
+    if row.user_id != actor.id && !category_watchers.contains(row.user_id) {
+      category_watchers.push(row.user_id)
+    }
+  }
+  let tag_watchers : Array[Int64] = []
+  if !tag_names.is_empty() {
+    let name_vals : Array[@record.SqlValue] = []
+    for tname in tag_names {
+      let clean = tname.trim().to_lower().to_owned()
+      if !clean.is_empty() {
+        name_vals.push(@record.Text(clean))
+      }
+    }
+    if !name_vals.is_empty() {
+      let tags = repo.all(
+        @gen.tag_model(),
+        conditions=[@record.where_in("name", name_vals)],
+      ) catch {
+        _ => []
+      }
+      if !tags.is_empty() {
+        let tag_ids : Array[@record.SqlValue] = []
+        for tag in tags {
+          tag_ids.push(@record.Int64(tag.id))
+        }
+        let tu_rows = repo.all(
+          @gen.tag_user_model(),
+          conditions=[
+            @record.where_in("tag_id", tag_ids),
+            @record.where_eq("notification_level", @record.Int64(3L)),
+          ],
+        ) catch {
+          _ => []
+        }
+        for row in tu_rows {
+          if row.user_id != actor.id &&
+            !category_watchers.contains(row.user_id) &&
+            !tag_watchers.contains(row.user_id) {
+            tag_watchers.push(row.user_id)
+          }
+        }
+      }
+    }
+  }
+  let all_ids : Array[@record.SqlValue] = []
+  for uid in category_watchers {
+    all_ids.push(@record.Int64(uid))
+  }
+  for uid in tag_watchers {
+    all_ids.push(@record.Int64(uid))
+  }
+  if all_ids.is_empty() {
+    return
+  }
+  let users = repo.all(
+    @gen.user_model(),
+    conditions=[@record.where_in("id", all_ids)],
+  ) catch {
+    _ => []
+  }
+  for recipient_user in users {
+    let hidden = hidden_category_ids(state, Some(recipient_user)) catch { _ => [] }
+    if hidden.contains(topic.category_id) {
+      continue
+    }
+    let kind = if category_watchers.contains(recipient_user.id) {
+      "watching_category"
+    } else {
+      "watching_tag"
+    }
+    notify(state, recipient_user.id, kind, topic.id, post_id, actor.id)
+  }
+}

@@ -175,6 +175,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
           post_count: 0L,
           created_at: now,
           parent_id: 0L,
+          topic_template: "",
         }
         let inserted = repo.insert(@gen.category_model(), row) catch {
           err => raise @controller.Conflict(@record.DbError::message(err))
@@ -194,6 +195,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
           post_count: 0L,
           created_at: now,
           parent_id: 0L,
+          topic_template: "",
         }
       }
     }
@@ -227,6 +229,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       slow_mode_seconds: 0L,
       split_from_topic_id: 0L,
       accepted_post_id: 0L,
+      pinned_globally: false,
     }
     let inserted_topic = repo.insert(@gen.topic_model(), topic) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))

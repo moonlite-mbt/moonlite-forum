@@ -27,6 +27,8 @@ fn sample_author(username : String) -> AuthorView {
     silenced_until: 0L,
     suspended_until: 0L,
     solutions_count: 0L,
+    avatar_upload_id: 0L,
+    title: "",
   }
 }
 
@@ -42,6 +44,7 @@ fn sample_category() -> CategoryView {
     topic_count: 1L,
     post_count: 1L,
     parent_id: 0L,
+    topic_template: "",
   }
 }
 
@@ -70,6 +73,7 @@ fn sample_topic() -> TopicView {
     slow_mode_seconds: 0L,
     split_from_topic_id: 0L,
     accepted_post_id: 0L,
+    pinned_globally: false,
   }
 }
 

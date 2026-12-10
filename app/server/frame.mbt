@@ -25,6 +25,8 @@ pub fn view_author(user : @gen.User) -> @views.AuthorView {
     silenced_until: user.silenced_until,
     suspended_until: user.suspended_until,
     solutions_count: user.solutions_count,
+    avatar_upload_id: user.avatar_upload_id,
+    title: user.title,
   }
 }
 
@@ -72,6 +74,7 @@ pub fn view_topic(topic : @gen.Topic) -> @views.TopicView {
     slow_mode_seconds: topic.slow_mode_seconds,
     split_from_topic_id: topic.split_from_topic_id,
     accepted_post_id: topic.accepted_post_id,
+    pinned_globally: topic.pinned_globally,
   }
 }
 
@@ -350,6 +353,7 @@ pub fn view_category(category : @gen.Category) -> @views.CategoryView {
     topic_count: category.topic_count,
     post_count: category.post_count,
     parent_id: category.parent_id,
+    topic_template: category.topic_template,
   }
 }
 
@@ -414,25 +418,32 @@ pub async fn frame_for(
 ) -> @views.Frame {
   let token = state.csrf().token(ctx.request()) catch { _ => "" }
   let unread = unread_notification_count(state, viewer)
-  let projected = match viewer {
+  let settings = load_site_settings(state)
+  let (projected, viewer_avatar_upload_id) = match viewer {
     Some(user) =>
-      Some(
-        @view.Viewer::new(
-          user.username,
-          id=user.id,
-          name=Some(user.name),
-          admin=user.admin,
-          moderator=user.moderator,
+      (
+        Some(
+          @view.Viewer::new(
+            user.username,
+            id=user.id,
+            name=Some(user.name),
+            admin=user.admin,
+            moderator=user.moderator,
+          ),
         ),
+        user.avatar_upload_id,
       )
-    None => None
+    None => (None, 0L)
   }
   let request_path = ctx.request().path()
+  let resolved_locale = locale_for(ctx.request(), default_locale=settings.default_locale)
   @views.Frame::new(
-    i18n=i18n_for(locale_for(ctx.request())),
-    site_name=state.site_name(),
+    i18n=i18n_for(resolved_locale),
+    site_name=settings.site_name,
+    site_description=settings.site_description,
     csrf_token=token,
     viewer=projected,
+    viewer_avatar_upload_id~,
     notice=ctx.flash().notice_message(),
     alert=ctx.flash().alert_message(),
     stylesheet=None,

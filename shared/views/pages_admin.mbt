@@ -8,6 +8,7 @@ pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
   ui_tabs(
     [
       item("dashboard", "/admin", frame.t_key(@gen.I18nKey::AdminNavDashboard)),
+      item("settings", "/admin/settings", frame.t_key(@gen.I18nKey::AdminNavSettings)),
       item("categories", "/admin/categories", frame.t_key(@gen.I18nKey::AdminNavCategories)),
       item("review", "/admin/flags", frame.t_key(@gen.I18nKey::AdminNavReview)),
       item("watched_words", "/admin/watched-words", frame.t_key(@gen.I18nKey::AdminNavWatchedWords)),
@@ -83,6 +84,7 @@ pub(all) struct CategoryValues {
   position : String
   groups : String
   parent_id : String
+  topic_template : String
 }
 
 ///|
@@ -123,6 +125,13 @@ fn category_form(
       name="description",
       errors~,
       attrs=[@view.attr_class("field field-description")],
+    ),
+    ui_field(
+      frame.t_key(@gen.I18nKey::AdminCategoriesTopicTemplate),
+      [ui_textarea(name="topic_template", value=values.topic_template, attrs=[@view.attr("id", "topic_template"), @view.attr("rows", "4")], errors~)],
+      name="topic_template",
+      errors~,
+      attrs=[@view.attr_class("field field-topic-template")],
     ),
     ui_field(
       frame.t_key(@gen.I18nKey::AdminCategoriesPosition),

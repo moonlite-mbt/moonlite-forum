@@ -32,6 +32,7 @@ pub fn router(state : AppState) -> @router.Router raise Error {
   router.use_middleware(
     @security.CsrfMiddleware::new(state.csrf(), exempt_prefixes=["/api"]),
   )
+  router.use_middleware(LoginRequiredMiddleware::new(state))
   router.get("/", handle(state, listing_action("latest", None)), name="root")
   router.get(
     "/latest",
@@ -57,6 +58,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
       }
     },
     name="category",
+  )
+  router.post(
+    "/c/:slug/watch",
+    handle(state, watch_category_action()),
+    name="category_watch",
   )
   router.get("/health", health_handler(), name="health")
   router.get("/latest.rss", handle(state, rss_action()), name="latest_rss")
@@ -118,6 +124,13 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/login",
     handle(state, login_action()),
     name="login_create",
+    middlewares=[@security.RateLimiter::new(state.clock(), 10, window_seconds=60L)],
+  )
+  router.get("/login/2fa", handle(state, login_2fa_form_action()), name="login_2fa")
+  router.post(
+    "/login/2fa",
+    handle(state, login_2fa_action()),
+    name="login_2fa_verify",
     middlewares=[@security.RateLimiter::new(state.clock(), 10, window_seconds=60L)],
   )
   router.delete("/logout", handle(state, logout_action()), name="logout")
@@ -256,6 +269,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, user_card_action()),
     name="user_card",
   )
+  router.get(
+    "/u/:username/summary",
+    handle(state, user_summary_action()),
+    name="user_summary",
+  )
   router.get("/u/:username", handle(state, profile_action()), name="profile")
   router.post(
     "/u/:username/flag",
@@ -328,6 +346,41 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, update_notification_preferences_action()),
     name="update_notification_preferences",
   )
+  router.post(
+    "/preferences/avatar",
+    handle(state, upload_avatar_action()),
+    name="upload_avatar",
+  )
+  router.delete(
+    "/preferences/avatar",
+    handle(state, delete_avatar_action()),
+    name="delete_avatar",
+  )
+  router.get(
+    "/preferences/security",
+    handle(state, security_preferences_action()),
+    name="security_preferences",
+  )
+  router.post(
+    "/preferences/2fa/setup",
+    handle(state, setup_2fa_action()),
+    name="setup_2fa",
+  )
+  router.post(
+    "/preferences/2fa/enable",
+    handle(state, enable_2fa_action()),
+    name="enable_2fa",
+  )
+  router.post(
+    "/preferences/2fa/disable",
+    handle(state, disable_2fa_action()),
+    name="disable_2fa",
+  )
+  router.post(
+    "/preferences/logout-all",
+    handle(state, logout_all_action()),
+    name="logout_all",
+  )
   router.post("/preview", handle(state, preview_action()), name="preview")
   router.get("/preferences", handle(state, preferences_action()), name="preferences")
   router.patch(
@@ -370,8 +423,19 @@ pub fn router(state : AppState) -> @router.Router raise Error {
   router.get("/tags", handle(state, tags_action()), name="tags")
   router.get("/categories", handle(state, categories_page_action()), name="categories")
   router.get("/tag/:name", handle(state, tag_action()), name="tag")
+  router.post("/tag/:name/watch", handle(state, watch_tag_action()), name="tag_watch")
   // Staff.
   router.get("/admin", handle(state, dashboard_action()), name="admin")
+  router.get(
+    "/admin/settings",
+    handle(state, admin_settings_action()),
+    name="admin_settings",
+  )
+  router.post(
+    "/admin/settings",
+    handle(state, update_admin_settings_action()),
+    name="admin_update_settings",
+  )
   router.get(
     "/admin/categories",
     handle(state, admin_categories_action()),

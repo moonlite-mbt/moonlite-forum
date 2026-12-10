@@ -37,6 +37,8 @@ pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
 
 pub fn admin_review_page(Frame, Array[ReviewEntry], Array[ReviewEntry]) -> @view.VNode
 
+pub fn admin_settings_page(Frame, SiteSettingsValues, Map[String, Array[String]]) -> @view.VNode
+
 pub fn admin_users_page(Frame, Array[AuthorView], Array[Int64]) -> @view.VNode
 
 pub fn admin_watched_words_page(Frame, Array[WatchedWordView]) -> @view.VNode
@@ -49,7 +51,7 @@ pub fn avatar_letter(AuthorView) -> String
 
 pub fn avatar_letter_of(String, String) -> String
 
-pub fn avatar_viewer(@view.Viewer, size? : String) -> @view.VNode
+pub fn avatar_viewer(@view.Viewer, size? : String, upload_id? : Int64) -> @view.VNode
 
 pub fn badge_chip(BadgeView) -> @view.VNode
 
@@ -93,7 +95,9 @@ pub fn history_page(Frame, TopicView, PostRowView, Array[RevisionEntry]) -> @vie
 
 pub fn i18n_or(@view.I18n?, @gen.I18nKey, String) -> String
 
-pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String, status_filter? : String) -> @view.VNode
+pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String, status_filter? : String, category_watch_level? : Int64) -> @view.VNode
+
+pub fn login_2fa_page(Frame, Bool) -> @view.VNode
 
 pub fn login_page(Frame, String, String, Bool) -> @view.VNode
 
@@ -153,9 +157,13 @@ pub fn pref_disabled(String, String) -> Bool
 
 pub let preference_types : Array[(String, String)]
 
-pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]]) -> @view.VNode
+pub fn preferences_page(Frame, PreferenceValues, Map[String, Array[String]], avatar_upload_id? : Int64, title_options? : Array[(String, String)]) -> @view.VNode
+
+pub fn prefs_nav(Frame, String) -> @view.VNode
 
 pub fn profile_page(Frame, AuthorView, ProfileActivity, Array[GroupView], Array[BadgeView], TrustProgress, muted? : Bool) -> @view.VNode
+
+pub fn profile_summary_page(Frame, AuthorView, UserSummaryData, TrustProgress, muted? : Bool) -> @view.VNode
 
 pub fn reset_password_page(Frame, String, String) -> @view.VNode
 
@@ -165,9 +173,11 @@ pub fn sanction_state(AuthorView, Int64) -> String
 
 pub fn search_page(Frame, SearchFilterValues, Array[SearchHitView], Array[CategoryView], Int64, Int32, Bool, Bool) -> @view.VNode
 
+pub fn security_preferences_page(Frame, Bool, String, String, Map[String, Array[String]]) -> @view.VNode
+
 pub fn select_field(String, Array[(String, String)], label? : String?, selected? : String?, errors? : Map[String, Array[String]], attrs? : Array[@view.Attr]) -> @view.VNode
 
-pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
+pub fn signup_page(Frame, SignupValues, Map[String, Array[String]], invite_only? : Bool) -> @view.VNode
 
 pub fn slug_or(String, String) -> String
 
@@ -259,6 +269,8 @@ pub fn ui_tooltip(Array[@view.VNode], String) -> @view.VNode
 
 pub fn user_path_name(String) -> String
 
+pub fn watch_level_form(Frame, String, String, Int64) -> @view.VNode
+
 pub fn zh_i18n() -> @view.I18n
 
 // Errors
@@ -305,6 +317,8 @@ pub(all) struct AuthorView {
   silenced_until : Int64
   suspended_until : Int64
   solutions_count : Int64
+  avatar_upload_id : Int64
+  title : String
 }
 
 pub(all) struct BadgeView {
@@ -331,6 +345,7 @@ pub(all) struct CategoryValues {
   position : String
   groups : String
   parent_id : String
+  topic_template : String
 }
 
 pub(all) struct CategoryView {
@@ -343,6 +358,7 @@ pub(all) struct CategoryView {
   topic_count : Int64
   post_count : Int64
   parent_id : Int64
+  topic_template : String
 }
 
 pub(all) struct ComposerValues {
@@ -389,8 +405,10 @@ pub(all) struct FlagView {
 pub struct Frame {
   i18n : @view.I18n
   site_name : String
+  site_description : String
   csrf_token : String
   viewer : @view.Viewer?
+  viewer_avatar_upload_id : Int64
   notice : String?
   alert : String?
   stylesheet : String?
@@ -410,14 +428,16 @@ pub fn Frame::csrf_token(Self) -> String
 pub fn Frame::editor_script(Self) -> String?
 pub fn Frame::importmap(Self) -> @view.VNode?
 pub fn Frame::locale(Self) -> String
-pub fn Frame::new(i18n~ : @view.I18n, site_name? : String, csrf_token? : String, viewer? : @view.Viewer?, notice? : String?, alert? : String?, stylesheet? : String?, now? : Int64, unread_notifications? : Int64, path? : String, script? : @view.VNode?, editor_script? : String?, csp_nonce? : String?, importmap? : @view.VNode?, stylesheets? : Array[@view.VNode]) -> Self
+pub fn Frame::new(i18n~ : @view.I18n, site_name? : String, site_description? : String, csrf_token? : String, viewer? : @view.Viewer?, viewer_avatar_upload_id? : Int64, notice? : String?, alert? : String?, stylesheet? : String?, now? : Int64, unread_notifications? : Int64, path? : String, script? : @view.VNode?, editor_script? : String?, csp_nonce? : String?, importmap? : @view.VNode?, stylesheets? : Array[@view.VNode]) -> Self
 pub fn Frame::now(Self) -> Int64
+pub fn Frame::site_description(Self) -> String
 pub fn Frame::site_name(Self) -> String
 pub fn Frame::staff(Self) -> Bool
 pub fn Frame::stylesheets(Self) -> Array[@view.VNode]
 pub fn Frame::t(Self, String) -> String
 pub fn Frame::t_key(Self, @gen.I18nKey) -> String
 pub fn Frame::viewer(Self) -> @view.Viewer?
+pub fn Frame::viewer_avatar_upload_id(Self) -> Int64
 pub fn Frame::viewer_id(Self) -> Int64?
 
 pub(all) struct GroupView {
@@ -521,6 +541,7 @@ pub(all) struct PreferenceValues {
   bio : String
   location : String
   website : String
+  title : String
 }
 
 pub(all) struct ProfileActivity {
@@ -601,6 +622,17 @@ pub(all) struct SignupValues {
   invite : String
 }
 
+pub(all) struct SiteSettingsValues {
+  site_name : String
+  site_description : String
+  login_required : Bool
+  invite_only : Bool
+  default_locale : String
+  min_trust_to_create_topic : String
+  min_trust_to_edit_wiki : String
+  max_upload_kb : String
+}
+
 pub(all) struct StaffLogView {
   id : Int64
   actor_id : Int64
@@ -609,6 +641,31 @@ pub(all) struct StaffLogView {
   target_id : Int64
   details : String
   created_at : Int64
+}
+
+pub(all) struct SummaryCategoryMetric {
+  category : CategoryView
+  post_count : Int64
+}
+
+pub(all) struct SummaryPostMetric {
+  topic_title : String
+  href : String
+  excerpt : String
+  like_count : Int64
+  created_at : Int64
+}
+
+pub(all) struct SummaryTopicMetric {
+  topic : TopicView
+  like_count : Int64
+  views : Int64
+  created_at : Int64
+}
+
+pub(all) struct SummaryUserMetric {
+  user : AuthorView
+  count : Int64
 }
 
 pub(all) struct TagView {
@@ -682,6 +739,7 @@ pub(all) struct TopicView {
   slow_mode_seconds : Int64
   split_from_topic_id : Int64
   accepted_post_id : Int64
+  pinned_globally : Bool
 }
 
 pub(all) struct TrustProgress {
@@ -693,6 +751,13 @@ pub(all) struct TrustProgress {
   posts_needed : Int64
   likes_needed : Int64
   days_needed : Int64
+}
+
+pub(all) struct UserSummaryData {
+  top_replies : Array[SummaryPostMetric]
+  top_topics : Array[SummaryTopicMetric]
+  interacted_users : Array[SummaryUserMetric]
+  top_categories : Array[SummaryCategoryMetric]
 }
 
 pub(all) struct WatchedWordView {

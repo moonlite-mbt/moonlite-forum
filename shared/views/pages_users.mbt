@@ -65,12 +65,23 @@ pub fn signup_page(
   frame : Frame,
   values : SignupValues,
   errors : Map[String, Array[String]],
+  invite_only~ : Bool = false,
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
     @view.h1([@view.text(frame.t_key(@gen.I18nKey::AuthSignupTitle))]),
     @view.p([
       @view.text(frame.t_key(@gen.I18nKey::UsersSignupDescription)),
     ], attrs=[@view.attr_class("page-description")]),
+  ]
+  if invite_only {
+    content.push(
+      ui_alert(
+        [@view.text(frame.t_key(@gen.I18nKey::UsersSignupInviteRequiredBanner))],
+        variant="info",
+      ),
+    )
+  }
+  content.push(
     @view.form_with_csrf(safe_url("/users"), frame.csrf_token, [
       ui_field(
         frame.t_key(@gen.I18nKey::UsersSignupUsername),
@@ -123,7 +134,7 @@ pub fn signup_page(
         @view.attr_class("button button-primary"),
       ]),
     ], attrs=[@view.attr_class("stacked auth-form")]),
-  ]
+  )
   page(frame, frame.t_key(@gen.I18nKey::AuthSignupTitle), content)
 }
 
@@ -199,6 +210,68 @@ fn profile_actions(
 }
 
 ///|
+fn profile_tabs(frame : Frame, username : String, active : String) -> @view.VNode {
+  ui_tabs(
+    [
+      (frame.t_key(@gen.I18nKey::UsersProfileTabActivity), "/u/" + username, active == "activity"),
+      (frame.t_key(@gen.I18nKey::UsersProfileTabSummary), "/u/" + username + "/summary", active == "summary"),
+    ],
+    class="tabs profile-tabs",
+    tab_class="tab",
+    active_class="tab-active",
+  )
+}
+
+///|
+fn profile_hero_block(
+  frame : Frame,
+  user : AuthorView,
+  progress : TrustProgress,
+  muted : Bool,
+) -> @view.VNode {
+  let handle_nodes : Array[@view.VNode] = [
+    @view.text("@" + user.username),
+  ]
+  if !user.title.is_empty() {
+    handle_nodes.push(
+      ui_badge(user.title, attrs=[@view.attr_class("user-title-badge")]),
+    )
+  }
+  if user.admin {
+    handle_nodes.push(
+      ui_badge(frame.t_key(@gen.I18nKey::UsersProfileAdmin), attrs=[@view.attr_class("topic-flag")]),
+    )
+  } else if user.moderator {
+    handle_nodes.push(
+      ui_badge(frame.t_key(@gen.I18nKey::UsersProfileModerator), attrs=[@view.attr_class("topic-flag")]),
+    )
+  }
+  handle_nodes.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileJoined) + time_ago_long(frame.now(), user.created_at))]))
+  handle_nodes.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileSeen) + time_ago_long(frame.now(), user.last_seen_at))]))
+  handle_nodes.push(
+    @view.a(safe_url("/u?order=likes&period=all"), [
+      ui_badge(trust_level_badge(progress.level), attrs=[
+        @view.attr_class("trust-pill"),
+        @view.attr("title", trust_level_name(progress.level, i18n=Some(frame.i18n))),
+      ]),
+    ]),
+  )
+  let header : Array[@view.VNode] = [
+    avatar(user, size="lg"),
+    @view.div([
+      @view.h1([@view.text(user.name)]),
+      @view.div(handle_nodes, attrs=[@view.attr_class("profile-handle")]),
+    ], attrs=[@view.attr_class("profile-main")]),
+  ]
+  for node in profile_actions(frame, user, muted) {
+    header.push(node)
+  }
+  @view.div([
+    @view.div(header, attrs=[@view.attr_class("profile-hero-inner")]),
+  ], attrs=[@view.attr_class("profile-hero")])
+}
+
+///|
 pub fn profile_page(
   frame : Frame,
   user : AuthorView,
@@ -208,33 +281,6 @@ pub fn profile_page(
   progress : TrustProgress,
   muted~ : Bool = false,
 ) -> @view.VNode {
-  let header : Array[@view.VNode] = [
-    avatar(user, size="lg"),
-    @view.div([
-      @view.h1([@view.text(user.name)]),
-      @view.div([
-        @view.text("@" + user.username),
-        if user.admin {
-          ui_badge(frame.t_key(@gen.I18nKey::UsersProfileAdmin), attrs=[@view.attr_class("topic-flag")])
-        } else if user.moderator {
-          ui_badge(frame.t_key(@gen.I18nKey::UsersProfileModerator), attrs=[@view.attr_class("topic-flag")])
-        } else {
-          @view.VNode::Empty
-        },
-        @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileJoined) + time_ago_long(frame.now(), user.created_at))]),
-        @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileSeen) + time_ago_long(frame.now(), user.last_seen_at))]),
-        @view.a(safe_url("/u?order=likes&period=all"), [
-          ui_badge(trust_level_badge(progress.level), attrs=[
-            @view.attr_class("trust-pill"),
-            @view.attr("title", trust_level_name(progress.level, i18n=Some(frame.i18n))),
-          ]),
-        ]),
-      ], attrs=[@view.attr_class("profile-handle")]),
-    ], attrs=[@view.attr_class("profile-main")]),
-  ]
-  for node in profile_actions(frame, user, muted) {
-    header.push(node)
-  }
   let about : Array[@view.VNode] = []
   if !user.bio.is_empty() {
     about.push(@view.div([@view.raw(@markdown.to_html(user.bio))], attrs=[
@@ -317,9 +363,8 @@ pub fn profile_page(
     badge_bits.push(badge_chip(badge))
   }
   let content : Array[@view.VNode] = [
-    @view.div([
-      @view.div(header, attrs=[@view.attr_class("profile-hero-inner")]),
-    ], attrs=[@view.attr_class("profile-hero")]),
+    profile_hero_block(frame, user, progress, muted),
+    profile_tabs(frame, user.username, "activity"),
     @view.div(stats, attrs=[@view.attr_class("stats profile-stats")]),
     @view.div([
       @view.h3([@view.text(frame.t_key(@gen.I18nKey::UsersProfileTrust))]),
@@ -357,11 +402,98 @@ pub fn profile_page(
 }
 
 ///|
+pub fn profile_summary_page(
+  frame : Frame,
+  user : AuthorView,
+  summary : UserSummaryData,
+  progress : TrustProgress,
+  muted~ : Bool = false,
+) -> @view.VNode {
+  let stats : Array[@view.VNode] = [
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatTopics), user.topic_count),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatPosts), user.post_count),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatLikesGiven), user.likes_given),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatLikesReceived), user.likes_received),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatSolutions), user.solutions_count),
+  ]
+  let empty_msg = @view.p([@view.text(frame.t_key(@gen.I18nKey::UsersSummaryNone))], attrs=[
+    @view.attr_class("empty-state"),
+  ])
+  let reply_rows : Array[@view.VNode] = []
+  for item in summary.top_replies {
+    reply_rows.push(
+      @view.div([
+        @view.a(safe_url(item.href), [@view.text(item.topic_title)]),
+        @view.span([@view.text(" · " + item.like_count.to_string() + " ❤️ · " + time_ago(frame.now(), item.created_at))], attrs=[
+          @view.attr_class("topic-age"),
+        ]),
+        @view.p([@view.text(item.excerpt)], attrs=[@view.attr_class("summary-excerpt")]),
+      ], attrs=[@view.attr_class("activity-row")]),
+    )
+  }
+  let topic_rows : Array[@view.VNode] = []
+  for item in summary.top_topics {
+    topic_rows.push(
+      @view.div([
+        @view.a(safe_url(topic_path_view(item.topic)), [@view.text(item.topic.title)]),
+        @view.span([@view.text(" · " + item.like_count.to_string() + " ❤️ · " + item.views.to_string() + " " + frame.t_key(@gen.I18nKey::LayoutTopicViewsSuffix))], attrs=[
+          @view.attr_class("topic-age"),
+        ]),
+      ], attrs=[@view.attr_class("activity-row")]),
+    )
+  }
+  let user_rows : Array[@view.VNode] = []
+  for item in summary.interacted_users {
+    user_rows.push(
+      @view.div([
+        @view.a(safe_url(author_path(item.user)), [
+          avatar(item.user, size="sm"),
+          @view.text(" @" + item.user.username),
+        ], attrs=[@view.attr_class("summary-user-link")]),
+        @view.span([@view.text(item.count.to_string() + frame.t_key(@gen.I18nKey::UsersSummaryInteractions))], attrs=[
+          @view.attr_class("topic-age"),
+        ]),
+      ], attrs=[@view.attr_class("activity-row summary-user-row")]),
+    )
+  }
+  let cat_rows : Array[@view.VNode] = []
+  for item in summary.top_categories {
+    cat_rows.push(
+      @view.div([
+        @view.a(safe_url(category_path(item.category)), [category_pill(item.category)]),
+        @view.span([@view.text(item.post_count.to_string() + frame.t_key(@gen.I18nKey::UsersSummaryPostsCount))], attrs=[
+          @view.attr_class("topic-age"),
+        ]),
+      ], attrs=[@view.attr_class("activity-row summary-cat-row")]),
+    )
+  }
+  let card = fn(title : String, rows : Array[@view.VNode]) {
+    ui_card([
+      ui_card_header(title),
+      ui_card_content(if rows.is_empty() { [empty_msg] } else { rows }),
+    ], attrs=[@view.attr_class("summary-card")])
+  }
+  let content : Array[@view.VNode] = [
+    profile_hero_block(frame, user, progress, muted),
+    profile_tabs(frame, user.username, "summary"),
+    @view.div(stats, attrs=[@view.attr_class("stats profile-stats")]),
+    @view.div([
+      card(frame.t_key(@gen.I18nKey::UsersSummaryTopReplies), reply_rows),
+      card(frame.t_key(@gen.I18nKey::UsersSummaryTopTopics), topic_rows),
+      card(frame.t_key(@gen.I18nKey::UsersSummaryMostRepliedTo), user_rows),
+      card(frame.t_key(@gen.I18nKey::UsersSummaryTopCategories), cat_rows),
+    ], attrs=[@view.attr_class("summary-grid")]),
+  ]
+  page(frame, user.username + " · " + frame.t_key(@gen.I18nKey::UsersSummaryTitle), content)
+}
+
+///|
 pub(all) struct PreferenceValues {
   name : String
   bio : String
   location : String
   website : String
+  title : String
 }
 
 ///|
@@ -369,16 +501,100 @@ pub fn preferences_page(
   frame : Frame,
   values : PreferenceValues,
   errors : Map[String, Array[String]],
+  avatar_upload_id~ : Int64 = 0L,
+  title_options~ : Array[(String, String)] = [],
 ) -> @view.VNode {
+  let viewer_label = match frame.viewer {
+    Some(v) => v.label
+    None => ""
+  }
+  let avatar_preview = if avatar_upload_id > 0L {
+    @view.VNode::element("img", [], attrs=[
+      @view.attr_class("avatar avatar-lg avatar-img"),
+      @view.attr("src", "/uploads/" + avatar_upload_id.to_string()),
+      @view.attr("alt", values.name),
+    ])
+  } else {
+    ui_avatar(avatar_letter_of(values.name, viewer_label), size="lg", attrs=[
+      @view.attr_class("avatar avatar-lg"),
+    ])
+  }
+  let avatar_controls : Array[@view.VNode] = [
+    @view.VNode::element(
+      "form",
+      [
+        @view.input(attrs=[
+          @view.attr("type", "hidden"),
+          @view.attr("name", "_csrf"),
+          @view.attr("value", frame.csrf_token),
+        ]),
+        @view.input(attrs=[
+          @view.attr("type", "file"),
+          @view.attr("name", "file"),
+          @view.attr("accept", "image/png,image/jpeg,image/gif,image/webp"),
+          @view.attr("required", ""),
+        ]),
+        ui_button(frame.t_key(@gen.I18nKey::UsersPrefsAvatarUpload), attrs=[
+          @view.attr("type", "submit"),
+          @view.attr_class("button"),
+        ]),
+      ],
+      attrs=[
+        @view.attr("method", "post"),
+        @view.attr("action", "/preferences/avatar"),
+        @view.attr("enctype", "multipart/form-data"),
+        @view.attr("data-avatar-upload-form", "1"),
+        @view.attr_class("inline-form avatar-upload-form"),
+      ],
+    ),
+  ]
+  if avatar_upload_id > 0L {
+    avatar_controls.push(
+      @view.form_with_csrf(
+        safe_url("/preferences/avatar"),
+        frame.csrf_token,
+        [
+          ui_button(frame.t_key(@gen.I18nKey::UsersPrefsAvatarRemove), attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("action-button danger"),
+          ]),
+        ],
+        http_method="delete",
+        attrs=[@view.attr_class("inline-form")],
+      ),
+    )
+  }
+  let title_field = if frame.staff() {
+    ui_field(
+      frame.t_key(@gen.I18nKey::UsersPrefsTitleLabel),
+      [ui_input(name="title", value=values.title, errors~)],
+      name="title",
+      errors~,
+      attrs=[@view.attr_class("field field-title")],
+    )
+  } else {
+    select_field(
+      "title",
+      title_options,
+      label=Some(frame.t_key(@gen.I18nKey::UsersPrefsTitleLabel)),
+      selected=Some(values.title),
+      errors~,
+    )
+  }
   let content : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text(frame.t_key(@gen.I18nKey::UsersProfilePreferences))]),
-      ui_link_button(
-        frame.t_key(@gen.I18nKey::UsersPreferencesNotificationSettings),
-        "/preferences/notifications",
-        attrs=[@view.attr_class("muted-link")],
-      ),
     ], attrs=[@view.attr_class("page-header")]),
+    prefs_nav(frame, "profile"),
+    ui_card([
+      ui_card_header(frame.t_key(@gen.I18nKey::UsersPrefsAvatarTitle)),
+      ui_card_content([
+        @view.div([
+          avatar_preview,
+          @view.div(avatar_controls, attrs=[@view.attr_class("avatar-upload-controls")]),
+        ], attrs=[@view.attr_class("avatar-upload-box")]),
+      ]),
+    ], attrs=[@view.attr_class("prefs-avatar-card")]),
     @view.form_with_csrf(safe_url("/preferences"), frame.csrf_token, [
       ui_field(
         frame.t_key(@gen.I18nKey::UsersPreferencesFullName),
@@ -387,6 +603,7 @@ pub fn preferences_page(
         errors~,
         attrs=[@view.attr_class("field field-name")],
       ),
+      title_field,
       ui_field(
         frame.t_key(@gen.I18nKey::UsersPreferencesBio),
         [ui_textarea(name="bio", value=values.bio, errors~)],
@@ -415,6 +632,189 @@ pub fn preferences_page(
     ], http_method="patch", attrs=[@view.attr_class("stacked")]),
   ]
   page(frame, frame.t_key(@gen.I18nKey::UsersProfilePreferences), content)
+}
+
+///|
+pub fn security_preferences_page(
+  frame : Frame,
+  totp_enabled : Bool,
+  pending_secret : String,
+  pending_uri : String,
+  errors : Map[String, Array[String]],
+) -> @view.VNode {
+  let totp_body : Array[@view.VNode] = [
+    @view.div([
+      ui_badge(
+        if totp_enabled {
+          frame.t_key(@gen.I18nKey::UsersSecurityTotpEnabledBadge)
+        } else {
+          frame.t_key(@gen.I18nKey::UsersSecurityTotpDisabledBadge)
+        },
+        variant=if totp_enabled { "default" } else { "secondary" },
+      ),
+    ], attrs=[@view.attr_class("totp-status-row")]),
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::UsersSecurityTotpSetupDesc))], attrs=[
+      @view.attr_class("meta"),
+    ]),
+  ]
+  if totp_enabled {
+    totp_body.push(
+      @view.form_with_csrf(
+        safe_url("/preferences/2fa/disable"),
+        frame.csrf_token,
+        [
+          ui_field(
+            frame.t_key(@gen.I18nKey::UsersSecurityPasswordConfirm),
+            [ui_input(name="password", input_type="password", errors~, attrs=[@view.attr("required", "")])],
+            name="password",
+            errors~,
+          ),
+          ui_field(
+            frame.t_key(@gen.I18nKey::UsersSecurityTotpCodeLabel),
+            [ui_input(name="code", errors~, attrs=[
+              @view.attr("required", ""),
+              @view.attr("maxlength", "8"),
+              @view.attr("inputmode", "numeric"),
+              @view.attr("autocomplete", "one-time-code"),
+            ])],
+            name="code",
+            errors~,
+          ),
+          ui_button(frame.t_key(@gen.I18nKey::UsersSecurityTotpDisable), variant="danger", attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("button danger"),
+          ]),
+        ],
+        attrs=[@view.attr_class("stacked")],
+      ),
+    )
+  } else if pending_secret.is_empty() {
+    totp_body.push(
+      @view.form_with_csrf(
+        safe_url("/preferences/2fa/setup"),
+        frame.csrf_token,
+        [
+          ui_button(frame.t_key(@gen.I18nKey::UsersSecurityTotpStart), attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("button button-primary"),
+          ]),
+        ],
+      ),
+    )
+  } else {
+    totp_body.push(
+      @view.div([
+        @view.p([@view.strong([@view.text(frame.t_key(@gen.I18nKey::UsersSecurityTotpSecretLabel))])]),
+        @view.code([@view.text(pending_secret)], attrs=[@view.attr_class("totp-secret-code")]),
+        @view.p([@view.strong([@view.text(frame.t_key(@gen.I18nKey::UsersSecurityTotpUriLabel))])]),
+        @view.code([@view.text(pending_uri)], attrs=[@view.attr_class("totp-uri-box")]),
+      ], attrs=[@view.attr_class("totp-setup-panel")]),
+    )
+    totp_body.push(
+      @view.form_with_csrf(
+        safe_url("/preferences/2fa/enable"),
+        frame.csrf_token,
+        [
+          ui_field(
+            frame.t_key(@gen.I18nKey::UsersSecurityTotpCodeLabel),
+            [ui_input(name="code", errors~, attrs=[
+              @view.attr("required", ""),
+              @view.attr("maxlength", "8"),
+              @view.attr("inputmode", "numeric"),
+              @view.attr("autocomplete", "one-time-code"),
+            ])],
+            name="code",
+            errors~,
+          ),
+          ui_button(frame.t_key(@gen.I18nKey::UsersSecurityTotpEnable), attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("button button-primary"),
+          ]),
+        ],
+        attrs=[@view.attr_class("stacked")],
+      ),
+    )
+  }
+  let sessions_card = ui_card([
+    ui_card_header(frame.t_key(@gen.I18nKey::UsersSecuritySessionsHeading)),
+    ui_card_content([
+      @view.p([@view.text(frame.t_key(@gen.I18nKey::UsersSecurityLogoutAllDesc))], attrs=[
+        @view.attr_class("meta"),
+      ]),
+      @view.form_with_csrf(
+        safe_url("/preferences/logout-all"),
+        frame.csrf_token,
+        [
+          ui_button(frame.t_key(@gen.I18nKey::UsersSecurityLogoutAll), variant="danger", attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("button danger"),
+          ]),
+        ],
+      ),
+    ]),
+  ])
+  let content : Array[@view.VNode] = [
+    @view.div([
+      @view.h1([@view.text(frame.t_key(@gen.I18nKey::UsersSecurityTitle))]),
+    ], attrs=[@view.attr_class("page-header")]),
+    prefs_nav(frame, "security"),
+    ui_card([
+      ui_card_header(frame.t_key(@gen.I18nKey::UsersSecurityTotpHeading)),
+      ui_card_content(totp_body),
+    ]),
+    sessions_card,
+  ]
+  page(frame, frame.t_key(@gen.I18nKey::UsersSecurityTitle), content)
+}
+
+///|
+pub fn login_2fa_page(frame : Frame, failed : Bool) -> @view.VNode {
+  let body : Array[@view.VNode] = []
+  if failed {
+    body.push(
+      ui_alert(
+        [@view.text(frame.t_key(@gen.I18nKey::UsersLoginTwoFactorInvalid))],
+        variant="danger",
+      ),
+    )
+  }
+  body.push(
+    @view.form_with_csrf(
+      safe_url("/login/2fa"),
+      frame.csrf_token,
+      [
+        ui_field(
+          frame.t_key(@gen.I18nKey::UsersSecurityTotpCodeLabel),
+          [
+            ui_input(
+              name="code",
+              attrs=[
+                @view.attr("required", ""),
+                @view.attr("maxlength", "8"),
+                @view.attr("inputmode", "numeric"),
+                @view.attr("autocomplete", "one-time-code"),
+                @view.attr("autofocus", ""),
+              ],
+            ),
+          ],
+          name="code",
+        ),
+        ui_button(frame.t_key(@gen.I18nKey::UsersLoginTwoFactorVerify), attrs=[
+          @view.attr("type", "submit"),
+          @view.attr_class("button button-primary"),
+        ]),
+      ],
+      attrs=[@view.attr_class("stacked")],
+    ),
+  )
+  let card = ui_card([
+    ui_card_header(
+      frame.t_key(@gen.I18nKey::UsersLoginTwoFactorTitle),
+      description=Some(frame.t_key(@gen.I18nKey::UsersLoginTwoFactorDesc)),
+    ),
+    ui_card_content(body),
+  ])
+  page(frame, frame.t_key(@gen.I18nKey::UsersLoginTwoFactorTitle), [card])
 }
 
 ///|

@@ -753,4 +753,59 @@
       if (tBtn) tBtn.setAttribute("aria-expanded", "false");
     }
   });
+
+  // --- Category topic template auto-fill -------------------------------
+  $$("form[data-category-templates]").forEach((form) => {
+    const select = $('select[name="category_id"]', form);
+    const textarea = $('textarea[name="raw"]', form);
+    if (!select || !textarea) return;
+    let map = {};
+    try {
+      map = JSON.parse(form.dataset.categoryTemplates || "{}");
+    } catch (_) {
+      map = {};
+    }
+    let lastAuto = map[select.value] || "";
+    if (!textarea.value.trim() && lastAuto) {
+      textarea.value = lastAuto;
+    }
+    select.addEventListener("change", () => {
+      const nextTpl = map[select.value] || "";
+      const current = textarea.value;
+      if (!current.trim() || current === lastAuto) {
+        textarea.value = nextTpl;
+        lastAuto = nextTpl;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+  });
+
+  // --- Avatar multipart upload with CSRF header ------------------------
+  const avatarForm = $("[data-avatar-upload-form]");
+  if (avatarForm) {
+    avatarForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = $('input[type="file"]', avatarForm);
+      if (!input || !input.files || !input.files.length) return;
+      const csrfInput = $('input[name="_csrf"]', avatarForm);
+      const token = csrfInput ? csrfInput.value : "";
+      const data = new FormData();
+      data.append("file", input.files[0]);
+      try {
+        const resp = await fetch(avatarForm.getAttribute("action") || "/preferences/avatar", {
+          method: "POST",
+          headers: token ? { "X-CSRF-Token": token } : {},
+          body: data,
+          credentials: "same-origin",
+        });
+        if (resp.redirected) {
+          window.location.href = resp.url;
+        } else {
+          window.location.reload();
+        }
+      } catch (_) {
+        window.location.reload();
+      }
+    });
+  }
 })();

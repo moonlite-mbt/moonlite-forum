@@ -1,0 +1,12 @@
+ALTER TABLE users DROP COLUMN session_version;
+ALTER TABLE users DROP COLUMN totp_enabled;
+ALTER TABLE users DROP COLUMN totp_secret;
+ALTER TABLE users DROP COLUMN title;
+ALTER TABLE users DROP COLUMN avatar_upload_id;
+ALTER TABLE topics DROP COLUMN pinned_globally;
+ALTER TABLE categories DROP COLUMN topic_template;
+DROP INDEX IF EXISTS tag_users_user_idx;
+DROP TABLE IF EXISTS tag_users;
+DROP INDEX IF EXISTS category_users_user_idx;
+DROP TABLE IF EXISTS category_users;
+DROP TABLE IF EXISTS site_settings;

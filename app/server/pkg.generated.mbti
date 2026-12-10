@@ -44,6 +44,8 @@ pub fn admin_groups_action() -> async (@controller.Context[AppState]) -> @http.R
 
 pub fn admin_messages_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn admin_settings_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn admin_users_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn all_badges(AppState) -> Array[@gen.Badge] raise @record.DbError
@@ -86,6 +88,10 @@ pub fn badges_action() -> async (@controller.Context[AppState]) -> @http.Respons
 
 pub async fn badges_for_user(AppState, @gen.User) -> Array[@gen.Badge] raise @record.DbError
 
+pub fn base32_decode(String) -> Bytes?
+
+pub fn base32_encode(Bytes) -> String
+
 pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn build_snippet_segments(String, Array[String]) -> Array[(String, Bool)]
@@ -94,7 +100,7 @@ pub async fn can_accept_solution(AppState, @gen.User?, @gen.Topic) -> Bool
 
 pub async fn can_create_in(AppState, @gen.User?, Int64) -> Bool
 
-pub fn can_edit_post(@gen.User?, @gen.Post) -> Bool
+pub fn can_edit_post(@gen.User?, @gen.Post, min_wiki_trust? : Int64) -> Bool
 
 pub async fn can_moderate_category(AppState, @gen.User?, Int64) -> Bool
 
@@ -107,6 +113,8 @@ pub fn categories_page_action() -> async (@controller.Context[AppState]) -> @htt
 pub async fn category_by_slug(AppState, String) -> @gen.Category? raise @record.DbError
 
 pub async fn category_permission_map(AppState, @gen.User?) -> Map[Int64, CategoryPermission]
+
+pub async fn category_watch_level(AppState, Int64, Int64) -> Int64
 
 pub fn claim_reviewable_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -134,6 +142,8 @@ pub async fn current_viewer(AppState, @http.Request) -> @gen.User?
 
 pub fn dashboard_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn delete_avatar_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn delete_category_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn delete_draft_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -148,6 +158,8 @@ pub fn directory_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn directory_cutoff(String, Int64) -> Int64
 
+pub fn disable_2fa_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn draft_for(AppState, Int64, String) -> @gen.Draft? raise @record.DbError
 
 pub fn drafts_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -155,6 +167,8 @@ pub fn drafts_action() -> async (@controller.Context[AppState]) -> @http.Respons
 pub fn edit_category_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn enable_2fa_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn ensure_and_grant_badge(AppState, Int64, String, String, String, String, String, Int64) -> Bool raise @record.DbError
 
@@ -190,6 +204,8 @@ pub fn form_values(Array[(String, String)], String) -> Array[String]
 
 pub async fn frame_for(AppState, @controller.Context[AppState], @gen.User?) -> @views.Frame
 
+pub fn generate_totp_secret(&@core.Rng) -> String
+
 pub async fn grant_badge(AppState, Int64, String) -> Bool raise @record.DbError
 
 pub fn grant_badge_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -211,6 +227,8 @@ pub fn groups_page_action() -> async (@controller.Context[AppState]) -> @http.Re
 pub async fn hidden_category_ids(AppState, @gen.User?) -> Array[Int64]
 
 pub fn highlight_segments(String, Array[String]) -> Array[(String, Bool)]
+
+pub fn hmac_sha1(Bytes, Bytes) -> Bytes
 
 pub fn i18n_for(String) -> @view.I18n
 
@@ -242,19 +260,27 @@ pub async fn load_post_reactions(AppState, @gen.User?, Array[@gen.Post]) -> Map[
 
 pub async fn load_post_view(AppState, @gen.User?, @gen.Post, @gen.Topic) -> @views.PostView raise @record.DbError
 
+pub async fn load_site_settings(AppState) -> SiteSettings noraise
+
 pub async fn load_topic_cards(AppState, @gen.User?, Array[@gen.Topic]) -> Array[@views.TopicCard] raise @record.DbError
 
 pub fn locale_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn locale_for(@http.Request) -> String
+pub fn locale_for(@http.Request, default_locale? : String) -> String
 
 pub async fn log_staff(AppState, @gen.User, String, String, Int64, String) -> Unit
+
+pub fn login_2fa_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn login_2fa_form_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn login_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn login_form_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn logout_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn logout_all_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn mark_all_read_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -300,6 +326,8 @@ pub fn notifications_stream_action() -> async (@controller.Context[AppState]) ->
 
 pub async fn notify(AppState, Int64, String, Int64, Int64, Int64, locale? : String) -> Unit
 
+pub async fn notify_category_and_tag_watchers(AppState, @gen.Topic, Int64, @gen.User, Array[String]) -> Unit
+
 pub async fn notify_group_mentions(AppState, @gen.Topic, Int64, @gen.User, String, already_notified? : Array[Int64]) -> Unit
 
 pub async fn notify_linked(AppState, @gen.Topic, Int64, @gen.User, String) -> Unit
@@ -309,6 +337,8 @@ pub async fn notify_reply(AppState, @gen.Topic, Int64, @gen.User, String, Int64)
 pub async fn notify_topic_mentions(AppState, @gen.Topic, Int64, @gen.User, String) -> Unit
 
 pub fn page_param(@controller.Context[AppState]) -> Int32
+
+pub async fn parse_and_store_upload_image(AppState, @gen.User, @http.Request) -> (Int64, String, String, Int64) raise @controller.ControllerError
 
 pub fn parse_int64(String) -> Int64?
 
@@ -328,7 +358,7 @@ pub fn post_revisions_action() -> async (@controller.Context[AppState]) -> @http
 
 pub fn post_summary_json_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn post_views(Array[@gen.Post], @repo.Loaded[@gen.Post, @gen.User], Map[Int64, Bool], @gen.User?, @gen.Topic, reactions? : Map[Int64, Array[@views.ReactionSummary]], polls? : Map[Int64, Array[@views.PollView]], direct_replies? : Map[Int64, Int64], reply_parents? : Map[Int64, (String, String)], can_accept? : Bool) -> Array[@views.PostView]
+pub fn post_views(Array[@gen.Post], @repo.Loaded[@gen.Post, @gen.User], Map[Int64, Bool], @gen.User?, @gen.Topic, reactions? : Map[Int64, Array[@views.ReactionSummary]], polls? : Map[Int64, Array[@views.PollView]], direct_replies? : Map[Int64, Int64], reply_parents? : Map[Int64, (String, String)], can_accept? : Bool, min_wiki_trust? : Int64) -> Array[@views.PostView]
 
 pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -394,7 +424,11 @@ pub fn sanction_action() -> async (@controller.Context[AppState]) -> @http.Respo
 
 pub fn save_draft_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn save_site_settings(AppState, SiteSettings) -> Unit raise @record.DbError
+
 pub fn search_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn security_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn send_digest(AppState, String, locale? : String) -> Int64
 
@@ -408,9 +442,15 @@ pub fn session_user_id(@http.Request) -> Int64?
 
 pub let session_user_key : String
 
+pub let session_ver_key : String
+
+pub fn setup_2fa_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn sha1_digest(Bytes) -> Bytes
+
 pub fn show_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn sign_in(AppState, @http.Request, Int64) -> Unit
+pub fn sign_in(AppState, @http.Request, Int64, session_version? : Int64) -> Unit
 
 pub fn sign_out(@http.Request) -> Unit
 
@@ -438,6 +478,8 @@ pub fn t_req_key(@http.Request, @gen.I18nKey) -> String
 
 pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub async fn tag_watch_level(AppState, String, Int64) -> Int64
+
 pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn target_user_by_username(AppState, @controller.Context[AppState]) -> @gen.User raise @controller.ControllerError
@@ -460,6 +502,12 @@ pub async fn topic_participants(AppState, Int64) -> Array[@gen.User] raise @reco
 
 pub fn topic_path(@gen.Topic) -> String
 
+pub fn totp_code(String, Int64, step_seconds? : Int64, digits? : Int32) -> String?
+
+pub fn totp_code_for_step(String, Int64, digits? : Int32) -> String?
+
+pub fn totp_otpauth_uri(String, String, String) -> String
+
 pub async fn touch_presence(AppState, @gen.User) -> Unit
 
 pub fn unaccept_solution_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -467,6 +515,8 @@ pub fn unaccept_solution_action() -> async (@controller.Context[AppState]) -> @h
 pub fn unmute_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn unread_notification_count(AppState, @gen.User?) -> Int64
+
+pub fn update_admin_settings_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn update_category_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -482,13 +532,19 @@ pub fn update_user_role_action() -> async (@controller.Context[AppState]) -> @ht
 
 pub fn upload_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn upload_avatar_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn user_by_username(AppState, String) -> @gen.User? raise @record.DbError
 
 pub fn user_card_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn user_card_json(AppState, @gen.User, Array[@gen.Group], Array[@gen.Badge]) -> @json.Json
 
+pub fn user_summary_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn valid_flag_reason(String, String) -> Bool
+
+pub fn verify_totp(String, String, Int64, step_seconds? : Int64, window? : Int32) -> Bool
 
 pub fn view_author(@gen.User) -> @views.AuthorView
 
@@ -554,6 +610,10 @@ pub fn vote_poll_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn watch_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn watch_category_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn watch_tag_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn watched_words_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 // Errors
@@ -606,6 +666,12 @@ pub fn CategoryPermission::from_text(String) -> Self
 pub fn CategoryPermission::none() -> Self
 pub fn CategoryPermission::public() -> Self
 
+pub struct LoginRequiredMiddleware {
+  state : AppState
+}
+pub fn LoginRequiredMiddleware::new(AppState) -> Self
+pub impl @http.Middleware for LoginRequiredMiddleware
+
 pub(all) struct ParsedPoll {
   name : String
   poll_type : String
@@ -636,6 +702,17 @@ pub(all) struct SearchQuery {
   after : String
   before : String
   order : String
+}
+
+pub(all) struct SiteSettings {
+  site_name : String
+  site_description : String
+  login_required : Bool
+  invite_only : Bool
+  default_locale : String
+  min_trust_to_create_topic : Int64
+  min_trust_to_edit_wiki : Int64
+  max_upload_kb : Int64
 }
 
 pub(all) struct WordResult {

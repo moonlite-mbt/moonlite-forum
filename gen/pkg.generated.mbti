@@ -96,6 +96,24 @@ pub let category_table : String
 
 pub let category_topic_count : @repo.Column[Category, Int64]
 
+pub let category_topic_template : @repo.Column[Category, String]
+
+pub let category_user_category_id : @repo.Column[CategoryUser, Int64]
+
+pub let category_user_created_at : @repo.Column[CategoryUser, Int64]
+
+pub let category_user_id : @repo.Column[CategoryUser, Int64]
+
+pub fn category_user_model() -> @repo.ModelDef[CategoryUser]
+
+pub let category_user_notification_level : @repo.Column[CategoryUser, Int64]
+
+pub let category_user_table : String
+
+pub let category_user_updated_at : @repo.Column[CategoryUser, Int64]
+
+pub let category_user_user_id : @repo.Column[CategoryUser, Int64]
+
 pub let draft_draft_key : @repo.Column[Draft, String]
 
 pub let draft_id : @repo.Column[Draft, Int64]
@@ -218,6 +236,8 @@ pub let en_admin_categories_slug : String
 
 pub let en_admin_categories_title : String
 
+pub let en_admin_categories_topic_template : String
+
 pub let en_admin_categories_topics : String
 
 pub let en_admin_categories_visible_groups : String
@@ -338,6 +358,8 @@ pub let en_admin_nav_messages : String
 
 pub let en_admin_nav_review : String
 
+pub let en_admin_nav_settings : String
+
 pub let en_admin_nav_users : String
 
 pub let en_admin_nav_watched_words : String
@@ -371,6 +393,28 @@ pub let en_admin_review_reported_by : String
 pub let en_admin_review_score : String
 
 pub let en_admin_review_title : String
+
+pub let en_admin_settings_default_locale : String
+
+pub let en_admin_settings_description : String
+
+pub let en_admin_settings_invite_only : String
+
+pub let en_admin_settings_login_required : String
+
+pub let en_admin_settings_max_upload_kb : String
+
+pub let en_admin_settings_min_trust_topic : String
+
+pub let en_admin_settings_min_trust_wiki : String
+
+pub let en_admin_settings_save : String
+
+pub let en_admin_settings_site_description : String
+
+pub let en_admin_settings_site_name : String
+
+pub let en_admin_settings_title : String
 
 pub let en_admin_users_approve : String
 
@@ -617,6 +661,10 @@ pub let en_layout_topic_bookmarked : String
 pub let en_layout_topic_closed : String
 
 pub let en_layout_topic_pinned : String
+
+pub let en_layout_topic_pinned_category : String
+
+pub let en_layout_topic_pinned_globally : String
 
 pub let en_layout_topic_replies : String
 
@@ -888,6 +936,10 @@ pub let en_server_email_body_replied : String
 
 pub let en_server_email_body_solved : String
 
+pub let en_server_email_body_watching_category : String
+
+pub let en_server_email_body_watching_tag : String
+
 pub let en_server_email_digest_daily : String
 
 pub let en_server_email_digest_footer_open : String
@@ -941,6 +993,10 @@ pub let en_server_email_subject_reacted : String
 pub let en_server_email_subject_replied : String
 
 pub let en_server_email_subject_solved : String
+
+pub let en_server_email_subject_watching_category : String
+
+pub let en_server_email_subject_watching_tag : String
 
 pub let en_server_email_unknown_topic : String
 
@@ -1014,13 +1070,19 @@ pub let en_server_error_invalid_api_key : String
 
 pub let en_server_error_invalid_image_type : String
 
+pub let en_server_error_invalid_title : String
+
 pub let en_server_error_invite_invalid : String
+
+pub let en_server_error_invite_required : String
 
 pub let en_server_error_invite_uses_range : String
 
 pub let en_server_error_is_required : String
 
 pub let en_server_error_is_taken : String
+
+pub let en_server_error_login_required : String
 
 pub let en_server_error_missing_boundary : String
 
@@ -1074,6 +1136,12 @@ pub let en_server_error_review_claimed : String
 
 pub let en_server_error_scopes_invalid : String
 
+pub let en_server_error_settings_site_name : String
+
+pub let en_server_error_settings_trust_range : String
+
+pub let en_server_error_settings_upload_kb : String
+
 pub let en_server_error_sign_in_required : String
 
 pub let en_server_error_slow_mode_range : String
@@ -1106,6 +1174,12 @@ pub let en_server_error_title_too_short : String
 
 pub let en_server_error_topic_closed : String
 
+pub let en_server_error_topic_trust_required : String
+
+pub let en_server_error_totp_invalid_code : String
+
+pub let en_server_error_totp_invalid_password : String
+
 pub let en_server_error_unknown_action : String
 
 pub let en_server_error_unknown_digest : String
@@ -1113,6 +1187,8 @@ pub let en_server_error_unknown_digest : String
 pub let en_server_error_unknown_role_change : String
 
 pub let en_server_error_unknown_sanction : String
+
+pub let en_server_error_upload_too_large_kb : String
 
 pub let en_server_error_username_invalid : String
 
@@ -1138,6 +1214,10 @@ pub let en_server_flash_all_notifications_read : String
 
 pub let en_server_flash_api_key_revoked : String
 
+pub let en_server_flash_avatar_removed : String
+
+pub let en_server_flash_avatar_updated : String
+
 pub let en_server_flash_badge_already_owned : String
 
 pub let en_server_flash_badge_awarded : String
@@ -1155,6 +1235,8 @@ pub let en_server_flash_category_created : String
 pub let en_server_flash_category_deleted : String
 
 pub let en_server_flash_category_updated : String
+
+pub let en_server_flash_category_watch_saved : String
 
 pub let en_server_flash_digest_sent : String
 
@@ -1189,6 +1271,8 @@ pub let en_server_flash_invite_created : String
 pub let en_server_flash_like_removed : String
 
 pub let en_server_flash_liked : String
+
+pub let en_server_flash_logged_out_all : String
 
 pub let en_server_flash_member_removed : String
 
@@ -1230,6 +1314,8 @@ pub let en_server_flash_role_updated : String
 
 pub let en_server_flash_sanction_applied : String
 
+pub let en_server_flash_settings_saved : String
+
 pub let en_server_flash_signed_in : String
 
 pub let en_server_flash_signed_out : String
@@ -1239,6 +1325,8 @@ pub let en_server_flash_slow_mode_set : String
 pub let en_server_flash_solution_marked : String
 
 pub let en_server_flash_solution_unmarked : String
+
+pub let en_server_flash_tag_watch_saved : String
 
 pub let en_server_flash_timer_cancelled : String
 
@@ -1253,6 +1341,12 @@ pub let en_server_flash_topic_removed : String
 pub let en_server_flash_topic_split : String
 
 pub let en_server_flash_topic_updated : String
+
+pub let en_server_flash_totp_disabled : String
+
+pub let en_server_flash_totp_enabled : String
+
+pub let en_server_flash_totp_setup_ready : String
 
 pub let en_server_flash_user_approved : String
 
@@ -1299,6 +1393,10 @@ pub let en_server_notification_reacted : String
 pub let en_server_notification_replied : String
 
 pub let en_server_notification_solved : String
+
+pub let en_server_notification_watching_category : String
+
+pub let en_server_notification_watching_tag : String
 
 pub let en_server_page_bookmarks_description : String
 
@@ -1461,6 +1559,12 @@ pub let en_topics_history_post_prefix : String
 pub let en_topics_history_title : String
 
 pub let en_topics_history_version_prefix : String
+
+pub let en_topics_mod_pin_category : String
+
+pub let en_topics_mod_pin_globally : String
+
+pub let en_topics_mod_unpin : String
 
 pub let en_topics_new_topic_category_label : String
 
@@ -1684,6 +1788,14 @@ pub let en_users_login_no_account : String
 
 pub let en_users_login_password : String
 
+pub let en_users_login_two_factor_desc : String
+
+pub let en_users_login_two_factor_invalid : String
+
+pub let en_users_login_two_factor_title : String
+
+pub let en_users_login_two_factor_verify : String
+
 pub let en_users_preferences_bio : String
 
 pub let en_users_preferences_full_name : String
@@ -1697,6 +1809,12 @@ pub let en_users_preferences_save : String
 pub let en_users_preferences_title : String
 
 pub let en_users_preferences_website : String
+
+pub let en_users_prefs_avatar_remove : String
+
+pub let en_users_prefs_avatar_title : String
+
+pub let en_users_prefs_avatar_upload : String
 
 pub let en_users_prefs_back : String
 
@@ -1726,7 +1844,17 @@ pub let en_users_prefs_send_email : String
 
 pub let en_users_prefs_smtp_hint : String
 
+pub let en_users_prefs_tab_notifications : String
+
+pub let en_users_prefs_tab_profile : String
+
+pub let en_users_prefs_tab_security : String
+
 pub let en_users_prefs_title : String
+
+pub let en_users_prefs_title_label : String
+
+pub let en_users_prefs_title_none : String
 
 pub let en_users_prefs_type_approved : String
 
@@ -1751,6 +1879,10 @@ pub let en_users_prefs_type_private_message : String
 pub let en_users_prefs_type_quoted : String
 
 pub let en_users_prefs_type_replied : String
+
+pub let en_users_prefs_type_watching_category : String
+
+pub let en_users_prefs_type_watching_tag : String
 
 pub let en_users_profile_admin : String
 
@@ -1798,6 +1930,10 @@ pub let en_users_profile_stat_solutions : String
 
 pub let en_users_profile_stat_topics : String
 
+pub let en_users_profile_tab_activity : String
+
+pub let en_users_profile_tab_summary : String
+
 pub let en_users_profile_trust : String
 
 pub let en_users_profile_unmute : String
@@ -1812,6 +1948,36 @@ pub let en_users_reset_save_password : String
 
 pub let en_users_reset_title : String
 
+pub let en_users_security_logout_all : String
+
+pub let en_users_security_logout_all_desc : String
+
+pub let en_users_security_password_confirm : String
+
+pub let en_users_security_sessions_heading : String
+
+pub let en_users_security_title : String
+
+pub let en_users_security_totp_code_label : String
+
+pub let en_users_security_totp_disable : String
+
+pub let en_users_security_totp_disabled_badge : String
+
+pub let en_users_security_totp_enable : String
+
+pub let en_users_security_totp_enabled_badge : String
+
+pub let en_users_security_totp_heading : String
+
+pub let en_users_security_totp_secret_label : String
+
+pub let en_users_security_totp_setup_desc : String
+
+pub let en_users_security_totp_start : String
+
+pub let en_users_security_totp_uri_label : String
+
 pub let en_users_signup_description : String
 
 pub let en_users_signup_email : String
@@ -1820,9 +1986,27 @@ pub let en_users_signup_full_name_optional : String
 
 pub let en_users_signup_invite_code : String
 
+pub let en_users_signup_invite_required_banner : String
+
 pub let en_users_signup_password_hint : String
 
 pub let en_users_signup_username : String
+
+pub let en_users_summary_interactions : String
+
+pub let en_users_summary_most_replied_to : String
+
+pub let en_users_summary_none : String
+
+pub let en_users_summary_posts_count : String
+
+pub let en_users_summary_title : String
+
+pub let en_users_summary_top_categories : String
+
+pub let en_users_summary_top_replies : String
+
+pub let en_users_summary_top_topics : String
 
 pub let en_users_trust_level_basic_user : String
 
@@ -1853,6 +2037,20 @@ pub let en_users_trust_stat_days : String
 pub let en_users_trust_stat_likes : String
 
 pub let en_users_trust_stat_posts : String
+
+pub let en_watch_category_label : String
+
+pub let en_watch_level_muted : String
+
+pub let en_watch_level_normal : String
+
+pub let en_watch_level_tracking : String
+
+pub let en_watch_level_watching : String
+
+pub let en_watch_tag_label : String
+
+pub let en_watch_update : String
 
 pub let flag_created_at : @repo.Column[Flag, Int64]
 
@@ -2126,6 +2324,18 @@ pub let reviewable_target_id : @repo.Column[Reviewable, Int64]
 
 pub let reviewable_target_type : @repo.Column[Reviewable, String]
 
+pub let site_setting_id : @repo.Column[SiteSetting, Int64]
+
+pub fn site_setting_model() -> @repo.ModelDef[SiteSetting]
+
+pub let site_setting_setting_key : @repo.Column[SiteSetting, String]
+
+pub let site_setting_table : String
+
+pub let site_setting_updated_at : @repo.Column[SiteSetting, Int64]
+
+pub let site_setting_value : @repo.Column[SiteSetting, String]
+
 pub let staff_log_action : @repo.Column[StaffLog, String]
 
 pub let staff_log_actor_id : @repo.Column[StaffLog, Int64]
@@ -2153,6 +2363,22 @@ pub let tag_name : @repo.Column[Tag, String]
 pub let tag_table : String
 
 pub let tag_topic_count : @repo.Column[Tag, Int64]
+
+pub let tag_user_created_at : @repo.Column[TagUser, Int64]
+
+pub let tag_user_id : @repo.Column[TagUser, Int64]
+
+pub fn tag_user_model() -> @repo.ModelDef[TagUser]
+
+pub let tag_user_notification_level : @repo.Column[TagUser, Int64]
+
+pub let tag_user_table : String
+
+pub let tag_user_tag_id : @repo.Column[TagUser, Int64]
+
+pub let tag_user_updated_at : @repo.Column[TagUser, Int64]
+
+pub let tag_user_user_id : @repo.Column[TagUser, Int64]
 
 pub fn topic_model() -> @repo.ModelDef[Topic]
 
@@ -2234,6 +2460,8 @@ pub let topics_like_count : @repo.Column[Topic, Int64]
 
 pub let topics_pinned : @repo.Column[Topic, Bool]
 
+pub let topics_pinned_globally : @repo.Column[Topic, Bool]
+
 pub let topics_posts_count : @repo.Column[Topic, Int64]
 
 pub let topics_reply_count : @repo.Column[Topic, Int64]
@@ -2273,6 +2501,8 @@ pub let upload_user_id : @repo.Column[Upload, Int64]
 pub let user_admin : @repo.Column[User, Bool]
 
 pub let user_approved : @repo.Column[User, Int64]
+
+pub let user_avatar_upload_id : @repo.Column[User, Int64]
 
 pub let user_badge_badge_id : @repo.Column[UserBadge, Int64]
 
@@ -2316,6 +2546,8 @@ pub let user_password_hash : @repo.Column[User, String]
 
 pub let user_post_count : @repo.Column[User, Int64]
 
+pub let user_session_version : @repo.Column[User, Int64]
+
 pub let user_silenced_until : @repo.Column[User, Int64]
 
 pub let user_solutions_count : @repo.Column[User, Int64]
@@ -2324,7 +2556,13 @@ pub let user_suspended_until : @repo.Column[User, Int64]
 
 pub let user_table : String
 
+pub let user_title : @repo.Column[User, String]
+
 pub let user_topic_count : @repo.Column[User, Int64]
+
+pub let user_totp_enabled : @repo.Column[User, Bool]
+
+pub let user_totp_secret : @repo.Column[User, String]
 
 pub let user_trust_level : @repo.Column[User, Int64]
 
@@ -2394,6 +2632,7 @@ pub(all) struct Category {
   post_count : Int64
   created_at : Int64
   parent_id : Int64
+  topic_template : String
 }
 
 #derive(Eq, @debug.Debug)
@@ -2409,6 +2648,16 @@ pub(all) struct CategoryModerator {
   id : Int64
   category_id : Int64
   user_id : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CategoryUser {
+  id : Int64
+  category_id : Int64
+  user_id : Int64
+  notification_level : Int64
+  created_at : Int64
+  updated_at : Int64
 }
 
 #derive(Eq, @debug.Debug)
@@ -2515,6 +2764,7 @@ pub(all) enum I18nKey {
   AdminCategoriesSave
   AdminCategoriesSlug
   AdminCategoriesTitle
+  AdminCategoriesTopicTemplate
   AdminCategoriesTopics
   AdminCategoriesVisibleGroups
   AdminCommonBackDashboard
@@ -2575,6 +2825,7 @@ pub(all) enum I18nKey {
   AdminNavLogs
   AdminNavMessages
   AdminNavReview
+  AdminNavSettings
   AdminNavUsers
   AdminNavWatchedWords
   AdminReviewAgreeCloseTopic
@@ -2592,6 +2843,17 @@ pub(all) enum I18nKey {
   AdminReviewReportedBy
   AdminReviewScore
   AdminReviewTitle
+  AdminSettingsDefaultLocale
+  AdminSettingsDescription
+  AdminSettingsInviteOnly
+  AdminSettingsLoginRequired
+  AdminSettingsMaxUploadKb
+  AdminSettingsMinTrustTopic
+  AdminSettingsMinTrustWiki
+  AdminSettingsSave
+  AdminSettingsSiteDescription
+  AdminSettingsSiteName
+  AdminSettingsTitle
   AdminUsersApprove
   AdminUsersMakeAdmin
   AdminUsersMakeModerator
@@ -2714,6 +2976,8 @@ pub(all) enum I18nKey {
   LayoutTopicBookmarked
   LayoutTopicClosed
   LayoutTopicPinned
+  LayoutTopicPinnedCategory
+  LayoutTopicPinnedGlobally
   LayoutTopicReplies
   LayoutTopicSolved
   LayoutTopicUnreadReplies
@@ -2848,6 +3112,8 @@ pub(all) enum I18nKey {
   ServerEmailBodyReacted
   ServerEmailBodyReplied
   ServerEmailBodySolved
+  ServerEmailBodyWatchingCategory
+  ServerEmailBodyWatchingTag
   ServerEmailDigestDaily
   ServerEmailDigestFooterOpen
   ServerEmailDigestFooterSettings
@@ -2875,6 +3141,8 @@ pub(all) enum I18nKey {
   ServerEmailSubjectReacted
   ServerEmailSubjectReplied
   ServerEmailSubjectSolved
+  ServerEmailSubjectWatchingCategory
+  ServerEmailSubjectWatchingTag
   ServerEmailUnknownTopic
   ServerEmptyTagTopics
   ServerEmptyTopics
@@ -2911,10 +3179,13 @@ pub(all) enum I18nKey {
   ServerErrorImageTooLarge
   ServerErrorInvalidApiKey
   ServerErrorInvalidImageType
+  ServerErrorInvalidTitle
   ServerErrorInviteInvalid
+  ServerErrorInviteRequired
   ServerErrorInviteUsesRange
   ServerErrorIsRequired
   ServerErrorIsTaken
+  ServerErrorLoginRequired
   ServerErrorMissingBoundary
   ServerErrorMoveOrDeleteTopicsFirst
   ServerErrorMultipartRequired
@@ -2941,6 +3212,9 @@ pub(all) enum I18nKey {
   ServerErrorReviewAlreadyClaimed
   ServerErrorReviewClaimed
   ServerErrorScopesInvalid
+  ServerErrorSettingsSiteName
+  ServerErrorSettingsTrustRange
+  ServerErrorSettingsUploadKb
   ServerErrorSignInRequired
   ServerErrorSlowModeRange
   ServerErrorSlowModeWait
@@ -2957,10 +3231,14 @@ pub(all) enum I18nKey {
   ServerErrorTitleTooLong
   ServerErrorTitleTooShort
   ServerErrorTopicClosed
+  ServerErrorTopicTrustRequired
+  ServerErrorTotpInvalidCode
+  ServerErrorTotpInvalidPassword
   ServerErrorUnknownAction
   ServerErrorUnknownDigest
   ServerErrorUnknownRoleChange
   ServerErrorUnknownSanction
+  ServerErrorUploadTooLargeKb
   ServerErrorUsernameInvalid
   ServerErrorWatchedWordInvalid
   ServerErrorWebsiteTooLong
@@ -2973,6 +3251,8 @@ pub(all) enum I18nKey {
   ServerFieldVisibility
   ServerFlashAllNotificationsRead
   ServerFlashApiKeyRevoked
+  ServerFlashAvatarRemoved
+  ServerFlashAvatarUpdated
   ServerFlashBadgeAlreadyOwned
   ServerFlashBadgeAwarded
   ServerFlashBadgeCreated
@@ -2982,6 +3262,7 @@ pub(all) enum I18nKey {
   ServerFlashCategoryCreated
   ServerFlashCategoryDeleted
   ServerFlashCategoryUpdated
+  ServerFlashCategoryWatchSaved
   ServerFlashDigestSent
   ServerFlashDraftDeleted
   ServerFlashFlagPostAlready
@@ -2999,6 +3280,7 @@ pub(all) enum I18nKey {
   ServerFlashInviteCreated
   ServerFlashLikeRemoved
   ServerFlashLiked
+  ServerFlashLoggedOutAll
   ServerFlashMemberRemoved
   ServerFlashMessageSent
   ServerFlashNoUserNamed
@@ -3019,11 +3301,13 @@ pub(all) enum I18nKey {
   ServerFlashReviewDecision
   ServerFlashRoleUpdated
   ServerFlashSanctionApplied
+  ServerFlashSettingsSaved
   ServerFlashSignedIn
   ServerFlashSignedOut
   ServerFlashSlowModeSet
   ServerFlashSolutionMarked
   ServerFlashSolutionUnmarked
+  ServerFlashTagWatchSaved
   ServerFlashTimerCancelled
   ServerFlashTimerScheduled
   ServerFlashTopicCreated
@@ -3031,6 +3315,9 @@ pub(all) enum I18nKey {
   ServerFlashTopicRemoved
   ServerFlashTopicSplit
   ServerFlashTopicUpdated
+  ServerFlashTotpDisabled
+  ServerFlashTotpEnabled
+  ServerFlashTotpSetupReady
   ServerFlashUserApproved
   ServerFlashUserMuted
   ServerFlashUserUnmuted
@@ -3054,6 +3341,8 @@ pub(all) enum I18nKey {
   ServerNotificationReacted
   ServerNotificationReplied
   ServerNotificationSolved
+  ServerNotificationWatchingCategory
+  ServerNotificationWatchingTag
   ServerPageBookmarksDescription
   ServerPageBookmarksTitle
   ServerPageEditGroup
@@ -3135,6 +3424,9 @@ pub(all) enum I18nKey {
   TopicsHistoryPostPrefix
   TopicsHistoryTitle
   TopicsHistoryVersionPrefix
+  TopicsModPinCategory
+  TopicsModPinGlobally
+  TopicsModUnpin
   TopicsNewTopicCategoryLabel
   TopicsNewTopicSubmit
   TopicsNewTopicTagsLabel
@@ -3246,6 +3538,10 @@ pub(all) enum I18nKey {
   UsersLoginIdentity
   UsersLoginNoAccount
   UsersLoginPassword
+  UsersLoginTwoFactorDesc
+  UsersLoginTwoFactorInvalid
+  UsersLoginTwoFactorTitle
+  UsersLoginTwoFactorVerify
   UsersPreferencesBio
   UsersPreferencesFullName
   UsersPreferencesLocation
@@ -3253,6 +3549,9 @@ pub(all) enum I18nKey {
   UsersPreferencesSave
   UsersPreferencesTitle
   UsersPreferencesWebsite
+  UsersPrefsAvatarRemove
+  UsersPrefsAvatarTitle
+  UsersPrefsAvatarUpload
   UsersPrefsBack
   UsersPrefsCurrentSetting
   UsersPrefsEmailDigest
@@ -3267,7 +3566,12 @@ pub(all) enum I18nKey {
   UsersPrefsSave
   UsersPrefsSendEmail
   UsersPrefsSmtpHint
+  UsersPrefsTabNotifications
+  UsersPrefsTabProfile
+  UsersPrefsTabSecurity
   UsersPrefsTitle
+  UsersPrefsTitleLabel
+  UsersPrefsTitleNone
   UsersPrefsTypeApproved
   UsersPrefsTypeBadgeGranted
   UsersPrefsTypeBookmarked
@@ -3280,6 +3584,8 @@ pub(all) enum I18nKey {
   UsersPrefsTypePrivateMessage
   UsersPrefsTypeQuoted
   UsersPrefsTypeReplied
+  UsersPrefsTypeWatchingCategory
+  UsersPrefsTypeWatchingTag
   UsersProfileAdmin
   UsersProfileBadges
   UsersProfileDeletedTopic
@@ -3303,6 +3609,8 @@ pub(all) enum I18nKey {
   UsersProfileStatPosts
   UsersProfileStatSolutions
   UsersProfileStatTopics
+  UsersProfileTabActivity
+  UsersProfileTabSummary
   UsersProfileTrust
   UsersProfileUnmute
   UsersResetCannotSave
@@ -3310,12 +3618,36 @@ pub(all) enum I18nKey {
   UsersResetNewPassword
   UsersResetSavePassword
   UsersResetTitle
+  UsersSecurityLogoutAll
+  UsersSecurityLogoutAllDesc
+  UsersSecurityPasswordConfirm
+  UsersSecuritySessionsHeading
+  UsersSecurityTitle
+  UsersSecurityTotpCodeLabel
+  UsersSecurityTotpDisable
+  UsersSecurityTotpDisabledBadge
+  UsersSecurityTotpEnable
+  UsersSecurityTotpEnabledBadge
+  UsersSecurityTotpHeading
+  UsersSecurityTotpSecretLabel
+  UsersSecurityTotpSetupDesc
+  UsersSecurityTotpStart
+  UsersSecurityTotpUriLabel
   UsersSignupDescription
   UsersSignupEmail
   UsersSignupFullNameOptional
   UsersSignupInviteCode
+  UsersSignupInviteRequiredBanner
   UsersSignupPasswordHint
   UsersSignupUsername
+  UsersSummaryInteractions
+  UsersSummaryMostRepliedTo
+  UsersSummaryNone
+  UsersSummaryPostsCount
+  UsersSummaryTitle
+  UsersSummaryTopCategories
+  UsersSummaryTopReplies
+  UsersSummaryTopTopics
   UsersTrustLevelBasicUser
   UsersTrustLevelLeader
   UsersTrustLevelMember
@@ -3331,6 +3663,13 @@ pub(all) enum I18nKey {
   UsersTrustStatDays
   UsersTrustStatLikes
   UsersTrustStatPosts
+  WatchCategoryLabel
+  WatchLevelMuted
+  WatchLevelNormal
+  WatchLevelTracking
+  WatchLevelWatching
+  WatchTagLabel
+  WatchUpdate
 }
 pub fn I18nKey::key(Self) -> String
 pub impl @view.Translation for I18nKey
@@ -3464,6 +3803,14 @@ pub(all) struct Reviewable {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct SiteSetting {
+  id : Int64
+  setting_key : String
+  value : String
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct StaffLog {
   id : Int64
   actor_id : Int64
@@ -3479,6 +3826,16 @@ pub(all) struct Tag {
   id : Int64
   name : String
   topic_count : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TagUser {
+  id : Int64
+  tag_id : Int64
+  user_id : Int64
+  notification_level : Int64
+  created_at : Int64
+  updated_at : Int64
 }
 
 #derive(Eq, @debug.Debug)
@@ -3505,6 +3862,7 @@ pub(all) struct Topic {
   slow_mode_seconds : Int64
   split_from_topic_id : Int64
   accepted_post_id : Int64
+  pinned_globally : Bool
 }
 
 #derive(Eq, @debug.Debug)
@@ -3575,6 +3933,11 @@ pub(all) struct User {
   warnings : Int64
   approved : Int64
   solutions_count : Int64
+  avatar_upload_id : Int64
+  title : String
+  totp_secret : String
+  totp_enabled : Bool
+  session_version : Int64
 }
 
 #derive(Eq, @debug.Debug)

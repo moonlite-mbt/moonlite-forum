@@ -8,15 +8,39 @@ fn avatar_letters(display : String, username : String, size : String) -> @view.V
 }
 
 ///|
-pub fn avatar(user : AuthorView, size~ : String = "md") -> @view.VNode {
-  avatar_letters(user.name, user.username, size)
+fn avatar_img_node(
+  display : String,
+  username : String,
+  size : String,
+  upload_id : Int64,
+) -> @view.VNode {
+  if upload_id > 0L {
+    let label = if display.is_empty() { username } else { display }
+    @view.VNode::element("img", [], attrs=[
+      @view.attr_class("avatar avatar-" + size + " avatar-img"),
+      @view.attr("src", "/uploads/" + upload_id.to_string()),
+      @view.attr("alt", label),
+      @view.attr("loading", "lazy"),
+    ])
+  } else {
+    avatar_letters(display, username, size)
+  }
 }
 
 ///|
-pub fn avatar_viewer(viewer : @view.Viewer, size~ : String = "md") -> @view.VNode {
+pub fn avatar(user : AuthorView, size~ : String = "md") -> @view.VNode {
+  avatar_img_node(user.name, user.username, size, user.avatar_upload_id)
+}
+
+///|
+pub fn avatar_viewer(
+  viewer : @view.Viewer,
+  size~ : String = "md",
+  upload_id~ : Int64 = 0L,
+) -> @view.VNode {
   match viewer.name {
-    Some(name) => avatar_letters(name, viewer.label, size)
-    None => avatar_letters("", viewer.label, size)
+    Some(name) => avatar_img_node(name, viewer.label, size, upload_id)
+    None => avatar_img_node("", viewer.label, size, upload_id)
   }
 }
 
@@ -127,7 +151,7 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
       let account_menu = ui_dropdown([
         @view.span([
           @view.a(safe_url(user_path_name(user.label)), [
-            avatar_viewer(user, size="sm"),
+            avatar_viewer(user, size="sm", upload_id=frame.viewer_avatar_upload_id()),
             @view.span([@view.text(user.label)], attrs=[
               @view.attr_class("nav-user-name"),
             ]),
@@ -376,8 +400,18 @@ fn flag_icon(icon_name : String, label : String) -> @view.VNode {
 ///|
 fn topic_flags(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = []
-  if card.topic.pinned {
-    nodes.push(flag_icon("pin", frame.t_key(@gen.I18nKey::LayoutTopicPinned)))
+  if card.topic.pinned_globally {
+    nodes.push(
+      ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicPinnedGlobally), attrs=[
+        @view.attr_class("topic-flag topic-pin-global"),
+      ]),
+    )
+  } else if card.topic.pinned {
+    nodes.push(
+      ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicPinnedCategory), attrs=[
+        @view.attr_class("topic-flag topic-pin-category"),
+      ]),
+    )
   }
   if card.topic.closed {
     nodes.push(flag_icon("lock", frame.t_key(@gen.I18nKey::LayoutTopicClosed)))

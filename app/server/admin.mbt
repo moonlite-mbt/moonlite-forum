@@ -179,6 +179,7 @@ fn category_values(category : @gen.Category?) -> @views.CategoryValues {
         position: value.position.to_string(),
         groups: "",
         parent_id: value.parent_id.to_string(),
+        topic_template: value.topic_template,
       }
     None =>
       @views.CategoryValues::{
@@ -189,6 +190,7 @@ fn category_values(category : @gen.Category?) -> @views.CategoryValues {
         description: "",
         position: "0",
         parent_id: "0",
+        topic_template: "",
       }
   }
 }
@@ -237,6 +239,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     let given_slug = form_text(pairs, "slug").trim().to_owned()
     let color = form_text(pairs, "color").trim().to_owned()
     let description = form_text(pairs, "description").trim().to_owned()
+    let topic_template = form_text(pairs, "topic_template").trim().to_owned()
     let position = form_int(pairs, "position").unwrap_or(0L)
     let parent_id = form_int(pairs, "parent_id").unwrap_or(0L)
     let slug = @views.slug_or(
@@ -252,6 +255,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       position: position.to_string(),
       groups,
       parent_id: parent_id.to_string(),
+      topic_template,
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
@@ -288,6 +292,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       post_count: 0L,
       created_at: state.now_micros(),
       parent_id,
+      topic_template,
     }
     let created = try {
       state.repo().insert(@gen.category_model(), row)
@@ -298,7 +303,13 @@ pub fn create_category_action() -> @controller.Action[AppState] {
         ]))
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
-    ignore(created)
+    match created {
+      Some(new_id) =>
+        if !groups.is_empty() {
+          save_category_groups(state, new_id, groups)
+        }
+      None => ()
+    }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashCategoryCreated))
     ctx.redirect_to("/admin/categories")
   }
@@ -339,6 +350,7 @@ pub fn edit_category_action() -> @controller.Action[AppState] {
       position: base.position,
       groups: category_group_slugs(state, category.id),
       parent_id: base.parent_id,
+      topic_template: base.topic_template,
     }
     ctx.html_ok(
       @views.admin_category_edit_page(
@@ -363,6 +375,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
     let given_slug = form_text(pairs, "slug").trim().to_owned()
     let color = form_text(pairs, "color").trim().to_owned()
     let description = form_text(pairs, "description").trim().to_owned()
+    let topic_template = form_text(pairs, "topic_template").trim().to_owned()
     let position = form_int(pairs, "position").unwrap_or(category.position)
     let parent_id = form_int(pairs, "parent_id").unwrap_or(0L)
     let slug = @views.slug_or(
@@ -378,6 +391,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       position: position.to_string(),
       groups,
       parent_id: parent_id.to_string(),
+      topic_template,
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
@@ -408,7 +422,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
     }
     ignore(
       state.repo().execute(
-        "UPDATE categories SET name = ?, slug = ?, color = ?, description = ?, position = ?, parent_id = ? WHERE id = ?",
+        "UPDATE categories SET name = ?, slug = ?, color = ?, description = ?, position = ?, parent_id = ?, topic_template = ? WHERE id = ?",
         [
           @record.Text(name),
           @record.Text(slug),
@@ -416,6 +430,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
           @record.Text(description),
           @record.Int64(position),
           @record.Int64(parent_id),
+          @record.Text(topic_template),
           @record.Int64(category.id),
         ],
       ),

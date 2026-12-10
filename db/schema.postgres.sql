@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS categories (
   topic_count bigint NOT NULL DEFAULT 0,
   post_count bigint NOT NULL DEFAULT 0,
   created_at timestamp without time zone NOT NULL,
-  parent_id bigint NOT NULL DEFAULT 0
+  parent_id bigint NOT NULL DEFAULT 0,
+  topic_template text NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS category_groups (
@@ -49,6 +50,16 @@ CREATE TABLE IF NOT EXISTS category_moderators (
   id bigserial PRIMARY KEY,
   category_id bigint NOT NULL,
   user_id bigint NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS category_users (
+  id bigserial PRIMARY KEY,
+  category_id bigint NOT NULL REFERENCES categories (id) ON DELETE CASCADE,
+  user_id bigint NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  notification_level bigint NOT NULL DEFAULT 1,
+  created_at timestamp without time zone NOT NULL,
+  updated_at timestamp without time zone NOT NULL,
+  UNIQUE (category_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS drafts (
@@ -206,6 +217,13 @@ CREATE TABLE IF NOT EXISTS reviewables (
   created_at timestamp without time zone NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS site_settings (
+  id bigserial PRIMARY KEY,
+  setting_key text NOT NULL UNIQUE,
+  value text NOT NULL DEFAULT '',
+  updated_at timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS staff_logs (
   id bigserial PRIMARY KEY,
   actor_id bigint NOT NULL,
@@ -214,6 +232,16 @@ CREATE TABLE IF NOT EXISTS staff_logs (
   target_id bigint NOT NULL,
   details text NOT NULL DEFAULT '',
   created_at timestamp without time zone NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tag_users (
+  id bigserial PRIMARY KEY,
+  tag_id bigint NOT NULL REFERENCES tags (id) ON DELETE CASCADE,
+  user_id bigint NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  notification_level bigint NOT NULL DEFAULT 1,
+  created_at timestamp without time zone NOT NULL,
+  updated_at timestamp without time zone NOT NULL,
+  UNIQUE (tag_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS tags (
@@ -273,7 +301,8 @@ CREATE TABLE IF NOT EXISTS topics (
   archetype text NOT NULL DEFAULT 'regular',
   slow_mode_seconds bigint NOT NULL DEFAULT 0,
   split_from_topic_id bigint NOT NULL DEFAULT 0,
-  accepted_post_id bigint NOT NULL DEFAULT 0
+  accepted_post_id bigint NOT NULL DEFAULT 0,
+  pinned_globally boolean NOT NULL DEFAULT false
 );
 
 CREATE TABLE IF NOT EXISTS uploads (
@@ -318,7 +347,12 @@ CREATE TABLE IF NOT EXISTS users (
   suspended_until bigint NOT NULL DEFAULT 0,
   warnings bigint NOT NULL DEFAULT 0,
   approved boolean NOT NULL DEFAULT true,
-  solutions_count bigint NOT NULL DEFAULT 0
+  solutions_count bigint NOT NULL DEFAULT 0,
+  avatar_upload_id bigint NOT NULL DEFAULT 0,
+  title text NOT NULL DEFAULT '',
+  totp_secret text NOT NULL DEFAULT '',
+  totp_enabled boolean NOT NULL DEFAULT false,
+  session_version bigint NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS watched_words (
@@ -368,6 +402,7 @@ CREATE INDEX api_keys_user_idx ON api_keys (user_id, revoked);
 CREATE INDEX categories_parent_idx ON categories (parent_id);
 CREATE UNIQUE INDEX category_groups_pair_idx ON category_groups (category_id, group_id);
 CREATE UNIQUE INDEX category_moderators_pair_idx ON category_moderators (category_id, user_id);
+CREATE INDEX category_users_user_idx ON category_users (user_id, notification_level);
 CREATE INDEX email_logs_user_idx ON email_logs (user_id, created_at);
 CREATE INDEX email_tokens_token_idx ON email_tokens (token);
 CREATE INDEX flags_status_idx ON flags (status, id);
@@ -391,6 +426,7 @@ CREATE INDEX posts_type_idx ON posts (post_type, deleted);
 CREATE INDEX posts_topic_idx ON posts (topic_id, post_number);
 CREATE INDEX reviewables_status_idx ON reviewables (status, id);
 CREATE INDEX staff_logs_created_idx ON staff_logs (created_at);
+CREATE INDEX tag_users_user_idx ON tag_users (user_id, notification_level);
 CREATE INDEX topic_timers_due_idx ON topic_timers (execute_at);
 CREATE INDEX topic_timers_topic_idx ON topic_timers (topic_id);
 CREATE INDEX topic_users_reminder_idx ON topic_users (bookmark_reminder_at, bookmark_reminder_sent);

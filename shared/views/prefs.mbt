@@ -5,6 +5,8 @@ pub let preference_types : Array[(String, String)] = [
   ("replied", "Replies to topics you follow"),
   ("mentioned", "When someone mentions you"),
   ("group_mentioned", "When someone mentions your group"),
+  ("watching_category", "When someone creates a topic in a category I watch"),
+  ("watching_tag", "When someone creates a topic with a tag I watch"),
   ("liked", "When someone likes your post"),
   ("flagged", "When a post you follow is flagged"),
   ("quoted", "When someone quotes your post"),
@@ -46,6 +48,20 @@ fn prefs_t(i18n : @view.I18n?, key : @gen.I18nKey, fallback : String) -> String 
 }
 
 ///|
+pub fn prefs_nav(frame : Frame, active : String) -> @view.VNode {
+  ui_tabs(
+    [
+      (frame.t_key(@gen.I18nKey::UsersPrefsTabProfile), "/preferences", active == "profile"),
+      (frame.t_key(@gen.I18nKey::UsersPrefsTabNotifications), "/preferences/notifications", active == "notifications"),
+      (frame.t_key(@gen.I18nKey::UsersPrefsTabSecurity), "/preferences/security", active == "security"),
+    ],
+    class="tabs prefs-tabs",
+    tab_class="tab",
+    active_class="tab-active",
+  )
+}
+
+///|
 pub fn notification_preferences_page(
   frame : Frame,
   user : AuthorView,
@@ -59,6 +75,8 @@ pub fn notification_preferences_page(
       "replied" => @gen.I18nKey::UsersPrefsTypeReplied
       "mentioned" => @gen.I18nKey::UsersPrefsTypeMentioned
       "group_mentioned" => @gen.I18nKey::UsersPrefsTypeGroupMentioned
+      "watching_category" => @gen.I18nKey::UsersPrefsTypeWatchingCategory
+      "watching_tag" => @gen.I18nKey::UsersPrefsTypeWatchingTag
       "liked" => @gen.I18nKey::UsersPrefsTypeLiked
       "flagged" => @gen.I18nKey::UsersPrefsTypeFlagged
       "quoted" => @gen.I18nKey::UsersPrefsTypeQuoted
@@ -95,6 +113,7 @@ pub fn notification_preferences_page(
         attrs=[@view.attr_class("muted-link")],
       ),
     ], attrs=[@view.attr_class("page-header")]),
+    prefs_nav(frame, "notifications"),
     @view.form_with_csrf(
       safe_url("/preferences/notifications"),
       frame.csrf_token,

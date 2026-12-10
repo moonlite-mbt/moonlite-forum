@@ -47,77 +47,100 @@ fn basename(name : String) -> String {
 }
 
 ///|
+pub async fn parse_and_store_upload_image(
+  state : AppState,
+  user : @gen.User,
+  req : @http.Request,
+) -> (Int64, String, String, Int64) raise @controller.ControllerError {
+  let content_type = req.header("content-type").unwrap_or("")
+  if !content_type.has_prefix("multipart/form-data") {
+    raise @controller.InvalidParam(field="file", message=t_req_key(req, @gen.I18nKey::ServerErrorMultipartRequired))
+  }
+  let boundary = match multipart_boundary(content_type) {
+    Some(value) => value
+    None => raise @controller.InvalidParam(field="file", message=t_req_key(req, @gen.I18nKey::ServerErrorMissingBoundary))
+  }
+  let body = req.body().to_bytes() catch {
+    err => raise @controller.InvalidParam(field="file", message=@http.HttpError::message(err))
+  }
+  let form = @http.parse_multipart(body, boundary) catch {
+    err => raise @controller.InvalidParam(field="file", message=@http.HttpError::message(err))
+  }
+  let files = form.files()
+  let file = match files {
+    [first, ..] => first
+    [] => raise @controller.InvalidParam(field="file", message=t_req_key(req, @gen.I18nKey::ServerErrorNoFileUploaded))
+  }
+  let allowed = ["image/png", "image/jpeg", "image/gif", "image/webp"]
+  let media_type = file.content_type().to_lower()
+  if !allowed.contains(media_type) {
+    raise @controller.InvalidParam(field="file", message=t_req_key(req, @gen.I18nKey::ServerErrorInvalidImageType))
+  }
+  let settings = load_site_settings(state)
+  let limit_bytes = settings.max_upload_kb * 1024L
+  if file.size().to_int64() > limit_bytes {
+    raise @controller.InvalidParam(
+      field="file",
+      message=t_args_req_key(
+        req,
+        @gen.I18nKey::ServerErrorUploadTooLargeKb,
+        Map([("kb", settings.max_upload_kb.to_string())]),
+      ),
+    )
+  }
+  let file_name = basename(file.file_name())
+  let extension = upload_extension(file_name, media_type)
+  let random = state.rng().fill_bytes(12) catch {
+    err => raise @controller.Conflict(@core.error_message(err))
+  }
+  let key = @security.hex_encode(random) + "." + extension
+  let directory = state.uploads_dir()
+  @fs.mkdir(directory, recursive=true, allow_exist=true) catch {
+    err => raise @controller.Conflict(@core.error_message(err))
+  }
+  let path = @core.join_path(directory, key)
+  @fs.write_file(path, file.data()) catch {
+    err => raise @controller.Conflict(@core.error_message(err))
+  }
+  let row : @gen.Upload = {
+    id: 0L,
+    user_id: user.id,
+    file_name,
+    content_type: media_type,
+    byte_size: file.size().to_int64(),
+    storage_key: key,
+    created_at: state.now_micros(),
+  }
+  let inserted = state.repo().insert(@gen.upload_model(), row) catch {
+    err => raise @controller.Conflict(@record.DbError::message(err))
+  }
+  let id = match inserted {
+    Some(value) => value
+    None => raise @controller.Conflict("could not record the upload")
+  }
+  (id, row.file_name, media_type, row.byte_size)
+}
+
+///|
 pub fn upload_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
     let user = require_user(state, ctx.request())
-    let content_type = ctx.request().header("content-type").unwrap_or("")
-    if !content_type.has_prefix("multipart/form-data") {
-      raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorMultipartRequired))
-    }
-    let boundary = match multipart_boundary(content_type) {
-      Some(value) => value
-      None => raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorMissingBoundary))
-    }
-    let body = ctx.request().body().to_bytes() catch {
-      err => raise @controller.InvalidParam(field="file", message=@http.HttpError::message(err))
-    }
-    let form = @http.parse_multipart(body, boundary) catch {
-      err => raise @controller.InvalidParam(field="file", message=@http.HttpError::message(err))
-    }
-    let files = form.files()
-    let file = match files {
-      [first, ..] => first
-      [] => raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNoFileUploaded))
-    }
-    let allowed = ["image/png", "image/jpeg", "image/gif", "image/webp"]
-    let media_type = file.content_type().to_lower()
-    if !allowed.contains(media_type) {
-      raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorInvalidImageType))
-    }
-    if file.size() > 1048576 {
-      raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorImageTooLarge))
-    }
-    let file_name = basename(file.file_name())
-    let extension = upload_extension(file_name, media_type)
-    let random = state.rng().fill_bytes(12) catch {
-      err => raise @controller.Conflict(@core.error_message(err))
-    }
-    let key = @security.hex_encode(random) + "." + extension
-    let directory = state.uploads_dir()
-    @fs.mkdir(directory, recursive=true, allow_exist=true) catch {
-      err => raise @controller.Conflict(@core.error_message(err))
-    }
-    let path = @core.join_path(directory, key)
-    @fs.write_file(path, file.data()) catch {
-      err => raise @controller.Conflict(@core.error_message(err))
-    }
-    let row : @gen.Upload = {
-      id: 0L,
-      user_id: user.id,
-      file_name,
-      content_type: media_type,
-      byte_size: file.size().to_int64(),
-      storage_key: key,
-      created_at: state.now_micros(),
-    }
-    let inserted = state.repo().insert(@gen.upload_model(), row) catch {
-      err => raise @controller.Conflict(@record.DbError::message(err))
-    }
-    let id = match inserted {
-      Some(value) => value
-      None => raise @controller.Conflict("could not record the upload")
-    }
+    let (id, file_name, media_type, byte_size) = parse_and_store_upload_image(
+      state,
+      user,
+      ctx.request(),
+    )
     let url = "/uploads/" + id.to_string()
     ctx.json_response(
       @http.Status::created(),
       Json::object(Map([
         ("id", Json::number(id.to_double())),
         ("url", Json::string(url)),
-        ("name", Json::string(row.file_name)),
+        ("name", Json::string(file_name)),
         ("content_type", Json::string(media_type)),
-        ("byte_size", Json::number(row.byte_size.to_double())),
-        ("markdown", Json::string("![" + row.file_name + "](" + url + ")")),
+        ("byte_size", Json::number(byte_size.to_double())),
+        ("markdown", Json::string("![" + file_name + "](" + url + ")")),
       ])),
     )
   }

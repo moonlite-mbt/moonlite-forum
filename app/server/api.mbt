@@ -77,9 +77,27 @@ fn user_json(user : @gen.User) -> Json {
 }
 
 ///|
+async fn ensure_api_read_allowed(
+  state : AppState,
+  req : @http.Request,
+) -> Unit raise @controller.ControllerError {
+  let settings = load_site_settings(state)
+  if settings.login_required {
+    let key = authenticate_api_key(state, req) catch { _ => None }
+    if key is None {
+      let user = current_user(state, req) catch { _ => None }
+      if user is None {
+        raise @controller.Unauthorized("sign in or provide a bearer token")
+      }
+    }
+  }
+}
+
+///|
 pub fn api_categories_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    ensure_api_read_allowed(state, ctx.request())
     let categories = all_categories(state)
     let items : Array[Json] = []
     for category in categories {
@@ -98,6 +116,7 @@ pub fn api_categories_action() -> @controller.Action[AppState] {
 pub fn api_topics_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    ensure_api_read_allowed(state, ctx.request())
     let page = page_param(ctx)
     let page_size = state.page_size()
     let sort = ctx.query_param("sort").unwrap_or("latest")
@@ -152,6 +171,7 @@ pub fn api_topics_action() -> @controller.Action[AppState] {
 pub fn api_topic_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    ensure_api_read_allowed(state, ctx.request())
     let topic = require_topic(state, ctx)
     let authors = state.repo().preload_belongs_to([topic], @model.topic_author())
     let categories = state.repo().preload_belongs_to(
@@ -208,6 +228,7 @@ pub fn api_topic_action() -> @controller.Action[AppState] {
 pub fn api_user_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
+    ensure_api_read_allowed(state, ctx.request())
     let username = ctx.param_required("username")
     let user = user_by_username(state, username)
     match user {

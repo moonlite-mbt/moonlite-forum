@@ -314,6 +314,7 @@ async test "search date filters and sorting modes (relevance, latest, likes, vie
         slow_mode_seconds: 0L,
         split_from_topic_id: 0L,
         accepted_post_id: 0L,
+        pinned_globally: false,
       },
     ) catch {
       err => fail("seed topic failed: " + @record.DbError::message(err))

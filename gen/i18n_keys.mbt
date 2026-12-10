@@ -101,6 +101,9 @@ pub let en_admin_categories_slug : String = "admin.categories.slug"
 pub let en_admin_categories_title : String = "admin.categories.title"
 
 ///|
+pub let en_admin_categories_topic_template : String = "admin.categories.topic_template"
+
+///|
 pub let en_admin_categories_topics : String = "admin.categories.topics"
 
 ///|
@@ -281,6 +284,9 @@ pub let en_admin_nav_messages : String = "admin.nav.messages"
 pub let en_admin_nav_review : String = "admin.nav.review"
 
 ///|
+pub let en_admin_nav_settings : String = "admin.nav.settings"
+
+///|
 pub let en_admin_nav_users : String = "admin.nav.users"
 
 ///|
@@ -330,6 +336,39 @@ pub let en_admin_review_score : String = "admin.review.score"
 
 ///|
 pub let en_admin_review_title : String = "admin.review.title"
+
+///|
+pub let en_admin_settings_default_locale : String = "admin.settings.default_locale"
+
+///|
+pub let en_admin_settings_description : String = "admin.settings.description"
+
+///|
+pub let en_admin_settings_invite_only : String = "admin.settings.invite_only"
+
+///|
+pub let en_admin_settings_login_required : String = "admin.settings.login_required"
+
+///|
+pub let en_admin_settings_max_upload_kb : String = "admin.settings.max_upload_kb"
+
+///|
+pub let en_admin_settings_min_trust_topic : String = "admin.settings.min_trust_topic"
+
+///|
+pub let en_admin_settings_min_trust_wiki : String = "admin.settings.min_trust_wiki"
+
+///|
+pub let en_admin_settings_save : String = "admin.settings.save"
+
+///|
+pub let en_admin_settings_site_description : String = "admin.settings.site_description"
+
+///|
+pub let en_admin_settings_site_name : String = "admin.settings.site_name"
+
+///|
+pub let en_admin_settings_title : String = "admin.settings.title"
 
 ///|
 pub let en_admin_users_approve : String = "admin.users.approve"
@@ -696,6 +735,12 @@ pub let en_layout_topic_closed : String = "layout.topic.closed"
 
 ///|
 pub let en_layout_topic_pinned : String = "layout.topic.pinned"
+
+///|
+pub let en_layout_topic_pinned_category : String = "layout.topic.pinned_category"
+
+///|
+pub let en_layout_topic_pinned_globally : String = "layout.topic.pinned_globally"
 
 ///|
 pub let en_layout_topic_replies : String = "layout.topic.replies"
@@ -1100,6 +1145,12 @@ pub let en_server_email_body_replied : String = "server.email.body.replied"
 pub let en_server_email_body_solved : String = "server.email.body.solved"
 
 ///|
+pub let en_server_email_body_watching_category : String = "server.email.body.watching_category"
+
+///|
+pub let en_server_email_body_watching_tag : String = "server.email.body.watching_tag"
+
+///|
 pub let en_server_email_digest_daily : String = "server.email.digest_daily"
 
 ///|
@@ -1179,6 +1230,12 @@ pub let en_server_email_subject_replied : String = "server.email.subject.replied
 
 ///|
 pub let en_server_email_subject_solved : String = "server.email.subject.solved"
+
+///|
+pub let en_server_email_subject_watching_category : String = "server.email.subject.watching_category"
+
+///|
+pub let en_server_email_subject_watching_tag : String = "server.email.subject.watching_tag"
 
 ///|
 pub let en_server_email_unknown_topic : String = "server.email.unknown_topic"
@@ -1289,7 +1346,13 @@ pub let en_server_error_invalid_api_key : String = "server.error.invalid_api_key
 pub let en_server_error_invalid_image_type : String = "server.error.invalid_image_type"
 
 ///|
+pub let en_server_error_invalid_title : String = "server.error.invalid_title"
+
+///|
 pub let en_server_error_invite_invalid : String = "server.error.invite_invalid"
+
+///|
+pub let en_server_error_invite_required : String = "server.error.invite_required"
 
 ///|
 pub let en_server_error_invite_uses_range : String = "server.error.invite_uses_range"
@@ -1299,6 +1362,9 @@ pub let en_server_error_is_required : String = "server.error.is_required"
 
 ///|
 pub let en_server_error_is_taken : String = "server.error.is_taken"
+
+///|
+pub let en_server_error_login_required : String = "server.error.login_required"
 
 ///|
 pub let en_server_error_missing_boundary : String = "server.error.missing_boundary"
@@ -1379,6 +1445,15 @@ pub let en_server_error_review_claimed : String = "server.error.review_claimed"
 pub let en_server_error_scopes_invalid : String = "server.error.scopes_invalid"
 
 ///|
+pub let en_server_error_settings_site_name : String = "server.error.settings_site_name"
+
+///|
+pub let en_server_error_settings_trust_range : String = "server.error.settings_trust_range"
+
+///|
+pub let en_server_error_settings_upload_kb : String = "server.error.settings_upload_kb"
+
+///|
 pub let en_server_error_sign_in_required : String = "server.error.sign_in_required"
 
 ///|
@@ -1427,6 +1502,15 @@ pub let en_server_error_title_too_short : String = "server.error.title_too_short
 pub let en_server_error_topic_closed : String = "server.error.topic_closed"
 
 ///|
+pub let en_server_error_topic_trust_required : String = "server.error.topic_trust_required"
+
+///|
+pub let en_server_error_totp_invalid_code : String = "server.error.totp_invalid_code"
+
+///|
+pub let en_server_error_totp_invalid_password : String = "server.error.totp_invalid_password"
+
+///|
 pub let en_server_error_unknown_action : String = "server.error.unknown_action"
 
 ///|
@@ -1437,6 +1521,9 @@ pub let en_server_error_unknown_role_change : String = "server.error.unknown_rol
 
 ///|
 pub let en_server_error_unknown_sanction : String = "server.error.unknown_sanction"
+
+///|
+pub let en_server_error_upload_too_large_kb : String = "server.error.upload_too_large_kb"
 
 ///|
 pub let en_server_error_username_invalid : String = "server.error.username_invalid"
@@ -1475,6 +1562,12 @@ pub let en_server_flash_all_notifications_read : String = "server.flash.all_noti
 pub let en_server_flash_api_key_revoked : String = "server.flash.api_key_revoked"
 
 ///|
+pub let en_server_flash_avatar_removed : String = "server.flash.avatar_removed"
+
+///|
+pub let en_server_flash_avatar_updated : String = "server.flash.avatar_updated"
+
+///|
 pub let en_server_flash_badge_already_owned : String = "server.flash.badge_already_owned"
 
 ///|
@@ -1500,6 +1593,9 @@ pub let en_server_flash_category_deleted : String = "server.flash.category_delet
 
 ///|
 pub let en_server_flash_category_updated : String = "server.flash.category_updated"
+
+///|
+pub let en_server_flash_category_watch_saved : String = "server.flash.category_watch_saved"
 
 ///|
 pub let en_server_flash_digest_sent : String = "server.flash.digest_sent"
@@ -1551,6 +1647,9 @@ pub let en_server_flash_like_removed : String = "server.flash.like_removed"
 
 ///|
 pub let en_server_flash_liked : String = "server.flash.liked"
+
+///|
+pub let en_server_flash_logged_out_all : String = "server.flash.logged_out_all"
 
 ///|
 pub let en_server_flash_member_removed : String = "server.flash.member_removed"
@@ -1613,6 +1712,9 @@ pub let en_server_flash_role_updated : String = "server.flash.role_updated"
 pub let en_server_flash_sanction_applied : String = "server.flash.sanction_applied"
 
 ///|
+pub let en_server_flash_settings_saved : String = "server.flash.settings_saved"
+
+///|
 pub let en_server_flash_signed_in : String = "server.flash.signed_in"
 
 ///|
@@ -1626,6 +1728,9 @@ pub let en_server_flash_solution_marked : String = "server.flash.solution_marked
 
 ///|
 pub let en_server_flash_solution_unmarked : String = "server.flash.solution_unmarked"
+
+///|
+pub let en_server_flash_tag_watch_saved : String = "server.flash.tag_watch_saved"
 
 ///|
 pub let en_server_flash_timer_cancelled : String = "server.flash.timer_cancelled"
@@ -1647,6 +1752,15 @@ pub let en_server_flash_topic_split : String = "server.flash.topic_split"
 
 ///|
 pub let en_server_flash_topic_updated : String = "server.flash.topic_updated"
+
+///|
+pub let en_server_flash_totp_disabled : String = "server.flash.totp_disabled"
+
+///|
+pub let en_server_flash_totp_enabled : String = "server.flash.totp_enabled"
+
+///|
+pub let en_server_flash_totp_setup_ready : String = "server.flash.totp_setup_ready"
 
 ///|
 pub let en_server_flash_user_approved : String = "server.flash.user_approved"
@@ -1716,6 +1830,12 @@ pub let en_server_notification_replied : String = "server.notification.replied"
 
 ///|
 pub let en_server_notification_solved : String = "server.notification.solved"
+
+///|
+pub let en_server_notification_watching_category : String = "server.notification.watching_category"
+
+///|
+pub let en_server_notification_watching_tag : String = "server.notification.watching_tag"
 
 ///|
 pub let en_server_page_bookmarks_description : String = "server.page.bookmarks_description"
@@ -1959,6 +2079,15 @@ pub let en_topics_history_title : String = "topics.history.title"
 
 ///|
 pub let en_topics_history_version_prefix : String = "topics.history.version_prefix"
+
+///|
+pub let en_topics_mod_pin_category : String = "topics.mod.pin_category"
+
+///|
+pub let en_topics_mod_pin_globally : String = "topics.mod.pin_globally"
+
+///|
+pub let en_topics_mod_unpin : String = "topics.mod.unpin"
 
 ///|
 pub let en_topics_new_topic_category_label : String = "topics.new_topic.category_label"
@@ -2294,6 +2423,18 @@ pub let en_users_login_no_account : String = "users.login.no_account"
 pub let en_users_login_password : String = "users.login.password"
 
 ///|
+pub let en_users_login_two_factor_desc : String = "users.login.two_factor_desc"
+
+///|
+pub let en_users_login_two_factor_invalid : String = "users.login.two_factor_invalid"
+
+///|
+pub let en_users_login_two_factor_title : String = "users.login.two_factor_title"
+
+///|
+pub let en_users_login_two_factor_verify : String = "users.login.two_factor_verify"
+
+///|
 pub let en_users_preferences_bio : String = "users.preferences.bio"
 
 ///|
@@ -2313,6 +2454,15 @@ pub let en_users_preferences_title : String = "users.preferences.title"
 
 ///|
 pub let en_users_preferences_website : String = "users.preferences.website"
+
+///|
+pub let en_users_prefs_avatar_remove : String = "users.prefs.avatar_remove"
+
+///|
+pub let en_users_prefs_avatar_title : String = "users.prefs.avatar_title"
+
+///|
+pub let en_users_prefs_avatar_upload : String = "users.prefs.avatar_upload"
 
 ///|
 pub let en_users_prefs_back : String = "users.prefs.back"
@@ -2357,7 +2507,22 @@ pub let en_users_prefs_send_email : String = "users.prefs.send_email"
 pub let en_users_prefs_smtp_hint : String = "users.prefs.smtp_hint"
 
 ///|
+pub let en_users_prefs_tab_notifications : String = "users.prefs.tab_notifications"
+
+///|
+pub let en_users_prefs_tab_profile : String = "users.prefs.tab_profile"
+
+///|
+pub let en_users_prefs_tab_security : String = "users.prefs.tab_security"
+
+///|
 pub let en_users_prefs_title : String = "users.prefs.title"
+
+///|
+pub let en_users_prefs_title_label : String = "users.prefs.title_label"
+
+///|
+pub let en_users_prefs_title_none : String = "users.prefs.title_none"
 
 ///|
 pub let en_users_prefs_type_approved : String = "users.prefs.type.approved"
@@ -2394,6 +2559,12 @@ pub let en_users_prefs_type_quoted : String = "users.prefs.type.quoted"
 
 ///|
 pub let en_users_prefs_type_replied : String = "users.prefs.type.replied"
+
+///|
+pub let en_users_prefs_type_watching_category : String = "users.prefs.type.watching_category"
+
+///|
+pub let en_users_prefs_type_watching_tag : String = "users.prefs.type.watching_tag"
 
 ///|
 pub let en_users_profile_admin : String = "users.profile.admin"
@@ -2465,6 +2636,12 @@ pub let en_users_profile_stat_solutions : String = "users.profile.stat_solutions
 pub let en_users_profile_stat_topics : String = "users.profile.stat_topics"
 
 ///|
+pub let en_users_profile_tab_activity : String = "users.profile.tab_activity"
+
+///|
+pub let en_users_profile_tab_summary : String = "users.profile.tab_summary"
+
+///|
 pub let en_users_profile_trust : String = "users.profile.trust"
 
 ///|
@@ -2486,6 +2663,51 @@ pub let en_users_reset_save_password : String = "users.reset.save_password"
 pub let en_users_reset_title : String = "users.reset.title"
 
 ///|
+pub let en_users_security_logout_all : String = "users.security.logout_all"
+
+///|
+pub let en_users_security_logout_all_desc : String = "users.security.logout_all_desc"
+
+///|
+pub let en_users_security_password_confirm : String = "users.security.password_confirm"
+
+///|
+pub let en_users_security_sessions_heading : String = "users.security.sessions_heading"
+
+///|
+pub let en_users_security_title : String = "users.security.title"
+
+///|
+pub let en_users_security_totp_code_label : String = "users.security.totp_code_label"
+
+///|
+pub let en_users_security_totp_disable : String = "users.security.totp_disable"
+
+///|
+pub let en_users_security_totp_disabled_badge : String = "users.security.totp_disabled_badge"
+
+///|
+pub let en_users_security_totp_enable : String = "users.security.totp_enable"
+
+///|
+pub let en_users_security_totp_enabled_badge : String = "users.security.totp_enabled_badge"
+
+///|
+pub let en_users_security_totp_heading : String = "users.security.totp_heading"
+
+///|
+pub let en_users_security_totp_secret_label : String = "users.security.totp_secret_label"
+
+///|
+pub let en_users_security_totp_setup_desc : String = "users.security.totp_setup_desc"
+
+///|
+pub let en_users_security_totp_start : String = "users.security.totp_start"
+
+///|
+pub let en_users_security_totp_uri_label : String = "users.security.totp_uri_label"
+
+///|
 pub let en_users_signup_description : String = "users.signup.description"
 
 ///|
@@ -2498,10 +2720,37 @@ pub let en_users_signup_full_name_optional : String = "users.signup.full_name_op
 pub let en_users_signup_invite_code : String = "users.signup.invite_code"
 
 ///|
+pub let en_users_signup_invite_required_banner : String = "users.signup.invite_required_banner"
+
+///|
 pub let en_users_signup_password_hint : String = "users.signup.password_hint"
 
 ///|
 pub let en_users_signup_username : String = "users.signup.username"
+
+///|
+pub let en_users_summary_interactions : String = "users.summary.interactions"
+
+///|
+pub let en_users_summary_most_replied_to : String = "users.summary.most_replied_to"
+
+///|
+pub let en_users_summary_none : String = "users.summary.none"
+
+///|
+pub let en_users_summary_posts_count : String = "users.summary.posts_count"
+
+///|
+pub let en_users_summary_title : String = "users.summary.title"
+
+///|
+pub let en_users_summary_top_categories : String = "users.summary.top_categories"
+
+///|
+pub let en_users_summary_top_replies : String = "users.summary.top_replies"
+
+///|
+pub let en_users_summary_top_topics : String = "users.summary.top_topics"
 
 ///|
 pub let en_users_trust_level_basic_user : String = "users.trust.level.basic_user"
@@ -2549,6 +2798,27 @@ pub let en_users_trust_stat_likes : String = "users.trust.stat.likes"
 pub let en_users_trust_stat_posts : String = "users.trust.stat.posts"
 
 ///|
+pub let en_watch_category_label : String = "watch.category_label"
+
+///|
+pub let en_watch_level_muted : String = "watch.level.muted"
+
+///|
+pub let en_watch_level_normal : String = "watch.level.normal"
+
+///|
+pub let en_watch_level_tracking : String = "watch.level.tracking"
+
+///|
+pub let en_watch_level_watching : String = "watch.level.watching"
+
+///|
+pub let en_watch_tag_label : String = "watch.tag_label"
+
+///|
+pub let en_watch_update : String = "watch.update"
+
+///|
 pub(all) enum I18nKey {
   AdminApiKeysAgo
   AdminApiKeysColLastUsed
@@ -2583,6 +2853,7 @@ pub(all) enum I18nKey {
   AdminCategoriesSave
   AdminCategoriesSlug
   AdminCategoriesTitle
+  AdminCategoriesTopicTemplate
   AdminCategoriesTopics
   AdminCategoriesVisibleGroups
   AdminCommonBackDashboard
@@ -2643,6 +2914,7 @@ pub(all) enum I18nKey {
   AdminNavLogs
   AdminNavMessages
   AdminNavReview
+  AdminNavSettings
   AdminNavUsers
   AdminNavWatchedWords
   AdminReviewAgreeCloseTopic
@@ -2660,6 +2932,17 @@ pub(all) enum I18nKey {
   AdminReviewReportedBy
   AdminReviewScore
   AdminReviewTitle
+  AdminSettingsDefaultLocale
+  AdminSettingsDescription
+  AdminSettingsInviteOnly
+  AdminSettingsLoginRequired
+  AdminSettingsMaxUploadKb
+  AdminSettingsMinTrustTopic
+  AdminSettingsMinTrustWiki
+  AdminSettingsSave
+  AdminSettingsSiteDescription
+  AdminSettingsSiteName
+  AdminSettingsTitle
   AdminUsersApprove
   AdminUsersMakeAdmin
   AdminUsersMakeModerator
@@ -2782,6 +3065,8 @@ pub(all) enum I18nKey {
   LayoutTopicBookmarked
   LayoutTopicClosed
   LayoutTopicPinned
+  LayoutTopicPinnedCategory
+  LayoutTopicPinnedGlobally
   LayoutTopicReplies
   LayoutTopicSolved
   LayoutTopicUnreadReplies
@@ -2916,6 +3201,8 @@ pub(all) enum I18nKey {
   ServerEmailBodyReacted
   ServerEmailBodyReplied
   ServerEmailBodySolved
+  ServerEmailBodyWatchingCategory
+  ServerEmailBodyWatchingTag
   ServerEmailDigestDaily
   ServerEmailDigestFooterOpen
   ServerEmailDigestFooterSettings
@@ -2943,6 +3230,8 @@ pub(all) enum I18nKey {
   ServerEmailSubjectReacted
   ServerEmailSubjectReplied
   ServerEmailSubjectSolved
+  ServerEmailSubjectWatchingCategory
+  ServerEmailSubjectWatchingTag
   ServerEmailUnknownTopic
   ServerEmptyTagTopics
   ServerEmptyTopics
@@ -2979,10 +3268,13 @@ pub(all) enum I18nKey {
   ServerErrorImageTooLarge
   ServerErrorInvalidApiKey
   ServerErrorInvalidImageType
+  ServerErrorInvalidTitle
   ServerErrorInviteInvalid
+  ServerErrorInviteRequired
   ServerErrorInviteUsesRange
   ServerErrorIsRequired
   ServerErrorIsTaken
+  ServerErrorLoginRequired
   ServerErrorMissingBoundary
   ServerErrorMoveOrDeleteTopicsFirst
   ServerErrorMultipartRequired
@@ -3009,6 +3301,9 @@ pub(all) enum I18nKey {
   ServerErrorReviewAlreadyClaimed
   ServerErrorReviewClaimed
   ServerErrorScopesInvalid
+  ServerErrorSettingsSiteName
+  ServerErrorSettingsTrustRange
+  ServerErrorSettingsUploadKb
   ServerErrorSignInRequired
   ServerErrorSlowModeRange
   ServerErrorSlowModeWait
@@ -3025,10 +3320,14 @@ pub(all) enum I18nKey {
   ServerErrorTitleTooLong
   ServerErrorTitleTooShort
   ServerErrorTopicClosed
+  ServerErrorTopicTrustRequired
+  ServerErrorTotpInvalidCode
+  ServerErrorTotpInvalidPassword
   ServerErrorUnknownAction
   ServerErrorUnknownDigest
   ServerErrorUnknownRoleChange
   ServerErrorUnknownSanction
+  ServerErrorUploadTooLargeKb
   ServerErrorUsernameInvalid
   ServerErrorWatchedWordInvalid
   ServerErrorWebsiteTooLong
@@ -3041,6 +3340,8 @@ pub(all) enum I18nKey {
   ServerFieldVisibility
   ServerFlashAllNotificationsRead
   ServerFlashApiKeyRevoked
+  ServerFlashAvatarRemoved
+  ServerFlashAvatarUpdated
   ServerFlashBadgeAlreadyOwned
   ServerFlashBadgeAwarded
   ServerFlashBadgeCreated
@@ -3050,6 +3351,7 @@ pub(all) enum I18nKey {
   ServerFlashCategoryCreated
   ServerFlashCategoryDeleted
   ServerFlashCategoryUpdated
+  ServerFlashCategoryWatchSaved
   ServerFlashDigestSent
   ServerFlashDraftDeleted
   ServerFlashFlagPostAlready
@@ -3067,6 +3369,7 @@ pub(all) enum I18nKey {
   ServerFlashInviteCreated
   ServerFlashLikeRemoved
   ServerFlashLiked
+  ServerFlashLoggedOutAll
   ServerFlashMemberRemoved
   ServerFlashMessageSent
   ServerFlashNoUserNamed
@@ -3087,11 +3390,13 @@ pub(all) enum I18nKey {
   ServerFlashReviewDecision
   ServerFlashRoleUpdated
   ServerFlashSanctionApplied
+  ServerFlashSettingsSaved
   ServerFlashSignedIn
   ServerFlashSignedOut
   ServerFlashSlowModeSet
   ServerFlashSolutionMarked
   ServerFlashSolutionUnmarked
+  ServerFlashTagWatchSaved
   ServerFlashTimerCancelled
   ServerFlashTimerScheduled
   ServerFlashTopicCreated
@@ -3099,6 +3404,9 @@ pub(all) enum I18nKey {
   ServerFlashTopicRemoved
   ServerFlashTopicSplit
   ServerFlashTopicUpdated
+  ServerFlashTotpDisabled
+  ServerFlashTotpEnabled
+  ServerFlashTotpSetupReady
   ServerFlashUserApproved
   ServerFlashUserMuted
   ServerFlashUserUnmuted
@@ -3122,6 +3430,8 @@ pub(all) enum I18nKey {
   ServerNotificationReacted
   ServerNotificationReplied
   ServerNotificationSolved
+  ServerNotificationWatchingCategory
+  ServerNotificationWatchingTag
   ServerPageBookmarksDescription
   ServerPageBookmarksTitle
   ServerPageEditGroup
@@ -3203,6 +3513,9 @@ pub(all) enum I18nKey {
   TopicsHistoryPostPrefix
   TopicsHistoryTitle
   TopicsHistoryVersionPrefix
+  TopicsModPinCategory
+  TopicsModPinGlobally
+  TopicsModUnpin
   TopicsNewTopicCategoryLabel
   TopicsNewTopicSubmit
   TopicsNewTopicTagsLabel
@@ -3314,6 +3627,10 @@ pub(all) enum I18nKey {
   UsersLoginIdentity
   UsersLoginNoAccount
   UsersLoginPassword
+  UsersLoginTwoFactorDesc
+  UsersLoginTwoFactorInvalid
+  UsersLoginTwoFactorTitle
+  UsersLoginTwoFactorVerify
   UsersPreferencesBio
   UsersPreferencesFullName
   UsersPreferencesLocation
@@ -3321,6 +3638,9 @@ pub(all) enum I18nKey {
   UsersPreferencesSave
   UsersPreferencesTitle
   UsersPreferencesWebsite
+  UsersPrefsAvatarRemove
+  UsersPrefsAvatarTitle
+  UsersPrefsAvatarUpload
   UsersPrefsBack
   UsersPrefsCurrentSetting
   UsersPrefsEmailDigest
@@ -3335,7 +3655,12 @@ pub(all) enum I18nKey {
   UsersPrefsSave
   UsersPrefsSendEmail
   UsersPrefsSmtpHint
+  UsersPrefsTabNotifications
+  UsersPrefsTabProfile
+  UsersPrefsTabSecurity
   UsersPrefsTitle
+  UsersPrefsTitleLabel
+  UsersPrefsTitleNone
   UsersPrefsTypeApproved
   UsersPrefsTypeBadgeGranted
   UsersPrefsTypeBookmarked
@@ -3348,6 +3673,8 @@ pub(all) enum I18nKey {
   UsersPrefsTypePrivateMessage
   UsersPrefsTypeQuoted
   UsersPrefsTypeReplied
+  UsersPrefsTypeWatchingCategory
+  UsersPrefsTypeWatchingTag
   UsersProfileAdmin
   UsersProfileBadges
   UsersProfileDeletedTopic
@@ -3371,6 +3698,8 @@ pub(all) enum I18nKey {
   UsersProfileStatPosts
   UsersProfileStatSolutions
   UsersProfileStatTopics
+  UsersProfileTabActivity
+  UsersProfileTabSummary
   UsersProfileTrust
   UsersProfileUnmute
   UsersResetCannotSave
@@ -3378,12 +3707,36 @@ pub(all) enum I18nKey {
   UsersResetNewPassword
   UsersResetSavePassword
   UsersResetTitle
+  UsersSecurityLogoutAll
+  UsersSecurityLogoutAllDesc
+  UsersSecurityPasswordConfirm
+  UsersSecuritySessionsHeading
+  UsersSecurityTitle
+  UsersSecurityTotpCodeLabel
+  UsersSecurityTotpDisable
+  UsersSecurityTotpDisabledBadge
+  UsersSecurityTotpEnable
+  UsersSecurityTotpEnabledBadge
+  UsersSecurityTotpHeading
+  UsersSecurityTotpSecretLabel
+  UsersSecurityTotpSetupDesc
+  UsersSecurityTotpStart
+  UsersSecurityTotpUriLabel
   UsersSignupDescription
   UsersSignupEmail
   UsersSignupFullNameOptional
   UsersSignupInviteCode
+  UsersSignupInviteRequiredBanner
   UsersSignupPasswordHint
   UsersSignupUsername
+  UsersSummaryInteractions
+  UsersSummaryMostRepliedTo
+  UsersSummaryNone
+  UsersSummaryPostsCount
+  UsersSummaryTitle
+  UsersSummaryTopCategories
+  UsersSummaryTopReplies
+  UsersSummaryTopTopics
   UsersTrustLevelBasicUser
   UsersTrustLevelLeader
   UsersTrustLevelMember
@@ -3399,6 +3752,13 @@ pub(all) enum I18nKey {
   UsersTrustStatDays
   UsersTrustStatLikes
   UsersTrustStatPosts
+  WatchCategoryLabel
+  WatchLevelMuted
+  WatchLevelNormal
+  WatchLevelTracking
+  WatchLevelWatching
+  WatchTagLabel
+  WatchUpdate
 }
 
 ///|
@@ -3437,6 +3797,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     AdminCategoriesSave => "admin.categories.save"
     AdminCategoriesSlug => "admin.categories.slug"
     AdminCategoriesTitle => "admin.categories.title"
+    AdminCategoriesTopicTemplate => "admin.categories.topic_template"
     AdminCategoriesTopics => "admin.categories.topics"
     AdminCategoriesVisibleGroups => "admin.categories.visible_groups"
     AdminCommonBackDashboard => "admin.common.back_dashboard"
@@ -3497,6 +3858,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     AdminNavLogs => "admin.nav.logs"
     AdminNavMessages => "admin.nav.messages"
     AdminNavReview => "admin.nav.review"
+    AdminNavSettings => "admin.nav.settings"
     AdminNavUsers => "admin.nav.users"
     AdminNavWatchedWords => "admin.nav.watched_words"
     AdminReviewAgreeCloseTopic => "admin.review.agree_close_topic"
@@ -3514,6 +3876,17 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     AdminReviewReportedBy => "admin.review.reported_by"
     AdminReviewScore => "admin.review.score"
     AdminReviewTitle => "admin.review.title"
+    AdminSettingsDefaultLocale => "admin.settings.default_locale"
+    AdminSettingsDescription => "admin.settings.description"
+    AdminSettingsInviteOnly => "admin.settings.invite_only"
+    AdminSettingsLoginRequired => "admin.settings.login_required"
+    AdminSettingsMaxUploadKb => "admin.settings.max_upload_kb"
+    AdminSettingsMinTrustTopic => "admin.settings.min_trust_topic"
+    AdminSettingsMinTrustWiki => "admin.settings.min_trust_wiki"
+    AdminSettingsSave => "admin.settings.save"
+    AdminSettingsSiteDescription => "admin.settings.site_description"
+    AdminSettingsSiteName => "admin.settings.site_name"
+    AdminSettingsTitle => "admin.settings.title"
     AdminUsersApprove => "admin.users.approve"
     AdminUsersMakeAdmin => "admin.users.make_admin"
     AdminUsersMakeModerator => "admin.users.make_moderator"
@@ -3636,6 +4009,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     LayoutTopicBookmarked => "layout.topic.bookmarked"
     LayoutTopicClosed => "layout.topic.closed"
     LayoutTopicPinned => "layout.topic.pinned"
+    LayoutTopicPinnedCategory => "layout.topic.pinned_category"
+    LayoutTopicPinnedGlobally => "layout.topic.pinned_globally"
     LayoutTopicReplies => "layout.topic.replies"
     LayoutTopicSolved => "layout.topic.solved"
     LayoutTopicUnreadReplies => "layout.topic.unread_replies"
@@ -3770,6 +4145,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerEmailBodyReacted => "server.email.body.reacted"
     ServerEmailBodyReplied => "server.email.body.replied"
     ServerEmailBodySolved => "server.email.body.solved"
+    ServerEmailBodyWatchingCategory => "server.email.body.watching_category"
+    ServerEmailBodyWatchingTag => "server.email.body.watching_tag"
     ServerEmailDigestDaily => "server.email.digest_daily"
     ServerEmailDigestFooterOpen => "server.email.digest_footer_open"
     ServerEmailDigestFooterSettings => "server.email.digest_footer_settings"
@@ -3797,6 +4174,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerEmailSubjectReacted => "server.email.subject.reacted"
     ServerEmailSubjectReplied => "server.email.subject.replied"
     ServerEmailSubjectSolved => "server.email.subject.solved"
+    ServerEmailSubjectWatchingCategory => "server.email.subject.watching_category"
+    ServerEmailSubjectWatchingTag => "server.email.subject.watching_tag"
     ServerEmailUnknownTopic => "server.email.unknown_topic"
     ServerEmptyTagTopics => "server.empty.tag_topics"
     ServerEmptyTopics => "server.empty.topics"
@@ -3833,10 +4212,13 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorImageTooLarge => "server.error.image_too_large"
     ServerErrorInvalidApiKey => "server.error.invalid_api_key"
     ServerErrorInvalidImageType => "server.error.invalid_image_type"
+    ServerErrorInvalidTitle => "server.error.invalid_title"
     ServerErrorInviteInvalid => "server.error.invite_invalid"
+    ServerErrorInviteRequired => "server.error.invite_required"
     ServerErrorInviteUsesRange => "server.error.invite_uses_range"
     ServerErrorIsRequired => "server.error.is_required"
     ServerErrorIsTaken => "server.error.is_taken"
+    ServerErrorLoginRequired => "server.error.login_required"
     ServerErrorMissingBoundary => "server.error.missing_boundary"
     ServerErrorMoveOrDeleteTopicsFirst => "server.error.move_or_delete_topics_first"
     ServerErrorMultipartRequired => "server.error.multipart_required"
@@ -3863,6 +4245,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorReviewAlreadyClaimed => "server.error.review_already_claimed"
     ServerErrorReviewClaimed => "server.error.review_claimed"
     ServerErrorScopesInvalid => "server.error.scopes_invalid"
+    ServerErrorSettingsSiteName => "server.error.settings_site_name"
+    ServerErrorSettingsTrustRange => "server.error.settings_trust_range"
+    ServerErrorSettingsUploadKb => "server.error.settings_upload_kb"
     ServerErrorSignInRequired => "server.error.sign_in_required"
     ServerErrorSlowModeRange => "server.error.slow_mode_range"
     ServerErrorSlowModeWait => "server.error.slow_mode_wait"
@@ -3879,10 +4264,14 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorTitleTooLong => "server.error.title_too_long"
     ServerErrorTitleTooShort => "server.error.title_too_short"
     ServerErrorTopicClosed => "server.error.topic_closed"
+    ServerErrorTopicTrustRequired => "server.error.topic_trust_required"
+    ServerErrorTotpInvalidCode => "server.error.totp_invalid_code"
+    ServerErrorTotpInvalidPassword => "server.error.totp_invalid_password"
     ServerErrorUnknownAction => "server.error.unknown_action"
     ServerErrorUnknownDigest => "server.error.unknown_digest"
     ServerErrorUnknownRoleChange => "server.error.unknown_role_change"
     ServerErrorUnknownSanction => "server.error.unknown_sanction"
+    ServerErrorUploadTooLargeKb => "server.error.upload_too_large_kb"
     ServerErrorUsernameInvalid => "server.error.username_invalid"
     ServerErrorWatchedWordInvalid => "server.error.watched_word_invalid"
     ServerErrorWebsiteTooLong => "server.error.website_too_long"
@@ -3895,6 +4284,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFieldVisibility => "server.field.visibility"
     ServerFlashAllNotificationsRead => "server.flash.all_notifications_read"
     ServerFlashApiKeyRevoked => "server.flash.api_key_revoked"
+    ServerFlashAvatarRemoved => "server.flash.avatar_removed"
+    ServerFlashAvatarUpdated => "server.flash.avatar_updated"
     ServerFlashBadgeAlreadyOwned => "server.flash.badge_already_owned"
     ServerFlashBadgeAwarded => "server.flash.badge_awarded"
     ServerFlashBadgeCreated => "server.flash.badge_created"
@@ -3904,6 +4295,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashCategoryCreated => "server.flash.category_created"
     ServerFlashCategoryDeleted => "server.flash.category_deleted"
     ServerFlashCategoryUpdated => "server.flash.category_updated"
+    ServerFlashCategoryWatchSaved => "server.flash.category_watch_saved"
     ServerFlashDigestSent => "server.flash.digest_sent"
     ServerFlashDraftDeleted => "server.flash.draft_deleted"
     ServerFlashFlagPostAlready => "server.flash.flag_post_already"
@@ -3921,6 +4313,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashInviteCreated => "server.flash.invite_created"
     ServerFlashLikeRemoved => "server.flash.like_removed"
     ServerFlashLiked => "server.flash.liked"
+    ServerFlashLoggedOutAll => "server.flash.logged_out_all"
     ServerFlashMemberRemoved => "server.flash.member_removed"
     ServerFlashMessageSent => "server.flash.message_sent"
     ServerFlashNoUserNamed => "server.flash.no_user_named"
@@ -3941,11 +4334,13 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashReviewDecision => "server.flash.review_decision"
     ServerFlashRoleUpdated => "server.flash.role_updated"
     ServerFlashSanctionApplied => "server.flash.sanction_applied"
+    ServerFlashSettingsSaved => "server.flash.settings_saved"
     ServerFlashSignedIn => "server.flash.signed_in"
     ServerFlashSignedOut => "server.flash.signed_out"
     ServerFlashSlowModeSet => "server.flash.slow_mode_set"
     ServerFlashSolutionMarked => "server.flash.solution_marked"
     ServerFlashSolutionUnmarked => "server.flash.solution_unmarked"
+    ServerFlashTagWatchSaved => "server.flash.tag_watch_saved"
     ServerFlashTimerCancelled => "server.flash.timer_cancelled"
     ServerFlashTimerScheduled => "server.flash.timer_scheduled"
     ServerFlashTopicCreated => "server.flash.topic_created"
@@ -3953,6 +4348,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashTopicRemoved => "server.flash.topic_removed"
     ServerFlashTopicSplit => "server.flash.topic_split"
     ServerFlashTopicUpdated => "server.flash.topic_updated"
+    ServerFlashTotpDisabled => "server.flash.totp_disabled"
+    ServerFlashTotpEnabled => "server.flash.totp_enabled"
+    ServerFlashTotpSetupReady => "server.flash.totp_setup_ready"
     ServerFlashUserApproved => "server.flash.user_approved"
     ServerFlashUserMuted => "server.flash.user_muted"
     ServerFlashUserUnmuted => "server.flash.user_unmuted"
@@ -3976,6 +4374,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerNotificationReacted => "server.notification.reacted"
     ServerNotificationReplied => "server.notification.replied"
     ServerNotificationSolved => "server.notification.solved"
+    ServerNotificationWatchingCategory => "server.notification.watching_category"
+    ServerNotificationWatchingTag => "server.notification.watching_tag"
     ServerPageBookmarksDescription => "server.page.bookmarks_description"
     ServerPageBookmarksTitle => "server.page.bookmarks_title"
     ServerPageEditGroup => "server.page.edit_group"
@@ -4057,6 +4457,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsHistoryPostPrefix => "topics.history.post_prefix"
     TopicsHistoryTitle => "topics.history.title"
     TopicsHistoryVersionPrefix => "topics.history.version_prefix"
+    TopicsModPinCategory => "topics.mod.pin_category"
+    TopicsModPinGlobally => "topics.mod.pin_globally"
+    TopicsModUnpin => "topics.mod.unpin"
     TopicsNewTopicCategoryLabel => "topics.new_topic.category_label"
     TopicsNewTopicSubmit => "topics.new_topic.submit"
     TopicsNewTopicTagsLabel => "topics.new_topic.tags_label"
@@ -4168,6 +4571,10 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersLoginIdentity => "users.login.identity"
     UsersLoginNoAccount => "users.login.no_account"
     UsersLoginPassword => "users.login.password"
+    UsersLoginTwoFactorDesc => "users.login.two_factor_desc"
+    UsersLoginTwoFactorInvalid => "users.login.two_factor_invalid"
+    UsersLoginTwoFactorTitle => "users.login.two_factor_title"
+    UsersLoginTwoFactorVerify => "users.login.two_factor_verify"
     UsersPreferencesBio => "users.preferences.bio"
     UsersPreferencesFullName => "users.preferences.full_name"
     UsersPreferencesLocation => "users.preferences.location"
@@ -4175,6 +4582,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersPreferencesSave => "users.preferences.save"
     UsersPreferencesTitle => "users.preferences.title"
     UsersPreferencesWebsite => "users.preferences.website"
+    UsersPrefsAvatarRemove => "users.prefs.avatar_remove"
+    UsersPrefsAvatarTitle => "users.prefs.avatar_title"
+    UsersPrefsAvatarUpload => "users.prefs.avatar_upload"
     UsersPrefsBack => "users.prefs.back"
     UsersPrefsCurrentSetting => "users.prefs.current_setting"
     UsersPrefsEmailDigest => "users.prefs.email_digest"
@@ -4189,7 +4599,12 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersPrefsSave => "users.prefs.save"
     UsersPrefsSendEmail => "users.prefs.send_email"
     UsersPrefsSmtpHint => "users.prefs.smtp_hint"
+    UsersPrefsTabNotifications => "users.prefs.tab_notifications"
+    UsersPrefsTabProfile => "users.prefs.tab_profile"
+    UsersPrefsTabSecurity => "users.prefs.tab_security"
     UsersPrefsTitle => "users.prefs.title"
+    UsersPrefsTitleLabel => "users.prefs.title_label"
+    UsersPrefsTitleNone => "users.prefs.title_none"
     UsersPrefsTypeApproved => "users.prefs.type.approved"
     UsersPrefsTypeBadgeGranted => "users.prefs.type.badge_granted"
     UsersPrefsTypeBookmarked => "users.prefs.type.bookmarked"
@@ -4202,6 +4617,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersPrefsTypePrivateMessage => "users.prefs.type.private_message"
     UsersPrefsTypeQuoted => "users.prefs.type.quoted"
     UsersPrefsTypeReplied => "users.prefs.type.replied"
+    UsersPrefsTypeWatchingCategory => "users.prefs.type.watching_category"
+    UsersPrefsTypeWatchingTag => "users.prefs.type.watching_tag"
     UsersProfileAdmin => "users.profile.admin"
     UsersProfileBadges => "users.profile.badges"
     UsersProfileDeletedTopic => "users.profile.deleted_topic"
@@ -4225,6 +4642,8 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersProfileStatPosts => "users.profile.stat_posts"
     UsersProfileStatSolutions => "users.profile.stat_solutions"
     UsersProfileStatTopics => "users.profile.stat_topics"
+    UsersProfileTabActivity => "users.profile.tab_activity"
+    UsersProfileTabSummary => "users.profile.tab_summary"
     UsersProfileTrust => "users.profile.trust"
     UsersProfileUnmute => "users.profile.unmute"
     UsersResetCannotSave => "users.reset.cannot_save"
@@ -4232,12 +4651,36 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersResetNewPassword => "users.reset.new_password"
     UsersResetSavePassword => "users.reset.save_password"
     UsersResetTitle => "users.reset.title"
+    UsersSecurityLogoutAll => "users.security.logout_all"
+    UsersSecurityLogoutAllDesc => "users.security.logout_all_desc"
+    UsersSecurityPasswordConfirm => "users.security.password_confirm"
+    UsersSecuritySessionsHeading => "users.security.sessions_heading"
+    UsersSecurityTitle => "users.security.title"
+    UsersSecurityTotpCodeLabel => "users.security.totp_code_label"
+    UsersSecurityTotpDisable => "users.security.totp_disable"
+    UsersSecurityTotpDisabledBadge => "users.security.totp_disabled_badge"
+    UsersSecurityTotpEnable => "users.security.totp_enable"
+    UsersSecurityTotpEnabledBadge => "users.security.totp_enabled_badge"
+    UsersSecurityTotpHeading => "users.security.totp_heading"
+    UsersSecurityTotpSecretLabel => "users.security.totp_secret_label"
+    UsersSecurityTotpSetupDesc => "users.security.totp_setup_desc"
+    UsersSecurityTotpStart => "users.security.totp_start"
+    UsersSecurityTotpUriLabel => "users.security.totp_uri_label"
     UsersSignupDescription => "users.signup.description"
     UsersSignupEmail => "users.signup.email"
     UsersSignupFullNameOptional => "users.signup.full_name_optional"
     UsersSignupInviteCode => "users.signup.invite_code"
+    UsersSignupInviteRequiredBanner => "users.signup.invite_required_banner"
     UsersSignupPasswordHint => "users.signup.password_hint"
     UsersSignupUsername => "users.signup.username"
+    UsersSummaryInteractions => "users.summary.interactions"
+    UsersSummaryMostRepliedTo => "users.summary.most_replied_to"
+    UsersSummaryNone => "users.summary.none"
+    UsersSummaryPostsCount => "users.summary.posts_count"
+    UsersSummaryTitle => "users.summary.title"
+    UsersSummaryTopCategories => "users.summary.top_categories"
+    UsersSummaryTopReplies => "users.summary.top_replies"
+    UsersSummaryTopTopics => "users.summary.top_topics"
     UsersTrustLevelBasicUser => "users.trust.level.basic_user"
     UsersTrustLevelLeader => "users.trust.level.leader"
     UsersTrustLevelMember => "users.trust.level.member"
@@ -4253,6 +4696,13 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersTrustStatDays => "users.trust.stat.days"
     UsersTrustStatLikes => "users.trust.stat.likes"
     UsersTrustStatPosts => "users.trust.stat.posts"
+    WatchCategoryLabel => "watch.category_label"
+    WatchLevelMuted => "watch.level.muted"
+    WatchLevelNormal => "watch.level.normal"
+    WatchLevelTracking => "watch.level.tracking"
+    WatchLevelWatching => "watch.level.watching"
+    WatchTagLabel => "watch.tag_label"
+    WatchUpdate => "watch.update"
   }
 }
 
@@ -4292,6 +4742,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     AdminCategoriesSave => "admin.categories.save"
     AdminCategoriesSlug => "admin.categories.slug"
     AdminCategoriesTitle => "admin.categories.title"
+    AdminCategoriesTopicTemplate => "admin.categories.topic_template"
     AdminCategoriesTopics => "admin.categories.topics"
     AdminCategoriesVisibleGroups => "admin.categories.visible_groups"
     AdminCommonBackDashboard => "admin.common.back_dashboard"
@@ -4352,6 +4803,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     AdminNavLogs => "admin.nav.logs"
     AdminNavMessages => "admin.nav.messages"
     AdminNavReview => "admin.nav.review"
+    AdminNavSettings => "admin.nav.settings"
     AdminNavUsers => "admin.nav.users"
     AdminNavWatchedWords => "admin.nav.watched_words"
     AdminReviewAgreeCloseTopic => "admin.review.agree_close_topic"
@@ -4369,6 +4821,17 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     AdminReviewReportedBy => "admin.review.reported_by"
     AdminReviewScore => "admin.review.score"
     AdminReviewTitle => "admin.review.title"
+    AdminSettingsDefaultLocale => "admin.settings.default_locale"
+    AdminSettingsDescription => "admin.settings.description"
+    AdminSettingsInviteOnly => "admin.settings.invite_only"
+    AdminSettingsLoginRequired => "admin.settings.login_required"
+    AdminSettingsMaxUploadKb => "admin.settings.max_upload_kb"
+    AdminSettingsMinTrustTopic => "admin.settings.min_trust_topic"
+    AdminSettingsMinTrustWiki => "admin.settings.min_trust_wiki"
+    AdminSettingsSave => "admin.settings.save"
+    AdminSettingsSiteDescription => "admin.settings.site_description"
+    AdminSettingsSiteName => "admin.settings.site_name"
+    AdminSettingsTitle => "admin.settings.title"
     AdminUsersApprove => "admin.users.approve"
     AdminUsersMakeAdmin => "admin.users.make_admin"
     AdminUsersMakeModerator => "admin.users.make_moderator"
@@ -4491,6 +4954,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     LayoutTopicBookmarked => "layout.topic.bookmarked"
     LayoutTopicClosed => "layout.topic.closed"
     LayoutTopicPinned => "layout.topic.pinned"
+    LayoutTopicPinnedCategory => "layout.topic.pinned_category"
+    LayoutTopicPinnedGlobally => "layout.topic.pinned_globally"
     LayoutTopicReplies => "layout.topic.replies"
     LayoutTopicSolved => "layout.topic.solved"
     LayoutTopicUnreadReplies => "layout.topic.unread_replies"
@@ -4625,6 +5090,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerEmailBodyReacted => "server.email.body.reacted"
     ServerEmailBodyReplied => "server.email.body.replied"
     ServerEmailBodySolved => "server.email.body.solved"
+    ServerEmailBodyWatchingCategory => "server.email.body.watching_category"
+    ServerEmailBodyWatchingTag => "server.email.body.watching_tag"
     ServerEmailDigestDaily => "server.email.digest_daily"
     ServerEmailDigestFooterOpen => "server.email.digest_footer_open"
     ServerEmailDigestFooterSettings => "server.email.digest_footer_settings"
@@ -4652,6 +5119,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerEmailSubjectReacted => "server.email.subject.reacted"
     ServerEmailSubjectReplied => "server.email.subject.replied"
     ServerEmailSubjectSolved => "server.email.subject.solved"
+    ServerEmailSubjectWatchingCategory => "server.email.subject.watching_category"
+    ServerEmailSubjectWatchingTag => "server.email.subject.watching_tag"
     ServerEmailUnknownTopic => "server.email.unknown_topic"
     ServerEmptyTagTopics => "server.empty.tag_topics"
     ServerEmptyTopics => "server.empty.topics"
@@ -4688,10 +5157,13 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorImageTooLarge => "server.error.image_too_large"
     ServerErrorInvalidApiKey => "server.error.invalid_api_key"
     ServerErrorInvalidImageType => "server.error.invalid_image_type"
+    ServerErrorInvalidTitle => "server.error.invalid_title"
     ServerErrorInviteInvalid => "server.error.invite_invalid"
+    ServerErrorInviteRequired => "server.error.invite_required"
     ServerErrorInviteUsesRange => "server.error.invite_uses_range"
     ServerErrorIsRequired => "server.error.is_required"
     ServerErrorIsTaken => "server.error.is_taken"
+    ServerErrorLoginRequired => "server.error.login_required"
     ServerErrorMissingBoundary => "server.error.missing_boundary"
     ServerErrorMoveOrDeleteTopicsFirst => "server.error.move_or_delete_topics_first"
     ServerErrorMultipartRequired => "server.error.multipart_required"
@@ -4718,6 +5190,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorReviewAlreadyClaimed => "server.error.review_already_claimed"
     ServerErrorReviewClaimed => "server.error.review_claimed"
     ServerErrorScopesInvalid => "server.error.scopes_invalid"
+    ServerErrorSettingsSiteName => "server.error.settings_site_name"
+    ServerErrorSettingsTrustRange => "server.error.settings_trust_range"
+    ServerErrorSettingsUploadKb => "server.error.settings_upload_kb"
     ServerErrorSignInRequired => "server.error.sign_in_required"
     ServerErrorSlowModeRange => "server.error.slow_mode_range"
     ServerErrorSlowModeWait => "server.error.slow_mode_wait"
@@ -4734,10 +5209,14 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorTitleTooLong => "server.error.title_too_long"
     ServerErrorTitleTooShort => "server.error.title_too_short"
     ServerErrorTopicClosed => "server.error.topic_closed"
+    ServerErrorTopicTrustRequired => "server.error.topic_trust_required"
+    ServerErrorTotpInvalidCode => "server.error.totp_invalid_code"
+    ServerErrorTotpInvalidPassword => "server.error.totp_invalid_password"
     ServerErrorUnknownAction => "server.error.unknown_action"
     ServerErrorUnknownDigest => "server.error.unknown_digest"
     ServerErrorUnknownRoleChange => "server.error.unknown_role_change"
     ServerErrorUnknownSanction => "server.error.unknown_sanction"
+    ServerErrorUploadTooLargeKb => "server.error.upload_too_large_kb"
     ServerErrorUsernameInvalid => "server.error.username_invalid"
     ServerErrorWatchedWordInvalid => "server.error.watched_word_invalid"
     ServerErrorWebsiteTooLong => "server.error.website_too_long"
@@ -4750,6 +5229,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFieldVisibility => "server.field.visibility"
     ServerFlashAllNotificationsRead => "server.flash.all_notifications_read"
     ServerFlashApiKeyRevoked => "server.flash.api_key_revoked"
+    ServerFlashAvatarRemoved => "server.flash.avatar_removed"
+    ServerFlashAvatarUpdated => "server.flash.avatar_updated"
     ServerFlashBadgeAlreadyOwned => "server.flash.badge_already_owned"
     ServerFlashBadgeAwarded => "server.flash.badge_awarded"
     ServerFlashBadgeCreated => "server.flash.badge_created"
@@ -4759,6 +5240,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashCategoryCreated => "server.flash.category_created"
     ServerFlashCategoryDeleted => "server.flash.category_deleted"
     ServerFlashCategoryUpdated => "server.flash.category_updated"
+    ServerFlashCategoryWatchSaved => "server.flash.category_watch_saved"
     ServerFlashDigestSent => "server.flash.digest_sent"
     ServerFlashDraftDeleted => "server.flash.draft_deleted"
     ServerFlashFlagPostAlready => "server.flash.flag_post_already"
@@ -4776,6 +5258,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashInviteCreated => "server.flash.invite_created"
     ServerFlashLikeRemoved => "server.flash.like_removed"
     ServerFlashLiked => "server.flash.liked"
+    ServerFlashLoggedOutAll => "server.flash.logged_out_all"
     ServerFlashMemberRemoved => "server.flash.member_removed"
     ServerFlashMessageSent => "server.flash.message_sent"
     ServerFlashNoUserNamed => "server.flash.no_user_named"
@@ -4796,11 +5279,13 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashReviewDecision => "server.flash.review_decision"
     ServerFlashRoleUpdated => "server.flash.role_updated"
     ServerFlashSanctionApplied => "server.flash.sanction_applied"
+    ServerFlashSettingsSaved => "server.flash.settings_saved"
     ServerFlashSignedIn => "server.flash.signed_in"
     ServerFlashSignedOut => "server.flash.signed_out"
     ServerFlashSlowModeSet => "server.flash.slow_mode_set"
     ServerFlashSolutionMarked => "server.flash.solution_marked"
     ServerFlashSolutionUnmarked => "server.flash.solution_unmarked"
+    ServerFlashTagWatchSaved => "server.flash.tag_watch_saved"
     ServerFlashTimerCancelled => "server.flash.timer_cancelled"
     ServerFlashTimerScheduled => "server.flash.timer_scheduled"
     ServerFlashTopicCreated => "server.flash.topic_created"
@@ -4808,6 +5293,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashTopicRemoved => "server.flash.topic_removed"
     ServerFlashTopicSplit => "server.flash.topic_split"
     ServerFlashTopicUpdated => "server.flash.topic_updated"
+    ServerFlashTotpDisabled => "server.flash.totp_disabled"
+    ServerFlashTotpEnabled => "server.flash.totp_enabled"
+    ServerFlashTotpSetupReady => "server.flash.totp_setup_ready"
     ServerFlashUserApproved => "server.flash.user_approved"
     ServerFlashUserMuted => "server.flash.user_muted"
     ServerFlashUserUnmuted => "server.flash.user_unmuted"
@@ -4831,6 +5319,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerNotificationReacted => "server.notification.reacted"
     ServerNotificationReplied => "server.notification.replied"
     ServerNotificationSolved => "server.notification.solved"
+    ServerNotificationWatchingCategory => "server.notification.watching_category"
+    ServerNotificationWatchingTag => "server.notification.watching_tag"
     ServerPageBookmarksDescription => "server.page.bookmarks_description"
     ServerPageBookmarksTitle => "server.page.bookmarks_title"
     ServerPageEditGroup => "server.page.edit_group"
@@ -4912,6 +5402,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsHistoryPostPrefix => "topics.history.post_prefix"
     TopicsHistoryTitle => "topics.history.title"
     TopicsHistoryVersionPrefix => "topics.history.version_prefix"
+    TopicsModPinCategory => "topics.mod.pin_category"
+    TopicsModPinGlobally => "topics.mod.pin_globally"
+    TopicsModUnpin => "topics.mod.unpin"
     TopicsNewTopicCategoryLabel => "topics.new_topic.category_label"
     TopicsNewTopicSubmit => "topics.new_topic.submit"
     TopicsNewTopicTagsLabel => "topics.new_topic.tags_label"
@@ -5023,6 +5516,10 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersLoginIdentity => "users.login.identity"
     UsersLoginNoAccount => "users.login.no_account"
     UsersLoginPassword => "users.login.password"
+    UsersLoginTwoFactorDesc => "users.login.two_factor_desc"
+    UsersLoginTwoFactorInvalid => "users.login.two_factor_invalid"
+    UsersLoginTwoFactorTitle => "users.login.two_factor_title"
+    UsersLoginTwoFactorVerify => "users.login.two_factor_verify"
     UsersPreferencesBio => "users.preferences.bio"
     UsersPreferencesFullName => "users.preferences.full_name"
     UsersPreferencesLocation => "users.preferences.location"
@@ -5030,6 +5527,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersPreferencesSave => "users.preferences.save"
     UsersPreferencesTitle => "users.preferences.title"
     UsersPreferencesWebsite => "users.preferences.website"
+    UsersPrefsAvatarRemove => "users.prefs.avatar_remove"
+    UsersPrefsAvatarTitle => "users.prefs.avatar_title"
+    UsersPrefsAvatarUpload => "users.prefs.avatar_upload"
     UsersPrefsBack => "users.prefs.back"
     UsersPrefsCurrentSetting => "users.prefs.current_setting"
     UsersPrefsEmailDigest => "users.prefs.email_digest"
@@ -5044,7 +5544,12 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersPrefsSave => "users.prefs.save"
     UsersPrefsSendEmail => "users.prefs.send_email"
     UsersPrefsSmtpHint => "users.prefs.smtp_hint"
+    UsersPrefsTabNotifications => "users.prefs.tab_notifications"
+    UsersPrefsTabProfile => "users.prefs.tab_profile"
+    UsersPrefsTabSecurity => "users.prefs.tab_security"
     UsersPrefsTitle => "users.prefs.title"
+    UsersPrefsTitleLabel => "users.prefs.title_label"
+    UsersPrefsTitleNone => "users.prefs.title_none"
     UsersPrefsTypeApproved => "users.prefs.type.approved"
     UsersPrefsTypeBadgeGranted => "users.prefs.type.badge_granted"
     UsersPrefsTypeBookmarked => "users.prefs.type.bookmarked"
@@ -5057,6 +5562,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersPrefsTypePrivateMessage => "users.prefs.type.private_message"
     UsersPrefsTypeQuoted => "users.prefs.type.quoted"
     UsersPrefsTypeReplied => "users.prefs.type.replied"
+    UsersPrefsTypeWatchingCategory => "users.prefs.type.watching_category"
+    UsersPrefsTypeWatchingTag => "users.prefs.type.watching_tag"
     UsersProfileAdmin => "users.profile.admin"
     UsersProfileBadges => "users.profile.badges"
     UsersProfileDeletedTopic => "users.profile.deleted_topic"
@@ -5080,6 +5587,8 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersProfileStatPosts => "users.profile.stat_posts"
     UsersProfileStatSolutions => "users.profile.stat_solutions"
     UsersProfileStatTopics => "users.profile.stat_topics"
+    UsersProfileTabActivity => "users.profile.tab_activity"
+    UsersProfileTabSummary => "users.profile.tab_summary"
     UsersProfileTrust => "users.profile.trust"
     UsersProfileUnmute => "users.profile.unmute"
     UsersResetCannotSave => "users.reset.cannot_save"
@@ -5087,12 +5596,36 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersResetNewPassword => "users.reset.new_password"
     UsersResetSavePassword => "users.reset.save_password"
     UsersResetTitle => "users.reset.title"
+    UsersSecurityLogoutAll => "users.security.logout_all"
+    UsersSecurityLogoutAllDesc => "users.security.logout_all_desc"
+    UsersSecurityPasswordConfirm => "users.security.password_confirm"
+    UsersSecuritySessionsHeading => "users.security.sessions_heading"
+    UsersSecurityTitle => "users.security.title"
+    UsersSecurityTotpCodeLabel => "users.security.totp_code_label"
+    UsersSecurityTotpDisable => "users.security.totp_disable"
+    UsersSecurityTotpDisabledBadge => "users.security.totp_disabled_badge"
+    UsersSecurityTotpEnable => "users.security.totp_enable"
+    UsersSecurityTotpEnabledBadge => "users.security.totp_enabled_badge"
+    UsersSecurityTotpHeading => "users.security.totp_heading"
+    UsersSecurityTotpSecretLabel => "users.security.totp_secret_label"
+    UsersSecurityTotpSetupDesc => "users.security.totp_setup_desc"
+    UsersSecurityTotpStart => "users.security.totp_start"
+    UsersSecurityTotpUriLabel => "users.security.totp_uri_label"
     UsersSignupDescription => "users.signup.description"
     UsersSignupEmail => "users.signup.email"
     UsersSignupFullNameOptional => "users.signup.full_name_optional"
     UsersSignupInviteCode => "users.signup.invite_code"
+    UsersSignupInviteRequiredBanner => "users.signup.invite_required_banner"
     UsersSignupPasswordHint => "users.signup.password_hint"
     UsersSignupUsername => "users.signup.username"
+    UsersSummaryInteractions => "users.summary.interactions"
+    UsersSummaryMostRepliedTo => "users.summary.most_replied_to"
+    UsersSummaryNone => "users.summary.none"
+    UsersSummaryPostsCount => "users.summary.posts_count"
+    UsersSummaryTitle => "users.summary.title"
+    UsersSummaryTopCategories => "users.summary.top_categories"
+    UsersSummaryTopReplies => "users.summary.top_replies"
+    UsersSummaryTopTopics => "users.summary.top_topics"
     UsersTrustLevelBasicUser => "users.trust.level.basic_user"
     UsersTrustLevelLeader => "users.trust.level.leader"
     UsersTrustLevelMember => "users.trust.level.member"
@@ -5108,6 +5641,13 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersTrustStatDays => "users.trust.stat.days"
     UsersTrustStatLikes => "users.trust.stat.likes"
     UsersTrustStatPosts => "users.trust.stat.posts"
+    WatchCategoryLabel => "watch.category_label"
+    WatchLevelMuted => "watch.level.muted"
+    WatchLevelNormal => "watch.level.normal"
+    WatchLevelTracking => "watch.level.tracking"
+    WatchLevelWatching => "watch.level.watching"
+    WatchTagLabel => "watch.tag_label"
+    WatchUpdate => "watch.update"
   }
 }
 
@@ -5147,6 +5687,7 @@ pub fn en_messages() -> Map[String, String] {
     ("admin.categories.save", "Save category"),
     ("admin.categories.slug", "Slug"),
     ("admin.categories.title", "Categories"),
+    ("admin.categories.topic_template", "Topic template (prefilled when creating topics in this category)"),
     ("admin.categories.topics", "topics"),
     ("admin.categories.visible_groups", "Visible groups (slugs, comma separated)"),
     ("admin.common.back_dashboard", "Back to dashboard"),
@@ -5207,6 +5748,7 @@ pub fn en_messages() -> Map[String, String] {
     ("admin.nav.logs", "Staff log"),
     ("admin.nav.messages", "Messages"),
     ("admin.nav.review", "Review"),
+    ("admin.nav.settings", "Settings"),
     ("admin.nav.users", "Users"),
     ("admin.nav.watched_words", "Watched words"),
     ("admin.review.agree_close_topic", "Agree and close topic"),
@@ -5224,6 +5766,17 @@ pub fn en_messages() -> Map[String, String] {
     ("admin.review.reported_by", "reported by"),
     ("admin.review.score", "score"),
     ("admin.review.title", "Review queue"),
+    ("admin.settings.default_locale", "Default language"),
+    ("admin.settings.description", "Configure community identity, access policies, trust gates and upload limits."),
+    ("admin.settings.invite_only", "Invite only (require an invite code to register)"),
+    ("admin.settings.login_required", "Login required (only signed-in members can view the forum)"),
+    ("admin.settings.max_upload_kb", "Max upload size (KB)"),
+    ("admin.settings.min_trust_topic", "Minimum trust level to create topics"),
+    ("admin.settings.min_trust_wiki", "Minimum trust level to edit wiki posts"),
+    ("admin.settings.save", "Save site settings"),
+    ("admin.settings.site_description", "Site description"),
+    ("admin.settings.site_name", "Site name"),
+    ("admin.settings.title", "Site settings"),
     ("admin.users.approve", "Approve"),
     ("admin.users.make_admin", "Make admin"),
     ("admin.users.make_moderator", "Make moderator"),
@@ -5346,6 +5899,8 @@ pub fn en_messages() -> Map[String, String] {
     ("layout.topic.bookmarked", "bookmarked"),
     ("layout.topic.closed", "closed"),
     ("layout.topic.pinned", "pinned"),
+    ("layout.topic.pinned_category", "Pinned"),
+    ("layout.topic.pinned_globally", "Global pin"),
     ("layout.topic.replies", "replies"),
     ("layout.topic.solved", "Solved"),
     ("layout.topic.unread_replies", "unread replies"),
@@ -5480,6 +6035,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.email.body.reacted", "{actor} reacted to your post in \"{topic}\""),
     ("server.email.body.replied", "{actor} replied in \"{topic}\""),
     ("server.email.body.solved", "{actor} accepted your post as the solution in \"{topic}\""),
+    ("server.email.body.watching_category", "@{actor} posted \"{topic}\" in a category you are watching."),
+    ("server.email.body.watching_tag", "@{actor} posted \"{topic}\" with a tag you are watching."),
     ("server.email.digest_daily", "Daily"),
     ("server.email.digest_footer_open", "\nOpen {base}/notifications to catch up.\n"),
     ("server.email.digest_footer_settings", "Change email settings at {base}/preferences/notifications\n"),
@@ -5507,6 +6064,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.email.subject.reacted", "{actor} reacted to your post in \"{topic}\""),
     ("server.email.subject.replied", "{actor} replied in \"{topic}\""),
     ("server.email.subject.solved", "{actor} marked your post as the solution in \"{topic}\""),
+    ("server.email.subject.watching_category", "New topic in watched category: \"{topic}\""),
+    ("server.email.subject.watching_tag", "New topic on watched tag: \"{topic}\""),
     ("server.email.unknown_topic", "a topic"),
     ("server.empty.tag_topics", "No topics carry this tag yet."),
     ("server.empty.topics", "No topics here yet."),
@@ -5543,10 +6102,13 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.image_too_large", "images must be smaller than 1 MB"),
     ("server.error.invalid_api_key", "invalid api key"),
     ("server.error.invalid_image_type", "only png, jpeg, gif and webp images are accepted"),
+    ("server.error.invalid_title", "Selected title is not granted to your account"),
     ("server.error.invite_invalid", "is not a valid invite code"),
+    ("server.error.invite_required", "Registration requires a valid invite code"),
     ("server.error.invite_uses_range", "uses must be between 1 and 100"),
     ("server.error.is_required", "is required"),
     ("server.error.is_taken", "is already taken"),
+    ("server.error.login_required", "Sign in is required to access this community"),
     ("server.error.missing_boundary", "missing boundary"),
     ("server.error.move_or_delete_topics_first", "move or delete the topics in this category first"),
     ("server.error.multipart_required", "must be multipart/form-data"),
@@ -5573,6 +6135,9 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.review_already_claimed", "this item is already claimed"),
     ("server.error.review_claimed", "this item is claimed by another moderator"),
     ("server.error.scopes_invalid", "must be read or write"),
+    ("server.error.settings_site_name", "Site name must be at least 2 characters"),
+    ("server.error.settings_trust_range", "Trust level must be between 0 and 4"),
+    ("server.error.settings_upload_kb", "Upload limit must be between 64 and 10240 KB"),
     ("server.error.sign_in_required", "sign in to continue"),
     ("server.error.slow_mode_range", "slow mode must be between 0 and 3600 seconds"),
     ("server.error.slow_mode_wait", "slow mode is on: wait {seconds}s between replies"),
@@ -5589,10 +6154,14 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.title_too_long", "must be at most 200 characters"),
     ("server.error.title_too_short", "must be at least 3 characters"),
     ("server.error.topic_closed", "this topic is closed"),
+    ("server.error.topic_trust_required", "Your trust level is too low to create new topics"),
+    ("server.error.totp_invalid_code", "Invalid 6-digit verification code"),
+    ("server.error.totp_invalid_password", "Current password is incorrect"),
     ("server.error.unknown_action", "unknown action"),
     ("server.error.unknown_digest", "unknown digest"),
     ("server.error.unknown_role_change", "unknown role change"),
     ("server.error.unknown_sanction", "unknown sanction"),
+    ("server.error.upload_too_large_kb", "File exceeds the maximum upload limit ({kb} KB)"),
     ("server.error.username_invalid", "use 3-20 characters: a-z, 0-9, _ or -"),
     ("server.error.watched_word_invalid", "needs a word and a valid action"),
     ("server.error.website_too_long", "must be at most 300 characters"),
@@ -5605,6 +6174,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.field.visibility", "Visibility"),
     ("server.flash.all_notifications_read", "All notifications marked read."),
     ("server.flash.api_key_revoked", "API key revoked."),
+    ("server.flash.avatar_removed", "Avatar removed."),
+    ("server.flash.avatar_updated", "Avatar updated."),
     ("server.flash.badge_already_owned", "@{username} already has that badge."),
     ("server.flash.badge_awarded", "Awarded {badge} to @{username}."),
     ("server.flash.badge_created", "Badge created."),
@@ -5614,6 +6185,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.category_created", "Category created."),
     ("server.flash.category_deleted", "Category deleted."),
     ("server.flash.category_updated", "Category updated."),
+    ("server.flash.category_watch_saved", "Category notification preference updated."),
     ("server.flash.digest_sent", "{period} digest sent to {count} members."),
     ("server.flash.draft_deleted", "Draft deleted."),
     ("server.flash.flag_post_already", "You already flagged this post."),
@@ -5631,6 +6203,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.invite_created", "Invite created."),
     ("server.flash.like_removed", "Like removed."),
     ("server.flash.liked", "Liked."),
+    ("server.flash.logged_out_all", "All sessions have been signed out. Please log in again."),
     ("server.flash.member_removed", "Member removed."),
     ("server.flash.message_sent", "Message sent."),
     ("server.flash.no_user_named", "No user named @{username}."),
@@ -5651,11 +6224,13 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.review_decision", "Review {status}."),
     ("server.flash.role_updated", "Role updated for @{username}."),
     ("server.flash.sanction_applied", "Applied {action} to @{username}."),
+    ("server.flash.settings_saved", "Site settings saved."),
     ("server.flash.signed_in", "Signed in as @{username}."),
     ("server.flash.signed_out", "Signed out."),
     ("server.flash.slow_mode_set", "Slow mode set."),
     ("server.flash.solution_marked", "Marked post as the accepted solution."),
     ("server.flash.solution_unmarked", "Removed the accepted solution."),
+    ("server.flash.tag_watch_saved", "Tag notification preference updated."),
     ("server.flash.timer_cancelled", "Automatic close cancelled."),
     ("server.flash.timer_scheduled", "Automatic close scheduled."),
     ("server.flash.topic_created", "Topic created."),
@@ -5663,6 +6238,9 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.topic_removed", "Topic removed."),
     ("server.flash.topic_split", "Topic split"),
     ("server.flash.topic_updated", "Topic updated."),
+    ("server.flash.totp_disabled", "Two-factor authentication has been disabled."),
+    ("server.flash.totp_enabled", "Two-factor authentication is now enabled."),
+    ("server.flash.totp_setup_ready", "Two-factor secret generated. Enter a code from your authenticator app to activate."),
     ("server.flash.user_approved", "Approved @{username}."),
     ("server.flash.user_muted", "User muted."),
     ("server.flash.user_unmuted", "User unmuted."),
@@ -5686,6 +6264,8 @@ pub fn en_messages() -> Map[String, String] {
     ("server.notification.reacted", "reacted to your post"),
     ("server.notification.replied", "replied to a topic you follow"),
     ("server.notification.solved", "marked your post as the solution"),
+    ("server.notification.watching_category", "posted in a watched category"),
+    ("server.notification.watching_tag", "posted with a watched tag"),
     ("server.page.bookmarks_description", "Topics you bookmarked for later."),
     ("server.page.bookmarks_title", "Bookmarks"),
     ("server.page.edit_group", "Edit group"),
@@ -5767,6 +6347,9 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.history.post_prefix", "Post #"),
     ("topics.history.title", "Edit history"),
     ("topics.history.version_prefix", "v"),
+    ("topics.mod.pin_category", "Pin in category"),
+    ("topics.mod.pin_globally", "Pin globally"),
+    ("topics.mod.unpin", "Unpin"),
     ("topics.new_topic.category_label", "Category"),
     ("topics.new_topic.submit", "Create topic"),
     ("topics.new_topic.tags_label", "Tags (space separated, up to 5)"),
@@ -5878,6 +6461,10 @@ pub fn en_messages() -> Map[String, String] {
     ("users.login.identity", "Username or email"),
     ("users.login.no_account", "No account yet? "),
     ("users.login.password", "Password"),
+    ("users.login.two_factor_desc", "Enter the 6-digit code from your authenticator app to complete sign in."),
+    ("users.login.two_factor_invalid", "Invalid verification code. Please try again."),
+    ("users.login.two_factor_title", "Two-factor verification"),
+    ("users.login.two_factor_verify", "Verify code"),
     ("users.preferences.bio", "Bio (Markdown)"),
     ("users.preferences.full_name", "Full name"),
     ("users.preferences.location", "Location"),
@@ -5885,6 +6472,9 @@ pub fn en_messages() -> Map[String, String] {
     ("users.preferences.save", "Save"),
     ("users.preferences.title", "Preferences"),
     ("users.preferences.website", "Website"),
+    ("users.prefs.avatar_remove", "Remove avatar"),
+    ("users.prefs.avatar_title", "Profile avatar"),
+    ("users.prefs.avatar_upload", "Upload avatar"),
     ("users.prefs.back", "Back to preferences"),
     ("users.prefs.current_setting", "Current setting: "),
     ("users.prefs.email_digest", "Email digest"),
@@ -5899,7 +6489,12 @@ pub fn en_messages() -> Map[String, String] {
     ("users.prefs.save", "Save notifications"),
     ("users.prefs.send_email", "Send email notifications"),
     ("users.prefs.smtp_hint", ". Outbound mail requires SMTP configuration on the server."),
+    ("users.prefs.tab_notifications", "Notifications"),
+    ("users.prefs.tab_profile", "Profile"),
+    ("users.prefs.tab_security", "Security"),
     ("users.prefs.title", "Notifications"),
+    ("users.prefs.title_label", "Title"),
+    ("users.prefs.title_none", "(No title)"),
     ("users.prefs.type.approved", "When a moderator approves your post or account"),
     ("users.prefs.type.badge_granted", "When you earn a badge"),
     ("users.prefs.type.bookmarked", "When someone bookmarks your topic"),
@@ -5912,6 +6507,8 @@ pub fn en_messages() -> Map[String, String] {
     ("users.prefs.type.private_message", "Private messages"),
     ("users.prefs.type.quoted", "When someone quotes your post"),
     ("users.prefs.type.replied", "Replies to topics you follow"),
+    ("users.prefs.type.watching_category", "When someone creates a topic in a category I watch"),
+    ("users.prefs.type.watching_tag", "When someone creates a topic with a tag I watch"),
     ("users.profile.admin", "admin"),
     ("users.profile.badges", "Badges"),
     ("users.profile.deleted_topic", "a deleted topic"),
@@ -5935,6 +6532,8 @@ pub fn en_messages() -> Map[String, String] {
     ("users.profile.stat_posts", "posts"),
     ("users.profile.stat_solutions", "solutions"),
     ("users.profile.stat_topics", "topics"),
+    ("users.profile.tab_activity", "Activity"),
+    ("users.profile.tab_summary", "Summary"),
     ("users.profile.trust", "Trust"),
     ("users.profile.unmute", "Unmute"),
     ("users.reset.cannot_save", "Cannot save"),
@@ -5942,12 +6541,36 @@ pub fn en_messages() -> Map[String, String] {
     ("users.reset.new_password", "New password"),
     ("users.reset.save_password", "Save password"),
     ("users.reset.title", "Choose a new password"),
+    ("users.security.logout_all", "Log out all devices"),
+    ("users.security.logout_all_desc", "Immediately invalidate all active sessions across every device and browser."),
+    ("users.security.password_confirm", "Current password"),
+    ("users.security.sessions_heading", "Active sessions"),
+    ("users.security.title", "Security & two-factor authentication"),
+    ("users.security.totp_code_label", "6-digit verification code"),
+    ("users.security.totp_disable", "Disable two-factor authentication"),
+    ("users.security.totp_disabled_badge", "Disabled"),
+    ("users.security.totp_enable", "Verify and enable 2FA"),
+    ("users.security.totp_enabled_badge", "Enabled"),
+    ("users.security.totp_heading", "Two-factor authentication (TOTP)"),
+    ("users.security.totp_secret_label", "Manual setup key (Base32)"),
+    ("users.security.totp_setup_desc", "Protect your account with an authenticator app (Google Authenticator, 1Password, Authy)."),
+    ("users.security.totp_start", "Set up two-factor authentication"),
+    ("users.security.totp_uri_label", "Authenticator otpauth URI"),
     ("users.signup.description", "Accounts are free. Pick a username, an email and a password."),
     ("users.signup.email", "Email"),
     ("users.signup.full_name_optional", "Full name (optional)"),
     ("users.signup.invite_code", "Invite code (optional)"),
+    ("users.signup.invite_required_banner", "This community is invite-only. Ask an existing member or staff for an invite code."),
     ("users.signup.password_hint", "Password (at least 8 characters)"),
     ("users.signup.username", "Username"),
+    ("users.summary.interactions", " interactions"),
+    ("users.summary.most_replied_to", "Most interacted users"),
+    ("users.summary.none", "No data recorded yet."),
+    ("users.summary.posts_count", " posts"),
+    ("users.summary.title", "Summary"),
+    ("users.summary.top_categories", "Top categories"),
+    ("users.summary.top_replies", "Top replies"),
+    ("users.summary.top_topics", "Top topics"),
     ("users.trust.level.basic_user", "Basic user"),
     ("users.trust.level.leader", "Leader"),
     ("users.trust.level.member", "Member"),
@@ -5963,6 +6586,13 @@ pub fn en_messages() -> Map[String, String] {
     ("users.trust.stat.days", " days"),
     ("users.trust.stat.likes", " likes · "),
     ("users.trust.stat.posts", " posts · "),
+    ("watch.category_label", "Category notifications"),
+    ("watch.level.muted", "Muted"),
+    ("watch.level.normal", "Normal"),
+    ("watch.level.tracking", "Tracking"),
+    ("watch.level.watching", "Watching"),
+    ("watch.tag_label", "Tag notifications"),
+    ("watch.update", "Update"),
   ])
 }
 
@@ -6002,6 +6632,7 @@ pub fn en_keys() -> Array[String] {
     "admin.categories.save",
     "admin.categories.slug",
     "admin.categories.title",
+    "admin.categories.topic_template",
     "admin.categories.topics",
     "admin.categories.visible_groups",
     "admin.common.back_dashboard",
@@ -6062,6 +6693,7 @@ pub fn en_keys() -> Array[String] {
     "admin.nav.logs",
     "admin.nav.messages",
     "admin.nav.review",
+    "admin.nav.settings",
     "admin.nav.users",
     "admin.nav.watched_words",
     "admin.review.agree_close_topic",
@@ -6079,6 +6711,17 @@ pub fn en_keys() -> Array[String] {
     "admin.review.reported_by",
     "admin.review.score",
     "admin.review.title",
+    "admin.settings.default_locale",
+    "admin.settings.description",
+    "admin.settings.invite_only",
+    "admin.settings.login_required",
+    "admin.settings.max_upload_kb",
+    "admin.settings.min_trust_topic",
+    "admin.settings.min_trust_wiki",
+    "admin.settings.save",
+    "admin.settings.site_description",
+    "admin.settings.site_name",
+    "admin.settings.title",
     "admin.users.approve",
     "admin.users.make_admin",
     "admin.users.make_moderator",
@@ -6201,6 +6844,8 @@ pub fn en_keys() -> Array[String] {
     "layout.topic.bookmarked",
     "layout.topic.closed",
     "layout.topic.pinned",
+    "layout.topic.pinned_category",
+    "layout.topic.pinned_globally",
     "layout.topic.replies",
     "layout.topic.solved",
     "layout.topic.unread_replies",
@@ -6335,6 +6980,8 @@ pub fn en_keys() -> Array[String] {
     "server.email.body.reacted",
     "server.email.body.replied",
     "server.email.body.solved",
+    "server.email.body.watching_category",
+    "server.email.body.watching_tag",
     "server.email.digest_daily",
     "server.email.digest_footer_open",
     "server.email.digest_footer_settings",
@@ -6362,6 +7009,8 @@ pub fn en_keys() -> Array[String] {
     "server.email.subject.reacted",
     "server.email.subject.replied",
     "server.email.subject.solved",
+    "server.email.subject.watching_category",
+    "server.email.subject.watching_tag",
     "server.email.unknown_topic",
     "server.empty.tag_topics",
     "server.empty.topics",
@@ -6398,10 +7047,13 @@ pub fn en_keys() -> Array[String] {
     "server.error.image_too_large",
     "server.error.invalid_api_key",
     "server.error.invalid_image_type",
+    "server.error.invalid_title",
     "server.error.invite_invalid",
+    "server.error.invite_required",
     "server.error.invite_uses_range",
     "server.error.is_required",
     "server.error.is_taken",
+    "server.error.login_required",
     "server.error.missing_boundary",
     "server.error.move_or_delete_topics_first",
     "server.error.multipart_required",
@@ -6428,6 +7080,9 @@ pub fn en_keys() -> Array[String] {
     "server.error.review_already_claimed",
     "server.error.review_claimed",
     "server.error.scopes_invalid",
+    "server.error.settings_site_name",
+    "server.error.settings_trust_range",
+    "server.error.settings_upload_kb",
     "server.error.sign_in_required",
     "server.error.slow_mode_range",
     "server.error.slow_mode_wait",
@@ -6444,10 +7099,14 @@ pub fn en_keys() -> Array[String] {
     "server.error.title_too_long",
     "server.error.title_too_short",
     "server.error.topic_closed",
+    "server.error.topic_trust_required",
+    "server.error.totp_invalid_code",
+    "server.error.totp_invalid_password",
     "server.error.unknown_action",
     "server.error.unknown_digest",
     "server.error.unknown_role_change",
     "server.error.unknown_sanction",
+    "server.error.upload_too_large_kb",
     "server.error.username_invalid",
     "server.error.watched_word_invalid",
     "server.error.website_too_long",
@@ -6460,6 +7119,8 @@ pub fn en_keys() -> Array[String] {
     "server.field.visibility",
     "server.flash.all_notifications_read",
     "server.flash.api_key_revoked",
+    "server.flash.avatar_removed",
+    "server.flash.avatar_updated",
     "server.flash.badge_already_owned",
     "server.flash.badge_awarded",
     "server.flash.badge_created",
@@ -6469,6 +7130,7 @@ pub fn en_keys() -> Array[String] {
     "server.flash.category_created",
     "server.flash.category_deleted",
     "server.flash.category_updated",
+    "server.flash.category_watch_saved",
     "server.flash.digest_sent",
     "server.flash.draft_deleted",
     "server.flash.flag_post_already",
@@ -6486,6 +7148,7 @@ pub fn en_keys() -> Array[String] {
     "server.flash.invite_created",
     "server.flash.like_removed",
     "server.flash.liked",
+    "server.flash.logged_out_all",
     "server.flash.member_removed",
     "server.flash.message_sent",
     "server.flash.no_user_named",
@@ -6506,11 +7169,13 @@ pub fn en_keys() -> Array[String] {
     "server.flash.review_decision",
     "server.flash.role_updated",
     "server.flash.sanction_applied",
+    "server.flash.settings_saved",
     "server.flash.signed_in",
     "server.flash.signed_out",
     "server.flash.slow_mode_set",
     "server.flash.solution_marked",
     "server.flash.solution_unmarked",
+    "server.flash.tag_watch_saved",
     "server.flash.timer_cancelled",
     "server.flash.timer_scheduled",
     "server.flash.topic_created",
@@ -6518,6 +7183,9 @@ pub fn en_keys() -> Array[String] {
     "server.flash.topic_removed",
     "server.flash.topic_split",
     "server.flash.topic_updated",
+    "server.flash.totp_disabled",
+    "server.flash.totp_enabled",
+    "server.flash.totp_setup_ready",
     "server.flash.user_approved",
     "server.flash.user_muted",
     "server.flash.user_unmuted",
@@ -6541,6 +7209,8 @@ pub fn en_keys() -> Array[String] {
     "server.notification.reacted",
     "server.notification.replied",
     "server.notification.solved",
+    "server.notification.watching_category",
+    "server.notification.watching_tag",
     "server.page.bookmarks_description",
     "server.page.bookmarks_title",
     "server.page.edit_group",
@@ -6622,6 +7292,9 @@ pub fn en_keys() -> Array[String] {
     "topics.history.post_prefix",
     "topics.history.title",
     "topics.history.version_prefix",
+    "topics.mod.pin_category",
+    "topics.mod.pin_globally",
+    "topics.mod.unpin",
     "topics.new_topic.category_label",
     "topics.new_topic.submit",
     "topics.new_topic.tags_label",
@@ -6733,6 +7406,10 @@ pub fn en_keys() -> Array[String] {
     "users.login.identity",
     "users.login.no_account",
     "users.login.password",
+    "users.login.two_factor_desc",
+    "users.login.two_factor_invalid",
+    "users.login.two_factor_title",
+    "users.login.two_factor_verify",
     "users.preferences.bio",
     "users.preferences.full_name",
     "users.preferences.location",
@@ -6740,6 +7417,9 @@ pub fn en_keys() -> Array[String] {
     "users.preferences.save",
     "users.preferences.title",
     "users.preferences.website",
+    "users.prefs.avatar_remove",
+    "users.prefs.avatar_title",
+    "users.prefs.avatar_upload",
     "users.prefs.back",
     "users.prefs.current_setting",
     "users.prefs.email_digest",
@@ -6754,7 +7434,12 @@ pub fn en_keys() -> Array[String] {
     "users.prefs.save",
     "users.prefs.send_email",
     "users.prefs.smtp_hint",
+    "users.prefs.tab_notifications",
+    "users.prefs.tab_profile",
+    "users.prefs.tab_security",
     "users.prefs.title",
+    "users.prefs.title_label",
+    "users.prefs.title_none",
     "users.prefs.type.approved",
     "users.prefs.type.badge_granted",
     "users.prefs.type.bookmarked",
@@ -6767,6 +7452,8 @@ pub fn en_keys() -> Array[String] {
     "users.prefs.type.private_message",
     "users.prefs.type.quoted",
     "users.prefs.type.replied",
+    "users.prefs.type.watching_category",
+    "users.prefs.type.watching_tag",
     "users.profile.admin",
     "users.profile.badges",
     "users.profile.deleted_topic",
@@ -6790,6 +7477,8 @@ pub fn en_keys() -> Array[String] {
     "users.profile.stat_posts",
     "users.profile.stat_solutions",
     "users.profile.stat_topics",
+    "users.profile.tab_activity",
+    "users.profile.tab_summary",
     "users.profile.trust",
     "users.profile.unmute",
     "users.reset.cannot_save",
@@ -6797,12 +7486,36 @@ pub fn en_keys() -> Array[String] {
     "users.reset.new_password",
     "users.reset.save_password",
     "users.reset.title",
+    "users.security.logout_all",
+    "users.security.logout_all_desc",
+    "users.security.password_confirm",
+    "users.security.sessions_heading",
+    "users.security.title",
+    "users.security.totp_code_label",
+    "users.security.totp_disable",
+    "users.security.totp_disabled_badge",
+    "users.security.totp_enable",
+    "users.security.totp_enabled_badge",
+    "users.security.totp_heading",
+    "users.security.totp_secret_label",
+    "users.security.totp_setup_desc",
+    "users.security.totp_start",
+    "users.security.totp_uri_label",
     "users.signup.description",
     "users.signup.email",
     "users.signup.full_name_optional",
     "users.signup.invite_code",
+    "users.signup.invite_required_banner",
     "users.signup.password_hint",
     "users.signup.username",
+    "users.summary.interactions",
+    "users.summary.most_replied_to",
+    "users.summary.none",
+    "users.summary.posts_count",
+    "users.summary.title",
+    "users.summary.top_categories",
+    "users.summary.top_replies",
+    "users.summary.top_topics",
     "users.trust.level.basic_user",
     "users.trust.level.leader",
     "users.trust.level.member",
@@ -6818,6 +7531,13 @@ pub fn en_keys() -> Array[String] {
     "users.trust.stat.days",
     "users.trust.stat.likes",
     "users.trust.stat.posts",
+    "watch.category_label",
+    "watch.level.muted",
+    "watch.level.normal",
+    "watch.level.tracking",
+    "watch.level.watching",
+    "watch.tag_label",
+    "watch.update",
   ]
 }
 
@@ -6857,6 +7577,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("admin.categories.save", "保存分类"),
     ("admin.categories.slug", "别名（Slug）"),
     ("admin.categories.title", "分类"),
+    ("admin.categories.topic_template", "主题模板（新建主题选择此分类时自动填充）"),
     ("admin.categories.topics", "个主题"),
     ("admin.categories.visible_groups", "可见用户组（别名，逗号分隔）"),
     ("admin.common.back_dashboard", "返回仪表盘"),
@@ -6917,6 +7638,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("admin.nav.logs", "管理日志"),
     ("admin.nav.messages", "私信"),
     ("admin.nav.review", "审核"),
+    ("admin.nav.settings", "站点设置"),
     ("admin.nav.users", "用户"),
     ("admin.nav.watched_words", "敏感词"),
     ("admin.review.agree_close_topic", "同意并关闭主题"),
@@ -6934,6 +7656,17 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("admin.review.reported_by", "举报人"),
     ("admin.review.score", "评分"),
     ("admin.review.title", "审核队列"),
+    ("admin.settings.default_locale", "默认语言"),
+    ("admin.settings.description", "配置站点名称、访问控制、信任门槛与上传限制。"),
+    ("admin.settings.invite_only", "仅限邀请注册（注册时必须提供有效邀请码）"),
+    ("admin.settings.login_required", "仅限登录访问（未登录访客将被重定向至登录页）"),
+    ("admin.settings.max_upload_kb", "单文件上传大小上限（KB）"),
+    ("admin.settings.min_trust_topic", "发表新主题的最低信任等级"),
+    ("admin.settings.min_trust_wiki", "编辑维基帖的最低信任等级"),
+    ("admin.settings.save", "保存站点设置"),
+    ("admin.settings.site_description", "站点简介"),
+    ("admin.settings.site_name", "站点名称"),
+    ("admin.settings.title", "站点全局设置"),
     ("admin.users.approve", "批准"),
     ("admin.users.make_admin", "设为管理员"),
     ("admin.users.make_moderator", "设为版主"),
@@ -7056,6 +7789,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("layout.topic.bookmarked", "已收藏"),
     ("layout.topic.closed", "已关闭"),
     ("layout.topic.pinned", "已置顶"),
+    ("layout.topic.pinned_category", "分类置顶"),
+    ("layout.topic.pinned_globally", "全局置顶"),
     ("layout.topic.replies", "条回复"),
     ("layout.topic.solved", "已解决"),
     ("layout.topic.unread_replies", "条未读回复"),
@@ -7190,6 +7925,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.email.body.reacted", "{actor} 在「{topic}」中对你的帖子作出了表情回应"),
     ("server.email.body.replied", "{actor} 回复了“{topic}”"),
     ("server.email.body.solved", "{actor} 在「{topic}」中采纳了你的帖子作为最佳答案"),
+    ("server.email.body.watching_category", "@{actor} 在您关注的分类中发表了主题“{topic}”。"),
+    ("server.email.body.watching_tag", "@{actor} 在您关注的标签下发表了主题“{topic}”。"),
     ("server.email.digest_daily", "每日"),
     ("server.email.digest_footer_open", "\n打开 {base}/notifications 查看全部通知。\n"),
     ("server.email.digest_footer_settings", "可在 {base}/preferences/notifications 修改邮件设置\n"),
@@ -7217,6 +7954,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.email.subject.reacted", "{actor} 在「{topic}」中回应了你的帖子"),
     ("server.email.subject.replied", "{actor} 回复了“{topic}”"),
     ("server.email.subject.solved", "{actor} 将你在「{topic}」中的帖子设为最佳答案"),
+    ("server.email.subject.watching_category", "关注的分类有新主题：“{topic}”"),
+    ("server.email.subject.watching_tag", "关注的标签有新主题：“{topic}”"),
     ("server.email.unknown_topic", "一个主题"),
     ("server.empty.tag_topics", "还没有主题带有这个标签。"),
     ("server.empty.topics", "这里还没有主题。"),
@@ -7253,10 +7992,13 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.image_too_large", "图片大小必须小于 1 MB"),
     ("server.error.invalid_api_key", "无效的 API 密钥"),
     ("server.error.invalid_image_type", "仅支持 png、jpeg、gif 和 webp 图片"),
+    ("server.error.invalid_title", "您尚未解锁该头衔"),
     ("server.error.invite_invalid", "不是有效的邀请码"),
+    ("server.error.invite_required", "当前社区仅限受邀注册，请填写有效邀请码"),
     ("server.error.invite_uses_range", "使用次数必须在 1 到 100 之间"),
     ("server.error.is_required", "为必填项"),
     ("server.error.is_taken", "已被占用"),
+    ("server.error.login_required", "当前社区仅限登录用户访问，请先登录"),
     ("server.error.missing_boundary", "缺少 boundary"),
     ("server.error.move_or_delete_topics_first", "请先移动或删除该分类下的主题"),
     ("server.error.multipart_required", "必须是 multipart/form-data"),
@@ -7283,6 +8025,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.review_already_claimed", "该条目已被认领"),
     ("server.error.review_claimed", "该条目已被其他版主认领"),
     ("server.error.scopes_invalid", "必须是 read 或 write"),
+    ("server.error.settings_site_name", "站点名称至少需要 2 个字符"),
+    ("server.error.settings_trust_range", "信任等级必须在 0 到 4 之间"),
+    ("server.error.settings_upload_kb", "上传限制必须在 64 至 10240 KB 之间"),
     ("server.error.sign_in_required", "请先登录"),
     ("server.error.slow_mode_range", "慢速模式必须在 0 到 3600 秒之间"),
     ("server.error.slow_mode_wait", "慢速模式已开启：两次回复之间请等待 {seconds} 秒"),
@@ -7299,10 +8044,14 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.title_too_long", "最多 200 个字符"),
     ("server.error.title_too_short", "至少需要 3 个字符"),
     ("server.error.topic_closed", "该主题已关闭"),
+    ("server.error.topic_trust_required", "您的信任等级尚不足以发表新主题"),
+    ("server.error.totp_invalid_code", "6 位动态验证码无效"),
+    ("server.error.totp_invalid_password", "当前密码不正确"),
     ("server.error.unknown_action", "未知操作"),
     ("server.error.unknown_digest", "未知的摘要类型"),
     ("server.error.unknown_role_change", "未知的角色变更"),
     ("server.error.unknown_sanction", "未知的处罚操作"),
+    ("server.error.upload_too_large_kb", "文件超过站点允许的上传上限（{kb} KB）"),
     ("server.error.username_invalid", "请使用 3-20 个字符：a-z、0-9、_ 或 -"),
     ("server.error.watched_word_invalid", "请填写词语并选择有效的操作"),
     ("server.error.website_too_long", "最多 300 个字符"),
@@ -7315,6 +8064,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.field.visibility", "可见范围"),
     ("server.flash.all_notifications_read", "所有通知已标记为已读。"),
     ("server.flash.api_key_revoked", "API 密钥已撤销。"),
+    ("server.flash.avatar_removed", "头像已移除。"),
+    ("server.flash.avatar_updated", "头像已更新。"),
     ("server.flash.badge_already_owned", "@{username} 已拥有该徽章。"),
     ("server.flash.badge_awarded", "已将 {badge} 授予 @{username}。"),
     ("server.flash.badge_created", "徽章已创建。"),
@@ -7324,6 +8075,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.category_created", "分类已创建。"),
     ("server.flash.category_deleted", "分类已删除。"),
     ("server.flash.category_updated", "分类已更新。"),
+    ("server.flash.category_watch_saved", "分类关注状态已更新。"),
     ("server.flash.digest_sent", "已向 {count} 位成员发送{period}摘要。"),
     ("server.flash.draft_deleted", "草稿已删除。"),
     ("server.flash.flag_post_already", "你已举报过该帖子。"),
@@ -7341,6 +8093,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.invite_created", "邀请码已创建。"),
     ("server.flash.like_removed", "已取消点赞。"),
     ("server.flash.liked", "已点赞。"),
+    ("server.flash.logged_out_all", "已退出所有设备登录，请重新登录。"),
     ("server.flash.member_removed", "成员已移除。"),
     ("server.flash.message_sent", "私信已发送。"),
     ("server.flash.no_user_named", "没有名为 @{username} 的用户。"),
@@ -7361,11 +8114,13 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.review_decision", "审核结果：{status}"),
     ("server.flash.role_updated", "已更新 @{username} 的角色。"),
     ("server.flash.sanction_applied", "已对 @{username} 执行 {action} 操作。"),
+    ("server.flash.settings_saved", "站点设置已保存。"),
     ("server.flash.signed_in", "已以 @{username} 身份登录。"),
     ("server.flash.signed_out", "已退出登录。"),
     ("server.flash.slow_mode_set", "慢速模式已设置。"),
     ("server.flash.solution_marked", "已将该帖设为最佳答案。"),
     ("server.flash.solution_unmarked", "已取消最佳答案。"),
+    ("server.flash.tag_watch_saved", "标签关注状态已更新。"),
     ("server.flash.timer_cancelled", "已取消自动关闭。"),
     ("server.flash.timer_scheduled", "已设置自动关闭。"),
     ("server.flash.topic_created", "主题已创建。"),
@@ -7373,6 +8128,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.topic_removed", "主题已移除。"),
     ("server.flash.topic_split", "话题已拆分"),
     ("server.flash.topic_updated", "主题已更新。"),
+    ("server.flash.totp_disabled", "两步验证已关闭。"),
+    ("server.flash.totp_enabled", "两步验证已成功启用。"),
+    ("server.flash.totp_setup_ready", "已生成两步验证密钥，请输入动态验证码完成激活。"),
     ("server.flash.user_approved", "已通过 @{username} 的审核。"),
     ("server.flash.user_muted", "已屏蔽用户。"),
     ("server.flash.user_unmuted", "已取消屏蔽用户。"),
@@ -7396,6 +8154,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.notification.reacted", "回应了你的帖子"),
     ("server.notification.replied", "回复了你关注的主题"),
     ("server.notification.solved", "将你的帖子设为最佳答案"),
+    ("server.notification.watching_category", "在关注的分类中发布了新主题"),
+    ("server.notification.watching_tag", "在关注的标签下发布了新主题"),
     ("server.page.bookmarks_description", "你收藏待看的主题。"),
     ("server.page.bookmarks_title", "收藏"),
     ("server.page.edit_group", "编辑群组"),
@@ -7477,6 +8237,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.history.post_prefix", "帖子 #"),
     ("topics.history.title", "编辑历史"),
     ("topics.history.version_prefix", "版本 "),
+    ("topics.mod.pin_category", "分类置顶"),
+    ("topics.mod.pin_globally", "全局置顶"),
+    ("topics.mod.unpin", "取消置顶"),
     ("topics.new_topic.category_label", "分类"),
     ("topics.new_topic.submit", "创建主题"),
     ("topics.new_topic.tags_label", "标签（空格分隔，最多 5 个）"),
@@ -7588,6 +8351,10 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.login.identity", "用户名或邮箱"),
     ("users.login.no_account", "还没有账户？"),
     ("users.login.password", "密码"),
+    ("users.login.two_factor_desc", "请输入您身份验证器应用中的 6 位动态验证码以完成登录。"),
+    ("users.login.two_factor_invalid", "验证码无效或已过期，请重试。"),
+    ("users.login.two_factor_title", "两步验证"),
+    ("users.login.two_factor_verify", "验证登录"),
     ("users.preferences.bio", "个人简介（Markdown）"),
     ("users.preferences.full_name", "姓名"),
     ("users.preferences.location", "所在地"),
@@ -7595,6 +8362,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.preferences.save", "保存"),
     ("users.preferences.title", "偏好设置"),
     ("users.preferences.website", "网站"),
+    ("users.prefs.avatar_remove", "移除头像"),
+    ("users.prefs.avatar_title", "个人头像"),
+    ("users.prefs.avatar_upload", "上传头像"),
     ("users.prefs.back", "返回偏好设置"),
     ("users.prefs.current_setting", "当前设置："),
     ("users.prefs.email_digest", "邮件摘要"),
@@ -7609,7 +8379,12 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.prefs.save", "保存通知设置"),
     ("users.prefs.send_email", "发送邮件通知"),
     ("users.prefs.smtp_hint", "。发送邮件需要在服务器上配置 SMTP。"),
+    ("users.prefs.tab_notifications", "通知与关注"),
+    ("users.prefs.tab_profile", "个人资料"),
+    ("users.prefs.tab_security", "安全与两步验证"),
     ("users.prefs.title", "通知"),
+    ("users.prefs.title_label", "个人头衔"),
+    ("users.prefs.title_none", "（无头衔）"),
     ("users.prefs.type.approved", "版主批准你的帖子或账户"),
     ("users.prefs.type.badge_granted", "你获得徽章"),
     ("users.prefs.type.bookmarked", "有人收藏你的话题"),
@@ -7622,6 +8397,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.prefs.type.private_message", "私信"),
     ("users.prefs.type.quoted", "有人引用你的帖子"),
     ("users.prefs.type.replied", "你关注的话题有新回复"),
+    ("users.prefs.type.watching_category", "有人在我关注的分类中发表新主题时"),
+    ("users.prefs.type.watching_tag", "有人在我关注的标签下发表新主题时"),
     ("users.profile.admin", "管理员"),
     ("users.profile.badges", "徽章"),
     ("users.profile.deleted_topic", "已删除的主题"),
@@ -7645,6 +8422,8 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.profile.stat_posts", "帖子"),
     ("users.profile.stat_solutions", "最佳答案"),
     ("users.profile.stat_topics", "主题"),
+    ("users.profile.tab_activity", "动态"),
+    ("users.profile.tab_summary", "统计总览"),
     ("users.profile.trust", "信任等级"),
     ("users.profile.unmute", "取消静音"),
     ("users.reset.cannot_save", "无法保存"),
@@ -7652,12 +8431,36 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.reset.new_password", "新密码"),
     ("users.reset.save_password", "保存密码"),
     ("users.reset.title", "设置新密码"),
+    ("users.security.logout_all", "退出所有设备"),
+    ("users.security.logout_all_desc", "立即注销所有设备与浏览器上已登录的当前会话。"),
+    ("users.security.password_confirm", "当前密码"),
+    ("users.security.sessions_heading", "登录会话管理"),
+    ("users.security.title", "账号安全与两步验证"),
+    ("users.security.totp_code_label", "6 位动态验证码"),
+    ("users.security.totp_disable", "关闭两步验证"),
+    ("users.security.totp_disabled_badge", "未开启"),
+    ("users.security.totp_enable", "验证并启用两步验证"),
+    ("users.security.totp_enabled_badge", "已开启"),
+    ("users.security.totp_heading", "两步验证（TOTP 动态口令）"),
+    ("users.security.totp_secret_label", "手动配置密钥（Base32）"),
+    ("users.security.totp_setup_desc", "绑定身份验证器应用（如 Google Authenticator、1Password 等）增强账号安全。"),
+    ("users.security.totp_start", "开始配置两步验证"),
+    ("users.security.totp_uri_label", "验证器链接（otpauth URI）"),
     ("users.signup.description", "账户免费。选择用户名、邮箱和密码。"),
     ("users.signup.email", "邮箱"),
     ("users.signup.full_name_optional", "姓名（选填）"),
     ("users.signup.invite_code", "邀请码（选填）"),
+    ("users.signup.invite_required_banner", "当前社区仅限受邀加入，请向管理员或成员获取邀请码。"),
     ("users.signup.password_hint", "密码（至少 8 个字符）"),
     ("users.signup.username", "用户名"),
+    ("users.summary.interactions", " 次互动"),
+    ("users.summary.most_replied_to", "最常互动用户"),
+    ("users.summary.none", "暂无记录。"),
+    ("users.summary.posts_count", " 篇帖子"),
+    ("users.summary.title", "统计总览"),
+    ("users.summary.top_categories", "最活跃分类"),
+    ("users.summary.top_replies", "热门回复"),
+    ("users.summary.top_topics", "热门主题"),
     ("users.trust.level.basic_user", "基础用户"),
     ("users.trust.level.leader", "领袖"),
     ("users.trust.level.member", "成员"),
@@ -7673,6 +8476,13 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.trust.stat.days", " 天"),
     ("users.trust.stat.likes", " 个赞 · "),
     ("users.trust.stat.posts", " 篇帖子 · "),
+    ("watch.category_label", "分类通知状态"),
+    ("watch.level.muted", "已静音"),
+    ("watch.level.normal", "默认"),
+    ("watch.level.tracking", "追踪未读"),
+    ("watch.level.watching", "特别关注"),
+    ("watch.tag_label", "标签通知状态"),
+    ("watch.update", "更新"),
   ])
 }
 
@@ -7712,6 +8522,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "admin.categories.save",
     "admin.categories.slug",
     "admin.categories.title",
+    "admin.categories.topic_template",
     "admin.categories.topics",
     "admin.categories.visible_groups",
     "admin.common.back_dashboard",
@@ -7772,6 +8583,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "admin.nav.logs",
     "admin.nav.messages",
     "admin.nav.review",
+    "admin.nav.settings",
     "admin.nav.users",
     "admin.nav.watched_words",
     "admin.review.agree_close_topic",
@@ -7789,6 +8601,17 @@ pub fn zh_cn_keys() -> Array[String] {
     "admin.review.reported_by",
     "admin.review.score",
     "admin.review.title",
+    "admin.settings.default_locale",
+    "admin.settings.description",
+    "admin.settings.invite_only",
+    "admin.settings.login_required",
+    "admin.settings.max_upload_kb",
+    "admin.settings.min_trust_topic",
+    "admin.settings.min_trust_wiki",
+    "admin.settings.save",
+    "admin.settings.site_description",
+    "admin.settings.site_name",
+    "admin.settings.title",
     "admin.users.approve",
     "admin.users.make_admin",
     "admin.users.make_moderator",
@@ -7911,6 +8734,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "layout.topic.bookmarked",
     "layout.topic.closed",
     "layout.topic.pinned",
+    "layout.topic.pinned_category",
+    "layout.topic.pinned_globally",
     "layout.topic.replies",
     "layout.topic.solved",
     "layout.topic.unread_replies",
@@ -8045,6 +8870,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.email.body.reacted",
     "server.email.body.replied",
     "server.email.body.solved",
+    "server.email.body.watching_category",
+    "server.email.body.watching_tag",
     "server.email.digest_daily",
     "server.email.digest_footer_open",
     "server.email.digest_footer_settings",
@@ -8072,6 +8899,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.email.subject.reacted",
     "server.email.subject.replied",
     "server.email.subject.solved",
+    "server.email.subject.watching_category",
+    "server.email.subject.watching_tag",
     "server.email.unknown_topic",
     "server.empty.tag_topics",
     "server.empty.topics",
@@ -8108,10 +8937,13 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.image_too_large",
     "server.error.invalid_api_key",
     "server.error.invalid_image_type",
+    "server.error.invalid_title",
     "server.error.invite_invalid",
+    "server.error.invite_required",
     "server.error.invite_uses_range",
     "server.error.is_required",
     "server.error.is_taken",
+    "server.error.login_required",
     "server.error.missing_boundary",
     "server.error.move_or_delete_topics_first",
     "server.error.multipart_required",
@@ -8138,6 +8970,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.review_already_claimed",
     "server.error.review_claimed",
     "server.error.scopes_invalid",
+    "server.error.settings_site_name",
+    "server.error.settings_trust_range",
+    "server.error.settings_upload_kb",
     "server.error.sign_in_required",
     "server.error.slow_mode_range",
     "server.error.slow_mode_wait",
@@ -8154,10 +8989,14 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.title_too_long",
     "server.error.title_too_short",
     "server.error.topic_closed",
+    "server.error.topic_trust_required",
+    "server.error.totp_invalid_code",
+    "server.error.totp_invalid_password",
     "server.error.unknown_action",
     "server.error.unknown_digest",
     "server.error.unknown_role_change",
     "server.error.unknown_sanction",
+    "server.error.upload_too_large_kb",
     "server.error.username_invalid",
     "server.error.watched_word_invalid",
     "server.error.website_too_long",
@@ -8170,6 +9009,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.field.visibility",
     "server.flash.all_notifications_read",
     "server.flash.api_key_revoked",
+    "server.flash.avatar_removed",
+    "server.flash.avatar_updated",
     "server.flash.badge_already_owned",
     "server.flash.badge_awarded",
     "server.flash.badge_created",
@@ -8179,6 +9020,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.category_created",
     "server.flash.category_deleted",
     "server.flash.category_updated",
+    "server.flash.category_watch_saved",
     "server.flash.digest_sent",
     "server.flash.draft_deleted",
     "server.flash.flag_post_already",
@@ -8196,6 +9038,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.invite_created",
     "server.flash.like_removed",
     "server.flash.liked",
+    "server.flash.logged_out_all",
     "server.flash.member_removed",
     "server.flash.message_sent",
     "server.flash.no_user_named",
@@ -8216,11 +9059,13 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.review_decision",
     "server.flash.role_updated",
     "server.flash.sanction_applied",
+    "server.flash.settings_saved",
     "server.flash.signed_in",
     "server.flash.signed_out",
     "server.flash.slow_mode_set",
     "server.flash.solution_marked",
     "server.flash.solution_unmarked",
+    "server.flash.tag_watch_saved",
     "server.flash.timer_cancelled",
     "server.flash.timer_scheduled",
     "server.flash.topic_created",
@@ -8228,6 +9073,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.topic_removed",
     "server.flash.topic_split",
     "server.flash.topic_updated",
+    "server.flash.totp_disabled",
+    "server.flash.totp_enabled",
+    "server.flash.totp_setup_ready",
     "server.flash.user_approved",
     "server.flash.user_muted",
     "server.flash.user_unmuted",
@@ -8251,6 +9099,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.notification.reacted",
     "server.notification.replied",
     "server.notification.solved",
+    "server.notification.watching_category",
+    "server.notification.watching_tag",
     "server.page.bookmarks_description",
     "server.page.bookmarks_title",
     "server.page.edit_group",
@@ -8332,6 +9182,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.history.post_prefix",
     "topics.history.title",
     "topics.history.version_prefix",
+    "topics.mod.pin_category",
+    "topics.mod.pin_globally",
+    "topics.mod.unpin",
     "topics.new_topic.category_label",
     "topics.new_topic.submit",
     "topics.new_topic.tags_label",
@@ -8443,6 +9296,10 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.login.identity",
     "users.login.no_account",
     "users.login.password",
+    "users.login.two_factor_desc",
+    "users.login.two_factor_invalid",
+    "users.login.two_factor_title",
+    "users.login.two_factor_verify",
     "users.preferences.bio",
     "users.preferences.full_name",
     "users.preferences.location",
@@ -8450,6 +9307,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.preferences.save",
     "users.preferences.title",
     "users.preferences.website",
+    "users.prefs.avatar_remove",
+    "users.prefs.avatar_title",
+    "users.prefs.avatar_upload",
     "users.prefs.back",
     "users.prefs.current_setting",
     "users.prefs.email_digest",
@@ -8464,7 +9324,12 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.prefs.save",
     "users.prefs.send_email",
     "users.prefs.smtp_hint",
+    "users.prefs.tab_notifications",
+    "users.prefs.tab_profile",
+    "users.prefs.tab_security",
     "users.prefs.title",
+    "users.prefs.title_label",
+    "users.prefs.title_none",
     "users.prefs.type.approved",
     "users.prefs.type.badge_granted",
     "users.prefs.type.bookmarked",
@@ -8477,6 +9342,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.prefs.type.private_message",
     "users.prefs.type.quoted",
     "users.prefs.type.replied",
+    "users.prefs.type.watching_category",
+    "users.prefs.type.watching_tag",
     "users.profile.admin",
     "users.profile.badges",
     "users.profile.deleted_topic",
@@ -8500,6 +9367,8 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.profile.stat_posts",
     "users.profile.stat_solutions",
     "users.profile.stat_topics",
+    "users.profile.tab_activity",
+    "users.profile.tab_summary",
     "users.profile.trust",
     "users.profile.unmute",
     "users.reset.cannot_save",
@@ -8507,12 +9376,36 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.reset.new_password",
     "users.reset.save_password",
     "users.reset.title",
+    "users.security.logout_all",
+    "users.security.logout_all_desc",
+    "users.security.password_confirm",
+    "users.security.sessions_heading",
+    "users.security.title",
+    "users.security.totp_code_label",
+    "users.security.totp_disable",
+    "users.security.totp_disabled_badge",
+    "users.security.totp_enable",
+    "users.security.totp_enabled_badge",
+    "users.security.totp_heading",
+    "users.security.totp_secret_label",
+    "users.security.totp_setup_desc",
+    "users.security.totp_start",
+    "users.security.totp_uri_label",
     "users.signup.description",
     "users.signup.email",
     "users.signup.full_name_optional",
     "users.signup.invite_code",
+    "users.signup.invite_required_banner",
     "users.signup.password_hint",
     "users.signup.username",
+    "users.summary.interactions",
+    "users.summary.most_replied_to",
+    "users.summary.none",
+    "users.summary.posts_count",
+    "users.summary.title",
+    "users.summary.top_categories",
+    "users.summary.top_replies",
+    "users.summary.top_topics",
     "users.trust.level.basic_user",
     "users.trust.level.leader",
     "users.trust.level.member",
@@ -8528,5 +9421,12 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.trust.stat.days",
     "users.trust.stat.likes",
     "users.trust.stat.posts",
+    "watch.category_label",
+    "watch.level.muted",
+    "watch.level.normal",
+    "watch.level.tracking",
+    "watch.level.watching",
+    "watch.tag_label",
+    "watch.update",
   ]
 }

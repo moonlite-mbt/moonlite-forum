@@ -171,7 +171,14 @@ pub fn reset_password_action() -> @controller.Action[AppState] {
         [@record.TimestampUtc(state.now_micros()), @record.Int64(row.id)],
       ),
     )
-    sign_in(state, ctx.request(), row.user_id)
+    let reset_user = state.repo().find(@gen.user_model(), row.user_id) catch {
+      _ => None
+    }
+    let session_version = match reset_user {
+      Some(value) => value.session_version
+      None => 1L
+    }
+    sign_in(state, ctx.request(), row.user_id, session_version~)
     ctx.redirect_to("/latest")
   }
 }

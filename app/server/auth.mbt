@@ -4,6 +4,9 @@
 pub let session_user_key : String = "user_id"
 
 ///|
+pub let session_ver_key : String = "session_ver"
+
+///|
 pub fn session_user_id(req : @http.Request) -> Int64? {
   match @security.current_session(req) {
     Some(handle) =>
@@ -16,13 +19,32 @@ pub fn session_user_id(req : @http.Request) -> Int64? {
 }
 
 ///|
-/// Resolves the signed in user. Unknown or deleted accounts resolve to `None`.
+/// Resolves the signed in user. Unknown, deleted, or invalidated accounts resolve to `None`.
 pub async fn current_user(
   state : AppState,
   req : @http.Request,
 ) -> @gen.User? raise @record.DbError {
   match session_user_id(req) {
-    Some(id) => state.repo().find(@gen.user_model(), id)
+    Some(id) =>
+      match state.repo().find(@gen.user_model(), id) {
+        Some(user) => {
+          let session_ver = match @security.current_session(req) {
+            Some(handle) =>
+              match handle.get(session_ver_key) {
+                Some(raw) => parse_int64(raw).unwrap_or(0L)
+                None => 1L
+              }
+            None => 1L
+          }
+          if session_ver != user.session_version {
+            sign_out(req)
+            None
+          } else {
+            Some(user)
+          }
+        }
+        None => None
+      }
     None => None
   }
 }
@@ -66,11 +88,17 @@ pub async fn require_admin(
 }
 
 ///|
-pub fn sign_in(state : AppState, req : @http.Request, user_id : Int64) -> Unit {
+pub fn sign_in(
+  state : AppState,
+  req : @http.Request,
+  user_id : Int64,
+  session_version~ : Int64 = 1L,
+) -> Unit {
   match @security.current_session(req) {
     Some(handle) => {
       handle.rotate_id(state.rng()) catch { _ => () }
       handle.set(session_user_key, user_id.to_string())
+      handle.set(session_ver_key, session_version.to_string())
     }
     None => ()
   }

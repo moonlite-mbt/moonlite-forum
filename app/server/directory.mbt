@@ -72,6 +72,8 @@ pub fn user_card_json(
     ("bio", Json::string(user.bio)),
     ("location", Json::string(user.location)),
     ("website", Json::string(user.website)),
+    ("title", Json::string(user.title)),
+    ("avatar_upload_id", Json::number(user.avatar_upload_id.to_double())),
     ("admin", Json::boolean(user.admin)),
     ("moderator", Json::boolean(user.moderator)),
     ("trust_level", Json::number(progress.level.to_double())),

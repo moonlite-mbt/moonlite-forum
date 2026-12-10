@@ -12,6 +12,7 @@ pub(all) struct CategoryView {
   topic_count : Int64
   post_count : Int64
   parent_id : Int64
+  topic_template : String
 }
 
 ///|
@@ -38,6 +39,8 @@ pub(all) struct AuthorView {
   silenced_until : Int64
   suspended_until : Int64
   solutions_count : Int64
+  avatar_upload_id : Int64
+  title : String
 }
 
 ///|
@@ -180,6 +183,7 @@ pub(all) struct TopicView {
   slow_mode_seconds : Int64
   split_from_topic_id : Int64
   accepted_post_id : Int64
+  pinned_globally : Bool
 }
 
 ///|
@@ -273,3 +277,53 @@ pub(all) struct SearchHitView {
   views : Int64
   created_at : Int64
 }
+
+///|
+pub(all) struct SiteSettingsValues {
+  site_name : String
+  site_description : String
+  login_required : Bool
+  invite_only : Bool
+  default_locale : String
+  min_trust_to_create_topic : String
+  min_trust_to_edit_wiki : String
+  max_upload_kb : String
+}
+
+///|
+pub(all) struct SummaryPostMetric {
+  topic_title : String
+  href : String
+  excerpt : String
+  like_count : Int64
+  created_at : Int64
+}
+
+///|
+pub(all) struct SummaryTopicMetric {
+  topic : TopicView
+  like_count : Int64
+  views : Int64
+  created_at : Int64
+}
+
+///|
+pub(all) struct SummaryUserMetric {
+  user : AuthorView
+  count : Int64
+}
+
+///|
+pub(all) struct SummaryCategoryMetric {
+  category : CategoryView
+  post_count : Int64
+}
+
+///|
+pub(all) struct UserSummaryData {
+  top_replies : Array[SummaryPostMetric]
+  top_topics : Array[SummaryTopicMetric]
+  interacted_users : Array[SummaryUserMetric]
+  top_categories : Array[SummaryCategoryMetric]
+}
+

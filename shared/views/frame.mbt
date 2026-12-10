@@ -5,8 +5,10 @@
 pub struct Frame {
   i18n : @view.I18n
   site_name : String
+  site_description : String
   csrf_token : String
   viewer : @view.Viewer?
+  viewer_avatar_upload_id : Int64
   notice : String?
   alert : String?
   stylesheet : String?
@@ -24,8 +26,10 @@ pub struct Frame {
 pub fn Frame::new(
   i18n~ : @view.I18n,
   site_name~ : String = "",
+  site_description~ : String = "",
   csrf_token~ : String = "",
   viewer~ : @view.Viewer? = None,
+  viewer_avatar_upload_id~ : Int64 = 0L,
   notice~ : String? = None,
   alert~ : String? = None,
   stylesheet~ : String? = None,
@@ -41,8 +45,10 @@ pub fn Frame::new(
   {
     i18n,
     site_name,
+    site_description,
     csrf_token,
     viewer,
+    viewer_avatar_upload_id,
     notice,
     alert,
     stylesheet,
@@ -75,6 +81,16 @@ pub fn Frame::now(self : Frame) -> Int64 {
 ///|
 pub fn Frame::site_name(self : Frame) -> String {
   self.site_name
+}
+
+///|
+pub fn Frame::site_description(self : Frame) -> String {
+  self.site_description
+}
+
+///|
+pub fn Frame::viewer_avatar_upload_id(self : Frame) -> Int64 {
+  self.viewer_avatar_upload_id
 }
 
 ///|
