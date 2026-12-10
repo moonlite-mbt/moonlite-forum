@@ -2,6 +2,7 @@ _build/
 .mooncakes/
 .moonlite/
 .test_tmp/
+.playwright-cli/
 node_modules/
 db/*.db
 db/*.db-wal
