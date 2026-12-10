@@ -101,6 +101,32 @@ pub fn markdown_editor(value? : String, draft_key? : String, errors? : Map[Strin
 
 pub fn messages_page(Frame, Array[(TopicView, Array[AuthorView], Bool)]) -> @view.VNode
 
+pub fn ml_accordion(Array[(String, String)], open_index? : Int32, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_blog_card(String, String, String, image_src? : String, category? : String, read_more? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_button(String, String, light? : Bool, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_container(Array[@view.VNode], attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_feature_item(String, String, String, style? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_hero(String, String, String, String, String, eyebrow? : String, secondary_label? : String, secondary_href? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_partner_strip(String, Array[String], attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_pricing_card(String, String, String, Array[String], highlighted? : Bool, cta_label? : String, cta_href? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_section(String, Array[@view.VNode], id? : String?, spacing? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_section_heading(String, String, centered? : Bool, gradient? : Int32, style? : String, spacing? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_stat(String, String, String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_team_card(String, String, String, profile_href? : String, socials? : Array[(String, String)], attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ml_testimonial(String, String, String, stars? : Int32, attrs? : Array[@view.Attr]) -> @view.VNode
+
 pub fn new_message_page(Frame, Map[String, Array[String]], String, String, String) -> @view.VNode
 
 pub fn new_topic_page(Frame, Array[CategoryView], ComposerValues, Map[String, Array[String]]) -> @view.VNode

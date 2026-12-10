@@ -1534,4 +1534,18 @@
     cursor: pointer;
     font-weight: 600;
   }
+
+  /* Native accordion support for the reusable Moonlight FAQ component. */
+  .accordion-asked > .accordion-asked-item > summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .accordion-asked > .accordion-asked-item > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .accordion-asked details[open] .accordion-button span::after {
+    opacity: 0;
+  }
 }

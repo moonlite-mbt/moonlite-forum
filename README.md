@@ -100,7 +100,7 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
 | Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
 | Conversations | Staff topic splitting with a link back to the source, participant lists on topic pages, and a staff-wide private message inbox |
-| Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
+| Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), reusable theme component kit in `shared/views/component_moonlight.mbt` (buttons, sections, hero, cards, accordion, marquee, stats), light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles, plus staff managed bearer API keys |
 
 ## Internationalization
