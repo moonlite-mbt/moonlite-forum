@@ -306,7 +306,11 @@ pub fn page(
   for node in flash_nodes(frame) {
     content.push(node)
   }
-  content.push(@view.main_tag(body, attrs=[@view.attr_class("page")]))
+  content.push(@view.main_tag(body, attrs=[
+    @view.attr_class("page"),
+    @view.attr("data-copy-code", frame.t_key(@gen.I18nKey::TopicsPostCodeCopy)),
+    @view.attr("data-copied-code", frame.t_key(@gen.I18nKey::TopicsPostCodeCopied)),
+  ]))
   content.push(floating_controls(frame))
   content.push(
     @view.footer([

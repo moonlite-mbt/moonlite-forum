@@ -330,6 +330,40 @@ CREATE TABLE IF NOT EXISTS watched_words (
   created_at timestamp without time zone NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS polls (
+  id bigserial PRIMARY KEY,
+  post_id bigint NOT NULL REFERENCES posts (id) ON DELETE CASCADE,
+  name text NOT NULL DEFAULT 'poll',
+  poll_type text NOT NULL DEFAULT 'regular',
+  min_choices bigint NOT NULL DEFAULT 1,
+  max_choices bigint NOT NULL DEFAULT 1,
+  public_voters boolean NOT NULL DEFAULT false,
+  status text NOT NULL DEFAULT 'open',
+  closes_at bigint NOT NULL DEFAULT 0,
+  created_at timestamp without time zone NOT NULL,
+  updated_at timestamp without time zone NOT NULL,
+  UNIQUE (post_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS poll_options (
+  id bigserial PRIMARY KEY,
+  poll_id bigint NOT NULL REFERENCES polls (id) ON DELETE CASCADE,
+  option_hash text NOT NULL,
+  label text NOT NULL,
+  position bigint NOT NULL DEFAULT 0,
+  votes_count bigint NOT NULL DEFAULT 0,
+  UNIQUE (poll_id, option_hash)
+);
+
+CREATE TABLE IF NOT EXISTS poll_votes (
+  id bigserial PRIMARY KEY,
+  poll_id bigint NOT NULL REFERENCES polls (id) ON DELETE CASCADE,
+  poll_option_id bigint NOT NULL REFERENCES poll_options (id) ON DELETE CASCADE,
+  user_id bigint NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  created_at timestamp without time zone NOT NULL,
+  UNIQUE (poll_id, poll_option_id, user_id)
+);
+
 CREATE INDEX api_keys_user_idx ON api_keys (user_id, revoked);
 CREATE INDEX categories_parent_idx ON categories (parent_id);
 CREATE UNIQUE INDEX category_groups_pair_idx ON category_groups (category_id, group_id);
@@ -343,6 +377,10 @@ CREATE INDEX groups_position_idx ON groups (created_at);
 CREATE UNIQUE INDEX invites_code_idx ON invites (code);
 CREATE UNIQUE INDEX muted_users_pair_idx ON muted_users (user_id, muted_user_id);
 CREATE INDEX notifications_user_idx ON notifications (user_id, read, id);
+CREATE INDEX poll_options_poll_idx ON poll_options (poll_id, position);
+CREATE INDEX poll_votes_poll_user_idx ON poll_votes (poll_id, user_id);
+CREATE INDEX polls_close_idx ON polls (status, closes_at);
+CREATE INDEX polls_post_idx ON polls (post_id);
 CREATE INDEX post_actions_user_idx ON post_actions (user_id, action_type);
 CREATE INDEX post_reactions_post_idx ON post_reactions (post_id);
 CREATE INDEX post_reactions_user_idx ON post_reactions (user_id);

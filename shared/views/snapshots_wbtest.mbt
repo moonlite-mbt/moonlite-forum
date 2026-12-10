@@ -103,6 +103,7 @@ test "topic pages render the post, author, category and actions" {
     is_accepted: false,
     can_accept: false,
     reactions: [],
+    polls: [],
     direct_reply_count: 0L,
     reply_to_author: "",
     reply_to_excerpt: "",

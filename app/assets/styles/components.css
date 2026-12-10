@@ -1571,4 +1571,309 @@
   .accordion-asked details[open] .accordion-button span::after {
     opacity: 0;
   }
+
+  /* --------------------------------------------------------------------------
+     Discourse markdown extensions & built-in polls
+     -------------------------------------------------------------------------- */
+
+  .post-body pre {
+    position: relative;
+    padding-top: 38px;
+  }
+
+  .code-copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+  }
+
+  .md-details {
+    margin: 14px 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline);
+    background: var(--surface-muted);
+  }
+
+  .md-details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .md-details-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .md-spoiler {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--neutral-800);
+    color: transparent;
+    cursor: pointer;
+    filter: blur(5px);
+    user-select: none;
+    transition: filter 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .md-spoiler-block {
+    display: block;
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+  }
+
+  .md-spoiler.revealed,
+  .md-spoiler:focus-visible {
+    background: var(--surface-sunken);
+    color: var(--ink);
+    filter: none;
+    user-select: text;
+  }
+
+  .md-table-wrap {
+    margin: 16px 0;
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .md-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .md-table th,
+  .md-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline);
+    text-align: left;
+  }
+
+  .md-table th {
+    background: var(--surface-muted);
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .md-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .md-task-list {
+    list-style: none;
+    padding-left: 4px;
+    margin: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .md-task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .md-task-checkbox {
+    accent-color: var(--brand);
+  }
+
+  .poll-preview-box {
+    margin: 12px 0;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--brand);
+    background: var(--surface-muted);
+  }
+
+  .post-polls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .poll-card {
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hairline);
+    background: var(--surface-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .poll-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .poll-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .poll-card-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .poll-open {
+    background: rgba(22, 163, 74, 0.14);
+    color: #15803d;
+  }
+
+  [data-theme="dark"] .poll-open {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+  }
+
+  .poll-closed {
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+  }
+
+  .poll-options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .poll-option {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .poll-option-voted {
+    border-color: var(--brand);
+  }
+
+  .poll-option-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .poll-option-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .poll-option-stat {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .poll-option-bar {
+    height: 8px;
+    width: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sunken);
+    overflow: hidden;
+  }
+
+  .poll-option-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--brand);
+    transition: width 0.25s ease;
+  }
+
+  .poll-hint {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .poll-form-actions {
+    margin-top: 10px;
+  }
+
+  .poll-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .poll-public-list {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .ml-editor-poll-btn {
+    margin-left: auto;
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+
+  .poll-builder-panel {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-sunken);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .poll-builder-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .poll-builder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .poll-builder-public {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    .poll-builder-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 }

@@ -110,10 +110,95 @@ pub fn markdown_editor(
       editor_tool("code", "code", i18n_or(i18n, @gen.I18nKey::LayoutEditorInlineCode, "Inline code")),
       editor_tool("list", "list", i18n_or(i18n, @gen.I18nKey::LayoutEditorBulletedList, "Bulleted list")),
       editor_tool("list-ordered", "ordered", i18n_or(i18n, @gen.I18nKey::LayoutEditorNumberedList, "Numbered list")),
+      ui_button(i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderToggle, "Poll"), attrs=[
+        @view.attr("type", "button"),
+        @view.attr("data-poll-toggle", ""),
+        @view.attr("aria-expanded", "false"),
+        ui_class(["action-button", "ml-editor-poll-btn"]),
+      ]),
     ], attrs=[
       ui_class(["ml-editor-toolbar"]),
       @view.attr("role", "toolbar"),
       @view.attr("aria-label", i18n_or(i18n, @gen.I18nKey::LayoutEditorFormatting, "Formatting")),
+    ]),
+    @view.div([
+      @view.strong([@view.text(i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderTitle, "Insert poll"))], attrs=[
+        ui_class(["poll-builder-title"]),
+      ]),
+      @view.div([
+        select_field(
+          "poll_builder_type",
+          [
+            ("regular", i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderTypeRegular, "Single choice")),
+            ("multiple", i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderTypeMultiple, "Multiple choice")),
+          ],
+          label=Some(i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderType, "Poll type")),
+          attrs=[@view.attr("data-poll-field", "type")],
+        ),
+        ui_field(
+          i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderMaxChoices, "Max choices (multiple)"),
+          [
+            ui_input(
+              name="poll_builder_max",
+              value="2",
+              input_type="number",
+              attrs=[
+                @view.attr("min", "1"),
+                @view.attr("max", "20"),
+                @view.attr("data-poll-field", "max"),
+              ],
+            ),
+          ],
+          name="poll_builder_max",
+        ),
+        ui_field(
+          i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderCloseHours, "Auto-close (hours, 0 = manual)"),
+          [
+            ui_input(
+              name="poll_builder_close_hours",
+              value="0",
+              input_type="number",
+              attrs=[
+                @view.attr("min", "0"),
+                @view.attr("max", "8760"),
+                @view.attr("data-poll-field", "close_hours"),
+              ],
+            ),
+          ],
+          name="poll_builder_close_hours",
+        ),
+      ], attrs=[ui_class(["poll-builder-grid"])]),
+      @view.label([
+        @view.input(attrs=[
+          @view.attr("type", "checkbox"),
+          @view.attr("data-poll-field", "public"),
+        ]),
+        @view.text(" " + i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderPublic, "Show who voted")),
+      ], attrs=[ui_class(["poll-builder-public"])]),
+      ui_field(
+        i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderOptions, "Options (one per line)"),
+        [
+          ui_textarea(
+            name="poll_builder_options",
+            attrs=[
+              @view.attr("rows", "4"),
+              @view.attr("placeholder", "Option 1\nOption 2"),
+              @view.attr("data-poll-field", "options"),
+            ],
+          ),
+        ],
+        name="poll_builder_options",
+      ),
+      @view.div([
+        ui_button(i18n_or(i18n, @gen.I18nKey::TopicsPollBuilderInsert, "Insert into post"), attrs=[
+          @view.attr("type", "button"),
+          @view.attr("data-poll-insert", ""),
+          ui_class(["button", "button-primary"]),
+        ]),
+      ], attrs=[ui_class(["poll-builder-actions"])]),
+    ], attrs=[
+      ui_class(["poll-builder-panel", "hidden"]),
+      @view.attr("data-poll-builder", ""),
     ]),
     @view.div([
       @view.div([

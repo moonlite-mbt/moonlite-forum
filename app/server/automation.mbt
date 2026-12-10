@@ -65,6 +65,14 @@ pub async fn process_due_timers(state : AppState) -> Unit {
       },
     )
   }
+  ignore(
+    repo.execute(
+      "UPDATE polls SET status = 'closed', updated_at = ? WHERE status = 'open' AND closes_at > 0 AND closes_at <= ?",
+      [@record.TimestampUtc(now), @record.Int64(now)],
+    ) catch {
+      _ => @record.ExecResult::new(0)
+    },
+  )
 }
 
 ///|

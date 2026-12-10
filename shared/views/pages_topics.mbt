@@ -10,6 +10,7 @@ pub(all) struct PostView {
   is_accepted : Bool
   can_accept : Bool
   reactions : Array[ReactionSummary]
+  polls : Array[PollView]
   direct_reply_count : Int64
   reply_to_author : String
   reply_to_excerpt : String
@@ -568,6 +569,7 @@ fn post_card(
   body.push(@view.div([@view.raw(@view.SafeHtml::trusted(view.post.cooked))], attrs=[
     @view.attr_class("post-body"),
   ]))
+  body.push(post_polls_section(frame, view.polls))
   body.push(post_reactions_bar(frame, topic, view))
   if view.post.version > 1L {
     body.push(

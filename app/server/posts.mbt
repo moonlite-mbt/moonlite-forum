@@ -74,6 +74,7 @@ pub async fn load_post_view(
     None => placeholder_user(post.user_id, "deleted")
   }
   let reactions_map = load_post_reactions(state, viewer, [post])
+  let polls_map = load_post_polls(state, viewer, [post])
   let can_accept = can_accept_solution(state, viewer, topic) catch { _ => false }
   @views.PostView::{
     post: view_post(post),
@@ -84,6 +85,7 @@ pub async fn load_post_view(
     is_accepted: topic.accepted_post_id == post.id,
     can_accept: can_accept && post.post_type != 4L,
     reactions: reactions_map.get(post.id).unwrap_or([]),
+    polls: polls_map.get(post.id).unwrap_or([]),
     direct_reply_count: 0L,
     reply_to_author: "",
     reply_to_excerpt: "",
@@ -227,7 +229,7 @@ pub fn update_post_action() -> @controller.Action[AppState] {
       )
     }
     let now = state.now_micros()
-    let cooked = @markdown.render_to_string(raw)
+    let cooked = render_post_html(raw)
     let words = @markdown.word_count(raw).to_int64()
     let editor_id = match viewer {
       Some(user) => user.id
@@ -258,6 +260,7 @@ pub fn update_post_action() -> @controller.Action[AppState] {
         ],
       ),
     )
+    sync_post_polls(state, post.id, raw) catch { _ => () }
     if editor_id != topic.user_id {
       notify(state, topic.user_id, "edited", topic.id, post.id, editor_id) catch {
         _ => ()

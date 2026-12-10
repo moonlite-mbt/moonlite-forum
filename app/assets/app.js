@@ -646,4 +646,111 @@
       form.submit();
     }
   });
+
+  // --- Spoiler click/keyboard toggle -----------------------------------
+  document.addEventListener("click", (event) => {
+    const spoiler = event.target.closest("[data-spoiler]");
+    if (spoiler && !event.target.closest("a")) {
+      spoiler.classList.toggle("revealed");
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const spoiler = event.target.closest("[data-spoiler]");
+    if (spoiler) {
+      event.preventDefault();
+      spoiler.classList.toggle("revealed");
+    }
+  });
+
+  // --- Code block copy buttons -----------------------------------------
+  const pageMain = $("main.page");
+  const copyCodeLabel = pageMain?.dataset.copyCode || "Copy";
+  const copiedCodeLabel = pageMain?.dataset.copiedCode || "Copied";
+  $$(".post-body pre").forEach((pre) => {
+    if (pre.querySelector(".code-copy-btn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "action-button code-copy-btn";
+    btn.textContent = copyCodeLabel;
+    btn.addEventListener("click", () => {
+      const codeEl = pre.querySelector("code");
+      const text = (codeEl || pre).textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.appendChild(tmp);
+        tmp.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        tmp.remove();
+      }
+      btn.textContent = copiedCodeLabel;
+      setTimeout(() => { btn.textContent = copyCodeLabel; }, 1500);
+    });
+    pre.appendChild(btn);
+  });
+
+  // --- Composer Insert Poll builder ------------------------------------
+  document.addEventListener("click", (event) => {
+    const toggleBtn = event.target.closest("[data-poll-toggle]");
+    if (toggleBtn) {
+      const editor = toggleBtn.closest(".ml-editor");
+      const panel = editor ? $("[data-poll-builder]", editor) : null;
+      if (panel) {
+        const hidden = panel.classList.toggle("hidden");
+        toggleBtn.setAttribute("aria-expanded", String(!hidden));
+      }
+      return;
+    }
+    const insertBtn = event.target.closest("[data-poll-insert]");
+    if (insertBtn) {
+      const editor = insertBtn.closest(".ml-editor");
+      if (!editor) return;
+      const typeEl = $('[data-poll-field="type"]', editor);
+      const maxEl = $('[data-poll-field="max"]', editor);
+      const closeEl = $('[data-poll-field="close_hours"]', editor);
+      const publicEl = $('[data-poll-field="public"]', editor);
+      const optionsEl = $('[data-poll-field="options"]', editor);
+      const textarea = $('textarea[name="raw"]', editor);
+      if (!optionsEl || !textarea) return;
+      const lines = optionsEl.value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (lines.length < 2) {
+        optionsEl.focus();
+        return;
+      }
+      const pollType = typeEl && typeEl.value === "multiple" ? "multiple" : "regular";
+      const attrs = ["type=" + pollType];
+      if (pollType === "multiple") {
+        const maxVal = Math.max(1, Math.min(lines.length, Number.parseInt(maxEl?.value || "2", 10) || 2));
+        attrs.push("min=1", "max=" + maxVal);
+      }
+      if (publicEl && publicEl.checked) {
+        attrs.push("public=true");
+      }
+      const hours = Number.parseInt(closeEl?.value || "0", 10) || 0;
+      if (hours > 0) {
+        const dt = new Date(Date.now() + hours * 3600000).toISOString().slice(0, 16);
+        attrs.push("close=" + dt);
+      }
+      const block = `[poll ${attrs.join(" ")}]\n${lines.map((o) => "- " + o).join("\n")}\n[/poll]\n`;
+      const pos = textarea.selectionStart ?? textarea.value.length;
+      const before = textarea.value.slice(0, pos);
+      const after = textarea.value.slice(pos);
+      const padBefore = before.length > 0 && !before.endsWith("\n") ? "\n\n" : "";
+      const padAfter = after.length > 0 && !after.startsWith("\n") ? "\n" : "";
+      textarea.value = before + padBefore + block + padAfter + after;
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      const panel = $("[data-poll-builder]", editor);
+      const tBtn = $("[data-poll-toggle]", editor);
+      if (panel) panel.classList.add("hidden");
+      if (tBtn) tBtn.setAttribute("aria-expanded", "false");
+    }
+  });
 })();

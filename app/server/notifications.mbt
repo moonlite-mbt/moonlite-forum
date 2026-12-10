@@ -213,6 +213,10 @@ pub async fn notify_reply(
     notify(state, user_id, kind, topic.id, post_id, actor.id)
   }
   let names = mentioned_usernames(raw)
+  let notified_users : Array[Int64] = []
+  for id in recipients {
+    notified_users.push(id)
+  }
   if !names.is_empty() {
     let values : Array[@record.SqlValue] = []
     for name in names {
@@ -223,9 +227,125 @@ pub async fn notify_reply(
       conditions=[@record.where_in("username", values)],
     )
     for user in mentioned {
-      if !recipients.contains(user.id) {
-        notify(state, user.id, "mentioned", topic.id, post_id, actor.id)
+      if !notified_users.contains(user.id) {
+        let visible = if topic.archetype == "private_message" {
+          can_view_private_topic(state, Some(user), topic) catch { _ => false }
+        } else {
+          !(hidden_category_ids(state, Some(user)) catch { _ => [] }).contains(topic.category_id)
+        }
+        if visible {
+          notify(state, user.id, "mentioned", topic.id, post_id, actor.id)
+          notified_users.push(user.id)
+        }
       }
+    }
+  }
+  notify_group_mentions(state, topic, post_id, actor, raw, already_notified=notified_users)
+}
+
+///|
+/// Notifies direct `@user` and `@group` mentions when creating a new topic.
+pub async fn notify_topic_mentions(
+  state : AppState,
+  topic : @gen.Topic,
+  post_id : Int64,
+  actor : @gen.User,
+  raw : String,
+) -> Unit {
+  let repo = state.repo()
+  let names = mentioned_usernames(raw)
+  if names.is_empty() {
+    return
+  }
+  let notified_users : Array[Int64] = [actor.id]
+  let values : Array[@record.SqlValue] = []
+  for name in names {
+    values.push(@record.Text(name))
+  }
+  let mentioned = repo.all(
+    @gen.user_model(),
+    conditions=[@record.where_in("username", values)],
+  )
+  for user in mentioned {
+    if !notified_users.contains(user.id) {
+      let visible = if topic.archetype == "private_message" {
+        can_view_private_topic(state, Some(user), topic) catch { _ => false }
+      } else {
+        !(hidden_category_ids(state, Some(user)) catch { _ => [] }).contains(topic.category_id)
+      }
+      if visible {
+        notify(state, user.id, "mentioned", topic.id, post_id, actor.id)
+        notified_users.push(user.id)
+      }
+    }
+  }
+  notify_group_mentions(state, topic, post_id, actor, raw, already_notified=notified_users)
+}
+
+///|
+/// Notifies members of `@group` handles mentioned in a post, strictly respecting
+/// hidden category ACLs and private message participant isolation.
+pub async fn notify_group_mentions(
+  state : AppState,
+  topic : @gen.Topic,
+  post_id : Int64,
+  actor : @gen.User,
+  raw : String,
+  already_notified~ : Array[Int64] = [],
+) -> Unit {
+  let names = mentioned_usernames(raw)
+  if names.is_empty() {
+    return
+  }
+  let repo = state.repo()
+  let groups = repo.all(@gen.group_model())
+  let matched_group_ids : Array[@record.SqlValue] = []
+  for group in groups {
+    let slug = group.slug.to_lower()
+    let gname = group.name.to_lower()
+    if names.contains(slug) || names.contains(gname) {
+      matched_group_ids.push(@record.Int64(group.id))
+    }
+  }
+  if matched_group_ids.is_empty() {
+    return
+  }
+  let memberships = repo.all(
+    @gen.group_member_model(),
+    conditions=[@record.where_in("group_id", matched_group_ids)],
+  )
+  if memberships.is_empty() {
+    return
+  }
+  let member_ids : Array[@record.SqlValue] = []
+  let seen : Array[Int64] = []
+  for id in already_notified {
+    seen.push(id)
+  }
+  if !seen.contains(actor.id) {
+    seen.push(actor.id)
+  }
+  for row in memberships {
+    if !seen.contains(row.user_id) {
+      seen.push(row.user_id)
+      member_ids.push(@record.Int64(row.user_id))
+    }
+  }
+  if member_ids.is_empty() {
+    return
+  }
+  let users = repo.all(
+    @gen.user_model(),
+    conditions=[@record.where_in("id", member_ids)],
+  )
+  for recipient_user in users {
+    let visible = if topic.archetype == "private_message" {
+      can_view_private_topic(state, Some(recipient_user), topic) catch { _ => false }
+    } else {
+      !(hidden_category_ids(state, Some(recipient_user)) catch { _ => [] }).contains(topic.category_id)
+    }
+    if visible {
+      notify(state, recipient_user.id, "group_mentioned", topic.id, post_id, actor.id)
     }
   }
 }

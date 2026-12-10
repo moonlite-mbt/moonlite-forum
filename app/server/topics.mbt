@@ -218,6 +218,7 @@ pub fn post_views(
   viewer : @gen.User?,
   topic : @gen.Topic,
   reactions~ : Map[Int64, Array[@views.ReactionSummary]] = Map([]),
+  polls~ : Map[Int64, Array[@views.PollView]] = Map([]),
   direct_replies~ : Map[Int64, Int64] = Map([]),
   reply_parents~ : Map[Int64, (String, String)] = Map([]),
   can_accept~ : Bool = false,
@@ -256,6 +257,7 @@ pub fn post_views(
       is_accepted: topic.accepted_post_id == post.id && post.id > 0L,
       can_accept: can_accept && post.post_type != 4L,
       reactions: reactions.get(post.id).unwrap_or([]),
+      polls: polls.get(post.id).unwrap_or([]),
       direct_reply_count: direct_replies.get(post.post_number).unwrap_or(0L),
       reply_to_author,
       reply_to_excerpt,
@@ -490,6 +492,7 @@ async fn render_topic(
   let authors = repo.preload_belongs_to(posts, @model.post_author())
   let likes = load_liked(state, viewer, posts)
   let reactions = load_post_reactions(state, viewer, posts) catch { _ => Map([]) }
+  let polls = load_post_polls(state, viewer, posts) catch { _ => Map([]) }
   let (direct_replies, reply_parents) = topic_reply_maps(
     state,
     topic.id,
@@ -504,6 +507,7 @@ async fn render_topic(
     viewer,
     topic,
     reactions~,
+    polls~,
     direct_replies~,
     reply_parents~,
     can_accept~,
@@ -928,10 +932,10 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     let now = state.now_micros()
     let slug = @views.slug_or(title, "topic")
     let excerpt = @core.truncate(@markdown.plain_text(raw), 180)
-    let cooked = @markdown.render_to_string(raw)
+    let cooked = render_post_html(raw)
     let words = @markdown.word_count(raw).to_int64()
-    let topic_id = state.repo().transaction(
-      async fn(tx) -> Int64 raise @record.DbError {
+    let (topic_id, post_id) = state.repo().transaction(
+      async fn(tx) -> (Int64, Int64) raise @record.DbError {
         let id = insert_row_id(
           tx.connection(),
           state.repo().dialect(),
@@ -947,19 +951,19 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
             @record.Text(excerpt),
           ],
         )
-        ignore(
-          tx.execute(
-            "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at, wiki, post_type) VALUES (?, ?, 1, ?, ?, 0, 0, 0, ?, 1, FALSE, ?, ?, FALSE, 1)",
-            [
-              @record.Int64(id),
-              @record.Int64(user.id),
-              @record.Text(raw),
-              @record.Text(cooked),
-              @record.Int64(words),
-              @record.TimestampUtc(now),
-              @record.TimestampUtc(now),
-            ],
-          ),
+        let first_post_id = insert_row_id(
+          tx.connection(),
+          state.repo().dialect(),
+          "INSERT INTO posts (topic_id, user_id, post_number, raw, cooked, reply_to_post_number, like_count, reads, word_count, version, deleted, created_at, updated_at, wiki, post_type) VALUES (?, ?, 1, ?, ?, 0, 0, 0, ?, 1, FALSE, ?, ?, FALSE, 1)",
+          [
+            @record.Int64(id),
+            @record.Int64(user.id),
+            @record.Text(raw),
+            @record.Text(cooked),
+            @record.Int64(words),
+            @record.TimestampUtc(now),
+            @record.TimestampUtc(now),
+          ],
         )
         ignore(
           tx.execute(
@@ -973,7 +977,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
             [@record.Int64(category_id)],
           ),
         )
-        id
+        (id, first_post_id)
       },
     )
     let topic_row : @gen.Topic = {
@@ -1000,6 +1004,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       split_from_topic_id: 0L,
       accepted_post_id: 0L,
     }
+    sync_post_polls(state, post_id, raw) catch { _ => () }
     for tag in split_tags(tags_text) {
       attach_tag(state, topic_row, tag) catch { _ => () }
     }
@@ -1007,7 +1012,8 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       let reason = if first_post { "queued_post" } else { "watched_word" }
       queue_post_review(state, topic_id, 1L, user, reason, 2L) catch { _ => () }
     }
-    notify_linked(state, topic_row, 0L, user, raw) catch { _ => () }
+    notify_topic_mentions(state, topic_row, post_id, user, raw) catch { _ => () }
+    notify_linked(state, topic_row, post_id, user, raw) catch { _ => () }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicCreated))
     ctx.redirect_to(topic_path(topic_row))
   }
@@ -1093,7 +1099,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
       )
     }
     let now = state.now_micros()
-    let cooked = @markdown.render_to_string(raw)
+    let cooked = render_post_html(raw)
     let words = @markdown.word_count(raw).to_int64()
     let number = topic.highest_post_number + 1L
     let is_whisper = (user.admin || user.moderator) &&
@@ -1138,6 +1144,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
         id
       },
     )
+    sync_post_polls(state, post_id, raw) catch { _ => () }
     notify_reply(state, topic, post_id, user, raw, reply_to) catch { _ => () }
     notify_linked(state, topic, post_id, user, raw) catch { _ => () }
     if first_post || filtered.flag {

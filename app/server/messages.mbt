@@ -201,7 +201,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       let value = @core.slugify(title)
       if value.is_empty() { "message" } else { value }
     }
-    let cooked = @markdown.render_to_string(raw)
+    let cooked = render_post_html(raw)
     let words = @markdown.word_count(raw).to_int64()
     let excerpt = @core.truncate(@markdown.plain_text(raw), 180)
     let topic : @gen.Topic = {
@@ -260,6 +260,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => 0L
     }
+    sync_post_polls(state, post_id, raw) catch { _ => () }
     let add_participant = async fn(participant : @gen.User, read : Int64) {
       ignore(
         repo.insert(

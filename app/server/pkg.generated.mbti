@@ -182,6 +182,8 @@ pub fn form_text(Array[(String, String)], String) -> String
 
 pub fn form_value(Array[(String, String)], String) -> String?
 
+pub fn form_values(Array[(String, String)], String) -> Array[String]
+
 pub async fn frame_for(AppState, @controller.Context[AppState], @gen.User?) -> @views.Frame
 
 pub async fn grant_badge(AppState, Int64, String) -> Bool raise @record.DbError
@@ -227,6 +229,8 @@ pub fn listing_action(String, String?) -> async (@controller.Context[AppState]) 
 pub async fn load_accepted_solution(AppState, @gen.Topic) -> @views.AcceptedSolutionView?
 
 pub async fn load_liked(AppState, @gen.User?, Array[@gen.Post]) -> Map[Int64, Bool] raise @record.DbError
+
+pub async fn load_post_polls(AppState, @gen.User?, Array[@gen.Post], can_moderate? : Bool) -> Map[Int64, Array[@views.PollView]] raise @record.DbError
 
 pub async fn load_post_reactions(AppState, @gen.User?, Array[@gen.Post]) -> Map[Int64, Array[@views.ReactionSummary]] raise @record.DbError
 
@@ -288,13 +292,19 @@ pub fn notifications_stream_action() -> async (@controller.Context[AppState]) ->
 
 pub async fn notify(AppState, Int64, String, Int64, Int64, Int64, locale? : String) -> Unit
 
+pub async fn notify_group_mentions(AppState, @gen.Topic, Int64, @gen.User, String, already_notified? : Array[Int64]) -> Unit
+
 pub async fn notify_linked(AppState, @gen.Topic, Int64, @gen.User, String) -> Unit
 
 pub async fn notify_reply(AppState, @gen.Topic, Int64, @gen.User, String, Int64) -> Unit
 
+pub async fn notify_topic_mentions(AppState, @gen.Topic, Int64, @gen.User, String) -> Unit
+
 pub fn page_param(@controller.Context[AppState]) -> Int32
 
 pub fn parse_int64(String) -> Int64?
+
+pub fn parse_polls(String) -> Array[ParsedPoll]
 
 pub fn permission_of(Map[Int64, CategoryPermission], Int64) -> CategoryPermission
 
@@ -306,7 +316,7 @@ pub fn post_revisions_action() -> async (@controller.Context[AppState]) -> @http
 
 pub fn post_summary_json_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn post_views(Array[@gen.Post], @repo.Loaded[@gen.Post, @gen.User], Map[Int64, Bool], @gen.User?, @gen.Topic, reactions? : Map[Int64, Array[@views.ReactionSummary]], direct_replies? : Map[Int64, Int64], reply_parents? : Map[Int64, (String, String)], can_accept? : Bool) -> Array[@views.PostView]
+pub fn post_views(Array[@gen.Post], @repo.Loaded[@gen.Post, @gen.User], Map[Int64, Bool], @gen.User?, @gen.Topic, reactions? : Map[Int64, Array[@views.ReactionSummary]], polls? : Map[Int64, Array[@views.PollView]], direct_replies? : Map[Int64, Int64], reply_parents? : Map[Int64, (String, String)], can_accept? : Bool) -> Array[@views.PostView]
 
 pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -333,6 +343,10 @@ pub async fn refresh_group_count(AppState, Int64) -> Unit raise @record.DbError
 pub async fn refresh_trust_level(AppState, @gen.User) -> Int64 raise @record.DbError
 
 pub fn remove_group_member_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn render_post_html(String) -> String
+
+pub fn render_preview_html(String) -> String
 
 pub fn reply_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -404,6 +418,8 @@ pub fn staff_logs_action() -> async (@controller.Context[AppState]) -> @http.Res
 
 pub async fn submit_flag(AppState, @gen.User, String, Int64, Int64, Int64, String, String) -> Bool raise @record.DbError
 
+pub async fn sync_post_polls(AppState, Int64, String) -> Unit raise @record.DbError
+
 pub fn t_args_req_key(@http.Request, @gen.I18nKey, Map[String, String]) -> String
 
 pub fn t_req_key(@http.Request, @gen.I18nKey) -> String
@@ -417,6 +433,8 @@ pub async fn target_user_by_username(AppState, @controller.Context[AppState]) ->
 pub fn theme_stylesheets(AppState, String) -> Array[@view.VNode]
 
 pub fn timer_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn toggle_poll_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn toggle_post_reaction(AppState, @gen.User, @gen.Topic, @gen.Post, String) -> (String, Array[@views.ReactionSummary]) raise @controller.ControllerError
 
@@ -520,6 +538,8 @@ pub fn view_watched_word(@gen.WatchedWord) -> @views.WatchedWordView
 
 pub fn view_watched_words(Array[@gen.WatchedWord]) -> Array[@views.WatchedWordView]
 
+pub fn vote_poll_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn watch_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn watched_words_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -573,6 +593,16 @@ pub(all) struct CategoryPermission {
 pub fn CategoryPermission::from_text(String) -> Self
 pub fn CategoryPermission::none() -> Self
 pub fn CategoryPermission::public() -> Self
+
+pub(all) struct ParsedPoll {
+  name : String
+  poll_type : String
+  min_choices : Int64
+  max_choices : Int64
+  public_voters : Bool
+  closes_at : Int64
+  options : Array[String]
+}
 
 pub(all) struct WordResult {
   text : String

@@ -995,6 +995,9 @@ pub let en_server_email_body_flagged : String = "server.email.body.flagged"
 pub let en_server_email_body_footer : String = "server.email.body.footer"
 
 ///|
+pub let en_server_email_body_group_mentioned : String = "server.email.body.group_mentioned"
+
+///|
 pub let en_server_email_body_liked : String = "server.email.body.liked"
 
 ///|
@@ -1071,6 +1074,9 @@ pub let en_server_email_subject_edited : String = "server.email.subject.edited"
 
 ///|
 pub let en_server_email_subject_flagged : String = "server.email.subject.flagged"
+
+///|
+pub let en_server_email_subject_group_mentioned : String = "server.email.subject.group_mentioned"
 
 ///|
 pub let en_server_email_subject_liked : String = "server.email.subject.liked"
@@ -1260,6 +1266,18 @@ pub let en_server_error_password_too_short : String = "server.error.password_too
 
 ///|
 pub let en_server_error_pick_a_reason : String = "server.error.pick_a_reason"
+
+///|
+pub let en_server_error_poll_closed : String = "server.error.poll_closed"
+
+///|
+pub let en_server_error_poll_invalid_choices : String = "server.error.poll_invalid_choices"
+
+///|
+pub let en_server_error_poll_not_found : String = "server.error.poll_not_found"
+
+///|
+pub let en_server_error_poll_permission : String = "server.error.poll_permission"
 
 ///|
 pub let en_server_error_quoted_post_missing : String = "server.error.quoted_post_missing"
@@ -1472,6 +1490,15 @@ pub let en_server_flash_notification_prefs_saved : String = "server.flash.notifi
 pub let en_server_flash_pick_badge : String = "server.flash.pick_badge"
 
 ///|
+pub let en_server_flash_poll_closed : String = "server.flash.poll_closed"
+
+///|
+pub let en_server_flash_poll_reopened : String = "server.flash.poll_reopened"
+
+///|
+pub let en_server_flash_poll_voted : String = "server.flash.poll_voted"
+
+///|
 pub let en_server_flash_post_deleted : String = "server.flash.post_deleted"
 
 ///|
@@ -1584,6 +1611,9 @@ pub let en_server_notification_edited : String = "server.notification.edited"
 
 ///|
 pub let en_server_notification_flagged : String = "server.notification.flagged"
+
+///|
+pub let en_server_notification_group_mentioned : String = "server.notification.group_mentioned"
 
 ///|
 pub let en_server_notification_liked : String = "server.notification.liked"
@@ -1875,6 +1905,87 @@ pub let en_topics_pager_page_prefix : String = "topics.pager.page_prefix"
 
 ///|
 pub let en_topics_pager_previous : String = "topics.pager.previous"
+
+///|
+pub let en_topics_poll_anonymous_voters : String = "topics.poll.anonymous_voters"
+
+///|
+pub let en_topics_poll_builder_close_hours : String = "topics.poll.builder_close_hours"
+
+///|
+pub let en_topics_poll_builder_insert : String = "topics.poll.builder_insert"
+
+///|
+pub let en_topics_poll_builder_max_choices : String = "topics.poll.builder_max_choices"
+
+///|
+pub let en_topics_poll_builder_options : String = "topics.poll.builder_options"
+
+///|
+pub let en_topics_poll_builder_public : String = "topics.poll.builder_public"
+
+///|
+pub let en_topics_poll_builder_title : String = "topics.poll.builder_title"
+
+///|
+pub let en_topics_poll_builder_toggle : String = "topics.poll.builder_toggle"
+
+///|
+pub let en_topics_poll_builder_type : String = "topics.poll.builder_type"
+
+///|
+pub let en_topics_poll_builder_type_multiple : String = "topics.poll.builder_type_multiple"
+
+///|
+pub let en_topics_poll_builder_type_regular : String = "topics.poll.builder_type_regular"
+
+///|
+pub let en_topics_poll_change_vote : String = "topics.poll.change_vote"
+
+///|
+pub let en_topics_poll_close_btn : String = "topics.poll.close_btn"
+
+///|
+pub let en_topics_poll_closed_badge : String = "topics.poll.closed_badge"
+
+///|
+pub let en_topics_poll_closes_notice : String = "topics.poll.closes_notice"
+
+///|
+pub let en_topics_poll_min_max_hint : String = "topics.poll.min_max_hint"
+
+///|
+pub let en_topics_poll_open_badge : String = "topics.poll.open_badge"
+
+///|
+pub let en_topics_poll_preview_label : String = "topics.poll.preview_label"
+
+///|
+pub let en_topics_poll_public_voters : String = "topics.poll.public_voters"
+
+///|
+pub let en_topics_poll_reopen_btn : String = "topics.poll.reopen_btn"
+
+///|
+pub let en_topics_poll_title : String = "topics.poll.title"
+
+///|
+pub let en_topics_poll_vote : String = "topics.poll.vote"
+
+///|
+pub let en_topics_poll_voter_singular_suffix : String = "topics.poll.voter_singular_suffix"
+
+///|
+pub let en_topics_poll_voters_label : String = "topics.poll.voters_label"
+
+///|
+pub let en_topics_poll_voters_suffix : String = "topics.poll.voters_suffix"
+
+///|
+pub let en_topics_post_code_copied : String = "topics.post.code_copied"
+
+///|
+pub let en_topics_post_code_copy : String = "topics.post.code_copy"
 
 ///|
 pub let en_topics_post_copied : String = "topics.post.copied"
@@ -2184,6 +2295,9 @@ pub let en_users_prefs_type_edited : String = "users.prefs.type.edited"
 
 ///|
 pub let en_users_prefs_type_flagged : String = "users.prefs.type.flagged"
+
+///|
+pub let en_users_prefs_type_group_mentioned : String = "users.prefs.type.group_mentioned"
 
 ///|
 pub let en_users_prefs_type_liked : String = "users.prefs.type.liked"
@@ -2689,6 +2803,7 @@ pub(all) enum I18nKey {
   ServerEmailBodyEdited
   ServerEmailBodyFlagged
   ServerEmailBodyFooter
+  ServerEmailBodyGroupMentioned
   ServerEmailBodyLiked
   ServerEmailBodyLinked
   ServerEmailBodyMentioned
@@ -2715,6 +2830,7 @@ pub(all) enum I18nKey {
   ServerEmailSubjectDefault
   ServerEmailSubjectEdited
   ServerEmailSubjectFlagged
+  ServerEmailSubjectGroupMentioned
   ServerEmailSubjectLiked
   ServerEmailSubjectLinked
   ServerEmailSubjectMentioned
@@ -2778,6 +2894,10 @@ pub(all) enum I18nKey {
   ServerErrorParentSelf
   ServerErrorPasswordTooShort
   ServerErrorPickAReason
+  ServerErrorPollClosed
+  ServerErrorPollInvalidChoices
+  ServerErrorPollNotFound
+  ServerErrorPollPermission
   ServerErrorQuotedPostMissing
   ServerErrorReactionInvalid
   ServerErrorRemoveSubcategoriesFirst
@@ -2848,6 +2968,9 @@ pub(all) enum I18nKey {
   ServerFlashNoUserNamed
   ServerFlashNotificationPrefsSaved
   ServerFlashPickBadge
+  ServerFlashPollClosed
+  ServerFlashPollReopened
+  ServerFlashPollVoted
   ServerFlashPostDeleted
   ServerFlashPostUpdated
   ServerFlashPostWikiOff
@@ -2886,6 +3009,7 @@ pub(all) enum I18nKey {
   ServerNotificationDefault
   ServerNotificationEdited
   ServerNotificationFlagged
+  ServerNotificationGroupMentioned
   ServerNotificationLiked
   ServerNotificationLinked
   ServerNotificationMentioned
@@ -2983,6 +3107,33 @@ pub(all) enum I18nKey {
   TopicsPagerPageOf
   TopicsPagerPagePrefix
   TopicsPagerPrevious
+  TopicsPollAnonymousVoters
+  TopicsPollBuilderCloseHours
+  TopicsPollBuilderInsert
+  TopicsPollBuilderMaxChoices
+  TopicsPollBuilderOptions
+  TopicsPollBuilderPublic
+  TopicsPollBuilderTitle
+  TopicsPollBuilderToggle
+  TopicsPollBuilderType
+  TopicsPollBuilderTypeMultiple
+  TopicsPollBuilderTypeRegular
+  TopicsPollChangeVote
+  TopicsPollCloseBtn
+  TopicsPollClosedBadge
+  TopicsPollClosesNotice
+  TopicsPollMinMaxHint
+  TopicsPollOpenBadge
+  TopicsPollPreviewLabel
+  TopicsPollPublicVoters
+  TopicsPollReopenBtn
+  TopicsPollTitle
+  TopicsPollVote
+  TopicsPollVoterSingularSuffix
+  TopicsPollVotersLabel
+  TopicsPollVotersSuffix
+  TopicsPostCodeCopied
+  TopicsPostCodeCopy
   TopicsPostCopied
   TopicsPostCopyLink
   TopicsPostEdit
@@ -3086,6 +3237,7 @@ pub(all) enum I18nKey {
   UsersPrefsTypeBookmarked
   UsersPrefsTypeEdited
   UsersPrefsTypeFlagged
+  UsersPrefsTypeGroupMentioned
   UsersPrefsTypeLiked
   UsersPrefsTypeLinked
   UsersPrefsTypeMentioned
@@ -3479,6 +3631,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerEmailBodyEdited => "server.email.body.edited"
     ServerEmailBodyFlagged => "server.email.body.flagged"
     ServerEmailBodyFooter => "server.email.body.footer"
+    ServerEmailBodyGroupMentioned => "server.email.body.group_mentioned"
     ServerEmailBodyLiked => "server.email.body.liked"
     ServerEmailBodyLinked => "server.email.body.linked"
     ServerEmailBodyMentioned => "server.email.body.mentioned"
@@ -3505,6 +3658,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerEmailSubjectDefault => "server.email.subject.default"
     ServerEmailSubjectEdited => "server.email.subject.edited"
     ServerEmailSubjectFlagged => "server.email.subject.flagged"
+    ServerEmailSubjectGroupMentioned => "server.email.subject.group_mentioned"
     ServerEmailSubjectLiked => "server.email.subject.liked"
     ServerEmailSubjectLinked => "server.email.subject.linked"
     ServerEmailSubjectMentioned => "server.email.subject.mentioned"
@@ -3568,6 +3722,10 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorParentSelf => "server.error.parent_self"
     ServerErrorPasswordTooShort => "server.error.password_too_short"
     ServerErrorPickAReason => "server.error.pick_a_reason"
+    ServerErrorPollClosed => "server.error.poll_closed"
+    ServerErrorPollInvalidChoices => "server.error.poll_invalid_choices"
+    ServerErrorPollNotFound => "server.error.poll_not_found"
+    ServerErrorPollPermission => "server.error.poll_permission"
     ServerErrorQuotedPostMissing => "server.error.quoted_post_missing"
     ServerErrorReactionInvalid => "server.error.reaction_invalid"
     ServerErrorRemoveSubcategoriesFirst => "server.error.remove_subcategories_first"
@@ -3638,6 +3796,9 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashNoUserNamed => "server.flash.no_user_named"
     ServerFlashNotificationPrefsSaved => "server.flash.notification_prefs_saved"
     ServerFlashPickBadge => "server.flash.pick_badge"
+    ServerFlashPollClosed => "server.flash.poll_closed"
+    ServerFlashPollReopened => "server.flash.poll_reopened"
+    ServerFlashPollVoted => "server.flash.poll_voted"
     ServerFlashPostDeleted => "server.flash.post_deleted"
     ServerFlashPostUpdated => "server.flash.post_updated"
     ServerFlashPostWikiOff => "server.flash.post_wiki_off"
@@ -3676,6 +3837,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerNotificationDefault => "server.notification.default"
     ServerNotificationEdited => "server.notification.edited"
     ServerNotificationFlagged => "server.notification.flagged"
+    ServerNotificationGroupMentioned => "server.notification.group_mentioned"
     ServerNotificationLiked => "server.notification.liked"
     ServerNotificationLinked => "server.notification.linked"
     ServerNotificationMentioned => "server.notification.mentioned"
@@ -3773,6 +3935,33 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     TopicsPagerPageOf => "topics.pager.page_of"
     TopicsPagerPagePrefix => "topics.pager.page_prefix"
     TopicsPagerPrevious => "topics.pager.previous"
+    TopicsPollAnonymousVoters => "topics.poll.anonymous_voters"
+    TopicsPollBuilderCloseHours => "topics.poll.builder_close_hours"
+    TopicsPollBuilderInsert => "topics.poll.builder_insert"
+    TopicsPollBuilderMaxChoices => "topics.poll.builder_max_choices"
+    TopicsPollBuilderOptions => "topics.poll.builder_options"
+    TopicsPollBuilderPublic => "topics.poll.builder_public"
+    TopicsPollBuilderTitle => "topics.poll.builder_title"
+    TopicsPollBuilderToggle => "topics.poll.builder_toggle"
+    TopicsPollBuilderType => "topics.poll.builder_type"
+    TopicsPollBuilderTypeMultiple => "topics.poll.builder_type_multiple"
+    TopicsPollBuilderTypeRegular => "topics.poll.builder_type_regular"
+    TopicsPollChangeVote => "topics.poll.change_vote"
+    TopicsPollCloseBtn => "topics.poll.close_btn"
+    TopicsPollClosedBadge => "topics.poll.closed_badge"
+    TopicsPollClosesNotice => "topics.poll.closes_notice"
+    TopicsPollMinMaxHint => "topics.poll.min_max_hint"
+    TopicsPollOpenBadge => "topics.poll.open_badge"
+    TopicsPollPreviewLabel => "topics.poll.preview_label"
+    TopicsPollPublicVoters => "topics.poll.public_voters"
+    TopicsPollReopenBtn => "topics.poll.reopen_btn"
+    TopicsPollTitle => "topics.poll.title"
+    TopicsPollVote => "topics.poll.vote"
+    TopicsPollVoterSingularSuffix => "topics.poll.voter_singular_suffix"
+    TopicsPollVotersLabel => "topics.poll.voters_label"
+    TopicsPollVotersSuffix => "topics.poll.voters_suffix"
+    TopicsPostCodeCopied => "topics.post.code_copied"
+    TopicsPostCodeCopy => "topics.post.code_copy"
     TopicsPostCopied => "topics.post.copied"
     TopicsPostCopyLink => "topics.post.copy_link"
     TopicsPostEdit => "topics.post.edit"
@@ -3876,6 +4065,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     UsersPrefsTypeBookmarked => "users.prefs.type.bookmarked"
     UsersPrefsTypeEdited => "users.prefs.type.edited"
     UsersPrefsTypeFlagged => "users.prefs.type.flagged"
+    UsersPrefsTypeGroupMentioned => "users.prefs.type.group_mentioned"
     UsersPrefsTypeLiked => "users.prefs.type.liked"
     UsersPrefsTypeLinked => "users.prefs.type.linked"
     UsersPrefsTypeMentioned => "users.prefs.type.mentioned"
@@ -4270,6 +4460,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerEmailBodyEdited => "server.email.body.edited"
     ServerEmailBodyFlagged => "server.email.body.flagged"
     ServerEmailBodyFooter => "server.email.body.footer"
+    ServerEmailBodyGroupMentioned => "server.email.body.group_mentioned"
     ServerEmailBodyLiked => "server.email.body.liked"
     ServerEmailBodyLinked => "server.email.body.linked"
     ServerEmailBodyMentioned => "server.email.body.mentioned"
@@ -4296,6 +4487,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerEmailSubjectDefault => "server.email.subject.default"
     ServerEmailSubjectEdited => "server.email.subject.edited"
     ServerEmailSubjectFlagged => "server.email.subject.flagged"
+    ServerEmailSubjectGroupMentioned => "server.email.subject.group_mentioned"
     ServerEmailSubjectLiked => "server.email.subject.liked"
     ServerEmailSubjectLinked => "server.email.subject.linked"
     ServerEmailSubjectMentioned => "server.email.subject.mentioned"
@@ -4359,6 +4551,10 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorParentSelf => "server.error.parent_self"
     ServerErrorPasswordTooShort => "server.error.password_too_short"
     ServerErrorPickAReason => "server.error.pick_a_reason"
+    ServerErrorPollClosed => "server.error.poll_closed"
+    ServerErrorPollInvalidChoices => "server.error.poll_invalid_choices"
+    ServerErrorPollNotFound => "server.error.poll_not_found"
+    ServerErrorPollPermission => "server.error.poll_permission"
     ServerErrorQuotedPostMissing => "server.error.quoted_post_missing"
     ServerErrorReactionInvalid => "server.error.reaction_invalid"
     ServerErrorRemoveSubcategoriesFirst => "server.error.remove_subcategories_first"
@@ -4429,6 +4625,9 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashNoUserNamed => "server.flash.no_user_named"
     ServerFlashNotificationPrefsSaved => "server.flash.notification_prefs_saved"
     ServerFlashPickBadge => "server.flash.pick_badge"
+    ServerFlashPollClosed => "server.flash.poll_closed"
+    ServerFlashPollReopened => "server.flash.poll_reopened"
+    ServerFlashPollVoted => "server.flash.poll_voted"
     ServerFlashPostDeleted => "server.flash.post_deleted"
     ServerFlashPostUpdated => "server.flash.post_updated"
     ServerFlashPostWikiOff => "server.flash.post_wiki_off"
@@ -4467,6 +4666,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerNotificationDefault => "server.notification.default"
     ServerNotificationEdited => "server.notification.edited"
     ServerNotificationFlagged => "server.notification.flagged"
+    ServerNotificationGroupMentioned => "server.notification.group_mentioned"
     ServerNotificationLiked => "server.notification.liked"
     ServerNotificationLinked => "server.notification.linked"
     ServerNotificationMentioned => "server.notification.mentioned"
@@ -4564,6 +4764,33 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     TopicsPagerPageOf => "topics.pager.page_of"
     TopicsPagerPagePrefix => "topics.pager.page_prefix"
     TopicsPagerPrevious => "topics.pager.previous"
+    TopicsPollAnonymousVoters => "topics.poll.anonymous_voters"
+    TopicsPollBuilderCloseHours => "topics.poll.builder_close_hours"
+    TopicsPollBuilderInsert => "topics.poll.builder_insert"
+    TopicsPollBuilderMaxChoices => "topics.poll.builder_max_choices"
+    TopicsPollBuilderOptions => "topics.poll.builder_options"
+    TopicsPollBuilderPublic => "topics.poll.builder_public"
+    TopicsPollBuilderTitle => "topics.poll.builder_title"
+    TopicsPollBuilderToggle => "topics.poll.builder_toggle"
+    TopicsPollBuilderType => "topics.poll.builder_type"
+    TopicsPollBuilderTypeMultiple => "topics.poll.builder_type_multiple"
+    TopicsPollBuilderTypeRegular => "topics.poll.builder_type_regular"
+    TopicsPollChangeVote => "topics.poll.change_vote"
+    TopicsPollCloseBtn => "topics.poll.close_btn"
+    TopicsPollClosedBadge => "topics.poll.closed_badge"
+    TopicsPollClosesNotice => "topics.poll.closes_notice"
+    TopicsPollMinMaxHint => "topics.poll.min_max_hint"
+    TopicsPollOpenBadge => "topics.poll.open_badge"
+    TopicsPollPreviewLabel => "topics.poll.preview_label"
+    TopicsPollPublicVoters => "topics.poll.public_voters"
+    TopicsPollReopenBtn => "topics.poll.reopen_btn"
+    TopicsPollTitle => "topics.poll.title"
+    TopicsPollVote => "topics.poll.vote"
+    TopicsPollVoterSingularSuffix => "topics.poll.voter_singular_suffix"
+    TopicsPollVotersLabel => "topics.poll.voters_label"
+    TopicsPollVotersSuffix => "topics.poll.voters_suffix"
+    TopicsPostCodeCopied => "topics.post.code_copied"
+    TopicsPostCodeCopy => "topics.post.code_copy"
     TopicsPostCopied => "topics.post.copied"
     TopicsPostCopyLink => "topics.post.copy_link"
     TopicsPostEdit => "topics.post.edit"
@@ -4667,6 +4894,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     UsersPrefsTypeBookmarked => "users.prefs.type.bookmarked"
     UsersPrefsTypeEdited => "users.prefs.type.edited"
     UsersPrefsTypeFlagged => "users.prefs.type.flagged"
+    UsersPrefsTypeGroupMentioned => "users.prefs.type.group_mentioned"
     UsersPrefsTypeLiked => "users.prefs.type.liked"
     UsersPrefsTypeLinked => "users.prefs.type.linked"
     UsersPrefsTypeMentioned => "users.prefs.type.mentioned"
@@ -5061,6 +5289,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.email.body.edited", "{actor} edited a post in \"{topic}\""),
     ("server.email.body.flagged", "A post in \"{topic}\" was flagged for review"),
     ("server.email.body.footer", "\n---\nYou are receiving this because of your email setting. Change it at {base}/preferences/notifications\n"),
+    ("server.email.body.group_mentioned", "@{actor} mentioned your group in \"{topic}\"."),
     ("server.email.body.liked", "{actor} liked your post in \"{topic}\""),
     ("server.email.body.linked", "{actor} linked to \"{topic}\""),
     ("server.email.body.mentioned", "{actor} mentioned you in \"{topic}\""),
@@ -5087,6 +5316,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.email.subject.default", "New notification"),
     ("server.email.subject.edited", "{actor} edited a post in \"{topic}\""),
     ("server.email.subject.flagged", "A post in \"{topic}\" was flagged"),
+    ("server.email.subject.group_mentioned", "Group mention in \"{topic}\""),
     ("server.email.subject.liked", "{actor} liked your post in \"{topic}\""),
     ("server.email.subject.linked", "{actor} linked to \"{topic}\""),
     ("server.email.subject.mentioned", "{actor} mentioned you in \"{topic}\""),
@@ -5150,6 +5380,10 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.parent_self", "cannot be the category itself"),
     ("server.error.password_too_short", "must be at least 8 characters"),
     ("server.error.pick_a_reason", "pick a reason"),
+    ("server.error.poll_closed", "this poll is closed"),
+    ("server.error.poll_invalid_choices", "please select a valid number of options"),
+    ("server.error.poll_not_found", "poll not found"),
+    ("server.error.poll_permission", "you cannot manage this poll"),
     ("server.error.quoted_post_missing", "the quoted post does not exist"),
     ("server.error.reaction_invalid", "unsupported reaction"),
     ("server.error.remove_subcategories_first", "remove or reparent subcategories first"),
@@ -5220,6 +5454,9 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.no_user_named", "No user named @{username}."),
     ("server.flash.notification_prefs_saved", "Notification preferences saved."),
     ("server.flash.pick_badge", "Pick a badge first."),
+    ("server.flash.poll_closed", "Poll closed."),
+    ("server.flash.poll_reopened", "Poll reopened."),
+    ("server.flash.poll_voted", "Vote recorded."),
     ("server.flash.post_deleted", "Post deleted."),
     ("server.flash.post_updated", "Post updated."),
     ("server.flash.post_wiki_off", "Wiki mode disabled."),
@@ -5258,6 +5495,7 @@ pub fn en_messages() -> Map[String, String] {
     ("server.notification.default", "sent you a notification"),
     ("server.notification.edited", "edited a post you follow"),
     ("server.notification.flagged", "flagged a post for review"),
+    ("server.notification.group_mentioned", "mentioned your group"),
     ("server.notification.liked", "liked your post"),
     ("server.notification.linked", "linked to your topic"),
     ("server.notification.mentioned", "mentioned you"),
@@ -5355,6 +5593,33 @@ pub fn en_messages() -> Map[String, String] {
     ("topics.pager.page_of", " of "),
     ("topics.pager.page_prefix", "Page "),
     ("topics.pager.previous", "Previous"),
+    ("topics.poll.anonymous_voters", "Anonymous poll"),
+    ("topics.poll.builder_close_hours", "Auto-close (hours, 0 = manual)"),
+    ("topics.poll.builder_insert", "Insert into post"),
+    ("topics.poll.builder_max_choices", "Max choices (multiple)"),
+    ("topics.poll.builder_options", "Options (one per line)"),
+    ("topics.poll.builder_public", "Show who voted"),
+    ("topics.poll.builder_title", "Insert poll"),
+    ("topics.poll.builder_toggle", "Poll"),
+    ("topics.poll.builder_type", "Poll type"),
+    ("topics.poll.builder_type_multiple", "Multiple choice"),
+    ("topics.poll.builder_type_regular", "Single choice"),
+    ("topics.poll.change_vote", "Update vote"),
+    ("topics.poll.close_btn", "Close poll"),
+    ("topics.poll.closed_badge", "Closed"),
+    ("topics.poll.closes_notice", "Auto-closes on schedule"),
+    ("topics.poll.min_max_hint", "Choose {min} to {max} options"),
+    ("topics.poll.open_badge", "Open"),
+    ("topics.poll.preview_label", "Poll"),
+    ("topics.poll.public_voters", "Public voters"),
+    ("topics.poll.reopen_btn", "Reopen poll"),
+    ("topics.poll.title", "Poll"),
+    ("topics.poll.vote", "Vote"),
+    ("topics.poll.voter_singular_suffix", " voter"),
+    ("topics.poll.voters_label", "Voters: "),
+    ("topics.poll.voters_suffix", " voters"),
+    ("topics.post.code_copied", "Copied"),
+    ("topics.post.code_copy", "Copy"),
     ("topics.post.copied", "Copied!"),
     ("topics.post.copy_link", "Copy link"),
     ("topics.post.edit", "Edit"),
@@ -5458,6 +5723,7 @@ pub fn en_messages() -> Map[String, String] {
     ("users.prefs.type.bookmarked", "When someone bookmarks your topic"),
     ("users.prefs.type.edited", "When a post you follow is edited"),
     ("users.prefs.type.flagged", "When a post you follow is flagged"),
+    ("users.prefs.type.group_mentioned", "When someone mentions your group"),
     ("users.prefs.type.liked", "When someone likes your post"),
     ("users.prefs.type.linked", "When someone links to your topic"),
     ("users.prefs.type.mentioned", "When someone mentions you"),
@@ -5852,6 +6118,7 @@ pub fn en_keys() -> Array[String] {
     "server.email.body.edited",
     "server.email.body.flagged",
     "server.email.body.footer",
+    "server.email.body.group_mentioned",
     "server.email.body.liked",
     "server.email.body.linked",
     "server.email.body.mentioned",
@@ -5878,6 +6145,7 @@ pub fn en_keys() -> Array[String] {
     "server.email.subject.default",
     "server.email.subject.edited",
     "server.email.subject.flagged",
+    "server.email.subject.group_mentioned",
     "server.email.subject.liked",
     "server.email.subject.linked",
     "server.email.subject.mentioned",
@@ -5941,6 +6209,10 @@ pub fn en_keys() -> Array[String] {
     "server.error.parent_self",
     "server.error.password_too_short",
     "server.error.pick_a_reason",
+    "server.error.poll_closed",
+    "server.error.poll_invalid_choices",
+    "server.error.poll_not_found",
+    "server.error.poll_permission",
     "server.error.quoted_post_missing",
     "server.error.reaction_invalid",
     "server.error.remove_subcategories_first",
@@ -6011,6 +6283,9 @@ pub fn en_keys() -> Array[String] {
     "server.flash.no_user_named",
     "server.flash.notification_prefs_saved",
     "server.flash.pick_badge",
+    "server.flash.poll_closed",
+    "server.flash.poll_reopened",
+    "server.flash.poll_voted",
     "server.flash.post_deleted",
     "server.flash.post_updated",
     "server.flash.post_wiki_off",
@@ -6049,6 +6324,7 @@ pub fn en_keys() -> Array[String] {
     "server.notification.default",
     "server.notification.edited",
     "server.notification.flagged",
+    "server.notification.group_mentioned",
     "server.notification.liked",
     "server.notification.linked",
     "server.notification.mentioned",
@@ -6146,6 +6422,33 @@ pub fn en_keys() -> Array[String] {
     "topics.pager.page_of",
     "topics.pager.page_prefix",
     "topics.pager.previous",
+    "topics.poll.anonymous_voters",
+    "topics.poll.builder_close_hours",
+    "topics.poll.builder_insert",
+    "topics.poll.builder_max_choices",
+    "topics.poll.builder_options",
+    "topics.poll.builder_public",
+    "topics.poll.builder_title",
+    "topics.poll.builder_toggle",
+    "topics.poll.builder_type",
+    "topics.poll.builder_type_multiple",
+    "topics.poll.builder_type_regular",
+    "topics.poll.change_vote",
+    "topics.poll.close_btn",
+    "topics.poll.closed_badge",
+    "topics.poll.closes_notice",
+    "topics.poll.min_max_hint",
+    "topics.poll.open_badge",
+    "topics.poll.preview_label",
+    "topics.poll.public_voters",
+    "topics.poll.reopen_btn",
+    "topics.poll.title",
+    "topics.poll.vote",
+    "topics.poll.voter_singular_suffix",
+    "topics.poll.voters_label",
+    "topics.poll.voters_suffix",
+    "topics.post.code_copied",
+    "topics.post.code_copy",
     "topics.post.copied",
     "topics.post.copy_link",
     "topics.post.edit",
@@ -6249,6 +6552,7 @@ pub fn en_keys() -> Array[String] {
     "users.prefs.type.bookmarked",
     "users.prefs.type.edited",
     "users.prefs.type.flagged",
+    "users.prefs.type.group_mentioned",
     "users.prefs.type.liked",
     "users.prefs.type.linked",
     "users.prefs.type.mentioned",
@@ -6643,6 +6947,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.email.body.edited", "{actor} 编辑了“{topic}”中的一个帖子"),
     ("server.email.body.flagged", "“{topic}”中的一个帖子被举报，等待审核"),
     ("server.email.body.footer", "\n---\n你收到这封邮件是因为你的邮件设置。可在 {base}/preferences/notifications 修改。\n"),
+    ("server.email.body.group_mentioned", "@{actor} 在“{topic}”中提及了你的群组。"),
     ("server.email.body.liked", "{actor} 赞了你在“{topic}”中的帖子"),
     ("server.email.body.linked", "{actor} 链接到了“{topic}”"),
     ("server.email.body.mentioned", "{actor} 在“{topic}”中提到了你"),
@@ -6669,6 +6974,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.email.subject.default", "新通知"),
     ("server.email.subject.edited", "{actor} 编辑了“{topic}”中的一个帖子"),
     ("server.email.subject.flagged", "“{topic}”中的一个帖子被举报"),
+    ("server.email.subject.group_mentioned", "群组在“{topic}”中被提及"),
     ("server.email.subject.liked", "{actor} 赞了你在“{topic}”中的帖子"),
     ("server.email.subject.linked", "{actor} 链接到了“{topic}”"),
     ("server.email.subject.mentioned", "{actor} 在“{topic}”中提到了你"),
@@ -6732,6 +7038,10 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.parent_self", "不能是分类自身"),
     ("server.error.password_too_short", "至少需要 8 个字符"),
     ("server.error.pick_a_reason", "请选择举报理由"),
+    ("server.error.poll_closed", "此投票已关闭"),
+    ("server.error.poll_invalid_choices", "请选择规定数量的投票选项"),
+    ("server.error.poll_not_found", "找不到该投票"),
+    ("server.error.poll_permission", "你无权管理该投票"),
     ("server.error.quoted_post_missing", "引用的帖子不存在"),
     ("server.error.reaction_invalid", "不支持的表情回应"),
     ("server.error.remove_subcategories_first", "请先删除或重新归属子分类"),
@@ -6802,6 +7112,9 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.no_user_named", "没有名为 @{username} 的用户。"),
     ("server.flash.notification_prefs_saved", "通知偏好已保存。"),
     ("server.flash.pick_badge", "请先选择一个徽章。"),
+    ("server.flash.poll_closed", "投票已关闭。"),
+    ("server.flash.poll_reopened", "投票已重新开启。"),
+    ("server.flash.poll_voted", "投票成功。"),
     ("server.flash.post_deleted", "帖子已删除。"),
     ("server.flash.post_updated", "帖子已更新。"),
     ("server.flash.post_wiki_off", "已关闭 Wiki 模式。"),
@@ -6840,6 +7153,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.notification.default", "给你发送了一条通知"),
     ("server.notification.edited", "编辑了你关注的帖子"),
     ("server.notification.flagged", "举报了一个帖子等待审核"),
+    ("server.notification.group_mentioned", "在主题中提及了你的群组"),
     ("server.notification.liked", "赞了你的帖子"),
     ("server.notification.linked", "链接到了你的主题"),
     ("server.notification.mentioned", "提到了你"),
@@ -6937,6 +7251,33 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("topics.pager.page_of", " 页，共 "),
     ("topics.pager.page_prefix", "第 "),
     ("topics.pager.previous", "上一页"),
+    ("topics.poll.anonymous_voters", "匿名投票"),
+    ("topics.poll.builder_close_hours", "定时关闭（小时，0 为手动）"),
+    ("topics.poll.builder_insert", "插入帖子"),
+    ("topics.poll.builder_max_choices", "最多可选（多选时）"),
+    ("topics.poll.builder_options", "投票选项（每行一项）"),
+    ("topics.poll.builder_public", "公开投票人"),
+    ("topics.poll.builder_title", "创建投票"),
+    ("topics.poll.builder_toggle", "插入投票"),
+    ("topics.poll.builder_type", "投票类型"),
+    ("topics.poll.builder_type_multiple", "多选"),
+    ("topics.poll.builder_type_regular", "单选"),
+    ("topics.poll.change_vote", "更新投票"),
+    ("topics.poll.close_btn", "结束投票"),
+    ("topics.poll.closed_badge", "已结束"),
+    ("topics.poll.closes_notice", "已设定定时截止"),
+    ("topics.poll.min_max_hint", "请选择 {min} 到 {max} 项"),
+    ("topics.poll.open_badge", "进行中"),
+    ("topics.poll.preview_label", "投票"),
+    ("topics.poll.public_voters", "公开投票人"),
+    ("topics.poll.reopen_btn", "重新开启"),
+    ("topics.poll.title", "投票"),
+    ("topics.poll.vote", "提交投票"),
+    ("topics.poll.voter_singular_suffix", " 人已投票"),
+    ("topics.poll.voters_label", "投票人："),
+    ("topics.poll.voters_suffix", " 人已投票"),
+    ("topics.post.code_copied", "已复制"),
+    ("topics.post.code_copy", "复制"),
     ("topics.post.copied", "已复制！"),
     ("topics.post.copy_link", "复制链接"),
     ("topics.post.edit", "编辑"),
@@ -7040,6 +7381,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("users.prefs.type.bookmarked", "有人收藏你的话题"),
     ("users.prefs.type.edited", "你关注的帖子被编辑"),
     ("users.prefs.type.flagged", "你关注的帖子被举报"),
+    ("users.prefs.type.group_mentioned", "当有人提及你的群组时"),
     ("users.prefs.type.liked", "有人点赞你的帖子"),
     ("users.prefs.type.linked", "有人链接到你的话题"),
     ("users.prefs.type.mentioned", "有人提及你"),
@@ -7434,6 +7776,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.email.body.edited",
     "server.email.body.flagged",
     "server.email.body.footer",
+    "server.email.body.group_mentioned",
     "server.email.body.liked",
     "server.email.body.linked",
     "server.email.body.mentioned",
@@ -7460,6 +7803,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.email.subject.default",
     "server.email.subject.edited",
     "server.email.subject.flagged",
+    "server.email.subject.group_mentioned",
     "server.email.subject.liked",
     "server.email.subject.linked",
     "server.email.subject.mentioned",
@@ -7523,6 +7867,10 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.parent_self",
     "server.error.password_too_short",
     "server.error.pick_a_reason",
+    "server.error.poll_closed",
+    "server.error.poll_invalid_choices",
+    "server.error.poll_not_found",
+    "server.error.poll_permission",
     "server.error.quoted_post_missing",
     "server.error.reaction_invalid",
     "server.error.remove_subcategories_first",
@@ -7593,6 +7941,9 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.no_user_named",
     "server.flash.notification_prefs_saved",
     "server.flash.pick_badge",
+    "server.flash.poll_closed",
+    "server.flash.poll_reopened",
+    "server.flash.poll_voted",
     "server.flash.post_deleted",
     "server.flash.post_updated",
     "server.flash.post_wiki_off",
@@ -7631,6 +7982,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.notification.default",
     "server.notification.edited",
     "server.notification.flagged",
+    "server.notification.group_mentioned",
     "server.notification.liked",
     "server.notification.linked",
     "server.notification.mentioned",
@@ -7728,6 +8080,33 @@ pub fn zh_cn_keys() -> Array[String] {
     "topics.pager.page_of",
     "topics.pager.page_prefix",
     "topics.pager.previous",
+    "topics.poll.anonymous_voters",
+    "topics.poll.builder_close_hours",
+    "topics.poll.builder_insert",
+    "topics.poll.builder_max_choices",
+    "topics.poll.builder_options",
+    "topics.poll.builder_public",
+    "topics.poll.builder_title",
+    "topics.poll.builder_toggle",
+    "topics.poll.builder_type",
+    "topics.poll.builder_type_multiple",
+    "topics.poll.builder_type_regular",
+    "topics.poll.change_vote",
+    "topics.poll.close_btn",
+    "topics.poll.closed_badge",
+    "topics.poll.closes_notice",
+    "topics.poll.min_max_hint",
+    "topics.poll.open_badge",
+    "topics.poll.preview_label",
+    "topics.poll.public_voters",
+    "topics.poll.reopen_btn",
+    "topics.poll.title",
+    "topics.poll.vote",
+    "topics.poll.voter_singular_suffix",
+    "topics.poll.voters_label",
+    "topics.poll.voters_suffix",
+    "topics.post.code_copied",
+    "topics.post.code_copy",
     "topics.post.copied",
     "topics.post.copy_link",
     "topics.post.edit",
@@ -7831,6 +8210,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "users.prefs.type.bookmarked",
     "users.prefs.type.edited",
     "users.prefs.type.flagged",
+    "users.prefs.type.group_mentioned",
     "users.prefs.type.liked",
     "users.prefs.type.linked",
     "users.prefs.type.mentioned",

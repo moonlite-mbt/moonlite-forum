@@ -5,7 +5,7 @@
 pub fn preview_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let raw = form_text(ctx.form_pairs(), "raw")
-    let cooked = @markdown.render_to_string(raw)
+    let cooked = render_preview_html(raw)
     ctx.json_response(
       @http.Status::ok(),
       Json::object(Map([
@@ -106,6 +106,7 @@ fn notification_summary_of(
   match notification.notification_type {
     "replied" => dict.t_msg(@gen.I18nKey::ServerNotificationReplied)
     "mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationMentioned)
+    "group_mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationGroupMentioned)
     "liked" => dict.t_msg(@gen.I18nKey::ServerNotificationLiked)
     "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
     "badge_granted" => dict.t_msg(@gen.I18nKey::ServerNotificationBadgeGranted)

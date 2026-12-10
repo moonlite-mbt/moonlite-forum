@@ -818,6 +818,8 @@ pub let en_server_email_body_flagged : String
 
 pub let en_server_email_body_footer : String
 
+pub let en_server_email_body_group_mentioned : String
+
 pub let en_server_email_body_liked : String
 
 pub let en_server_email_body_linked : String
@@ -869,6 +871,8 @@ pub let en_server_email_subject_default : String
 pub let en_server_email_subject_edited : String
 
 pub let en_server_email_subject_flagged : String
+
+pub let en_server_email_subject_group_mentioned : String
 
 pub let en_server_email_subject_liked : String
 
@@ -995,6 +999,14 @@ pub let en_server_error_parent_self : String
 pub let en_server_error_password_too_short : String
 
 pub let en_server_error_pick_a_reason : String
+
+pub let en_server_error_poll_closed : String
+
+pub let en_server_error_poll_invalid_choices : String
+
+pub let en_server_error_poll_not_found : String
+
+pub let en_server_error_poll_permission : String
 
 pub let en_server_error_quoted_post_missing : String
 
@@ -1136,6 +1148,12 @@ pub let en_server_flash_notification_prefs_saved : String
 
 pub let en_server_flash_pick_badge : String
 
+pub let en_server_flash_poll_closed : String
+
+pub let en_server_flash_poll_reopened : String
+
+pub let en_server_flash_poll_voted : String
+
 pub let en_server_flash_post_deleted : String
 
 pub let en_server_flash_post_updated : String
@@ -1211,6 +1229,8 @@ pub let en_server_notification_default : String
 pub let en_server_notification_edited : String
 
 pub let en_server_notification_flagged : String
+
+pub let en_server_notification_group_mentioned : String
 
 pub let en_server_notification_liked : String
 
@@ -1405,6 +1425,60 @@ pub let en_topics_pager_page_of : String
 pub let en_topics_pager_page_prefix : String
 
 pub let en_topics_pager_previous : String
+
+pub let en_topics_poll_anonymous_voters : String
+
+pub let en_topics_poll_builder_close_hours : String
+
+pub let en_topics_poll_builder_insert : String
+
+pub let en_topics_poll_builder_max_choices : String
+
+pub let en_topics_poll_builder_options : String
+
+pub let en_topics_poll_builder_public : String
+
+pub let en_topics_poll_builder_title : String
+
+pub let en_topics_poll_builder_toggle : String
+
+pub let en_topics_poll_builder_type : String
+
+pub let en_topics_poll_builder_type_multiple : String
+
+pub let en_topics_poll_builder_type_regular : String
+
+pub let en_topics_poll_change_vote : String
+
+pub let en_topics_poll_close_btn : String
+
+pub let en_topics_poll_closed_badge : String
+
+pub let en_topics_poll_closes_notice : String
+
+pub let en_topics_poll_min_max_hint : String
+
+pub let en_topics_poll_open_badge : String
+
+pub let en_topics_poll_preview_label : String
+
+pub let en_topics_poll_public_voters : String
+
+pub let en_topics_poll_reopen_btn : String
+
+pub let en_topics_poll_title : String
+
+pub let en_topics_poll_vote : String
+
+pub let en_topics_poll_voter_singular_suffix : String
+
+pub let en_topics_poll_voters_label : String
+
+pub let en_topics_poll_voters_suffix : String
+
+pub let en_topics_post_code_copied : String
+
+pub let en_topics_post_code_copy : String
 
 pub let en_topics_post_copied : String
 
@@ -1611,6 +1685,8 @@ pub let en_users_prefs_type_bookmarked : String
 pub let en_users_prefs_type_edited : String
 
 pub let en_users_prefs_type_flagged : String
+
+pub let en_users_prefs_type_group_mentioned : String
 
 pub let en_users_prefs_type_liked : String
 
@@ -1833,6 +1909,62 @@ pub let notification_table : String
 pub let notification_topic_id : @repo.Column[Notification, Int64]
 
 pub let notification_user_id : @repo.Column[Notification, Int64]
+
+pub let poll_closes_at : @repo.Column[Poll, Int64]
+
+pub let poll_created_at : @repo.Column[Poll, Int64]
+
+pub let poll_id : @repo.Column[Poll, Int64]
+
+pub let poll_max_choices : @repo.Column[Poll, Int64]
+
+pub let poll_min_choices : @repo.Column[Poll, Int64]
+
+pub fn poll_model() -> @repo.ModelDef[Poll]
+
+pub let poll_name : @repo.Column[Poll, String]
+
+pub let poll_option_id : @repo.Column[PollOption, Int64]
+
+pub let poll_option_label : @repo.Column[PollOption, String]
+
+pub fn poll_option_model() -> @repo.ModelDef[PollOption]
+
+pub let poll_option_option_hash : @repo.Column[PollOption, String]
+
+pub let poll_option_poll_id : @repo.Column[PollOption, Int64]
+
+pub let poll_option_position : @repo.Column[PollOption, Int64]
+
+pub let poll_option_table : String
+
+pub let poll_option_votes_count : @repo.Column[PollOption, Int64]
+
+pub let poll_poll_type : @repo.Column[Poll, String]
+
+pub let poll_post_id : @repo.Column[Poll, Int64]
+
+pub let poll_public_voters : @repo.Column[Poll, Bool]
+
+pub let poll_status : @repo.Column[Poll, String]
+
+pub let poll_table : String
+
+pub let poll_updated_at : @repo.Column[Poll, Int64]
+
+pub let poll_vote_created_at : @repo.Column[PollVote, Int64]
+
+pub let poll_vote_id : @repo.Column[PollVote, Int64]
+
+pub fn poll_vote_model() -> @repo.ModelDef[PollVote]
+
+pub let poll_vote_poll_id : @repo.Column[PollVote, Int64]
+
+pub let poll_vote_poll_option_id : @repo.Column[PollVote, Int64]
+
+pub let poll_vote_table : String
+
+pub let poll_vote_user_id : @repo.Column[PollVote, Int64]
 
 pub let post_action_action_type : @repo.Column[PostAction, String]
 
@@ -2629,6 +2761,7 @@ pub(all) enum I18nKey {
   ServerEmailBodyEdited
   ServerEmailBodyFlagged
   ServerEmailBodyFooter
+  ServerEmailBodyGroupMentioned
   ServerEmailBodyLiked
   ServerEmailBodyLinked
   ServerEmailBodyMentioned
@@ -2655,6 +2788,7 @@ pub(all) enum I18nKey {
   ServerEmailSubjectDefault
   ServerEmailSubjectEdited
   ServerEmailSubjectFlagged
+  ServerEmailSubjectGroupMentioned
   ServerEmailSubjectLiked
   ServerEmailSubjectLinked
   ServerEmailSubjectMentioned
@@ -2718,6 +2852,10 @@ pub(all) enum I18nKey {
   ServerErrorParentSelf
   ServerErrorPasswordTooShort
   ServerErrorPickAReason
+  ServerErrorPollClosed
+  ServerErrorPollInvalidChoices
+  ServerErrorPollNotFound
+  ServerErrorPollPermission
   ServerErrorQuotedPostMissing
   ServerErrorReactionInvalid
   ServerErrorRemoveSubcategoriesFirst
@@ -2788,6 +2926,9 @@ pub(all) enum I18nKey {
   ServerFlashNoUserNamed
   ServerFlashNotificationPrefsSaved
   ServerFlashPickBadge
+  ServerFlashPollClosed
+  ServerFlashPollReopened
+  ServerFlashPollVoted
   ServerFlashPostDeleted
   ServerFlashPostUpdated
   ServerFlashPostWikiOff
@@ -2826,6 +2967,7 @@ pub(all) enum I18nKey {
   ServerNotificationDefault
   ServerNotificationEdited
   ServerNotificationFlagged
+  ServerNotificationGroupMentioned
   ServerNotificationLiked
   ServerNotificationLinked
   ServerNotificationMentioned
@@ -2923,6 +3065,33 @@ pub(all) enum I18nKey {
   TopicsPagerPageOf
   TopicsPagerPagePrefix
   TopicsPagerPrevious
+  TopicsPollAnonymousVoters
+  TopicsPollBuilderCloseHours
+  TopicsPollBuilderInsert
+  TopicsPollBuilderMaxChoices
+  TopicsPollBuilderOptions
+  TopicsPollBuilderPublic
+  TopicsPollBuilderTitle
+  TopicsPollBuilderToggle
+  TopicsPollBuilderType
+  TopicsPollBuilderTypeMultiple
+  TopicsPollBuilderTypeRegular
+  TopicsPollChangeVote
+  TopicsPollCloseBtn
+  TopicsPollClosedBadge
+  TopicsPollClosesNotice
+  TopicsPollMinMaxHint
+  TopicsPollOpenBadge
+  TopicsPollPreviewLabel
+  TopicsPollPublicVoters
+  TopicsPollReopenBtn
+  TopicsPollTitle
+  TopicsPollVote
+  TopicsPollVoterSingularSuffix
+  TopicsPollVotersLabel
+  TopicsPollVotersSuffix
+  TopicsPostCodeCopied
+  TopicsPostCodeCopy
   TopicsPostCopied
   TopicsPostCopyLink
   TopicsPostEdit
@@ -3026,6 +3195,7 @@ pub(all) enum I18nKey {
   UsersPrefsTypeBookmarked
   UsersPrefsTypeEdited
   UsersPrefsTypeFlagged
+  UsersPrefsTypeGroupMentioned
   UsersPrefsTypeLiked
   UsersPrefsTypeLinked
   UsersPrefsTypeMentioned
@@ -3114,6 +3284,40 @@ pub(all) struct Notification {
   post_id : Int64
   actor_id : Int64
   read : Bool
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Poll {
+  id : Int64
+  post_id : Int64
+  name : String
+  poll_type : String
+  min_choices : Int64
+  max_choices : Int64
+  public_voters : Bool
+  status : String
+  closes_at : Int64
+  created_at : Int64
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PollOption {
+  id : Int64
+  poll_id : Int64
+  option_hash : String
+  label : String
+  position : Int64
+  votes_count : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PollVote {
+  id : Int64
+  poll_id : Int64
+  poll_option_id : Int64
+  user_id : Int64
   created_at : Int64
 }
 

@@ -91,3 +91,15 @@ pub fn split_tags(value : String) -> Array[String] {
   }
 }
 
+///|
+pub fn form_values(pairs : Array[(String, String)], name : String) -> Array[String] {
+  let values : Array[String] = []
+  for pair in pairs {
+    let (key, value) = pair
+    if key == name {
+      values.push(value)
+    }
+  }
+  values
+}
+

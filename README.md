@@ -96,9 +96,9 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | Accounts | Signup with username/email/password validation, login by username or email, logout, bcrypt hashing, throttled presence, password reset by email token, invite codes, editable profile (name, bio, location, website) |
 | Categories | Colour coded categories with descriptions and ordering, topic and post counters, admin CRUD, category pages |
 | Topics | Latest / Top / New / Unread / category listings (`?status=solved|unsolved`) with pinned first ordering, pagination, read tracking with unread badges, timeline scrubber with `?post=N` jump, bookmark notes & timed reminders, accepted answers (`?status=solved|unsolved`), watch levels, pin/close/archive/delete moderation, topic merge |
-| Posts | Markdown composers, replies with quotes, inline parent preview and reply drawers, permalink share popovers, likes, multi-emoji reactions (❤️ 👍 🎉 😄 🤔 🚀), solved answers, revision history, soft deletion, move to another topic, per post flags |
+| Posts | Markdown composers with Insert Poll builder, built-in polls (single/multiple choice, public/anonymous voters, auto/manual close), Discourse Markdown extensions (`[details]`, `[spoiler]`, tables, task lists) + code block copy, replies with quotes, inline parent preview and reply drawers, permalink share popovers, likes, multi-emoji reactions (❤️ 👍 🎉 😄 🤔 🚀), solved answers, revision history, soft deletion, move to another topic, per post flags |
 | Discovery | Substring search across titles and bodies, tag pages and a tag directory |
-| Notifications | Reply, quote, mention, like, reaction, accepted solution, due bookmark reminder, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
+| Notifications | Reply, quote, `@user` and `@group` mention, like, reaction, accepted solution, due bookmark reminder, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
 | Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, daily and weekly digests, staff email log at /admin/emails |
 | Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, watched words, muted users, staff action log |
 | Views | Server rendered pages with a two column layout, responsive CSS, flash messages, CSRF fields, RFC 9457 errors, complete English and Simplified Chinese UI with a language switcher |
@@ -151,6 +151,9 @@ Posts      GET /posts/:post_id/edit  /posts/:post_id/revisions
            PATCH|DELETE /posts/:post_id
            POST /posts/:post_id/flag  /posts/:post_id/move
            POST /posts/:post_id/wiki          toggle wiki (collaborative editing)
+
+Polls      POST /polls/:poll_id/vote        cast or update poll vote
+           POST /polls/:poll_id/toggle      close or reopen a poll
 
 Accounts   GET /signup  POST /users      GET /login  POST /login  DELETE /logout
            GET|POST /forgot-password     GET|POST /reset-password/:token
@@ -234,7 +237,7 @@ both first shipped in the published `laplaceliu/moonlite@0.2.0`:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # 91 tests, all passing
+moon test                # 98 tests, all passing
 moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
 moonlite verify          # check + test + lint in one gate

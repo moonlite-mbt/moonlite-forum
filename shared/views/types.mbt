@@ -219,3 +219,29 @@ pub(all) struct AcceptedSolutionView {
   excerpt : String
   created_at : Int64
 }
+
+///|
+pub(all) struct PollOptionView {
+  id : Int64
+  label : String
+  votes_count : Int64
+  percentage : Int64
+  voted_by_me : Bool
+}
+
+///|
+pub(all) struct PollView {
+  id : Int64
+  name : String
+  poll_type : String
+  min_choices : Int64
+  max_choices : Int64
+  public_voters : Bool
+  status : String
+  closes_at : Int64
+  total_voters : Int64
+  user_voted : Bool
+  can_manage : Bool
+  options : Array[PollOptionView]
+  voters : Array[String]
+}

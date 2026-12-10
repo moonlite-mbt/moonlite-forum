@@ -1123,6 +1123,253 @@ pub fn notification_model() -> @repo.ModelDef[Notification] {
 
 ///|
 #derive(Eq, Debug)
+pub(all) struct PollOption {
+  id : Int64
+  poll_id : Int64
+  option_hash : String
+  label : String
+  position : Int64
+  votes_count : Int64
+}
+
+///|
+pub let poll_option_table : String = "poll_options"
+
+///|
+pub let poll_option_id : @repo.Column[PollOption, Int64] = @repo.Column::new("poll_options", "id")
+
+///|
+pub let poll_option_poll_id : @repo.Column[PollOption, Int64] = @repo.Column::new("poll_options", "poll_id")
+
+///|
+pub let poll_option_option_hash : @repo.Column[PollOption, String] = @repo.Column::new("poll_options", "option_hash")
+
+///|
+pub let poll_option_label : @repo.Column[PollOption, String] = @repo.Column::new("poll_options", "label")
+
+///|
+pub let poll_option_position : @repo.Column[PollOption, Int64] = @repo.Column::new("poll_options", "position")
+
+///|
+pub let poll_option_votes_count : @repo.Column[PollOption, Int64] = @repo.Column::new("poll_options", "votes_count")
+
+///|
+pub fn poll_option_model() -> @repo.ModelDef[PollOption] {
+  @repo.ModelDef::new(
+    "poll_options",
+    "id",
+    ["id", "poll_id", "option_hash", "label", "position", "votes_count"],
+    fn(row) raise @record.DbError {
+      if row.length() < 6 {
+        raise @record.DecodeFailed(message="poll_options row has fewer than 6 columns")
+      }
+      {
+        id: row[0].as_int().unwrap_or(0L),
+        poll_id: row[1].as_int().unwrap_or(0L),
+        option_hash: row[2].as_text().unwrap_or(""),
+        label: row[3].as_text().unwrap_or(""),
+        position: row[4].as_int().unwrap_or(0L),
+        votes_count: row[5].as_int().unwrap_or(0L),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("poll_id", @record.Int64(value.poll_id)),
+        ("option_hash", @record.Text(value.option_hash)),
+        ("label", @record.Text(value.label)),
+        ("position", @record.Int64(value.position)),
+        ("votes_count", @record.Int64(value.votes_count)),
+      ]
+    },
+    fn(value) {
+      [
+        ("poll_id", @record.Int64(value.poll_id)),
+        ("option_hash", @record.Text(value.option_hash)),
+        ("label", @record.Text(value.label)),
+        ("position", @record.Int64(value.position)),
+        ("votes_count", @record.Int64(value.votes_count)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct PollVote {
+  id : Int64
+  poll_id : Int64
+  poll_option_id : Int64
+  user_id : Int64
+  created_at : Int64
+}
+
+///|
+pub let poll_vote_table : String = "poll_votes"
+
+///|
+pub let poll_vote_id : @repo.Column[PollVote, Int64] = @repo.Column::new("poll_votes", "id")
+
+///|
+pub let poll_vote_poll_id : @repo.Column[PollVote, Int64] = @repo.Column::new("poll_votes", "poll_id")
+
+///|
+pub let poll_vote_poll_option_id : @repo.Column[PollVote, Int64] = @repo.Column::new("poll_votes", "poll_option_id")
+
+///|
+pub let poll_vote_user_id : @repo.Column[PollVote, Int64] = @repo.Column::new("poll_votes", "user_id")
+
+///|
+pub let poll_vote_created_at : @repo.Column[PollVote, Int64] = @repo.Column::new("poll_votes", "created_at")
+
+///|
+pub fn poll_vote_model() -> @repo.ModelDef[PollVote] {
+  @repo.ModelDef::new(
+    "poll_votes",
+    "id",
+    ["id", "poll_id", "poll_option_id", "user_id", "created_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 5 {
+        raise @record.DecodeFailed(message="poll_votes row has fewer than 5 columns")
+      }
+      {
+        id: row[0].as_int().unwrap_or(0L),
+        poll_id: row[1].as_int().unwrap_or(0L),
+        poll_option_id: row[2].as_int().unwrap_or(0L),
+        user_id: row[3].as_int().unwrap_or(0L),
+        created_at: row[4].as_int().unwrap_or(0L),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("poll_id", @record.Int64(value.poll_id)),
+        ("poll_option_id", @record.Int64(value.poll_option_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("created_at", @record.Int64(value.created_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("poll_id", @record.Int64(value.poll_id)),
+        ("poll_option_id", @record.Int64(value.poll_option_id)),
+        ("user_id", @record.Int64(value.user_id)),
+        ("created_at", @record.Int64(value.created_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Poll {
+  id : Int64
+  post_id : Int64
+  name : String
+  poll_type : String
+  min_choices : Int64
+  max_choices : Int64
+  public_voters : Bool
+  status : String
+  closes_at : Int64
+  created_at : Int64
+  updated_at : Int64
+}
+
+///|
+pub let poll_table : String = "polls"
+
+///|
+pub let poll_id : @repo.Column[Poll, Int64] = @repo.Column::new("polls", "id")
+
+///|
+pub let poll_post_id : @repo.Column[Poll, Int64] = @repo.Column::new("polls", "post_id")
+
+///|
+pub let poll_name : @repo.Column[Poll, String] = @repo.Column::new("polls", "name")
+
+///|
+pub let poll_poll_type : @repo.Column[Poll, String] = @repo.Column::new("polls", "poll_type")
+
+///|
+pub let poll_min_choices : @repo.Column[Poll, Int64] = @repo.Column::new("polls", "min_choices")
+
+///|
+pub let poll_max_choices : @repo.Column[Poll, Int64] = @repo.Column::new("polls", "max_choices")
+
+///|
+pub let poll_public_voters : @repo.Column[Poll, Bool] = @repo.Column::new("polls", "public_voters")
+
+///|
+pub let poll_status : @repo.Column[Poll, String] = @repo.Column::new("polls", "status")
+
+///|
+pub let poll_closes_at : @repo.Column[Poll, Int64] = @repo.Column::new("polls", "closes_at")
+
+///|
+pub let poll_created_at : @repo.Column[Poll, Int64] = @repo.Column::new("polls", "created_at")
+
+///|
+pub let poll_updated_at : @repo.Column[Poll, Int64] = @repo.Column::new("polls", "updated_at")
+
+///|
+pub fn poll_model() -> @repo.ModelDef[Poll] {
+  @repo.ModelDef::new(
+    "polls",
+    "id",
+    ["id", "post_id", "name", "poll_type", "min_choices", "max_choices", "public_voters", "status", "closes_at", "created_at", "updated_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 11 {
+        raise @record.DecodeFailed(message="polls row has fewer than 11 columns")
+      }
+      {
+        id: row[0].as_int().unwrap_or(0L),
+        post_id: row[1].as_int().unwrap_or(0L),
+        name: row[2].as_text().unwrap_or(""),
+        poll_type: row[3].as_text().unwrap_or(""),
+        min_choices: row[4].as_int().unwrap_or(0L),
+        max_choices: row[5].as_int().unwrap_or(0L),
+        public_voters: row[6].as_bool().unwrap_or(false),
+        status: row[7].as_text().unwrap_or(""),
+        closes_at: row[8].as_int().unwrap_or(0L),
+        created_at: row[9].as_int().unwrap_or(0L),
+        updated_at: row[10].as_int().unwrap_or(0L),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("post_id", @record.Int64(value.post_id)),
+        ("name", @record.Text(value.name)),
+        ("poll_type", @record.Text(value.poll_type)),
+        ("min_choices", @record.Int64(value.min_choices)),
+        ("max_choices", @record.Int64(value.max_choices)),
+        ("public_voters", @record.Bool(value.public_voters)),
+        ("status", @record.Text(value.status)),
+        ("closes_at", @record.Int64(value.closes_at)),
+        ("created_at", @record.Int64(value.created_at)),
+        ("updated_at", @record.Int64(value.updated_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("post_id", @record.Int64(value.post_id)),
+        ("name", @record.Text(value.name)),
+        ("poll_type", @record.Text(value.poll_type)),
+        ("min_choices", @record.Int64(value.min_choices)),
+        ("max_choices", @record.Int64(value.max_choices)),
+        ("public_voters", @record.Bool(value.public_voters)),
+        ("status", @record.Text(value.status)),
+        ("closes_at", @record.Int64(value.closes_at)),
+        ("created_at", @record.Int64(value.created_at)),
+        ("updated_at", @record.Int64(value.updated_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
 pub(all) struct PostAction {
   id : Int64
   post_id : Int64

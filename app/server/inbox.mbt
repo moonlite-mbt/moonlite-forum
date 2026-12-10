@@ -13,6 +13,7 @@ pub fn notification_summary(
     "edited" => dict.t_msg(@gen.I18nKey::ServerNotificationEdited)
     "bookmarked" => dict.t_msg(@gen.I18nKey::ServerNotificationBookmarked)
     "mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationMentioned)
+    "group_mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationGroupMentioned)
     "liked" => dict.t_msg(@gen.I18nKey::ServerNotificationLiked)
     "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
     "approved" => dict.t_msg(@gen.I18nKey::ServerNotificationApproved)

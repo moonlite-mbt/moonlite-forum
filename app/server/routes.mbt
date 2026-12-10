@@ -156,6 +156,17 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, unaccept_solution_action()),
     name="topic_post_unaccept",
   )
+  router.post(
+    "/polls/:poll_id<int>/vote",
+    handle(state, vote_poll_action()),
+    name="poll_vote",
+    middlewares=[@security.RateLimiter::new(state.clock(), 60, window_seconds=60L)],
+  )
+  router.post(
+    "/polls/:poll_id<int>/toggle",
+    handle(state, toggle_poll_action()),
+    name="poll_toggle",
+  )
   router.get(
     "/t/:slug/:id<int>/posts/:post_number<int>/replies.json",
     handle(state, post_replies_json_action()),

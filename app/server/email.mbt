@@ -15,6 +15,7 @@ pub fn notification_email_subject(
   let key = match notification_type {
     "replied" => "server.email.subject.replied"
     "mentioned" => "server.email.subject.mentioned"
+    "group_mentioned" => "server.email.subject.group_mentioned"
     "liked" => "server.email.subject.liked"
     "flagged" => "server.email.subject.flagged"
     "quoted" => "server.email.subject.quoted"
@@ -48,6 +49,7 @@ fn notification_email_body(
   let key = match notification_type {
     "replied" => "server.email.body.replied"
     "mentioned" => "server.email.body.mentioned"
+    "group_mentioned" => "server.email.body.group_mentioned"
     "liked" => "server.email.body.liked"
     "flagged" => "server.email.body.flagged"
     "quoted" => "server.email.body.quoted"

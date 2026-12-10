@@ -4,6 +4,7 @@
 pub let preference_types : Array[(String, String)] = [
   ("replied", "Replies to topics you follow"),
   ("mentioned", "When someone mentions you"),
+  ("group_mentioned", "When someone mentions your group"),
   ("liked", "When someone likes your post"),
   ("flagged", "When a post you follow is flagged"),
   ("quoted", "When someone quotes your post"),
@@ -57,6 +58,7 @@ pub fn notification_preferences_page(
     let key = match name {
       "replied" => @gen.I18nKey::UsersPrefsTypeReplied
       "mentioned" => @gen.I18nKey::UsersPrefsTypeMentioned
+      "group_mentioned" => @gen.I18nKey::UsersPrefsTypeGroupMentioned
       "liked" => @gen.I18nKey::UsersPrefsTypeLiked
       "flagged" => @gen.I18nKey::UsersPrefsTypeFlagged
       "quoted" => @gen.I18nKey::UsersPrefsTypeQuoted
