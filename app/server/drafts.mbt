@@ -6,9 +6,9 @@ pub async fn draft_for(
   state : AppState,
   user_id : Int64,
   key : String,
-) -> @model.Draft? raise @record.DbError {
+) -> @gen.Draft? raise @record.DbError {
   let rows = state.repo().all(
-    @model.draft_model(),
+    @gen.draft_model(),
     conditions=[
       @record.where_eq("user_id", @record.Int64(user_id)),
       @record.where_eq("draft_key", @record.Text(key)),
@@ -73,7 +73,7 @@ pub fn drafts_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let user = require_user(state, ctx.request())
     let drafts = state.repo().all(
-      @model.draft_model(),
+      @gen.draft_model(),
       conditions=[@record.where_eq("user_id", @record.Int64(user.id))],
       order=Some("updated_at"),
       direction=@record.Desc,

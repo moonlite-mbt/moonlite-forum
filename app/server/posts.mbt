@@ -5,7 +5,7 @@ pub async fn require_post(
   state : AppState,
   ctx : @controller.Context[AppState],
   name~ : String = "post_id",
-) -> @model.Post raise @controller.ControllerError {
+) -> @gen.Post raise @controller.ControllerError {
   let id = match ctx.param(name) {
     Some(raw) =>
       match parse_int64(raw) {
@@ -14,7 +14,7 @@ pub async fn require_post(
       }
     None => raise @controller.InvalidParam(field=name, message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired))
   }
-  let found = state.repo().find(@model.post_model(), id) catch {
+  let found = state.repo().find(@gen.post_model(), id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
   }
   match found {
@@ -31,9 +31,9 @@ pub async fn require_post(
 ///|
 pub async fn topic_of(
   state : AppState,
-  post : @model.Post,
-) -> @model.Topic raise @controller.ControllerError {
-  let found = state.repo().find(@model.topic_model(), post.topic_id) catch {
+  post : @gen.Post,
+) -> @gen.Topic raise @controller.ControllerError {
+  let found = state.repo().find(@gen.topic_model(), post.topic_id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
   }
   match found {
@@ -43,7 +43,7 @@ pub async fn topic_of(
 }
 
 ///|
-pub fn can_edit_post(viewer : @model.User?, post : @model.Post) -> Bool {
+pub fn can_edit_post(viewer : @gen.User?, post : @gen.Post) -> Bool {
   match viewer {
     Some(user) => user.id == post.user_id || user.admin || user.moderator
     None => false
@@ -51,7 +51,7 @@ pub fn can_edit_post(viewer : @model.User?, post : @model.Post) -> Bool {
 }
 
 ///|
-fn can_flag_post(viewer : @model.User?, post : @model.Post) -> Bool {
+fn can_flag_post(viewer : @gen.User?, post : @gen.Post) -> Bool {
   match viewer {
     Some(user) => user.id != post.user_id && post.post_number > 1L
     None => false
@@ -61,9 +61,9 @@ fn can_flag_post(viewer : @model.User?, post : @model.Post) -> Bool {
 ///|
 pub async fn load_post_view(
   state : AppState,
-  viewer : @model.User?,
-  post : @model.Post,
-  topic : @model.Topic,
+  viewer : @gen.User?,
+  post : @gen.Post,
+  topic : @gen.Topic,
 ) -> @views.PostView raise @record.DbError {
   let authors = state.repo().preload_belongs_to([post], @model.post_author())
   let likes = load_liked(state, viewer, [post])
@@ -91,7 +91,7 @@ pub fn like_action() -> @controller.Action[AppState] {
     let repo = state.repo()
     let now = state.now_micros()
     let existing = repo.all(
-      @model.post_action_model(),
+      @gen.post_action_model(),
       conditions=[
         @record.where_eq("post_id", @record.Int64(post.id)),
         @record.where_eq("user_id", @record.Int64(user.id)),
@@ -101,7 +101,7 @@ pub fn like_action() -> @controller.Action[AppState] {
     )
     let liked_now = match existing {
       [action, ..] => {
-        ignore(repo.delete(@model.post_action_model(), action))
+        ignore(repo.delete(@gen.post_action_model(), action))
         ignore(
           repo.execute(
             "UPDATE posts SET like_count = CASE WHEN like_count > 0 THEN like_count - 1 ELSE 0 END WHERE id = ?",
@@ -123,14 +123,14 @@ pub fn like_action() -> @controller.Action[AppState] {
         false
       }
       [] => {
-        let action : @model.PostAction = {
+        let action : @gen.PostAction = {
           id: 0L,
           post_id: post.id,
           user_id: user.id,
           action_type: "like",
           created_at: now,
         }
-        ignore(repo.insert(@model.post_action_model(), action) catch {
+        ignore(repo.insert(@gen.post_action_model(), action) catch {
           _ => None
         })
         ignore(
@@ -153,7 +153,7 @@ pub fn like_action() -> @controller.Action[AppState] {
           _ => ()
         }
         let authors = repo.all(
-          @model.user_model(),
+          @gen.user_model(),
           conditions=[@record.where_eq("id", @record.Int64(post.user_id))],
           limit=Some(1),
         )
@@ -356,7 +356,7 @@ pub fn post_revisions_action() -> @controller.Action[AppState] {
     let post = require_post(state, ctx)
     let topic = topic_of(state, post)
     let revisions = state.repo().all(
-      @model.post_revision_model(),
+      @gen.post_revision_model(),
       conditions=[@record.where_eq("post_id", @record.Int64(post.id))],
       order=Some("version"),
       direction=@record.Desc,
@@ -365,7 +365,7 @@ pub fn post_revisions_action() -> @controller.Action[AppState] {
     }
     let entries : Array[@views.RevisionEntry] = []
     for revision in revisions {
-      let found = state.repo().find(@model.user_model(), revision.user_id) catch {
+      let found = state.repo().find(@gen.user_model(), revision.user_id) catch {
         _ => None
       }
       let author = match found {
@@ -400,7 +400,7 @@ pub fn move_post_action() -> @controller.Action[AppState] {
     let source_path = "/t/" + source.slug + "/" + source.id.to_string()
     let pairs = ctx.form_pairs()
     let target_id = form_int(pairs, "target_topic_id").unwrap_or(0L)
-    let found = state.repo().find(@model.topic_model(), target_id) catch {
+    let found = state.repo().find(@gen.topic_model(), target_id) catch {
       _ => None
     }
     match found {

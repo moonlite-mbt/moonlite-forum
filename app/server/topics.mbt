@@ -1,7 +1,7 @@
 //! Topic listings, the topic detail page and topic level actions.
 
 ///|
-pub fn placeholder_user(id : Int64, username : String) -> @model.User {
+pub fn placeholder_user(id : Int64, username : String) -> @gen.User {
   {
     id,
     username,
@@ -32,9 +32,9 @@ pub fn placeholder_user(id : Int64, username : String) -> @model.User {
 ///|
 pub async fn all_categories(
   state : AppState,
-) -> Array[@model.Category] raise @record.DbError {
+) -> Array[@gen.Category] raise @record.DbError {
   state.repo().all(
-    @model.category_model(),
+    @gen.category_model(),
     conditions=[@record.where_ne("slug", @record.Text("messages"))],
     order=Some("position"),
   )
@@ -44,9 +44,9 @@ pub async fn all_categories(
 pub async fn category_by_slug(
   state : AppState,
   slug : String,
-) -> @model.Category? raise @record.DbError {
+) -> @gen.Category? raise @record.DbError {
   let rows = state.repo().all(
-    @model.category_model(),
+    @gen.category_model(),
     conditions=[@record.where_eq("slug", @record.Text(slug))],
     limit=Some(1),
   )
@@ -76,7 +76,7 @@ pub fn page_param(ctx : @controller.Context[AppState]) -> Int32 {
 }
 
 ///|
-fn category_option(found : @model.Category?) -> @model.Category {
+fn category_option(found : @gen.Category?) -> @gen.Category {
   match found {
     Some(value) => value
     None => {
@@ -97,14 +97,14 @@ fn category_option(found : @model.Category?) -> @model.Category {
 ///|
 pub async fn load_topic_cards(
   state : AppState,
-  viewer : @model.User?,
-  topics : Array[@model.Topic],
+  viewer : @gen.User?,
+  topics : Array[@gen.Topic],
 ) -> Array[@views.TopicCard] raise @record.DbError {
   let repo = state.repo()
   let authors = repo.preload_belongs_to(topics, @model.topic_author())
   let categories = repo.preload_belongs_to(topics, @model.topic_category_of())
   let tags = repo.preload_many_to_many(topics, @model.topic_tags())
-  let read : Map[Int64, @model.TopicUser] = Map([])
+  let read : Map[Int64, @gen.TopicUser] = Map([])
   match viewer {
     Some(user) =>
       if !topics.is_empty() {
@@ -113,7 +113,7 @@ pub async fn load_topic_cards(
           ids.push(@record.Int64(topic.id))
         }
         let rows = repo.all(
-          @model.topic_user_model(),
+          @gen.topic_user_model(),
           conditions=[
             @record.where_eq("user_id", @record.Int64(user.id)),
             @record.where_in("topic_id", ids),
@@ -156,7 +156,7 @@ pub async fn load_topic_cards(
 
 ///|
 pub fn liked_post_ids(
-  actions : Array[@model.PostAction],
+  actions : Array[@gen.PostAction],
 ) -> Map[Int64, Bool] {
   let likes : Map[Int64, Bool] = Map([])
   for action in actions {
@@ -170,8 +170,8 @@ pub fn liked_post_ids(
 ///|
 pub async fn load_liked(
   state : AppState,
-  viewer : @model.User?,
-  posts : Array[@model.Post],
+  viewer : @gen.User?,
+  posts : Array[@gen.Post],
 ) -> Map[Int64, Bool] raise @record.DbError {
   match viewer {
     Some(user) =>
@@ -183,7 +183,7 @@ pub async fn load_liked(
           ids.push(@record.Int64(post.id))
         }
         let actions = state.repo().all(
-          @model.post_action_model(),
+          @gen.post_action_model(),
           conditions=[
             @record.where_eq("user_id", @record.Int64(user.id)),
             @record.where_eq("action_type", @record.Text("like")),
@@ -198,11 +198,11 @@ pub async fn load_liked(
 
 ///|
 pub fn post_views(
-  posts : Array[@model.Post],
-  authors : @repo.Loaded[@model.Post, @model.User],
+  posts : Array[@gen.Post],
+  authors : @repo.Loaded[@gen.Post, @gen.User],
   likes : Map[Int64, Bool],
-  viewer : @model.User?,
-  topic : @model.Topic,
+  viewer : @gen.User?,
+  topic : @gen.Topic,
 ) -> Array[@views.PostView] {
   let views : Array[@views.PostView] = []
   for post in posts {
@@ -234,9 +234,9 @@ pub fn post_views(
 pub async fn require_topic(
   state : AppState,
   ctx : @controller.Context[AppState],
-) -> @model.Topic raise @controller.ControllerError {
+) -> @gen.Topic raise @controller.ControllerError {
   let id = ctx.param_int("id").to_int64()
-  let found = state.repo().find(@model.topic_model(), id) catch {
+  let found = state.repo().find(@gen.topic_model(), id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
   }
   let topic = match found {
@@ -262,8 +262,8 @@ pub async fn require_topic(
 /// Last read marker write. The update keeps the highest number seen.
 pub async fn mark_read(
   state : AppState,
-  viewer : @model.User,
-  topic : @model.Topic,
+  viewer : @gen.User,
+  topic : @gen.Topic,
   last_number : Int64,
 ) -> Unit raise @record.DbError {
   let now = state.now_micros()
@@ -284,13 +284,13 @@ pub async fn mark_read(
 ///|
 async fn topic_user_row(
   state : AppState,
-  viewer : @model.User?,
-  topic : @model.Topic,
-) -> @model.TopicUser? raise @record.DbError {
+  viewer : @gen.User?,
+  topic : @gen.Topic,
+) -> @gen.TopicUser? raise @record.DbError {
   match viewer {
     Some(user) => {
       let rows = state.repo().all(
-        @model.topic_user_model(),
+        @gen.topic_user_model(),
         conditions=[
           @record.where_eq("topic_id", @record.Int64(topic.id)),
           @record.where_eq("user_id", @record.Int64(user.id)),
@@ -309,11 +309,11 @@ async fn topic_user_row(
 ///|
 async fn quote_draft(
   state : AppState,
-  topic : @model.Topic,
+  topic : @gen.Topic,
   number : Int64,
 ) -> String raise @record.DbError {
   let rows = state.repo().all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[
       @record.where_eq("topic_id", @record.Int64(topic.id)),
       @record.where_eq("post_number", @record.Int64(number)),
@@ -344,8 +344,8 @@ async fn quote_draft(
 async fn render_topic(
   state : AppState,
   ctx : @controller.Context[AppState],
-  viewer : @model.User?,
-  topic : @model.Topic,
+  viewer : @gen.User?,
+  topic : @gen.Topic,
   page~ : Int32,
   draft~ : String,
   reply_to~ : Int64,
@@ -358,7 +358,7 @@ async fn render_topic(
     @record.where_eq("topic_id", @record.Int64(topic.id)),
     @record.where_eq("deleted", @record.Bool(false)),
   ]
-  let total = repo.count(@model.post_model(), conditions~)
+  let total = repo.count(@gen.post_model(), conditions~)
   let page_count = if total <= 0L {
     1
   } else {
@@ -367,7 +367,7 @@ async fn render_topic(
   let current = if page > page_count { page_count } else if page < 1 { 1 } else { page }
   let offset = (current - 1) * page_size
   let posts = repo.all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions~,
     order=Some("post_number"),
     limit=Some(page_size),
@@ -425,10 +425,10 @@ async fn render_topic(
       can_reply_in(state, viewer, topic.category_id)
     None => false
   }
-  let parent_category : @model.Category? = if category.parent_id == 0L {
+  let parent_category : @gen.Category? = if category.parent_id == 0L {
     None
   } else {
-    repo.find(@model.category_model(), category.parent_id) catch { _ => None }
+    repo.find(@gen.category_model(), category.parent_id) catch { _ => None }
   }
   let parent_view = match parent_category {
     Some(value) => Some(view_category(value))
@@ -438,7 +438,7 @@ async fn render_topic(
   let split_from : (String, String)? = if topic.split_from_topic_id == 0L {
     None
   } else {
-    match repo.find(@model.topic_model(), topic.split_from_topic_id) {
+    match repo.find(@gen.topic_model(), topic.split_from_topic_id) {
       Some(source) => Some((source.title, topic_path(source)))
       None => None
     }
@@ -515,7 +515,7 @@ pub fn listing_action(
     }
     let offset = (page - 1) * page_size
     let rows = state.repo().all(
-      @model.topic_model(),
+      @gen.topic_model(),
       conditions~,
       order_expr=Some(order_expr),
       limit=Some(page_size + 1),
@@ -528,7 +528,7 @@ pub fn listing_action(
       rows
     }
     let cards = load_topic_cards(state, viewer, topics)
-    let categories : Array[@model.Category] = []
+    let categories : Array[@gen.Category] = []
     for value in all_categories(state) {
       if !hidden.contains(value.id) {
         categories.push(value)
@@ -770,7 +770,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
         id
       },
     )
-    let topic_row : @model.Topic = {
+    let topic_row : @gen.Topic = {
       id: topic_id,
       title,
       slug,
@@ -809,20 +809,20 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
 ///|
 pub async fn attach_tag(
   state : AppState,
-  topic : @model.Topic,
+  topic : @gen.Topic,
   name : String,
 ) -> Unit raise @record.DbError {
   let repo = state.repo()
   let rows = repo.all(
-    @model.tag_model(),
+    @gen.tag_model(),
     conditions=[@record.where_eq("name", @record.Text(name))],
     limit=Some(1),
   )
   let tag = match rows {
     [found, ..] => found
     [] => {
-      let created : @model.Tag = { id: 0L, name, topic_count: 0L }
-      match repo.insert(@model.tag_model(), created) {
+      let created : @gen.Tag = { id: 0L, name, topic_count: 0L }
+      match repo.insert(@gen.tag_model(), created) {
         Some(id) => { ..created, id: id, }
         None => raise @record.DecodeFailed(message="could not create a tag")
       }
@@ -948,7 +948,7 @@ pub fn moderate_action() -> @controller.Action[AppState] {
     let action = form_text(pairs, "action")
     let topic = if action == "restore" {
       let id = ctx.param_int("id").to_int64()
-      let found = state.repo().find(@model.topic_model(), id) catch {
+      let found = state.repo().find(@gen.topic_model(), id) catch {
         err => raise @controller.Conflict(@record.DbError::message(err))
       }
       match found {
@@ -1038,7 +1038,7 @@ pub fn bookmark_action() -> @controller.Action[AppState] {
       ),
     )
     let rows = state.repo().all(
-      @model.topic_user_model(),
+      @gen.topic_user_model(),
       conditions=[
         @record.where_eq("topic_id", @record.Int64(topic.id)),
         @record.where_eq("user_id", @record.Int64(user.id)),
@@ -1091,7 +1091,7 @@ pub fn merge_topic_action() -> @controller.Action[AppState] {
     let source_path = "/t/" + source.slug + "/" + source.id.to_string()
     let pairs = ctx.form_pairs()
     let into_id = form_int(pairs, "into_topic_id").unwrap_or(0L)
-    let found = state.repo().find(@model.topic_model(), into_id) catch {
+    let found = state.repo().find(@gen.topic_model(), into_id) catch {
       _ => None
     }
     match found {
@@ -1102,7 +1102,7 @@ pub fn merge_topic_action() -> @controller.Action[AppState] {
           let repo = state.repo()
           let now = state.now_micros()
           let posts = repo.all(
-            @model.post_model(),
+            @gen.post_model(),
             conditions=[@record.where_eq("topic_id", @record.Int64(source.id))],
             order_expr=Some("post_number ASC"),
             limit=Some(1000),
@@ -1163,22 +1163,22 @@ pub fn merge_topic_action() -> @controller.Action[AppState] {
 pub async fn topic_participants(
   state : AppState,
   topic_id : Int64,
-) -> Array[@model.User] raise @record.DbError {
+) -> Array[@gen.User] raise @record.DbError {
   let repo = state.repo()
   let rows = repo.all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[
       @record.where_eq("topic_id", @record.Int64(topic_id)),
       @record.where_eq("deleted", @record.Bool(false)),
     ],
     order=Some("post_number"),
   )
-  let users : Array[@model.User] = []
+  let users : Array[@gen.User] = []
   let seen : Map[Int64, Bool] = Map([])
   for row in rows {
     if !seen.contains(row.user_id) {
       seen[row.user_id] = true
-      match repo.find(@model.user_model(), row.user_id) {
+      match repo.find(@gen.user_model(), row.user_id) {
         Some(user) => users.push(user)
         None => ()
       }
@@ -1218,14 +1218,14 @@ pub fn split_topic_action() -> @controller.Action[AppState] {
     }
     let repo = state.repo()
     let posts = repo.all(
-      @model.post_model(),
+      @gen.post_model(),
       conditions=[
         @record.where_eq("topic_id", @record.Int64(source.id)),
         @record.where_eq("deleted", @record.Bool(false)),
       ],
       order_expr=Some("post_number ASC"),
     ) catch { _ => [] }
-    let moved : Array[@model.Post] = []
+    let moved : Array[@gen.Post] = []
     let mut source_last_at = source.created_at
     for post in posts {
       if post.post_number >= from {

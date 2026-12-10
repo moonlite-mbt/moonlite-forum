@@ -116,7 +116,7 @@ async fn post_id_of(
   number : Int64,
 ) -> Int64 {
   let rows = fixture.state.repo().all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[
       @record.where_eq("topic_id", @record.Int64(topic_id)),
       @record.where_eq("post_number", @record.Int64(number)),
@@ -132,8 +132,8 @@ async fn post_id_of(
 }
 
 ///|
-async fn topic_row(fixture : Fixture, id : Int64) -> @model.Topic {
-  let found = fixture.state.repo().find(@model.topic_model(), id) catch {
+async fn topic_row(fixture : Fixture, id : Int64) -> @gen.Topic {
+  let found = fixture.state.repo().find(@gen.topic_model(), id) catch {
     err => abort("topic: " + @record.DbError::message(err))
   }
   match found {
@@ -258,7 +258,7 @@ async test "creating a topic validates the form and renders the body" {
     }
   }
   let topics = fixture.state.repo().all(
-    @model.topic_model(),
+    @gen.topic_model(),
     conditions=[@record.where_eq("title", @record.Text("Offline support for the forum"))],
   ) catch {
     err => abort("topic: " + @record.DbError::message(err))
@@ -267,7 +267,7 @@ async test "creating a topic validates the form and renders the body" {
     fail("the topic must be persisted once")
   }
   let categories = fixture.state.repo().all(
-    @model.category_model(),
+    @gen.category_model(),
     conditions=[@record.where_eq("slug", @record.Text("general"))],
   ) catch {
     err => abort("category: " + @record.DbError::message(err))
@@ -297,7 +297,7 @@ async test "replies bump counters, notify the author and clear unread state" {
     fail("reply counters must advance")
   }
   let admin = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("admin"))],
   ) catch {
     err => abort("admin: " + @record.DbError::message(err))
@@ -312,13 +312,13 @@ async test "replies bump counters, notify the author and clear unread state" {
   }
   // Visiting the topic marks every post on the page read for the viewer.
   let ruby = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("ruby"))],
   ) catch {
     err => abort("ruby: " + @record.DbError::message(err))
   }
   let read = fixture.state.repo().all(
-    @model.topic_user_model(),
+    @gen.topic_user_model(),
     conditions=[
       @record.where_eq("topic_id", @record.Int64(1L)),
       @record.where_eq("user_id", @record.Int64(ruby[0].id)),
@@ -343,7 +343,7 @@ async test "likes toggle, notify and update counters" {
     [("_csrf", token)],
   )
   ignore(liked.assert_status(303))
-  let found_post = fixture.state.repo().find(@model.post_model(), post_id) catch {
+  let found_post = fixture.state.repo().find(@gen.post_model(), post_id) catch {
     err => abort("post: " + @record.DbError::message(err))
   }
   let post = match found_post {
@@ -353,7 +353,7 @@ async test "likes toggle, notify and update counters" {
   if post.like_count != 1L {
     fail("like counter must increment")
   }
-  let found_author = fixture.state.repo().find(@model.user_model(), post.user_id) catch {
+  let found_author = fixture.state.repo().find(@gen.user_model(), post.user_id) catch {
     err => abort("author: " + @record.DbError::message(err))
   }
   let author = match found_author {
@@ -368,7 +368,7 @@ async test "likes toggle, notify and update counters" {
     [("_csrf", token)],
   )
   ignore(unliked.assert_status(303))
-  let found_again = fixture.state.repo().find(@model.post_model(), post_id) catch {
+  let found_again = fixture.state.repo().find(@gen.post_model(), post_id) catch {
     err => abort("post: " + @record.DbError::message(err))
   }
   let reread = match found_again {
@@ -441,7 +441,7 @@ async test "flags reach the review queue and agreeing hides the post" {
     ("reason", "spam"),
     ("_csrf", token),
   ]).assert_status(303))
-  let flags = fixture.state.repo().all(@model.flag_model()) catch {
+  let flags = fixture.state.repo().all(@gen.flag_model()) catch {
     err => abort("flags: " + @record.DbError::message(err))
   }
   if flags.length() != 1 || flags[0].status != "pending" {
@@ -481,7 +481,7 @@ async test "bookmarks, watches, search, tags and profiles respond" {
     fail("bookmark and watch must render as active")
   }
   let bookmarked = fixture.state.repo().all(
-    @model.topic_user_model(),
+    @gen.topic_user_model(),
     conditions=[@record.where_eq("topic_id", @record.Int64(2L))],
   ) catch {
     err => abort("topic users: " + @record.DbError::message(err))
@@ -530,7 +530,7 @@ async test "administrators manage categories and roles" {
     ("_csrf", token),
   ])
   expect_status("create category", created, 303)
-  let categories = fixture.state.repo().all(@model.category_model()) catch {
+  let categories = fixture.state.repo().all(@gen.category_model()) catch {
     err => abort("categories: " + @record.DbError::message(err))
   }
   let mut meta : Int64 = 0L
@@ -555,7 +555,7 @@ async test "administrators manage categories and roles" {
     ("_csrf", edit_token),
   ])
   expect_status("update category", updated, 303)
-  let found_category = fixture.state.repo().find(@model.category_model(), meta) catch {
+  let found_category = fixture.state.repo().find(@gen.category_model(), meta) catch {
     err => abort("category: " + @record.DbError::message(err))
   }
   let renamed = match found_category {
@@ -570,14 +570,14 @@ async test "administrators manage categories and roles" {
     ("_csrf", edit_token),
   ])
   expect_status("delete category", deleted, 303)
-  let remaining = fixture.state.repo().all(@model.category_model()) catch {
+  let remaining = fixture.state.repo().all(@gen.category_model()) catch {
     err => abort("categories: " + @record.DbError::message(err))
   }
   if remaining.length() != 5 {
     fail("category delete must remove the row")
   }
   let users = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("moon"))],
   ) catch {
     err => abort("users: " + @record.DbError::message(err))
@@ -591,7 +591,7 @@ async test "administrators manage categories and roles" {
     ],
   )
   expect_status("promote role", promoted_response, 303)
-  let found_user = fixture.state.repo().find(@model.user_model(), users[0].id) catch {
+  let found_user = fixture.state.repo().find(@gen.user_model(), users[0].id) catch {
     err => abort("user: " + @record.DbError::message(err))
   }
   let promoted = match found_user {
@@ -629,7 +629,7 @@ async test "nested categories render below their parent and carry breadcrumbs" {
     ("_csrf", token),
   ])
   ignore(created_parent.assert_status(303))
-  let categories = fixture.state.repo().all(@model.category_model()) catch {
+  let categories = fixture.state.repo().all(@gen.category_model()) catch {
     err => abort("categories: " + @record.DbError::message(err))
   }
   let mut parent_id = 0L
@@ -653,7 +653,7 @@ async test "nested categories render below their parent and carry breadcrumbs" {
   ])
   ignore(created_child.assert_status(303))
   let children = fixture.state.repo().all(
-    @model.category_model(),
+    @gen.category_model(),
     conditions=[@record.where_eq("slug", @record.Text("moonbit-kit"))],
   ) catch {
     err => abort("child: " + @record.DbError::message(err))
@@ -764,7 +764,7 @@ async test "slow mode blocks non staff replies until the window passes" {
     ),
   )
   let users = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("moon"))],
   ) catch {
     _ => []
@@ -776,7 +776,7 @@ async test "slow mode blocks non staff replies until the window passes" {
   if moon.admin || moon.moderator {
     fail("moon is staff in the seed")
   }
-  let inspected = fixture.state.repo().find(@model.topic_model(), 1L) catch {
+  let inspected = fixture.state.repo().find(@gen.topic_model(), 1L) catch {
     _ => None
   }
   match inspected {
@@ -829,7 +829,7 @@ async test "muting a user stops their reply notifications" {
   let fixture = open_fixture(".test_tmp/forum_e2e_mute")
   let client = fixture.client
   let admins = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("admin"))],
   ) catch {
     _ => abort("admin query failed")
@@ -889,7 +889,7 @@ async test "invites are created by staff and consumed by signup" {
       ("_csrf", token),
     ]).assert_status(303),
   )
-  let invites = fixture.state.repo().all(@model.invite_model(), limit=Some(1)) catch {
+  let invites = fixture.state.repo().all(@gen.invite_model(), limit=Some(1)) catch {
     _ => []
   }
   let code = match invites {
@@ -907,7 +907,7 @@ async test "invites are created by staff and consumed by signup" {
       ("_csrf", signup_token),
     ]).assert_status(303),
   )
-  let after = fixture.state.repo().all(@model.invite_model(), limit=Some(1)) catch {
+  let after = fixture.state.repo().all(@gen.invite_model(), limit=Some(1)) catch {
     _ => []
   }
   match after {
@@ -957,7 +957,7 @@ async test "api keys authenticate bearer requests and can be revoked" {
   if !me.text().contains("admin") {
     fail("/api/v1/me must return the key owner")
   }
-  let keys = fixture.state.repo().all(@model.api_key_model(), limit=Some(1)) catch {
+  let keys = fixture.state.repo().all(@gen.api_key_model(), limit=Some(1)) catch {
     _ => []
   }
   let key_id = match keys {
@@ -980,7 +980,7 @@ async test "categories bound to a group are hidden from outsiders" {
   let fixture = open_fixture(".test_tmp/forum_e2e_category_groups")
   let client = fixture.client
   let repo = fixture.state.repo()
-  let group_row : @model.Group = {
+  let group_row : @gen.Group = {
     id: 0L,
     name: "Insiders",
     slug: "insiders",
@@ -990,12 +990,12 @@ async test "categories bound to a group are hidden from outsiders" {
     member_count: 1L,
     created_at: fixed_now,
   }
-  let group_id = match repo.insert(@model.group_model(), group_row) {
+  let group_id = match repo.insert(@gen.group_model(), group_row) {
     Some(id) => id
     None => fail("group insert failed")
   }
   let moons = repo.all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("moon"))],
   ) catch {
     _ => []
@@ -1004,20 +1004,20 @@ async test "categories bound to a group are hidden from outsiders" {
     [user, ..] => user.id
     [] => fail("moon missing")
   }
-  let membership : @model.GroupMember = {
+  let membership : @gen.GroupMember = {
     id: 0L,
     group_id,
     user_id: moon_id,
     created_at: fixed_now,
   }
-  ignore(repo.insert(@model.group_member_model(), membership))
-  let binding : @model.CategoryGroup = {
+  ignore(repo.insert(@gen.group_member_model(), membership))
+  let binding : @gen.CategoryGroup = {
     id: 0L,
     category_id: 1L,
     group_id,
     permission: "see",
   }
-  ignore(repo.insert(@model.category_group_model(), binding))
+  ignore(repo.insert(@gen.category_group_model(), binding))
   let anonymous = client.get("/latest").assert_status(200).text()
   if anonymous.contains("Announcements") {
     fail("outsiders must not see a bound category")
@@ -1409,7 +1409,7 @@ async test "personal lists surface new topics, bookmarks and likes" {
   )
   let post_id = post_id_of(fixture, 1L, 1L)
   let ruby_rows = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("ruby"))],
   ) catch {
     _ => []
@@ -1419,7 +1419,7 @@ async test "personal lists surface new topics, bookmarks and likes" {
     _ => abort("ruby is missing")
   }
   let already_liked = fixture.state.repo().all(
-    @model.post_action_model(),
+    @gen.post_action_model(),
     conditions=[
       @record.where_eq("post_id", @record.Int64(post_id)),
       @record.where_eq("user_id", @record.Int64(ruby.id)),
@@ -1479,7 +1479,7 @@ async test "staff move posts and merge topics" {
     ("_csrf", token),
   ]))
   let found = fixture.state.repo().all(
-    @model.topic_model(),
+    @gen.topic_model(),
     conditions=[@record.where_eq("title", @record.Text("Destination topic"))],
   ) catch {
     _ => []
@@ -1493,7 +1493,7 @@ async test "staff move posts and merge topics" {
     ("_csrf", token),
   ]))
   let replies = fixture.state.repo().all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[@record.where_eq("topic_id", @record.Int64(1L))],
     order_expr=Some("post_number DESC"),
     limit=Some(1),
@@ -1508,7 +1508,7 @@ async test "staff move posts and merge topics" {
     ("target_topic_id", destination.id.to_string()),
     ("_csrf", token),
   ]))
-  let moved = fixture.state.repo().find(@model.post_model(), moving.id) catch {
+  let moved = fixture.state.repo().find(@gen.post_model(), moving.id) catch {
     _ => None
   }
   match moved {
@@ -1524,7 +1524,7 @@ async test "staff move posts and merge topics" {
       ("_csrf", token),
     ]).assert_status(303),
   )
-  let source = fixture.state.repo().find(@model.topic_model(), 1L) catch {
+  let source = fixture.state.repo().find(@gen.topic_model(), 1L) catch {
     _ => None
   }
   match source {
@@ -1550,7 +1550,7 @@ async test "invite codes prefill the signup form" {
     ]).assert_status(303),
   )
   let found = fixture.state.repo().all(
-    @model.invite_model(),
+    @gen.invite_model(),
     conditions=[@record.where_eq("email", @record.Text("friend@example.com"))],
   ) catch {
     _ => []
@@ -1598,7 +1598,7 @@ async test "password reset issues a single use token" {
     fail("the request page confirms the mail")
   }
   let rows = fixture.state.repo().all(
-    @model.email_token_model(),
+    @gen.email_token_model(),
     conditions=[@record.where_eq("kind", @record.Text("reset"))],
   ) catch {
     _ => []
@@ -1619,7 +1619,7 @@ async test "password reset issues a single use token" {
   )
   ignore(client.get("/reset-password/" + reset.token).assert_status(404))
   let users = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("moon"))],
   ) catch {
     _ => []
@@ -1641,7 +1641,7 @@ async test "reply grants allow answers but not new topics" {
   let fixture = open_fixture(".test_tmp/forum_e2e_reply_permission")
   let client = fixture.client
   let repo = fixture.state.repo()
-  let group_row : @model.Group = {
+  let group_row : @gen.Group = {
     id: 0L,
     name: "Writers",
     slug: "writers",
@@ -1651,12 +1651,12 @@ async test "reply grants allow answers but not new topics" {
     member_count: 1L,
     created_at: fixed_now,
   }
-  let group_id = match repo.insert(@model.group_model(), group_row) {
+  let group_id = match repo.insert(@gen.group_model(), group_row) {
     Some(id) => id
     None => fail("group insert failed")
   }
   let rubies = repo.all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("ruby"))],
   ) catch {
     _ => []
@@ -1666,7 +1666,7 @@ async test "reply grants allow answers but not new topics" {
     [] => fail("ruby missing")
   }
   ignore(
-    repo.insert(@model.group_member_model(), {
+    repo.insert(@gen.group_member_model(), {
       id: 0L,
       group_id,
       user_id: ruby_id,
@@ -1674,7 +1674,7 @@ async test "reply grants allow answers but not new topics" {
     }),
   )
   ignore(
-    repo.insert(@model.category_group_model(), {
+    repo.insert(@gen.category_group_model(), {
       id: 0L,
       category_id: 1L,
       group_id,
@@ -1718,7 +1718,7 @@ async test "reply grants allow answers but not new topics" {
     ]),
   )
   let created = fixture.state.repo().all(
-    @model.topic_model(),
+    @gen.topic_model(),
     conditions=[@record.where_eq("title", @record.Text("member topic"))],
   ) catch {
     _ => []
@@ -1734,7 +1734,7 @@ async test "category moderators moderate their own category" {
   let client = fixture.client
   let repo = fixture.state.repo()
   let rubies = repo.all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text("ruby"))],
   ) catch {
     _ => []
@@ -1744,13 +1744,13 @@ async test "category moderators moderate their own category" {
     [] => fail("ruby missing")
   }
   ignore(
-    repo.insert(@model.category_moderator_model(), {
+    repo.insert(@gen.category_moderator_model(), {
       id: 0L,
       category_id: 1L,
       user_id: ruby_id,
     }),
   )
-  let before = repo.find(@model.topic_model(), 1L) catch {
+  let before = repo.find(@gen.topic_model(), 1L) catch {
     _ => None
   }
   let was_pinned = match before {
@@ -1765,7 +1765,7 @@ async test "category moderators moderate their own category" {
       ("_csrf", token),
     ]).assert_status(303),
   )
-  let after = repo.find(@model.topic_model(), 1L) catch {
+  let after = repo.find(@gen.topic_model(), 1L) catch {
     _ => None
   }
   match after {

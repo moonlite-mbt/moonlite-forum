@@ -38,9 +38,9 @@ pub fn autocomplete_action() -> @controller.Action[AppState] {
       let pattern = "%" + query + "%"
       let repo = state.repo()
       let seen : Array[Int64] = []
-      let users : Array[@model.User] = []
+      let users : Array[@gen.User] = []
       for user in repo.all(
-        @model.user_model(),
+        @gen.user_model(),
         conditions=[@record.where_like("username", pattern)],
         limit=Some(4),
       ) {
@@ -48,7 +48,7 @@ pub fn autocomplete_action() -> @controller.Action[AppState] {
         seen.push(user.id)
       }
       for user in repo.all(
-        @model.user_model(),
+        @gen.user_model(),
         conditions=[@record.where_like("name", pattern)],
         limit=Some(4),
       ) {
@@ -67,7 +67,7 @@ pub fn autocomplete_action() -> @controller.Action[AppState] {
         )
       }
       for topic in repo.all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[
           @record.where_like("title", pattern),
           @record.where_eq("deleted", @record.Bool(false)),
@@ -81,7 +81,7 @@ pub fn autocomplete_action() -> @controller.Action[AppState] {
         )
       }
       for tag in repo.all(
-        @model.tag_model(),
+        @gen.tag_model(),
         conditions=[@record.where_like("name", pattern)],
         order=Some("topic_count"),
         direction=@record.Desc,
@@ -99,7 +99,7 @@ pub fn autocomplete_action() -> @controller.Action[AppState] {
 
 ///|
 fn notification_summary_of(
-  notification : @model.Notification,
+  notification : @gen.Notification,
   locale~ : String = "en",
 ) -> String {
   let dict = i18n_for(locale)
@@ -130,7 +130,7 @@ pub fn notifications_json_action() -> @controller.Action[AppState] {
       [] => 0L
     }
     let recent = repo.all(
-      @model.notification_model(),
+      @gen.notification_model(),
       conditions=[@record.where_eq("user_id", @record.Int64(user.id))],
       order=Some("id"),
       direction=@record.Desc,
@@ -144,10 +144,10 @@ pub fn notifications_json_action() -> @controller.Action[AppState] {
         topic_ids.push(@record.Int64(notification.topic_id))
       }
     }
-    let topics : Map[Int64, @model.Topic] = Map([])
+    let topics : Map[Int64, @gen.Topic] = Map([])
     if !topic_ids.is_empty() {
       for topic in repo.all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[@record.where_in("id", topic_ids)],
       ) {
         topics[topic.id] = topic

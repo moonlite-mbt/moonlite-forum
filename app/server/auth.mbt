@@ -20,9 +20,9 @@ pub fn session_user_id(req : @http.Request) -> Int64? {
 pub async fn current_user(
   state : AppState,
   req : @http.Request,
-) -> @model.User? raise @record.DbError {
+) -> @gen.User? raise @record.DbError {
   match session_user_id(req) {
-    Some(id) => state.repo().find(@model.user_model(), id)
+    Some(id) => state.repo().find(@gen.user_model(), id)
     None => None
   }
 }
@@ -31,7 +31,7 @@ pub async fn current_user(
 pub async fn require_user(
   state : AppState,
   req : @http.Request,
-) -> @model.User raise @controller.ControllerError {
+) -> @gen.User raise @controller.ControllerError {
   let user = current_user(state, req) catch {
     err => raise @controller.Unauthorized(@record.DbError::message(err))
   }
@@ -45,7 +45,7 @@ pub async fn require_user(
 pub async fn require_staff(
   state : AppState,
   req : @http.Request,
-) -> @model.User raise @controller.ControllerError {
+) -> @gen.User raise @controller.ControllerError {
   let user = require_user(state, req)
   if !user.admin && !user.moderator {
     raise @controller.Forbidden("staff only")
@@ -57,7 +57,7 @@ pub async fn require_staff(
 pub async fn require_admin(
   state : AppState,
   req : @http.Request,
-) -> @model.User raise @controller.ControllerError {
+) -> @gen.User raise @controller.ControllerError {
   let user = require_user(state, req)
   if !user.admin {
     raise @controller.Forbidden("administrators only")
@@ -86,7 +86,7 @@ pub fn sign_out(req : @http.Request) -> Unit {
 
 ///|
 /// Throttled presence update: at most one write per minute and user.
-pub async fn touch_presence(state : AppState, user : @model.User) -> Unit {
+pub async fn touch_presence(state : AppState, user : @gen.User) -> Unit {
   let now = state.now_micros()
   if now - user.last_seen_at < 60000000L {
     return
@@ -104,7 +104,7 @@ pub async fn touch_presence(state : AppState, user : @model.User) -> Unit {
 pub async fn current_viewer(
   state : AppState,
   req : @http.Request,
-) -> @model.User? {
+) -> @gen.User? {
   let user = current_user(state, req)
   match user {
     Some(value) => {

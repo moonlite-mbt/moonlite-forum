@@ -117,7 +117,7 @@ async test "weighted flags feed the review queue and auto hide posts" {
       ("_csrf", csrf_from(client, welcome_path)),
     ]).assert_status(303),
   )
-  let flags = fixture.state.repo().all(@model.flag_model()) catch {
+  let flags = fixture.state.repo().all(@gen.flag_model()) catch {
     err => abort("flags: " + @record.DbError::message(err))
   }
   if flags.length() != 2 {
@@ -136,7 +136,7 @@ async test "weighted flags feed the review queue and auto hide posts" {
   if moon_weight != 2L || admin_weight != 9L {
     fail("reason and trust must determine flag weight")
   }
-  let flagged = fixture.state.repo().find(@model.post_model(), target) catch {
+  let flagged = fixture.state.repo().find(@gen.post_model(), target) catch {
     err => abort("post: " + @record.DbError::message(err))
   }
   match flagged {
@@ -146,7 +146,7 @@ async test "weighted flags feed the review queue and auto hide posts" {
       }
     None => fail("the flagged post disappeared")
   }
-  let reviewables = fixture.state.repo().all(@model.reviewable_model()) catch {
+  let reviewables = fixture.state.repo().all(@gen.reviewable_model()) catch {
     err => abort("reviewables: " + @record.DbError::message(err))
   }
   if reviewables.length() != 2 {
@@ -182,7 +182,7 @@ async test "weighted flags feed the review queue and auto hide posts" {
       ("_csrf", review_token),
     ]).assert_status(303),
   )
-  let handled = fixture.state.repo().find(@model.reviewable_model(), pending_id) catch {
+  let handled = fixture.state.repo().find(@gen.reviewable_model(), pending_id) catch {
     err => abort("reviewable: " + @record.DbError::message(err))
   }
   match handled {
@@ -263,7 +263,7 @@ async test "watched words filter content and new accounts await approval" {
   ])
   ignore(created.assert_status(303))
   let topics = fixture.state.repo().all(
-    @model.topic_model(),
+    @gen.topic_model(),
     conditions=[@record.where_eq("title", @record.Text("A censored topic title"))],
   ) catch {
     err => abort("topics: " + @record.DbError::message(err))
@@ -272,7 +272,7 @@ async test "watched words filter content and new accounts await approval" {
     fail("the censored topic must be stored")
   }
   let posts = fixture.state.repo().all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[@record.where_eq("topic_id", @record.Int64(topics[0].id))],
   ) catch {
     err => abort("posts: " + @record.DbError::message(err))
@@ -316,7 +316,7 @@ async test "watched words filter content and new accounts await approval" {
   ])
   ignore(first.assert_status(303))
   let queued = fixture.state.repo().all(
-    @model.reviewable_model(),
+    @gen.reviewable_model(),
     conditions=[@record.where_eq("reason", @record.Text("queued_post"))],
   ) catch {
     err => abort("reviewables: " + @record.DbError::message(err))
@@ -335,7 +335,7 @@ async test "watched words filter content and new accounts await approval" {
       ("_csrf", csrf_of(queue)),
     ]).assert_status(303),
   )
-  let queued_post = fixture.state.repo().find(@model.post_model(), queued[0].target_id) catch {
+  let queued_post = fixture.state.repo().find(@gen.post_model(), queued[0].target_id) catch {
     err => abort("post: " + @record.DbError::message(err))
   }
   match queued_post {

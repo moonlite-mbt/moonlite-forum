@@ -47,7 +47,7 @@ pub fn dashboard_action() -> @controller.Action[AppState] {
 ///|
 async fn category_group_slugs(state : AppState, category_id : Int64) -> String {
   let bindings = state.repo().all(
-    @model.category_group_model(),
+    @gen.category_group_model(),
     conditions=[@record.where_eq("category_id", @record.Int64(category_id))],
   ) catch {
     _ => []
@@ -55,7 +55,7 @@ async fn category_group_slugs(state : AppState, category_id : Int64) -> String {
   let out = StringBuilder()
   let mut first = true
   for binding in bindings {
-    let group = state.repo().find(@model.group_model(), binding.group_id) catch {
+    let group = state.repo().find(@gen.group_model(), binding.group_id) catch {
       _ => None
     }
     match group {
@@ -106,7 +106,7 @@ async fn save_category_groups(
       continue
     }
     let groups = state.repo().all(
-      @model.group_model(),
+      @gen.group_model(),
       conditions=[@record.where_eq("slug", @record.Text(slug))],
       limit=Some(1),
     ) catch {
@@ -114,14 +114,14 @@ async fn save_category_groups(
     }
     match groups {
       [group, ..] => {
-        let row : @model.CategoryGroup = {
+        let row : @gen.CategoryGroup = {
           id: 0L,
           category_id,
           group_id: group.id,
           permission,
         }
         ignore(
-          state.repo().insert(@model.category_group_model(), row) catch {
+          state.repo().insert(@gen.category_group_model(), row) catch {
             _ => None
           },
         )
@@ -133,7 +133,7 @@ async fn save_category_groups(
 
 ///|
 fn parent_options(
-  categories : Array[@model.Category],
+  categories : Array[@gen.Category],
   exclude_id : Int64,
   locale~ : String = "en",
 ) -> Array[(String, String)] {
@@ -149,7 +149,7 @@ fn parent_options(
 ///|
 async fn has_children(state : AppState, category_id : Int64) -> Bool {
   let children = state.repo().all(
-    @model.category_model(),
+    @gen.category_model(),
     conditions=[@record.where_eq("parent_id", @record.Int64(category_id))],
     limit=Some(1),
   ) catch { _ => [] }
@@ -158,7 +158,7 @@ async fn has_children(state : AppState, category_id : Int64) -> Bool {
 
 ///|
 async fn valid_parent(state : AppState, parent_id : Int64) -> Bool {
-  let found = state.repo().find(@model.category_model(), parent_id) catch {
+  let found = state.repo().find(@gen.category_model(), parent_id) catch {
     _ => None
   }
   match found {
@@ -168,7 +168,7 @@ async fn valid_parent(state : AppState, parent_id : Int64) -> Bool {
 }
 
 ///|
-fn category_values(category : @model.Category?) -> @views.CategoryValues {
+fn category_values(category : @gen.Category?) -> @views.CategoryValues {
   match category {
     Some(value) =>
       @views.CategoryValues::{
@@ -277,7 +277,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
         ),
       )
     }
-    let row : @model.Category = {
+    let row : @gen.Category = {
       id: 0L,
       name,
       slug,
@@ -290,7 +290,7 @@ pub fn create_category_action() -> @controller.Action[AppState] {
       parent_id,
     }
     let created = try {
-      state.repo().insert(@model.category_model(), row)
+      state.repo().insert(@gen.category_model(), row)
     } catch {
       @record.UniqueViolation(_) =>
         raise @controller.UnprocessableEntity(errors=@views.errors_map([
@@ -308,13 +308,13 @@ pub fn create_category_action() -> @controller.Action[AppState] {
 async fn require_category_id(
   state : AppState,
   ctx : @controller.Context[AppState],
-) -> @model.Category raise @controller.ControllerError {
+) -> @gen.Category raise @controller.ControllerError {
   let raw = ctx.param_required("id")
   let id = match parse_int64(raw) {
     Some(value) => value
     None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
   }
-  let found = state.repo().find(@model.category_model(), id) catch {
+  let found = state.repo().find(@gen.category_model(), id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
   }
   match found {
@@ -449,7 +449,7 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
       )
     }
     ignore(
-      state.repo().delete(@model.category_model(), category) catch {
+      state.repo().delete(@gen.category_model(), category) catch {
         _ => @record.ExecResult::new(0)
       },
     )
@@ -461,13 +461,13 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
 ///|
 async fn review_entry(
   state : AppState,
-  reviewable : @model.Reviewable,
+  reviewable : @gen.Reviewable,
   users : Map[Int64, String],
   locale~ : String = "en",
 ) -> @views.ReviewEntry {
   let dict = i18n_for(locale)
   let repo = state.repo()
-  let flag = repo.find(@model.flag_model(), reviewable.flag_id) catch { _ => None }
+  let flag = repo.find(@gen.flag_model(), reviewable.flag_id) catch { _ => None }
   let reporter = match flag {
     Some(value) => users.get(value.user_id).unwrap_or(dict.t_msg(@gen.I18nKey::ServerCommonSomeone))
     None => dict.t_msg(@gen.I18nKey::ServerCommonSomeone)
@@ -479,10 +479,10 @@ async fn review_entry(
   }
   match reviewable.target_type {
     "post" => {
-      let post = repo.find(@model.post_model(), reviewable.target_id) catch { _ => None }
+      let post = repo.find(@gen.post_model(), reviewable.target_id) catch { _ => None }
       match post {
         Some(value) => {
-          let topic = repo.find(@model.topic_model(), value.topic_id) catch { _ => None }
+          let topic = repo.find(@gen.topic_model(), value.topic_id) catch { _ => None }
           let href = match topic {
             Some(item) => topic_path(item) + "#" + @views.post_anchor(value.post_number)
             None => "/latest"
@@ -509,7 +509,7 @@ async fn review_entry(
       }
     }
     "topic" => {
-      let topic = repo.find(@model.topic_model(), reviewable.target_id) catch { _ => None }
+      let topic = repo.find(@gen.topic_model(), reviewable.target_id) catch { _ => None }
       match topic {
         Some(value) => {
           {
@@ -534,7 +534,7 @@ async fn review_entry(
       }
     }
     _ => {
-      let user = repo.find(@model.user_model(), reviewable.target_id) catch { _ => None }
+      let user = repo.find(@gen.user_model(), reviewable.target_id) catch { _ => None }
       match user {
         Some(value) => {
           {
@@ -568,19 +568,19 @@ pub fn flags_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let repo = state.repo()
     let pending = repo.all(
-      @model.reviewable_model(),
+      @gen.reviewable_model(),
       conditions=[@record.where_eq("status", @record.Text("pending"))],
       order=Some("id"),
       limit=Some(100),
     )
     let handled = repo.all(
-      @model.reviewable_model(),
+      @gen.reviewable_model(),
       conditions=[@record.where_ne("status", @record.Text("pending"))],
       order=Some("id"),
       direction=@record.Desc,
       limit=Some(10),
     )
-    let all : Array[@model.Reviewable] = []
+    let all : Array[@gen.Reviewable] = []
     for item in pending {
       all.push(item)
     }
@@ -589,7 +589,7 @@ pub fn flags_action() -> @controller.Action[AppState] {
     }
     let reporters : Array[@record.SqlValue] = []
     for item in all {
-      let flag = repo.find(@model.flag_model(), item.flag_id) catch { _ => None }
+      let flag = repo.find(@gen.flag_model(), item.flag_id) catch { _ => None }
       match flag {
         Some(value) =>
           if !reporters.contains(@record.Int64(value.user_id)) {
@@ -604,7 +604,7 @@ pub fn flags_action() -> @controller.Action[AppState] {
     let users : Map[Int64, String] = Map([])
     if !reporters.is_empty() {
       for user in repo.all(
-        @model.user_model(),
+        @gen.user_model(),
         conditions=[@record.where_in("id", reporters)],
       ) {
         users[user.id] = user.username
@@ -633,7 +633,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
-    let found = state.repo().find(@model.reviewable_model(), id) catch {
+    let found = state.repo().find(@gen.reviewable_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let reviewable = match found {
@@ -652,7 +652,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       match reviewable.target_type {
         "post" => {
           let posts = repo.all(
-            @model.post_model(),
+            @gen.post_model(),
             conditions=[@record.where_eq("id", @record.Int64(reviewable.target_id))],
             limit=Some(1),
           )
@@ -733,7 +733,7 @@ pub fn claim_reviewable_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
-    let found = state.repo().find(@model.reviewable_model(), id) catch {
+    let found = state.repo().find(@gen.reviewable_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let reviewable = match found {
@@ -760,7 +760,7 @@ pub fn admin_users_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let staff = require_staff(state, ctx.request())
     let users = state.repo().all(
-      @model.user_model(),
+      @gen.user_model(),
       order=Some("id"),
       limit=Some(200),
     )
@@ -787,7 +787,7 @@ pub fn approve_user_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
-    let found = state.repo().find(@model.user_model(), id) catch { _ => None }
+    let found = state.repo().find(@gen.user_model(), id) catch { _ => None }
     let target = match found {
       Some(value) => value
       None => raise @controller.NotFound(resource="user")
@@ -814,7 +814,7 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
-    let found = state.repo().find(@model.user_model(), id) catch {
+    let found = state.repo().find(@gen.user_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let target = match found {
@@ -856,7 +856,7 @@ pub fn admin_messages_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let repo = state.repo()
     let topics = repo.all(
-      @model.topic_model(),
+      @gen.topic_model(),
       conditions=[
         @record.where_eq("archetype", @record.Text("private_message")),
         @record.where_eq("deleted", @record.Bool(false)),
@@ -868,18 +868,18 @@ pub fn admin_messages_action() -> @controller.Action[AppState] {
     let entries : Array[(@views.TopicView, Array[@views.AuthorView])] = []
     for topic in topics {
       let memberships = repo.all(
-        @model.topic_user_model(),
+        @gen.topic_user_model(),
         conditions=[@record.where_eq("topic_id", @record.Int64(topic.id))],
       ) catch { _ => [] }
-      let participants : Array[@model.User] = []
+      let participants : Array[@gen.User] = []
       for membership in memberships {
-        match repo.find(@model.user_model(), membership.user_id) {
+        match repo.find(@gen.user_model(), membership.user_id) {
           Some(user) => participants.push(user)
           None => ()
         }
       }
       if participants.is_empty() {
-        match repo.find(@model.user_model(), topic.user_id) {
+        match repo.find(@gen.user_model(), topic.user_id) {
           Some(user) => participants.push(user)
           None => ()
         }

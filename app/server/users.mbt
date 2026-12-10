@@ -41,19 +41,19 @@ fn safe_next(value : String) -> String {
 async fn lookup_login(
   state : AppState,
   identity : String,
-) -> @model.User? raise @record.DbError {
+) -> @gen.User? raise @record.DbError {
   let value = identity.trim().to_lower().to_owned()
   let repo = state.repo()
   let rows = repo.all(
-    @model.user_model(),
-    conditions=[@model.user_username.eq(@record.Text(value))],
+    @gen.user_model(),
+    conditions=[@gen.user_username.eq(@record.Text(value))],
     limit=Some(1),
   )
   match rows {
     [user, ..] => Some(user)
     [] => {
       let by_email = repo.all(
-        @model.user_model(),
+        @gen.user_model(),
         conditions=[@record.where_eq("email", @record.Text(value))],
         limit=Some(1),
       )
@@ -97,7 +97,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
     let mut invite_ok = true
     if !invite_code.is_empty() {
       let found = state.repo().all(
-        @model.invite_model(),
+        @gen.invite_model(),
         conditions=[@record.where_eq("code", @record.Text(invite_code))],
         limit=Some(1),
       ) catch {
@@ -131,7 +131,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
     let hashed = state.hasher().hash(password) catch {
       err => raise @controller.Conflict(@auth.AuthError::message(err))
     }
-    let row : @model.User = {
+    let row : @gen.User = {
       id: 0L,
       username,
       email,
@@ -157,7 +157,7 @@ pub fn signup_action() -> @controller.Action[AppState] {
       approved: 1L,
     }
     let created = try {
-      state.repo().insert(@model.user_model(), row)
+      state.repo().insert(@gen.user_model(), row)
     } catch {
       @record.UniqueViolation(_) =>
         raise @controller.UnprocessableEntity(errors=@views.errors_map([
@@ -267,10 +267,10 @@ pub fn logout_action() -> @controller.Action[AppState] {
 pub async fn user_by_username(
   state : AppState,
   username : String,
-) -> @model.User? raise @record.DbError {
+) -> @gen.User? raise @record.DbError {
   let rows = state.repo().all(
-    @model.user_model(),
-    conditions=[@model.user_username.eq(@record.Text(username.to_lower()))],
+    @gen.user_model(),
+    conditions=[@gen.user_username.eq(@record.Text(username.to_lower()))],
     limit=Some(1),
   )
   match rows {
@@ -295,7 +295,7 @@ pub fn profile_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="user")
     }
     let topics = state.repo().all(
-      @model.topic_model(),
+      @gen.topic_model(),
       conditions=[
         @record.where_eq("user_id", @record.Int64(user.id)),
         @record.where_eq("deleted", @record.Bool(false)),
@@ -306,7 +306,7 @@ pub fn profile_action() -> @controller.Action[AppState] {
       limit=Some(5),
     )
     let posts = state.repo().all(
-      @model.post_model(),
+      @gen.post_model(),
       conditions=[
         @record.where_eq("user_id", @record.Int64(user.id)),
         @record.where_eq("deleted", @record.Bool(false)),
@@ -322,10 +322,10 @@ pub fn profile_action() -> @controller.Action[AppState] {
       }
     }
     let titles : Map[Int64, String] = Map([])
-    let topics_by_id : Map[Int64, @model.Topic] = Map([])
+    let topics_by_id : Map[Int64, @gen.Topic] = Map([])
     if !topic_ids.is_empty() {
       let related = state.repo().all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[@record.where_in("id", topic_ids)],
       )
       for topic in related {
@@ -334,7 +334,7 @@ pub fn profile_action() -> @controller.Action[AppState] {
       }
     }
     ignore(refresh_trust_level(state, user))
-    let refreshed = match state.repo().find(@model.user_model(), user.id) {
+    let refreshed = match state.repo().find(@gen.user_model(), user.id) {
       Some(value) => value
       None => user
     }
@@ -438,13 +438,13 @@ pub fn update_preferences_action() -> @controller.Action[AppState] {
 pub async fn target_user_by_username(
   state : AppState,
   ctx : @controller.Context[AppState],
-) -> @model.User raise @controller.ControllerError {
+) -> @gen.User raise @controller.ControllerError {
   let username = match ctx.param("username") {
     Some(value) => value
     None => raise @controller.NotFound(resource="user")
   }
   let rows = state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text(username))],
     limit=Some(1),
   ) catch {
@@ -470,13 +470,13 @@ pub fn mute_action() -> @controller.Action[AppState] {
     }
     let existing = muted_between(state, viewer.id, target.id)
     if !existing {
-      let row : @model.MutedUser = {
+      let row : @gen.MutedUser = {
         id: 0L,
         user_id: viewer.id,
         muted_user_id: target.id,
         created_at: state.now_micros(),
       }
-      let _inserted = state.repo().insert(@model.muted_user_model(), row) catch {
+      let _inserted = state.repo().insert(@gen.muted_user_model(), row) catch {
         _ => None
       }
     }

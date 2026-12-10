@@ -2,7 +2,7 @@
 //! same models as the HTML pages, so the two surfaces cannot drift.
 
 ///|
-fn category_json(category : @model.Category) -> Json {
+fn category_json(category : @gen.Category) -> Json {
   Json::object(Map([
     ("id", Json::number(category.id.to_double())),
     ("name", Json::string(category.name)),
@@ -16,7 +16,7 @@ fn category_json(category : @model.Category) -> Json {
 }
 
 ///|
-fn topic_json(topic : @model.Topic) -> Json {
+fn topic_json(topic : @gen.Topic) -> Json {
   Json::object(Map([
     ("id", Json::number(topic.id.to_double())),
     ("title", Json::string(topic.title)),
@@ -40,7 +40,7 @@ fn topic_json(topic : @model.Topic) -> Json {
 }
 
 ///|
-fn post_json(post : @model.Post, username : String) -> Json {
+fn post_json(post : @gen.Post, username : String) -> Json {
   Json::object(Map([
     ("id", Json::number(post.id.to_double())),
     ("topic_id", Json::number(post.topic_id.to_double())),
@@ -57,7 +57,7 @@ fn post_json(post : @model.Post, username : String) -> Json {
 }
 
 ///|
-fn user_json(user : @model.User) -> Json {
+fn user_json(user : @gen.User) -> Json {
   Json::object(Map([
     ("id", Json::number(user.id.to_double())),
     ("username", Json::string(user.username)),
@@ -121,7 +121,7 @@ pub fn api_topics_action() -> @controller.Action[AppState] {
       "pinned DESC, last_posted_at DESC"
     }
     let rows = state.repo().all(
-      @model.topic_model(),
+      @gen.topic_model(),
       conditions~,
       order_expr=Some(order_expr),
       limit=Some(page_size + 1),
@@ -168,7 +168,7 @@ pub fn api_topic_action() -> @controller.Action[AppState] {
       None => None
     }
     let posts = state.repo().all(
-      @model.post_model(),
+      @gen.post_model(),
       conditions=[
         @record.where_eq("topic_id", @record.Int64(topic.id)),
         @record.where_eq("deleted", @record.Bool(false)),

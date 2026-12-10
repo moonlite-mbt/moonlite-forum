@@ -3,7 +3,7 @@
 ///|
 pub async fn log_staff(
   state : AppState,
-  actor : @model.User,
+  actor : @gen.User,
   action : String,
   target_type : String,
   target_id : Int64,
@@ -11,7 +11,7 @@ pub async fn log_staff(
 ) -> Unit {
   ignore(
     state.repo().insert(
-      @model.staff_log_model(),
+      @gen.staff_log_model(),
       {
         id: 0L,
         actor_id: actor.id,
@@ -30,7 +30,7 @@ pub async fn log_staff(
 ///|
 pub async fn ensure_can_post(
   state : AppState,
-  user : @model.User,
+  user : @gen.User,
 ) -> Unit raise @controller.ControllerError {
   if user.admin || user.moderator {
     return
@@ -66,7 +66,7 @@ pub fn sanction_action() -> @controller.Action[AppState] {
     let id = ctx.param_int("id") catch {
       _ => raise @controller.NotFound(resource="user")
     }
-    let target = match state.repo().find(@model.user_model(), id.to_int64()) {
+    let target = match state.repo().find(@gen.user_model(), id.to_int64()) {
       Some(value) => value
       None => raise @controller.NotFound(resource="user")
     }
@@ -115,7 +115,7 @@ pub fn staff_logs_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let repo = state.repo()
     let logs = repo.all(
-      @model.staff_log_model(),
+      @gen.staff_log_model(),
       order=Some("id"),
       direction=@record.Desc,
       limit=Some(100),
@@ -129,7 +129,7 @@ pub fn staff_logs_action() -> @controller.Action[AppState] {
     let actors : Map[Int64, String] = Map([])
     if !actor_ids.is_empty() {
       for user in repo.all(
-        @model.user_model(),
+        @gen.user_model(),
         conditions=[@record.where_in("id", actor_ids)],
       ) {
         actors[user.id] = user.username
@@ -138,12 +138,12 @@ pub fn staff_logs_action() -> @controller.Action[AppState] {
     let targets : Map[Int64, String] = Map([])
     for log in logs {
       if log.target_type == "user" {
-        match repo.find(@model.user_model(), log.target_id) {
+        match repo.find(@gen.user_model(), log.target_id) {
           Some(user) => targets[user.id] = user.username
           None => ()
         }
       } else if log.target_type == "topic" {
-        match repo.find(@model.topic_model(), log.target_id) {
+        match repo.find(@gen.topic_model(), log.target_id) {
           Some(topic) => targets[topic.id] = topic.title
           None => ()
         }

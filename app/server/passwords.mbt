@@ -10,9 +10,9 @@ pub fn reset_password_path(token : String) -> String {
 async fn find_reset_token(
   state : AppState,
   token : String,
-) -> @model.EmailToken? {
+) -> @gen.EmailToken? {
   let rows = state.repo().all(
-    @model.email_token_model(),
+    @gen.email_token_model(),
     conditions=[
       @record.where_eq("token", @record.Text(token)),
       @record.where_eq("kind", @record.Text("reset")),
@@ -51,7 +51,7 @@ pub fn forgot_password_action() -> @controller.Action[AppState] {
       []
     } else {
       state.repo().all(
-        @model.user_model(),
+        @gen.user_model(),
         conditions=[@record.where_eq("email", @record.Text(email))],
         limit=Some(1),
       ) catch {
@@ -66,7 +66,7 @@ pub fn forgot_password_action() -> @controller.Action[AppState] {
         let now = state.now_micros()
         ignore(
           state.repo().insert(
-            @model.email_token_model(),
+            @gen.email_token_model(),
             {
               id: 0L,
               user_id: user.id,

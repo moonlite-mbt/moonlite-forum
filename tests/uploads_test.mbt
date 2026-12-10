@@ -46,7 +46,7 @@ async test "images upload, serve and embed in markdown" {
   if !served.text().contains("fake-png-bytes") {
     fail("the upload must serve the stored bytes")
   }
-  let rows = fixture.state.repo().all(@model.upload_model()) catch {
+  let rows = fixture.state.repo().all(@gen.upload_model()) catch {
     err => abort("uploads: " + @record.DbError::message(err))
   }
   if rows.length() != 1 || rows[0].byte_size <= 0L {

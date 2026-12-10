@@ -30,7 +30,7 @@ pub fn rss_action() -> @controller.Action[AppState] {
       "pinned DESC, last_posted_at DESC"
     }
     let topics = state.repo().all(
-      @model.topic_model(),
+      @gen.topic_model(),
       conditions=[
         @record.where_eq("deleted", @record.Bool(false)),
         @record.where_ne("archetype", @record.Text("private_message")),
@@ -90,7 +90,7 @@ pub fn sitemap_action() -> @controller.Action[AppState] {
       add(@views.category_path(view_category(category)))
     }
     let topics = state.repo().all(
-      @model.topic_model(),
+      @gen.topic_model(),
       conditions=[
         @record.where_eq("deleted", @record.Bool(false)),
         @record.where_ne("archetype", @record.Text("private_message")),

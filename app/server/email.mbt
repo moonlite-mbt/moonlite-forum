@@ -32,7 +32,7 @@ pub fn notification_email_subject(
 ///|
 fn notification_email_body(
   state : AppState,
-  user : @model.User,
+  user : @gen.User,
   notification_type : String,
   actor_name : String,
   topic_title : String,
@@ -73,7 +73,7 @@ pub async fn send_email(
   body : String,
 ) -> Int64 {
   let now = state.now_micros()
-  let row : @model.EmailLog = {
+  let row : @gen.EmailLog = {
     id: 0L,
     user_id,
     recipient,
@@ -84,7 +84,7 @@ pub async fn send_email(
     detail: "",
     created_at: now,
   }
-  let inserted = state.repo().insert(@model.email_log_model(), row) catch {
+  let inserted = state.repo().insert(@gen.email_log_model(), row) catch {
     _ => None
   }
   let id = match inserted {
@@ -125,7 +125,7 @@ pub async fn send_email(
 ///|
 pub async fn notification_email(
   state : AppState,
-  user : @model.User,
+  user : @gen.User,
   notification_type : String,
   actor_name : String,
   topic_title : String,

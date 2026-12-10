@@ -41,7 +41,7 @@ async test "a moderator can split later posts into a linked topic" {
     fail("the source topic must keep only the first post")
   }
   let moved = fixture.state.repo().all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[@record.where_eq("topic_id", @record.Int64(new_id))],
     order=Some("post_number"),
   )

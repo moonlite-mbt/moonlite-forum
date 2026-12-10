@@ -19,10 +19,10 @@ fn my_list_title(kind : String, locale~ : String = "en") -> (String, String) {
 ///|
 async fn viewed_topic_user_rows(
   state : AppState,
-  viewer : @model.User,
-) -> Array[@model.TopicUser] {
+  viewer : @gen.User,
+) -> Array[@gen.TopicUser] {
   state.repo().all(
-    @model.topic_user_model(),
+    @gen.topic_user_model(),
     conditions=[@record.where_eq("user_id", @record.Int64(viewer.id))],
     limit=Some(1000),
   ) catch {
@@ -33,11 +33,11 @@ async fn viewed_topic_user_rows(
 ///|
 async fn liked_topic_ids(
   state : AppState,
-  viewer : @model.User,
+  viewer : @gen.User,
 ) -> Array[Int64] {
   let ids : Array[Int64] = []
   let actions = state.repo().all(
-    @model.post_action_model(),
+    @gen.post_action_model(),
     conditions=[
       @record.where_eq("user_id", @record.Int64(viewer.id)),
       @record.where_eq("action_type", @record.Text("like")),
@@ -54,7 +54,7 @@ async fn liked_topic_ids(
     post_ids.push(@record.Int64(action.post_id))
   }
   let posts = state.repo().all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[@record.where_in("id", post_ids)],
     limit=Some(1000),
   ) catch {
@@ -94,7 +94,7 @@ pub fn my_list_action(kind : String) -> @controller.Action[AppState] {
         }
         let hidden = hidden_category_ids(state, Some(viewer))
         let all_topics = state.repo().all(
-          @model.topic_model(),
+          @gen.topic_model(),
           conditions=[
             @record.where_eq("deleted", @record.Bool(false)),
             @record.where_ne("archetype", @record.Text("private_message")),
@@ -104,7 +104,7 @@ pub fn my_list_action(kind : String) -> @controller.Action[AppState] {
         ) catch {
           _ => []
         }
-        let filtered : Array[@model.Topic] = []
+        let filtered : Array[@gen.Topic] = []
         for topic in all_topics {
           if hidden.contains(topic.category_id) {
             continue
@@ -139,7 +139,7 @@ pub fn my_list_action(kind : String) -> @controller.Action[AppState] {
         }
         let has_more = end < candidates
         let cards = load_topic_cards(state, Some(viewer), slice) catch { _ => [] }
-        let categories : Array[@model.Category] = []
+        let categories : Array[@gen.Category] = []
         for value in all_categories(state) {
           if !hidden.contains(value.id) {
             categories.push(value)

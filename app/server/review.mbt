@@ -18,7 +18,7 @@ pub fn flag_reason_weight(reason : String) -> Int64 {
 }
 
 ///
-fn reporter_weight(user : @model.User) -> Int64 {
+fn reporter_weight(user : @gen.User) -> Int64 {
   if user.admin || user.moderator {
     3L
   } else if user.trust_level >= 2L {
@@ -61,7 +61,7 @@ async fn pending_score(
 /// carry more weight; enough weight on a post hides it before staff review.
 pub async fn submit_flag(
   state : AppState,
-  actor : @model.User,
+  actor : @gen.User,
   target_type : String,
   target_id : Int64,
   post_id : Int64,
@@ -71,7 +71,7 @@ pub async fn submit_flag(
 ) -> Bool raise @record.DbError {
   let weight = flag_reason_weight(reason) * reporter_weight(actor)
   let now = state.now_micros()
-  let flag : @model.Flag = {
+  let flag : @gen.Flag = {
     id: 0L,
     post_id,
     target_type,
@@ -85,12 +85,12 @@ pub async fn submit_flag(
     handled_at: 0L,
     created_at: now,
   }
-  let inserted = state.repo().insert(@model.flag_model(), flag) catch { _ => None }
+  let inserted = state.repo().insert(@gen.flag_model(), flag) catch { _ => None }
   let flag_id = match inserted {
     None => return false
     Some(id) => id
   }
-  let reviewable : @model.Reviewable = {
+  let reviewable : @gen.Reviewable = {
     id: 0L,
     target_type,
     target_id,
@@ -104,11 +104,11 @@ pub async fn submit_flag(
     created_at: now,
   }
   ignore(
-    state.repo().insert(@model.reviewable_model(), reviewable) catch {
+    state.repo().insert(@gen.reviewable_model(), reviewable) catch {
       _ => None
     },
   )
-  let accounts = state.repo().all(@model.user_model()) catch { _ => [] }
+  let accounts = state.repo().all(@gen.user_model()) catch { _ => [] }
   for account in accounts {
     if account.admin || account.moderator {
       notify(state, account.id, "flagged", topic_id, post_id, actor.id) catch {
@@ -135,7 +135,7 @@ pub fn flag_topic_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
-    let found = state.repo().find(@model.topic_model(), id) catch {
+    let found = state.repo().find(@gen.topic_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let topic = match found {
@@ -205,14 +205,14 @@ pub fn flag_user_action() -> @controller.Action[AppState] {
 ///
 async fn auto_hide_post(
   state : AppState,
-  actor : @model.User,
+  actor : @gen.User,
   post_id : Int64,
   topic_id : Int64,
   count : Int64,
   score : Int64,
 ) -> Unit raise @record.DbError {
   let repo = state.repo()
-  let found = repo.find(@model.post_model(), post_id)
+  let found = repo.find(@gen.post_model(), post_id)
   match found {
     Some(post) =>
       if !post.deleted {

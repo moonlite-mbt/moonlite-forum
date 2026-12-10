@@ -13,7 +13,7 @@ async test "notification emails are logged for the recipient" {
   ]).assert_status(303))
   let admin = user_row(fixture, "admin")
   let logs = fixture.state.repo().all(
-    @model.email_log_model(),
+    @gen.email_log_model(),
     conditions=[@record.where_eq("user_id", @record.Int64(admin.id))],
     order=Some("id"),
   ) catch {
@@ -53,7 +53,7 @@ async test "quoted and linked notifications feed the daily digest" {
   let admin = user_row(fixture, "admin")
   let moon = user_row(fixture, "moon")
   let shortcuts = fixture.state.repo().all(
-    @model.topic_model(),
+    @gen.topic_model(),
     conditions=[@record.where_eq("user_id", @record.Int64(moon.id))],
     order=Some("id"),
     limit=Some(1),
@@ -82,7 +82,7 @@ async test "quoted and linked notifications feed the daily digest" {
     ]).assert_status(303),
   )
   let admin_notes = fixture.state.repo().all(
-    @model.notification_model(),
+    @gen.notification_model(),
     conditions=[
       @record.where_eq("user_id", @record.Int64(admin.id)),
       @record.where_eq("notification_type", @record.Text("quoted")),
@@ -94,7 +94,7 @@ async test "quoted and linked notifications feed the daily digest" {
     fail("quoting a post must create a quoted notification")
   }
   let moon_notes = fixture.state.repo().all(
-    @model.notification_model(),
+    @gen.notification_model(),
     conditions=[
       @record.where_eq("user_id", @record.Int64(moon.id)),
       @record.where_eq("notification_type", @record.Text("linked")),
@@ -116,7 +116,7 @@ async test "quoted and linked notifications feed the daily digest" {
     ]).assert_status(303),
   )
   let digests = fixture.state.repo().all(
-    @model.email_log_model(),
+    @gen.email_log_model(),
     conditions=[
       @record.where_eq("user_id", @record.Int64(admin.id)),
       @record.where_eq("email_type", @record.Text("digest_daily")),

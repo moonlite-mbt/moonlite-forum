@@ -92,7 +92,7 @@ pub fn upload_action() -> @controller.Action[AppState] {
     @fs.write_file(path, file.data()) catch {
       err => raise @controller.Conflict(@core.error_message(err))
     }
-    let row : @model.Upload = {
+    let row : @gen.Upload = {
       id: 0L,
       user_id: user.id,
       file_name,
@@ -101,7 +101,7 @@ pub fn upload_action() -> @controller.Action[AppState] {
       storage_key: key,
       created_at: state.now_micros(),
     }
-    let inserted = state.repo().insert(@model.upload_model(), row) catch {
+    let inserted = state.repo().insert(@gen.upload_model(), row) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let id = match inserted {
@@ -130,7 +130,7 @@ pub fn serve_upload_action() -> @controller.Action[AppState] {
     let id = ctx.param_int("id") catch {
       _ => raise @controller.NotFound(resource="upload")
     }
-    let upload = match state.repo().find(@model.upload_model(), id.to_int64()) {
+    let upload = match state.repo().find(@gen.upload_model(), id.to_int64()) {
       Some(value) => value
       None => raise @controller.NotFound(resource="upload")
     }

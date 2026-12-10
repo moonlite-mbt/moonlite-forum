@@ -2,7 +2,7 @@
 
 ///|
 pub fn notification_summary(
-  notification : @model.Notification,
+  notification : @gen.Notification,
   locale~ : String = "en",
 ) -> String {
   let dict = i18n_for(locale)
@@ -28,7 +28,7 @@ pub fn inbox_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     let repo = state.repo()
     let notifications = repo.all(
-      @model.notification_model(),
+      @gen.notification_model(),
       conditions=[@record.where_eq("user_id", @record.Int64(user.id))],
       order=Some("id"),
       direction=@record.Desc,
@@ -47,10 +47,10 @@ pub fn inbox_action() -> @controller.Action[AppState] {
         post_ids.push(@record.Int64(notification.post_id))
       }
     }
-    let topics : Map[Int64, @model.Topic] = Map([])
+    let topics : Map[Int64, @gen.Topic] = Map([])
     if !topic_ids.is_empty() {
       for topic in repo.all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[@record.where_in("id", topic_ids)],
       ) {
         topics[topic.id] = topic
@@ -59,7 +59,7 @@ pub fn inbox_action() -> @controller.Action[AppState] {
     let post_numbers : Map[Int64, Int64] = Map([])
     if !post_ids.is_empty() {
       for post in repo.all(
-        @model.post_model(),
+        @gen.post_model(),
         conditions=[@record.where_in("id", post_ids)],
       ) {
         post_numbers[post.id] = post.post_number
@@ -148,7 +148,7 @@ pub fn search_action() -> @controller.Action[AppState] {
     if !query.is_empty() {
       let pattern = like_term(query)
       let by_title = repo.all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[
           @record.where_eq("deleted", @record.Bool(false)),
           @record.where_like("title", pattern),
@@ -162,7 +162,7 @@ pub fn search_action() -> @controller.Action[AppState] {
         }
       }
       let by_body = repo.all(
-        @model.post_model(),
+        @gen.post_model(),
         conditions=[
           @record.where_eq("deleted", @record.Bool(false)),
           @record.where_like("raw", pattern),
@@ -176,14 +176,14 @@ pub fn search_action() -> @controller.Action[AppState] {
         }
       }
     }
-    let topics : Array[@model.Topic] = []
+    let topics : Array[@gen.Topic] = []
     if !topic_ids.is_empty() {
       let values : Array[@record.SqlValue] = []
       for id in topic_ids {
         values.push(@record.Int64(id))
       }
       let found = repo.all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[
           @record.where_in("id", values),
           @record.where_eq("deleted", @record.Bool(false)),
@@ -207,7 +207,7 @@ pub fn tags_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let tags = state.repo().all(
-      @model.tag_model(),
+      @gen.tag_model(),
       order=Some("topic_count"),
       direction=@record.Desc,
       limit=Some(60),
@@ -233,14 +233,14 @@ pub fn tag_action() -> @controller.Action[AppState] {
     ) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
-    let topics : Array[@model.Topic] = []
+    let topics : Array[@gen.Topic] = []
     if !rows.is_empty() {
       let values : Array[@record.SqlValue] = []
       for row in rows {
         values.push(@record.Int64(row.value))
       }
       let found = state.repo().all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[
           @record.where_in("id", values),
           @record.where_eq("deleted", @record.Bool(false)),

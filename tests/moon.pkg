@@ -1,4 +1,6 @@
 import {
+  "laplaceliu/moonlite/forum/gen",
+  "laplaceliu/moonlite/forum/app/model",
   "laplaceliu/moonlite/auth",
   "laplaceliu/moonlite/core",
   "laplaceliu/moonlite/http",
@@ -9,7 +11,6 @@ import {
   "laplaceliu/moonlite/telemetry",
   "laplaceliu/moonlite/test",
   "laplaceliu/moonlite/forum/app/db",
-  "laplaceliu/moonlite/forum/app/model",
   "laplaceliu/moonlite/forum/app/server",
   "moonbitlang/async",
   "moonbitlang/async/fs",

@@ -7,7 +7,7 @@ pub async fn send_digest(state : AppState, period : String, locale~ : String = "
   let window = if period == "weekly" { 7L } else { 1L }
   let cutoff = state.now_micros() - window * 86400000000L
   let repo = state.repo()
-  let users = repo.all(@model.user_model(), order=Some("id"))
+  let users = repo.all(@gen.user_model(), order=Some("id"))
   let title = if period == "weekly" { dict.t_msg(@gen.I18nKey::ServerEmailDigestWeekly) } else { dict.t_msg(@gen.I18nKey::ServerEmailDigestDaily) }
   let subject = dict.t_args(@gen.I18nKey::ServerEmailDigestSubject.key(), Map([("site", state.site_name()), ("period", title)]))
   let mut sent = 0L
@@ -16,7 +16,7 @@ pub async fn send_digest(state : AppState, period : String, locale~ : String = "
       continue
     }
     let notes = repo.all(
-      @model.notification_model(),
+      @gen.notification_model(),
       conditions=[
         @record.where_eq("user_id", @record.Int64(user.id)),
         @record.where_eq("read", @record.Bool(false)),
@@ -32,7 +32,7 @@ pub async fn send_digest(state : AppState, period : String, locale~ : String = "
     body.write_string(dict.t_args(@gen.I18nKey::ServerEmailGreeting.key(), Map([("name", user.name)])))
     body.write_string(dict.t_msg(@gen.I18nKey::ServerEmailDigestIntro))
     for note in notes {
-      let topic = repo.find(@model.topic_model(), note.topic_id) catch { _ => None }
+      let topic = repo.find(@gen.topic_model(), note.topic_id) catch { _ => None }
       let title_of_note = match topic {
         Some(value) => value.title
         None => dict.t_msg(@gen.I18nKey::ServerEmailUnknownTopic)

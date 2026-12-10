@@ -5,7 +5,7 @@
 /// keep their manual level.
 pub async fn refresh_trust_level(
   state : AppState,
-  user : @model.User,
+  user : @gen.User,
 ) -> Int64 raise @record.DbError {
   if user.admin || user.moderator {
     return user.trust_level

@@ -8,7 +8,7 @@ pub async fn private_participant(
   user_id : Int64,
 ) -> Bool raise @record.DbError {
   let rows = state.repo().all(
-    @model.topic_user_model(),
+    @gen.topic_user_model(),
     conditions=[
       @record.where_eq("topic_id", @record.Int64(topic_id)),
       @record.where_eq("user_id", @record.Int64(user_id)),
@@ -21,8 +21,8 @@ pub async fn private_participant(
 ///|
 pub async fn can_view_private_topic(
   state : AppState,
-  viewer : @model.User?,
-  topic : @model.Topic,
+  viewer : @gen.User?,
+  topic : @gen.Topic,
 ) -> Bool raise @record.DbError {
   match viewer {
     Some(user) =>
@@ -38,16 +38,16 @@ pub async fn can_view_private_topic(
 ///|
 async fn message_participants(
   state : AppState,
-  topic : @model.Topic,
-) -> Array[@model.User] raise @record.DbError {
+  topic : @gen.Topic,
+) -> Array[@gen.User] raise @record.DbError {
   let repo = state.repo()
   let rows = repo.all(
-    @model.topic_user_model(),
+    @gen.topic_user_model(),
     conditions=[@record.where_eq("topic_id", @record.Int64(topic.id))],
   )
-  let users : Array[@model.User] = []
+  let users : Array[@gen.User] = []
   for row in rows {
-    match repo.find(@model.user_model(), row.user_id) {
+    match repo.find(@gen.user_model(), row.user_id) {
       Some(user) => users.push(user)
       None => ()
     }
@@ -62,17 +62,17 @@ pub fn messages_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     let repo = state.repo()
     let memberships = repo.all(
-      @model.topic_user_model(),
+      @gen.topic_user_model(),
       conditions=[@record.where_eq("user_id", @record.Int64(user.id))],
     )
     let ids : Array[@record.SqlValue] = []
     for membership in memberships {
       ids.push(@record.Int64(membership.topic_id))
     }
-    let topics : Array[@model.Topic] = []
+    let topics : Array[@gen.Topic] = []
     if !ids.is_empty() {
       for topic in repo.all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[
           @record.where_in("id", ids),
           @record.where_eq("archetype", @record.Text("private_message")),
@@ -134,7 +134,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
     let raw = form_text(pairs, "raw").trim().to_owned()
     let repo = state.repo()
     let errors : Array[(String, String)] = []
-    let recipients : Array[@model.User] = []
+    let recipients : Array[@gen.User] = []
     for name in parse_recipients(recipients_raw) {
       if name == user.username {
         continue
@@ -164,7 +164,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
     let message_category = match category_by_slug(state, "messages") {
       Some(value) => value
       None => {
-        let row : @model.Category = {
+        let row : @gen.Category = {
           id: 0L,
           name: "Messages",
           slug: "messages",
@@ -176,7 +176,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
           created_at: now,
           parent_id: 0L,
         }
-        let inserted = repo.insert(@model.category_model(), row) catch {
+        let inserted = repo.insert(@gen.category_model(), row) catch {
           err => raise @controller.Conflict(@record.DbError::message(err))
         }
         let category_id = match inserted {
@@ -204,7 +204,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
     let cooked = @markdown.render_to_string(raw)
     let words = @markdown.word_count(raw).to_int64()
     let excerpt = @core.truncate(@markdown.plain_text(raw), 180)
-    let topic : @model.Topic = {
+    let topic : @gen.Topic = {
       id: 0L,
       title,
       slug,
@@ -227,14 +227,14 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       slow_mode_seconds: 0L,
       split_from_topic_id: 0L,
     }
-    let inserted_topic = repo.insert(@model.topic_model(), topic) catch {
+    let inserted_topic = repo.insert(@gen.topic_model(), topic) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let topic_id = match inserted_topic {
       Some(value) => value
       None => raise @controller.Conflict("could not create the message")
     }
-    let post : @model.Post = {
+    let post : @gen.Post = {
       id: 0L,
       topic_id,
       user_id: user.id,
@@ -250,17 +250,17 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       created_at: now,
       updated_at: now,
     }
-    let inserted_post = repo.insert(@model.post_model(), post) catch {
+    let inserted_post = repo.insert(@gen.post_model(), post) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let post_id = match inserted_post {
       Some(value) => value
       None => 0L
     }
-    let add_participant = async fn(participant : @model.User, read : Int64) {
+    let add_participant = async fn(participant : @gen.User, read : Int64) {
       ignore(
         repo.insert(
-          @model.topic_user_model(),
+          @gen.topic_user_model(),
           {
             id: 0L,
             topic_id,

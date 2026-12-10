@@ -13,7 +13,7 @@ pub fn categories_page_action() -> @controller.Action[AppState] {
         continue
       }
       let topics = state.repo().all(
-        @model.topic_model(),
+        @gen.topic_model(),
         conditions=[
           @record.where_eq("category_id", @record.Int64(category.id)),
           @record.where_eq("deleted", @record.Bool(false)),

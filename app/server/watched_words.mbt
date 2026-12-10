@@ -41,7 +41,7 @@ pub async fn apply_words(
   text : String,
 ) -> WordResult raise @controller.ControllerError {
   let words = state.repo().all(
-    @model.watched_word_model(),
+    @gen.watched_word_model(),
     conditions=[@record.where_eq("enabled", @record.Bool(true))],
     order=Some("id"),
   ) catch { _ => [] }
@@ -73,13 +73,13 @@ pub async fn queue_post_review(
   state : AppState,
   topic_id : Int64,
   post_number : Int64,
-  actor : @model.User,
+  actor : @gen.User,
   reason : String,
   score : Int64,
 ) -> Unit {
   let repo = state.repo()
   let found = repo.all(
-    @model.post_model(),
+    @gen.post_model(),
     conditions=[
       @record.where_eq("topic_id", @record.Int64(topic_id)),
       @record.where_eq("post_number", @record.Int64(post_number)),
@@ -87,7 +87,7 @@ pub async fn queue_post_review(
     limit=Some(1),
   ) catch { _ => [] }
   for post in found {
-    let row : @model.Reviewable = {
+    let row : @gen.Reviewable = {
       id: 0L,
       target_type: "post",
       target_id: post.id,
@@ -100,7 +100,7 @@ pub async fn queue_post_review(
       handled_at: 0L,
       created_at: state.now_micros(),
     }
-    ignore(repo.insert(@model.reviewable_model(), row) catch { _ => None })
+    ignore(repo.insert(@gen.reviewable_model(), row) catch { _ => None })
     if reason == "queued_post" {
       ignore(
         repo.execute("UPDATE posts SET deleted = TRUE WHERE id = ?", [
@@ -109,7 +109,7 @@ pub async fn queue_post_review(
       )
       state.forum().recount() catch { _ => () }
     }
-    let staff = repo.all(@model.user_model()) catch { _ => [] }
+    let staff = repo.all(@gen.user_model()) catch { _ => [] }
     for account in staff {
       if account.admin || account.moderator {
         notify(state, account.id, "flagged", topic_id, post.id, actor.id) catch {
@@ -126,7 +126,7 @@ pub fn watched_words_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let staff = require_staff(state, ctx.request())
     let words = state.repo().all(
-      @model.watched_word_model(),
+      @gen.watched_word_model(),
       order=Some("word"),
     )
     let frame = frame_for(state, ctx, Some(staff))
@@ -146,7 +146,7 @@ pub fn create_watched_word_action() -> @controller.Action[AppState] {
     if word.is_empty() || !["block", "censor", "flag", "replace"].contains(action) {
       raise @controller.InvalidParam(field="word", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorWatchedWordInvalid))
     }
-    let row : @model.WatchedWord = {
+    let row : @gen.WatchedWord = {
       id: 0L,
       word,
       action,
@@ -155,7 +155,7 @@ pub fn create_watched_word_action() -> @controller.Action[AppState] {
       created_at: state.now_micros(),
     }
     let created = try {
-      state.repo().insert(@model.watched_word_model(), row)
+      state.repo().insert(@gen.watched_word_model(), row)
     } catch {
       @record.UniqueViolation(_) =>
         raise @controller.UnprocessableEntity(errors=@views.errors_map([
@@ -179,7 +179,7 @@ pub fn delete_watched_word_action() -> @controller.Action[AppState] {
       Some(value) => value
       None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
-    let found = state.repo().find(@model.watched_word_model(), id) catch {
+    let found = state.repo().find(@gen.watched_word_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let word = match found {
@@ -187,7 +187,7 @@ pub fn delete_watched_word_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="watched word")
     }
     ignore(
-      state.repo().delete(@model.watched_word_model(), word) catch {
+      state.repo().delete(@gen.watched_word_model(), word) catch {
         _ => @record.ExecResult::new(0)
       },
     )

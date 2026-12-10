@@ -28,7 +28,7 @@ pub fn directory_action() -> @controller.Action[AppState] {
       _ => "post_count"
     }
     let users = state.repo().all(
-      @model.user_model(),
+      @gen.user_model(),
       conditions~,
       order=Some(order_field),
       direction=@record.Desc,
@@ -37,8 +37,8 @@ pub fn directory_action() -> @controller.Action[AppState] {
     let repo = state.repo()
     let group_loaded = repo.preload_many_to_many(users, @model.user_groups())
     let badge_loaded = repo.preload_many_to_many(users, @model.user_badges_many())
-    let groups : Map[Int64, Array[@model.Group]] = Map([])
-    let badges : Map[Int64, Array[@model.Badge]] = Map([])
+    let groups : Map[Int64, Array[@gen.Group]] = Map([])
+    let badges : Map[Int64, Array[@gen.Badge]] = Map([])
     for user in users {
       groups[user.id] = group_loaded.get(user)
       badges[user.id] = badge_loaded.get(user)
@@ -51,9 +51,9 @@ pub fn directory_action() -> @controller.Action[AppState] {
 ///|
 pub fn user_card_json(
   state : AppState,
-  user : @model.User,
-  groups : Array[@model.Group],
-  badges : Array[@model.Badge],
+  user : @gen.User,
+  groups : Array[@gen.Group],
+  badges : Array[@gen.Badge],
 ) -> Json {
   let progress = @views.trust_progress(view_author(user), state.now_micros())
   let group_items : Array[Json] = []

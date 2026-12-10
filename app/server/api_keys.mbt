@@ -3,7 +3,7 @@
 ///|
 async fn load_api_key_entries(state : AppState) -> Array[@views.ApiKeyEntry] {
   let rows = state.repo().all(
-    @model.api_key_model(),
+    @gen.api_key_model(),
     order=Some("id"),
     direction=@record.Desc,
     limit=Some(100),
@@ -12,7 +12,7 @@ async fn load_api_key_entries(state : AppState) -> Array[@views.ApiKeyEntry] {
   }
   let entries : Array[@views.ApiKeyEntry] = []
   for key in rows {
-    let owner = state.repo().find(@model.user_model(), key.user_id) catch {
+    let owner = state.repo().find(@gen.user_model(), key.user_id) catch {
       _ => None
     }
     entries.push({
@@ -67,7 +67,7 @@ pub fn create_api_key_action() -> @controller.Action[AppState] {
       []
     } else {
       state.repo().all(
-        @model.user_model(),
+        @gen.user_model(),
         conditions=[@record.where_eq("username", @record.Text(username))],
         limit=Some(1),
       ) catch {
@@ -104,7 +104,7 @@ pub fn create_api_key_action() -> @controller.Action[AppState] {
     let hashed = state.hasher().hash(key) catch {
       err => raise @controller.Conflict(@auth.AuthError::message(err))
     }
-    let row : @model.ApiKey = {
+    let row : @gen.ApiKey = {
       id: 0L,
       key_hash: hashed,
       prefix: @core.truncate(key, 8),
@@ -116,7 +116,7 @@ pub fn create_api_key_action() -> @controller.Action[AppState] {
       revoked: false,
     }
     ignore(
-      state.repo().insert(@model.api_key_model(), row) catch {
+      state.repo().insert(@gen.api_key_model(), row) catch {
         err => raise @controller.Conflict(@record.DbError::message(err))
       },
     )
@@ -159,13 +159,13 @@ fn bearer_token(req : @http.Request) -> String? {
 pub async fn authenticate_api_key(
   state : AppState,
   req : @http.Request,
-) -> @model.ApiKey? {
+) -> @gen.ApiKey? {
   let token = match bearer_token(req) {
     Some(value) => value
     None => return None
   }
   let rows = state.repo().all(
-    @model.api_key_model(),
+    @gen.api_key_model(),
     conditions=[@record.where_eq("revoked", @record.Bool(false))],
     limit=Some(200),
   ) catch {
@@ -200,7 +200,7 @@ pub fn api_me_action() -> @controller.Action[AppState] {
         @record.Int64(key.id),
       ]),
     )
-    let owner = state.repo().find(@model.user_model(), key.user_id) catch {
+    let owner = state.repo().find(@gen.user_model(), key.user_id) catch {
       _ => None
     }
     let username = match owner {

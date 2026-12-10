@@ -1,9 +1,9 @@
 //! Groups: public membership pages plus staff management.
 
 ///|
-pub async fn all_groups(state : AppState) -> Array[@model.Group] raise @record.DbError {
+pub async fn all_groups(state : AppState) -> Array[@gen.Group] raise @record.DbError {
   state.repo().all(
-    @model.group_model(),
+    @gen.group_model(),
     order=Some("member_count"),
     direction=@record.Desc,
   )
@@ -13,9 +13,9 @@ pub async fn all_groups(state : AppState) -> Array[@model.Group] raise @record.D
 pub async fn group_by_slug(
   state : AppState,
   slug : String,
-) -> @model.Group? raise @record.DbError {
+) -> @gen.Group? raise @record.DbError {
   let rows = state.repo().all(
-    @model.group_model(),
+    @gen.group_model(),
     conditions=[@record.where_eq("slug", @record.Text(slug))],
     limit=Some(1),
   )
@@ -29,8 +29,8 @@ pub async fn group_by_slug(
 pub async fn group_by_id(
   state : AppState,
   id : Int64,
-) -> @model.Group? raise @record.DbError {
-  state.repo().find(@model.group_model(), id)
+) -> @gen.Group? raise @record.DbError {
+  state.repo().find(@gen.group_model(), id)
 }
 
 ///|
@@ -40,7 +40,7 @@ pub async fn group_member(
   user_id : Int64,
 ) -> Bool raise @record.DbError {
   let rows = state.repo().all(
-    @model.group_member_model(),
+    @gen.group_member_model(),
     conditions=[
       @record.where_eq("group_id", @record.Int64(group_id)),
       @record.where_eq("user_id", @record.Int64(user_id)),
@@ -55,16 +55,16 @@ pub async fn group_members(
   state : AppState,
   group_id : Int64,
   limit~ : Int32 = 60,
-) -> Array[@model.User] raise @record.DbError {
+) -> Array[@gen.User] raise @record.DbError {
   let repo = state.repo()
   let memberships = repo.all(
-    @model.group_member_model(),
+    @gen.group_member_model(),
     conditions=[@record.where_eq("group_id", @record.Int64(group_id))],
     order=Some("created_at"),
     limit=Some(limit),
   )
   let users = repo.preload_belongs_to(memberships, @model.group_members_users())
-  let result : Array[@model.User] = []
+  let result : Array[@gen.User] = []
   for membership in memberships {
     match users.get_one(membership) {
       Some(user) => result.push(user)
@@ -90,8 +90,8 @@ pub async fn refresh_group_count(
 ///|
 pub async fn groups_for_user(
   state : AppState,
-  user : @model.User,
-) -> Array[@model.Group] raise @record.DbError {
+  user : @gen.User,
+) -> Array[@gen.Group] raise @record.DbError {
   let loaded = state.repo().preload_many_to_many([user], @model.user_groups())
   loaded.get(user)
 }
@@ -132,7 +132,7 @@ pub fn groups_page_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let groups = all_groups(state)
-    let visible : Array[@model.Group] = []
+    let visible : Array[@gen.Group] = []
     for group in groups {
       let mut show = group.visibility == 0L
       match viewer {
@@ -166,13 +166,13 @@ pub fn join_group_action() -> @controller.Action[AppState] {
     }
     let repo = state.repo()
     if !group_member(state, group.id, user.id) {
-      let row : @model.GroupMember = {
+      let row : @gen.GroupMember = {
         id: 0L,
         group_id: group.id,
         user_id: user.id,
         created_at: state.now_micros(),
       }
-      ignore(repo.insert(@model.group_member_model(), row))
+      ignore(repo.insert(@gen.group_member_model(), row))
       refresh_group_count(state, group.id)
     }
     ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashGroupJoined, Map([("group", group.name)])))
@@ -249,7 +249,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
     }
     let repo = state.repo()
     let existing = repo.all(
-      @model.group_model(),
+      @gen.group_model(),
       conditions=[@record.where_eq("slug", @record.Text(slug))],
       limit=Some(1),
     )
@@ -266,7 +266,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
         ),
       )
     }
-    let row : @model.Group = {
+    let row : @gen.Group = {
       id: 0L,
       name,
       slug,
@@ -276,7 +276,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
       member_count: 0L,
       created_at: state.now_micros(),
     }
-    let id = repo.insert(@model.group_model(), row) catch {
+    let id = repo.insert(@gen.group_model(), row) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     let created = match id {
@@ -286,7 +286,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
     if created > 0L && !staff.admin {
       ignore(
         repo.insert(
-          @model.group_member_model(),
+          @gen.group_member_model(),
           {
             id: 0L,
             group_id: created,
@@ -321,8 +321,8 @@ pub fn admin_group_page_action() -> @controller.Action[AppState] {
 ///|
 pub fn admin_group_page(
   frame : @views.Frame,
-  group : @model.Group,
-  members : Array[@model.User],
+  group : @gen.Group,
+  members : Array[@gen.User],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let tiles : Array[@view.VNode] = []
@@ -492,7 +492,7 @@ pub fn add_group_member_action() -> @controller.Action[AppState] {
     if !group_member(state, group_id, user.id) {
       ignore(
         state.repo().insert(
-          @model.group_member_model(),
+          @gen.group_member_model(),
           {
             id: 0L,
             group_id,

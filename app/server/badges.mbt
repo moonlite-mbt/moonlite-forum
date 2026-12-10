@@ -1,17 +1,17 @@
 //! Badges: the public badge directory, automatic grants and staff tools.
 
 ///|
-pub async fn all_badges(state : AppState) -> Array[@model.Badge] raise @record.DbError {
-  state.repo().all(@model.badge_model(), order=Some("badge_type"))
+pub async fn all_badges(state : AppState) -> Array[@gen.Badge] raise @record.DbError {
+  state.repo().all(@gen.badge_model(), order=Some("badge_type"))
 }
 
 ///|
 pub async fn badge_by_slug(
   state : AppState,
   slug : String,
-) -> @model.Badge? raise @record.DbError {
+) -> @gen.Badge? raise @record.DbError {
   let rows = state.repo().all(
-    @model.badge_model(),
+    @gen.badge_model(),
     conditions=[@record.where_eq("slug", @record.Text(slug))],
     limit=Some(1),
   )
@@ -25,8 +25,8 @@ pub async fn badge_by_slug(
 pub async fn badge_by_id(
   state : AppState,
   id : Int64,
-) -> @model.Badge? raise @record.DbError {
-  state.repo().find(@model.badge_model(), id)
+) -> @gen.Badge? raise @record.DbError {
+  state.repo().find(@gen.badge_model(), id)
 }
 
 ///|
@@ -40,7 +40,7 @@ pub async fn grant_badge(
     None => return false
   }
   let existing = state.repo().all(
-    @model.user_badge_model(),
+    @gen.user_badge_model(),
     conditions=[
       @record.where_eq("badge_id", @record.Int64(badge.id)),
       @record.where_eq("user_id", @record.Int64(user_id)),
@@ -52,7 +52,7 @@ pub async fn grant_badge(
   }
   ignore(
     state.repo().insert(
-      @model.user_badge_model(),
+      @gen.user_badge_model(),
       {
         id: 0L,
         badge_id: badge.id,
@@ -67,8 +67,8 @@ pub async fn grant_badge(
 ///|
 pub async fn badges_for_user(
   state : AppState,
-  user : @model.User,
-) -> Array[@model.Badge] raise @record.DbError {
+  user : @gen.User,
+) -> Array[@gen.Badge] raise @record.DbError {
   let loaded = state.repo().preload_many_to_many([user], @model.user_badges_many())
   loaded.get(user)
 }
@@ -77,30 +77,30 @@ pub async fn badges_for_user(
 /// Holder map for every badge, loaded in two queries.
 pub async fn badge_holders(
   state : AppState,
-) -> Map[Int64, Array[@model.User]] raise @record.DbError {
+) -> Map[Int64, Array[@gen.User]] raise @record.DbError {
   let repo = state.repo()
-  let grants = repo.all(@model.user_badge_model())
+  let grants = repo.all(@gen.user_badge_model())
   let ids : Array[@record.SqlValue] = []
   for grant in grants {
     if !ids.contains(@record.Int64(grant.user_id)) {
       ids.push(@record.Int64(grant.user_id))
     }
   }
-  let users : Map[Int64, @model.User] = Map([])
+  let users : Map[Int64, @gen.User] = Map([])
   if !ids.is_empty() {
     for user in repo.all(
-      @model.user_model(),
+      @gen.user_model(),
       conditions=[@record.where_in("id", ids)],
     ) {
       users[user.id] = user
     }
   }
-  let holders : Map[Int64, Array[@model.User]] = Map([])
+  let holders : Map[Int64, Array[@gen.User]] = Map([])
   for grant in grants {
     match users.get(grant.user_id) {
       Some(user) => {
         let current = holders.get(grant.badge_id).unwrap_or([])
-        let next : Array[@model.User] = []
+        let next : Array[@gen.User] = []
         for item in current {
           next.push(item)
         }
@@ -183,7 +183,7 @@ pub fn create_badge_action() -> @controller.Action[AppState] {
     }
     ignore(
       state.repo().insert(
-        @model.badge_model(),
+        @gen.badge_model(),
         {
           id: 0L,
           name,

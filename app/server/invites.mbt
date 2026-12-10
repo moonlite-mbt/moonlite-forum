@@ -7,7 +7,7 @@ pub fn invites_page_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let frame = frame_for(state, ctx, Some(staff))
     let rows = state.repo().all(
-      @model.invite_model(),
+      @gen.invite_model(),
       order=Some("id"),
       direction=@record.Desc,
       limit=Some(100),
@@ -16,7 +16,7 @@ pub fn invites_page_action() -> @controller.Action[AppState] {
     }
     let entries : Array[@views.InviteEntry] = []
     for invite in rows {
-      let creator = state.repo().find(@model.user_model(), invite.created_by) catch {
+      let creator = state.repo().find(@gen.user_model(), invite.created_by) catch {
         _ => None
       }
       entries.push({
@@ -52,7 +52,7 @@ pub fn create_invite_action() -> @controller.Action[AppState] {
       _ => "invite-" + state.now_micros().to_string()
     }
     let code = @core.truncate(generated, 12)
-    let row : @model.Invite = {
+    let row : @gen.Invite = {
       id: 0L,
       code,
       created_by: staff.id,
@@ -60,7 +60,7 @@ pub fn create_invite_action() -> @controller.Action[AppState] {
       uses_left: uses,
       created_at: state.now_micros(),
     }
-    let _inserted = state.repo().insert(@model.invite_model(), row) catch {
+    let _inserted = state.repo().insert(@gen.invite_model(), row) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashInviteCreated))
@@ -78,7 +78,7 @@ pub fn invite_accept_action() -> @controller.Action[AppState] {
       None => ""
     }
     let found = state.repo().all(
-      @model.invite_model(),
+      @gen.invite_model(),
       conditions=[@record.where_eq("code", @record.Text(code))],
       limit=Some(1),
     ) catch {

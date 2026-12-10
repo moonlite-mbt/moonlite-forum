@@ -47,13 +47,13 @@ fn merge_permission(
 ///|
 async fn my_group_ids(
   state : AppState,
-  viewer : @model.User?,
+  viewer : @gen.User?,
 ) -> Array[Int64] {
   let ids : Array[Int64] = []
   match viewer {
     Some(user) => {
       let memberships = state.repo().all(
-        @model.group_member_model(),
+        @gen.group_member_model(),
         conditions=[@record.where_eq("user_id", @record.Int64(user.id))],
       ) catch {
         _ => []
@@ -71,10 +71,10 @@ async fn my_group_ids(
 /// Permissions per bound category. Categories absent from the map are public.
 pub async fn category_permission_map(
   state : AppState,
-  viewer : @model.User?,
+  viewer : @gen.User?,
 ) -> Map[Int64, CategoryPermission] {
   let map : Map[Int64, CategoryPermission] = Map([])
-  let bindings = state.repo().all(@model.category_group_model()) catch {
+  let bindings = state.repo().all(@gen.category_group_model()) catch {
     _ => []
   }
   if bindings.is_empty() {
@@ -126,7 +126,7 @@ pub async fn category_permission_map(
   // Subcategories inherit the effective parent grant. A parent that is hidden
   // from a viewer therefore hides its children, and a reply-only parent caps
   // what a child can grant.
-  let categories = state.repo().all(@model.category_model(), order=Some("id")) catch {
+  let categories = state.repo().all(@gen.category_model(), order=Some("id")) catch {
     _ => []
   }
   for category in categories {
@@ -157,7 +157,7 @@ pub fn permission_of(
 ///|
 pub async fn hidden_category_ids(
   state : AppState,
-  viewer : @model.User?,
+  viewer : @gen.User?,
 ) -> Array[Int64] {
   let map = category_permission_map(state, viewer)
   let hidden : Array[Int64] = []
@@ -172,7 +172,7 @@ pub async fn hidden_category_ids(
 ///|
 pub async fn can_reply_in(
   state : AppState,
-  viewer : @model.User?,
+  viewer : @gen.User?,
   category_id : Int64,
 ) -> Bool {
   let map = category_permission_map(state, viewer)
@@ -182,7 +182,7 @@ pub async fn can_reply_in(
 ///|
 pub async fn can_create_in(
   state : AppState,
-  viewer : @model.User?,
+  viewer : @gen.User?,
   category_id : Int64,
 ) -> Bool {
   let map = category_permission_map(state, viewer)
@@ -193,7 +193,7 @@ pub async fn can_create_in(
 /// True for staff or for a moderator bound to that category.
 pub async fn can_moderate_category(
   state : AppState,
-  viewer : @model.User?,
+  viewer : @gen.User?,
   category_id : Int64,
 ) -> Bool {
   match viewer {
@@ -202,7 +202,7 @@ pub async fn can_moderate_category(
         true
       } else {
         let rows = state.repo().all(
-          @model.category_moderator_model(),
+          @gen.category_moderator_model(),
           conditions=[
             @record.where_eq("category_id", @record.Int64(category_id)),
             @record.where_eq("user_id", @record.Int64(user.id)),

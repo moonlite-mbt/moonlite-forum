@@ -17,7 +17,7 @@ async fn insert_user(
   moderator~ : Bool,
   created_at~ : Int64,
 ) -> Int64 raise @record.DbError {
-  let row : @model.User = {
+  let row : @gen.User = {
     id: 0L,
     username,
     email,
@@ -42,7 +42,7 @@ async fn insert_user(
     warnings: 0L,
     approved: 1L,
   }
-  match repo.insert(@model.user_model(), row) {
+  match repo.insert(@gen.user_model(), row) {
     Some(id) => id
     None => raise @record.DecodeFailed(message="seed could not create a user")
   }
@@ -58,7 +58,7 @@ async fn insert_category(
   position~ : Int64,
   created_at~ : Int64,
 ) -> Int64 raise @record.DbError {
-  let row : @model.Category = {
+  let row : @gen.Category = {
     id: 0L,
     name,
     slug,
@@ -70,7 +70,7 @@ async fn insert_category(
     created_at,
     parent_id: 0L,
   }
-  match repo.insert(@model.category_model(), row) {
+  match repo.insert(@gen.category_model(), row) {
     Some(id) => id
     None => raise @record.DecodeFailed(message="seed could not create a category")
   }
@@ -80,17 +80,17 @@ async fn insert_category(
 async fn ensure_tag(
   repo : @repo.Repo,
   name : String,
-) -> @model.Tag raise @record.DbError {
+) -> @gen.Tag raise @record.DbError {
   let found = repo.all(
-    @model.tag_model(),
+    @gen.tag_model(),
     conditions=[@record.where_eq("name", @record.Text(name))],
     limit=Some(1),
   )
   match found {
     [tag, ..] => tag
     [] => {
-      let tag : @model.Tag = { id: 0L, name, topic_count: 0L }
-      match repo.insert(@model.tag_model(), tag) {
+      let tag : @gen.Tag = { id: 0L, name, topic_count: 0L }
+      match repo.insert(@gen.tag_model(), tag) {
         Some(id) => { ..tag, id: id, }
         None => raise @record.DecodeFailed(message="seed could not create a tag")
       }
@@ -101,7 +101,7 @@ async fn ensure_tag(
 ///|
 async fn attach_tag(
   repo : @repo.Repo,
-  topic : @model.Topic,
+  topic : @gen.Topic,
   name : String,
 ) -> Unit raise @record.DbError {
   let tag = ensure_tag(repo, name)
@@ -118,7 +118,7 @@ async fn insert_post(
   reply_to~ : Int64,
   created_at~ : Int64,
 ) -> Int64 raise @record.DbError {
-  let row : @model.Post = {
+  let row : @gen.Post = {
     id: 0L,
     topic_id,
     user_id,
@@ -134,7 +134,7 @@ async fn insert_post(
     created_at,
     updated_at: created_at,
   }
-  match repo.insert(@model.post_model(), row) {
+  match repo.insert(@gen.post_model(), row) {
     Some(id) => id
     None => raise @record.DecodeFailed(message="seed could not create a post")
   }
@@ -170,7 +170,7 @@ async fn publish_topic(
     [(_, raw, _), ..] => @core.truncate(@markdown.plain_text(raw), 180)
     [] => ""
   }
-  let topic : @model.Topic = {
+  let topic : @gen.Topic = {
     id: 0L,
     title,
     slug,
@@ -193,7 +193,7 @@ async fn publish_topic(
     slow_mode_seconds: 0L,
     split_from_topic_id: 0L,
   }
-  let topic_id = match repo.insert(@model.topic_model(), topic) {
+  let topic_id = match repo.insert(@gen.topic_model(), topic) {
     Some(id) => id
     None => raise @record.DecodeFailed(message="seed could not create a topic")
   }
@@ -213,7 +213,7 @@ async fn publish_topic(
       ),
     )
   }
-  let stored : @model.Topic = { ..topic, id: topic_id, }
+  let stored : @gen.Topic = { ..topic, id: topic_id, }
   for name in tags {
     attach_tag(repo, stored, name)
   }
@@ -227,14 +227,14 @@ async fn grant_like(
   user_id : Int64,
   created_at : Int64,
 ) -> Unit raise @record.DbError {
-  let action : @model.PostAction = {
+  let action : @gen.PostAction = {
     id: 0L,
     post_id,
     user_id,
     action_type: "like",
     created_at,
   }
-  match repo.insert(@model.post_action_model(), action) {
+  match repo.insert(@gen.post_action_model(), action) {
     Some(_) => ()
     None => ()
   }
@@ -251,7 +251,7 @@ async fn notify(
   read : Bool,
   created_at : Int64,
 ) -> Unit raise @record.DbError {
-  let row : @model.Notification = {
+  let row : @gen.Notification = {
     id: 0L,
     user_id,
     notification_type,
@@ -261,7 +261,7 @@ async fn notify(
     read,
     created_at,
   }
-  match repo.insert(@model.notification_model(), row) {
+  match repo.insert(@gen.notification_model(), row) {
     Some(_) => ()
     None => ()
   }
@@ -271,7 +271,7 @@ async fn notify(
 /// Number of accounts, used to tell whether a production deployment still needs
 /// its bootstrap administrator.
 pub async fn Forum::user_count(self : Forum) -> Int64 raise @record.DbError {
-  self.repo.count(@model.user_model())
+  self.repo.count(@gen.user_model())
 }
 
 ///|
@@ -306,7 +306,7 @@ pub async fn Forum::seed(
   now_micros~ : Int64,
 ) -> Bool raise @record.DbError {
   let repo = self.repo
-  if repo.count(@model.user_model()) > 0L {
+  if repo.count(@gen.user_model()) > 0L {
     return false
   }
   let day = 86400000000L
@@ -543,7 +543,7 @@ pub async fn Forum::seed(
     now_micros - 6L * day + hour,
   )
   let team_id = repo.insert(
-    @model.group_model(),
+    @gen.group_model(),
     {
       id: 0L,
       name: "Community Team",
@@ -556,7 +556,7 @@ pub async fn Forum::seed(
     },
   ).unwrap_or(0L)
   let designers_id = repo.insert(
-    @model.group_model(),
+    @gen.group_model(),
     {
       id: 0L,
       name: "Designers",
@@ -569,7 +569,7 @@ pub async fn Forum::seed(
     },
   ).unwrap_or(0L)
   let readers_id = repo.insert(
-    @model.group_model(),
+    @gen.group_model(),
     {
       id: 0L,
       name: "Readers",
@@ -594,7 +594,7 @@ pub async fn Forum::seed(
     if group_id > 0L {
       ignore(
         repo.insert(
-          @model.group_member_model(),
+          @gen.group_member_model(),
           {
             id: 0L,
             group_id,
@@ -616,7 +616,7 @@ pub async fn Forum::seed(
   for spec in badge_specs {
     let (name, slug, description, icon, badge_type) = spec
     let id = repo.insert(
-      @model.badge_model(),
+      @gen.badge_model(),
       {
         id: 0L,
         name,
@@ -647,7 +647,7 @@ pub async fn Forum::seed(
     if badge_id > 0L {
       ignore(
         repo.insert(
-          @model.user_badge_model(),
+          @gen.user_badge_model(),
           {
             id: 0L,
             badge_id,

@@ -2,7 +2,7 @@
 //! controller context into the display values views consume.
 
 ///|
-pub fn view_author(user : @model.User) -> @views.AuthorView {
+pub fn view_author(user : @gen.User) -> @views.AuthorView {
   {
     id: user.id,
     username: user.username,
@@ -28,7 +28,7 @@ pub fn view_author(user : @model.User) -> @views.AuthorView {
 }
 
 ///|
-pub fn view_authors(users : Array[@model.User]) -> Array[@views.AuthorView] {
+pub fn view_authors(users : Array[@gen.User]) -> Array[@views.AuthorView] {
   let views : Array[@views.AuthorView] = []
   for user in users {
     views.push(view_author(user))
@@ -37,7 +37,7 @@ pub fn view_authors(users : Array[@model.User]) -> Array[@views.AuthorView] {
 }
 
 ///|
-pub fn view_viewer(user : @model.User?) -> @views.AuthorView? {
+pub fn view_viewer(user : @gen.User?) -> @views.AuthorView? {
   match user {
     Some(value) => Some(view_author(value))
     None => None
@@ -46,7 +46,7 @@ pub fn view_viewer(user : @model.User?) -> @views.AuthorView? {
 
 ///|
 pub fn view_holder_map(
-  holders : Map[Int64, Array[@model.User]],
+  holders : Map[Int64, Array[@gen.User]],
 ) -> Map[Int64, Array[@views.AuthorView]] {
   let projected : Map[Int64, Array[@views.AuthorView]] = Map([])
   for pair in holders {
@@ -57,7 +57,7 @@ pub fn view_holder_map(
 }
 
 ///|
-pub fn view_topic(topic : @model.Topic) -> @views.TopicView {
+pub fn view_topic(topic : @gen.Topic) -> @views.TopicView {
   {
     id: topic.id, title: topic.title, slug: topic.slug,
     category_id: topic.category_id, user_id: topic.user_id,
@@ -74,7 +74,7 @@ pub fn view_topic(topic : @model.Topic) -> @views.TopicView {
 }
 
 ///|
-pub fn view_topics(topics : Array[@model.Topic]) -> Array[@views.TopicView] {
+pub fn view_topics(topics : Array[@gen.Topic]) -> Array[@views.TopicView] {
   let views : Array[@views.TopicView] = []
   for topic in topics {
     views.push(view_topic(topic))
@@ -84,7 +84,7 @@ pub fn view_topics(topics : Array[@model.Topic]) -> Array[@views.TopicView] {
 
 ///|
 pub fn view_topic_map(
-  topics : Map[Int64, @model.Topic],
+  topics : Map[Int64, @gen.Topic],
 ) -> Map[Int64, @views.TopicView] {
   let projected : Map[Int64, @views.TopicView] = Map([])
   for pair in topics {
@@ -95,7 +95,7 @@ pub fn view_topic_map(
 }
 
 ///|
-pub fn view_post(post : @model.Post) -> @views.PostRowView {
+pub fn view_post(post : @gen.Post) -> @views.PostRowView {
   {
     id: post.id, topic_id: post.topic_id, user_id: post.user_id,
     post_number: post.post_number, raw: post.raw, cooked: post.cooked,
@@ -108,7 +108,7 @@ pub fn view_post(post : @model.Post) -> @views.PostRowView {
 }
 
 ///|
-pub fn view_posts(posts : Array[@model.Post]) -> Array[@views.PostRowView] {
+pub fn view_posts(posts : Array[@gen.Post]) -> Array[@views.PostRowView] {
   let views : Array[@views.PostRowView] = []
   for post in posts {
     views.push(view_post(post))
@@ -117,7 +117,7 @@ pub fn view_posts(posts : Array[@model.Post]) -> Array[@views.PostRowView] {
 }
 
 ///|
-pub fn view_flag(flag : @model.Flag) -> @views.FlagView {
+pub fn view_flag(flag : @gen.Flag) -> @views.FlagView {
   {
     id: flag.id,
     post_id: flag.post_id,
@@ -132,7 +132,7 @@ pub fn view_flag(flag : @model.Flag) -> @views.FlagView {
 }
 
 ///|
-pub fn view_watched_word(word : @model.WatchedWord) -> @views.WatchedWordView {
+pub fn view_watched_word(word : @gen.WatchedWord) -> @views.WatchedWordView {
   {
     id: word.id,
     word: word.word,
@@ -144,7 +144,7 @@ pub fn view_watched_word(word : @model.WatchedWord) -> @views.WatchedWordView {
 }
 
 ///|
-pub fn view_watched_words(words : Array[@model.WatchedWord]) -> Array[@views.WatchedWordView] {
+pub fn view_watched_words(words : Array[@gen.WatchedWord]) -> Array[@views.WatchedWordView] {
   let views : Array[@views.WatchedWordView] = []
   for word in words {
     views.push(view_watched_word(word))
@@ -153,7 +153,7 @@ pub fn view_watched_words(words : Array[@model.WatchedWord]) -> Array[@views.Wat
 }
 
 ///|
-pub fn view_reviewable(reviewable : @model.Reviewable) -> @views.ReviewableView {
+pub fn view_reviewable(reviewable : @gen.Reviewable) -> @views.ReviewableView {
   {
     id: reviewable.id,
     target_type: reviewable.target_type,
@@ -170,7 +170,7 @@ pub fn view_reviewable(reviewable : @model.Reviewable) -> @views.ReviewableView 
 }
 
 ///|
-pub fn view_notification(notification : @model.Notification) -> @views.NotificationView {
+pub fn view_notification(notification : @gen.Notification) -> @views.NotificationView {
   {
     id: notification.id,
     user_id: notification.user_id,
@@ -184,12 +184,12 @@ pub fn view_notification(notification : @model.Notification) -> @views.Notificat
 }
 
 ///|
-pub fn view_tag(tag : @model.Tag) -> @views.TagView {
+pub fn view_tag(tag : @gen.Tag) -> @views.TagView {
   { id: tag.id, name: tag.name, topic_count: tag.topic_count }
 }
 
 ///|
-pub fn view_tags(tags : Array[@model.Tag]) -> Array[@views.TagView] {
+pub fn view_tags(tags : Array[@gen.Tag]) -> Array[@views.TagView] {
   let views : Array[@views.TagView] = []
   for tag in tags {
     views.push(view_tag(tag))
@@ -198,7 +198,7 @@ pub fn view_tags(tags : Array[@model.Tag]) -> Array[@views.TagView] {
 }
 
 ///|
-pub fn view_staff_log(log : @model.StaffLog) -> @views.StaffLogView {
+pub fn view_staff_log(log : @gen.StaffLog) -> @views.StaffLogView {
   {
     id: log.id,
     actor_id: log.actor_id,
@@ -211,7 +211,7 @@ pub fn view_staff_log(log : @model.StaffLog) -> @views.StaffLogView {
 }
 
 ///|
-pub fn view_staff_logs(logs : Array[@model.StaffLog]) -> Array[@views.StaffLogView] {
+pub fn view_staff_logs(logs : Array[@gen.StaffLog]) -> Array[@views.StaffLogView] {
   let views : Array[@views.StaffLogView] = []
   for log in logs {
     views.push(view_staff_log(log))
@@ -220,7 +220,7 @@ pub fn view_staff_logs(logs : Array[@model.StaffLog]) -> Array[@views.StaffLogVi
 }
 
 ///|
-pub fn view_email_log(log : @model.EmailLog) -> @views.EmailLogView {
+pub fn view_email_log(log : @gen.EmailLog) -> @views.EmailLogView {
   {
     id: log.id,
     user_id: log.user_id,
@@ -235,7 +235,7 @@ pub fn view_email_log(log : @model.EmailLog) -> @views.EmailLogView {
 }
 
 ///|
-pub fn view_email_logs(logs : Array[@model.EmailLog]) -> Array[@views.EmailLogView] {
+pub fn view_email_logs(logs : Array[@gen.EmailLog]) -> Array[@views.EmailLogView] {
   let views : Array[@views.EmailLogView] = []
   for log in logs {
     views.push(view_email_log(log))
@@ -244,7 +244,7 @@ pub fn view_email_logs(logs : Array[@model.EmailLog]) -> Array[@views.EmailLogVi
 }
 
 ///|
-pub fn view_draft(draft : @model.Draft) -> @views.DraftView {
+pub fn view_draft(draft : @gen.Draft) -> @views.DraftView {
   {
     id: draft.id,
     user_id: draft.user_id,
@@ -257,7 +257,7 @@ pub fn view_draft(draft : @model.Draft) -> @views.DraftView {
 }
 
 ///|
-pub fn view_drafts(drafts : Array[@model.Draft]) -> Array[@views.DraftView] {
+pub fn view_drafts(drafts : Array[@gen.Draft]) -> Array[@views.DraftView] {
   let views : Array[@views.DraftView] = []
   for draft in drafts {
     views.push(view_draft(draft))
@@ -266,7 +266,7 @@ pub fn view_drafts(drafts : Array[@model.Draft]) -> Array[@views.DraftView] {
 }
 
 ///|
-pub fn view_badge(badge : @model.Badge) -> @views.BadgeView {
+pub fn view_badge(badge : @gen.Badge) -> @views.BadgeView {
   {
     id: badge.id,
     name: badge.name,
@@ -280,7 +280,7 @@ pub fn view_badge(badge : @model.Badge) -> @views.BadgeView {
 }
 
 ///|
-pub fn view_badges(badges : Array[@model.Badge]) -> Array[@views.BadgeView] {
+pub fn view_badges(badges : Array[@gen.Badge]) -> Array[@views.BadgeView] {
   let views : Array[@views.BadgeView] = []
   for badge in badges {
     views.push(view_badge(badge))
@@ -290,7 +290,7 @@ pub fn view_badges(badges : Array[@model.Badge]) -> Array[@views.BadgeView] {
 
 ///|
 pub fn view_badge_map(
-  badges : Map[Int64, Array[@model.Badge]],
+  badges : Map[Int64, Array[@gen.Badge]],
 ) -> Map[Int64, Array[@views.BadgeView]] {
   let projected : Map[Int64, Array[@views.BadgeView]] = Map([])
   for pair in badges {
@@ -301,7 +301,7 @@ pub fn view_badge_map(
 }
 
 ///|
-pub fn view_group(group : @model.Group) -> @views.GroupView {
+pub fn view_group(group : @gen.Group) -> @views.GroupView {
   {
     id: group.id,
     name: group.name,
@@ -315,7 +315,7 @@ pub fn view_group(group : @model.Group) -> @views.GroupView {
 }
 
 ///|
-pub fn view_groups(groups : Array[@model.Group]) -> Array[@views.GroupView] {
+pub fn view_groups(groups : Array[@gen.Group]) -> Array[@views.GroupView] {
   let views : Array[@views.GroupView] = []
   for group in groups {
     views.push(view_group(group))
@@ -325,7 +325,7 @@ pub fn view_groups(groups : Array[@model.Group]) -> Array[@views.GroupView] {
 
 ///|
 pub fn view_group_map(
-  groups : Map[Int64, Array[@model.Group]],
+  groups : Map[Int64, Array[@gen.Group]],
 ) -> Map[Int64, Array[@views.GroupView]] {
   let projected : Map[Int64, Array[@views.GroupView]] = Map([])
   for pair in groups {
@@ -336,7 +336,7 @@ pub fn view_group_map(
 }
 
 ///|
-pub fn view_category(category : @model.Category) -> @views.CategoryView {
+pub fn view_category(category : @gen.Category) -> @views.CategoryView {
   {
     id: category.id,
     name: category.name,
@@ -351,7 +351,7 @@ pub fn view_category(category : @model.Category) -> @views.CategoryView {
 }
 
 ///|
-pub fn view_categories(categories : Array[@model.Category]) -> Array[@views.CategoryView] {
+pub fn view_categories(categories : Array[@gen.Category]) -> Array[@views.CategoryView] {
   let views : Array[@views.CategoryView] = []
   for category in categories {
     views.push(view_category(category))
@@ -362,7 +362,7 @@ pub fn view_categories(categories : Array[@model.Category]) -> Array[@views.Cate
 ///|
 pub async fn unread_notification_count(
   state : AppState,
-  viewer : @model.User?,
+  viewer : @gen.User?,
 ) -> Int64 {
   match viewer {
     Some(user) => {
@@ -386,7 +386,7 @@ pub async fn unread_notification_count(
 pub async fn frame_for(
   state : AppState,
   ctx : @controller.Context[AppState],
-  viewer : @model.User?,
+  viewer : @gen.User?,
 ) -> @views.Frame {
   let token = state.csrf().token(ctx.request()) catch { _ => "" }
   let unread = unread_notification_count(state, viewer)

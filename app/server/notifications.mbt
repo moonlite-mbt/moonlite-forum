@@ -8,7 +8,7 @@ pub async fn muted_between(
   muted_user_id : Int64,
 ) -> Bool {
   let rows = state.repo().all(
-    @model.muted_user_model(),
+    @gen.muted_user_model(),
     conditions=[
       @record.where_eq("user_id", @record.Int64(user_id)),
       @record.where_eq("muted_user_id", @record.Int64(muted_user_id)),
@@ -38,7 +38,7 @@ pub async fn notify(
     return
   }
   let recipients = state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("id", @record.Int64(user_id))],
     limit=Some(1),
   )
@@ -47,7 +47,7 @@ pub async fn notify(
       return
     }
   }
-  let row : @model.Notification = {
+  let row : @gen.Notification = {
     id: 0L,
     user_id,
     notification_type,
@@ -57,7 +57,7 @@ pub async fn notify(
     read: false,
     created_at: state.now_micros(),
   }
-  let inserted = state.repo().insert(@model.notification_model(), row) catch {
+  let inserted = state.repo().insert(@gen.notification_model(), row) catch {
     _ => None
   }
   let notification_id = match inserted {
@@ -66,12 +66,12 @@ pub async fn notify(
   }
   // Real time fan out. Failures are never fatal for the write path.
   let repo = state.repo()
-  let found_actor = repo.find(@model.user_model(), actor_id) catch { _ => None }
+  let found_actor = repo.find(@gen.user_model(), actor_id) catch { _ => None }
   let actor_name = match found_actor {
     Some(value) => value.username
     None => i18n_for(locale).t_msg(@gen.I18nKey::ServerCommonSomeone)
   }
-  let found_topic = repo.find(@model.topic_model(), topic_id) catch { _ => None }
+  let found_topic = repo.find(@gen.topic_model(), topic_id) catch { _ => None }
   let topic_title = match found_topic {
     Some(value) => value.title
     None => i18n_for(locale).t_msg(@gen.I18nKey::ServerCommonTopicFallback)
@@ -171,9 +171,9 @@ fn is_word_char(ch : Char) -> Bool {
 /// mentions separately.
 pub async fn notify_reply(
   state : AppState,
-  topic : @model.Topic,
+  topic : @gen.Topic,
   post_id : Int64,
-  actor : @model.User,
+  actor : @gen.User,
   raw : String,
   reply_to_post_number : Int64,
 ) -> Unit {
@@ -182,7 +182,7 @@ pub async fn notify_reply(
   let mut quoted_user = 0L
   if reply_to_post_number > 0L {
     let parents = repo.all(
-      @model.post_model(),
+      @gen.post_model(),
       conditions=[
         @record.where_eq("topic_id", @record.Int64(topic.id)),
         @record.where_eq("post_number", @record.Int64(reply_to_post_number)),
@@ -197,7 +197,7 @@ pub async fn notify_reply(
     }
   }
   let watchers = repo.all(
-    @model.topic_user_model(),
+    @gen.topic_user_model(),
     conditions=[
       @record.where_eq("topic_id", @record.Int64(topic.id)),
       @record.where_gte("notification_level", @record.Int64(2L)),
@@ -219,7 +219,7 @@ pub async fn notify_reply(
       values.push(@record.Text(name))
     }
     let mentioned = repo.all(
-      @model.user_model(),
+      @gen.user_model(),
       conditions=[@record.where_in("username", values)],
     )
     for user in mentioned {
@@ -234,9 +234,9 @@ pub async fn notify_reply(
 /// Notifies authors of topics linked as `/t/slug/:id` in a post body.
 pub async fn notify_linked(
   state : AppState,
-  source_topic : @model.Topic,
+  source_topic : @gen.Topic,
   post_id : Int64,
-  actor : @model.User,
+  actor : @gen.User,
   raw : String,
 ) -> Unit {
   let repo = state.repo()
@@ -268,7 +268,7 @@ pub async fn notify_linked(
     }
   }
   for id in ids {
-    let found = repo.find(@model.topic_model(), id) catch { _ => None }
+    let found = repo.find(@gen.topic_model(), id) catch { _ => None }
     match found {
       Some(target) =>
         notify(state, target.user_id, "linked", target.id, post_id, actor.id)

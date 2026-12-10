@@ -17,9 +17,9 @@ async fn group_count(fixture : Fixture, slug : String) -> Int64 {
 }
 
 ///|
-async fn user_row(fixture : Fixture, username : String) -> @model.User {
+async fn user_row(fixture : Fixture, username : String) -> @gen.User {
   let rows = fixture.state.repo().all(
-    @model.user_model(),
+    @gen.user_model(),
     conditions=[@record.where_eq("username", @record.Text(username))],
     limit=Some(1),
   ) catch {
@@ -74,7 +74,7 @@ async test "members join and leave groups and staff manage them" {
   ])
   expect_status("create group", created, 303)
   let groups = fixture.state.repo().all(
-    @model.group_model(),
+    @gen.group_model(),
     conditions=[@record.where_eq("slug", @record.Text("writers"))],
   ) catch {
     err => abort("groups: " + @record.DbError::message(err))
@@ -101,7 +101,7 @@ async test "badges render, grant and revoke" {
   let admin_page = client.get("/admin/badges").assert_status(200)
   let token = csrf_of(admin_page.text())
   let badges = fixture.state.repo().all(
-    @model.badge_model(),
+    @gen.badge_model(),
     conditions=[@record.where_eq("slug", @record.Text("appreciated"))],
   ) catch {
     err => abort("badges: " + @record.DbError::message(err))
@@ -229,7 +229,7 @@ async test "drafts autosave, restore and delete" {
     ("_csrf", token),
   ])
   ignore(cleared.assert_status(200).assert_text_contains("\"saved\":false"))
-  let rows = fixture.state.repo().all(@model.draft_model()) catch {
+  let rows = fixture.state.repo().all(@gen.draft_model()) catch {
     err => abort("drafts: " + @record.DbError::message(err))
   }
   if !rows.is_empty() {
