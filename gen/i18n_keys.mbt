@@ -545,6 +545,42 @@ pub let en_layout_pagination_previous : String = "layout.pagination.previous"
 pub let en_layout_search_button : String = "layout.search.button"
 
 ///|
+pub let en_layout_search_filter_after : String = "layout.search.filter.after"
+
+///|
+pub let en_layout_search_filter_author : String = "layout.search.filter.author"
+
+///|
+pub let en_layout_search_filter_author_placeholder : String = "layout.search.filter.author_placeholder"
+
+///|
+pub let en_layout_search_filter_before : String = "layout.search.filter.before"
+
+///|
+pub let en_layout_search_filter_category : String = "layout.search.filter.category"
+
+///|
+pub let en_layout_search_filter_category_all : String = "layout.search.filter.category_all"
+
+///|
+pub let en_layout_search_filter_clear : String = "layout.search.filter.clear"
+
+///|
+pub let en_layout_search_filter_in_title : String = "layout.search.filter.in_title"
+
+///|
+pub let en_layout_search_filter_sort : String = "layout.search.filter.sort"
+
+///|
+pub let en_layout_search_filter_status : String = "layout.search.filter.status"
+
+///|
+pub let en_layout_search_filter_tag : String = "layout.search.filter.tag"
+
+///|
+pub let en_layout_search_filter_tag_placeholder : String = "layout.search.filter.tag_placeholder"
+
+///|
 pub let en_layout_search_hint : String = "layout.search.hint"
 
 ///|
@@ -557,7 +593,49 @@ pub let en_layout_search_no_results_for : String = "layout.search.no_results_for
 pub let en_layout_search_no_results_for_end : String = "layout.search.no_results_for_end"
 
 ///|
+pub let en_layout_search_placeholder_syntax : String = "layout.search.placeholder_syntax"
+
+///|
+pub let en_layout_search_post_number_prefix : String = "layout.search.post_number_prefix"
+
+///|
 pub let en_layout_search_results_for : String = "layout.search.results_for"
+
+///|
+pub let en_layout_search_sort_latest : String = "layout.search.sort.latest"
+
+///|
+pub let en_layout_search_sort_likes : String = "layout.search.sort.likes"
+
+///|
+pub let en_layout_search_sort_relevance : String = "layout.search.sort.relevance"
+
+///|
+pub let en_layout_search_sort_views : String = "layout.search.sort.views"
+
+///|
+pub let en_layout_search_status_all : String = "layout.search.status.all"
+
+///|
+pub let en_layout_search_status_archived : String = "layout.search.status.archived"
+
+///|
+pub let en_layout_search_status_closed : String = "layout.search.status.closed"
+
+///|
+pub let en_layout_search_status_open : String = "layout.search.status.open"
+
+///|
+pub let en_layout_search_status_solved : String = "layout.search.status.solved"
+
+///|
+pub let en_layout_search_status_unsolved : String = "layout.search.status.unsolved"
+
+///|
+pub let en_layout_search_syntax_body : String = "layout.search.syntax_body"
+
+///|
+pub let en_layout_search_syntax_title : String = "layout.search.syntax_title"
 
 ///|
 pub let en_layout_search_title : String = "layout.search.title"
@@ -2653,11 +2731,37 @@ pub(all) enum I18nKey {
   LayoutPaginationPageSuffix
   LayoutPaginationPrevious
   LayoutSearchButton
+  LayoutSearchFilterAfter
+  LayoutSearchFilterAuthor
+  LayoutSearchFilterAuthorPlaceholder
+  LayoutSearchFilterBefore
+  LayoutSearchFilterCategory
+  LayoutSearchFilterCategoryAll
+  LayoutSearchFilterClear
+  LayoutSearchFilterInTitle
+  LayoutSearchFilterSort
+  LayoutSearchFilterStatus
+  LayoutSearchFilterTag
+  LayoutSearchFilterTagPlaceholder
   LayoutSearchHint
   LayoutSearchNoResults
   LayoutSearchNoResultsFor
   LayoutSearchNoResultsForEnd
+  LayoutSearchPlaceholderSyntax
+  LayoutSearchPostNumberPrefix
   LayoutSearchResultsFor
+  LayoutSearchSortLatest
+  LayoutSearchSortLikes
+  LayoutSearchSortRelevance
+  LayoutSearchSortViews
+  LayoutSearchStatusAll
+  LayoutSearchStatusArchived
+  LayoutSearchStatusClosed
+  LayoutSearchStatusOpen
+  LayoutSearchStatusSolved
+  LayoutSearchStatusUnsolved
+  LayoutSearchSyntaxBody
+  LayoutSearchSyntaxTitle
   LayoutSearchTitle
   LayoutSearchPlaceholder
   LayoutSidebarCategories
@@ -3481,11 +3585,37 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     LayoutPaginationPageSuffix => "layout.pagination.page_suffix"
     LayoutPaginationPrevious => "layout.pagination.previous"
     LayoutSearchButton => "layout.search.button"
+    LayoutSearchFilterAfter => "layout.search.filter.after"
+    LayoutSearchFilterAuthor => "layout.search.filter.author"
+    LayoutSearchFilterAuthorPlaceholder => "layout.search.filter.author_placeholder"
+    LayoutSearchFilterBefore => "layout.search.filter.before"
+    LayoutSearchFilterCategory => "layout.search.filter.category"
+    LayoutSearchFilterCategoryAll => "layout.search.filter.category_all"
+    LayoutSearchFilterClear => "layout.search.filter.clear"
+    LayoutSearchFilterInTitle => "layout.search.filter.in_title"
+    LayoutSearchFilterSort => "layout.search.filter.sort"
+    LayoutSearchFilterStatus => "layout.search.filter.status"
+    LayoutSearchFilterTag => "layout.search.filter.tag"
+    LayoutSearchFilterTagPlaceholder => "layout.search.filter.tag_placeholder"
     LayoutSearchHint => "layout.search.hint"
     LayoutSearchNoResults => "layout.search.no_results"
     LayoutSearchNoResultsFor => "layout.search.no_results_for"
     LayoutSearchNoResultsForEnd => "layout.search.no_results_for_end"
+    LayoutSearchPlaceholderSyntax => "layout.search.placeholder_syntax"
+    LayoutSearchPostNumberPrefix => "layout.search.post_number_prefix"
     LayoutSearchResultsFor => "layout.search.results_for"
+    LayoutSearchSortLatest => "layout.search.sort.latest"
+    LayoutSearchSortLikes => "layout.search.sort.likes"
+    LayoutSearchSortRelevance => "layout.search.sort.relevance"
+    LayoutSearchSortViews => "layout.search.sort.views"
+    LayoutSearchStatusAll => "layout.search.status.all"
+    LayoutSearchStatusArchived => "layout.search.status.archived"
+    LayoutSearchStatusClosed => "layout.search.status.closed"
+    LayoutSearchStatusOpen => "layout.search.status.open"
+    LayoutSearchStatusSolved => "layout.search.status.solved"
+    LayoutSearchStatusUnsolved => "layout.search.status.unsolved"
+    LayoutSearchSyntaxBody => "layout.search.syntax_body"
+    LayoutSearchSyntaxTitle => "layout.search.syntax_title"
     LayoutSearchTitle => "layout.search.title"
     LayoutSearchPlaceholder => "layout.search_placeholder"
     LayoutSidebarCategories => "layout.sidebar.categories"
@@ -4310,11 +4440,37 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     LayoutPaginationPageSuffix => "layout.pagination.page_suffix"
     LayoutPaginationPrevious => "layout.pagination.previous"
     LayoutSearchButton => "layout.search.button"
+    LayoutSearchFilterAfter => "layout.search.filter.after"
+    LayoutSearchFilterAuthor => "layout.search.filter.author"
+    LayoutSearchFilterAuthorPlaceholder => "layout.search.filter.author_placeholder"
+    LayoutSearchFilterBefore => "layout.search.filter.before"
+    LayoutSearchFilterCategory => "layout.search.filter.category"
+    LayoutSearchFilterCategoryAll => "layout.search.filter.category_all"
+    LayoutSearchFilterClear => "layout.search.filter.clear"
+    LayoutSearchFilterInTitle => "layout.search.filter.in_title"
+    LayoutSearchFilterSort => "layout.search.filter.sort"
+    LayoutSearchFilterStatus => "layout.search.filter.status"
+    LayoutSearchFilterTag => "layout.search.filter.tag"
+    LayoutSearchFilterTagPlaceholder => "layout.search.filter.tag_placeholder"
     LayoutSearchHint => "layout.search.hint"
     LayoutSearchNoResults => "layout.search.no_results"
     LayoutSearchNoResultsFor => "layout.search.no_results_for"
     LayoutSearchNoResultsForEnd => "layout.search.no_results_for_end"
+    LayoutSearchPlaceholderSyntax => "layout.search.placeholder_syntax"
+    LayoutSearchPostNumberPrefix => "layout.search.post_number_prefix"
     LayoutSearchResultsFor => "layout.search.results_for"
+    LayoutSearchSortLatest => "layout.search.sort.latest"
+    LayoutSearchSortLikes => "layout.search.sort.likes"
+    LayoutSearchSortRelevance => "layout.search.sort.relevance"
+    LayoutSearchSortViews => "layout.search.sort.views"
+    LayoutSearchStatusAll => "layout.search.status.all"
+    LayoutSearchStatusArchived => "layout.search.status.archived"
+    LayoutSearchStatusClosed => "layout.search.status.closed"
+    LayoutSearchStatusOpen => "layout.search.status.open"
+    LayoutSearchStatusSolved => "layout.search.status.solved"
+    LayoutSearchStatusUnsolved => "layout.search.status.unsolved"
+    LayoutSearchSyntaxBody => "layout.search.syntax_body"
+    LayoutSearchSyntaxTitle => "layout.search.syntax_title"
     LayoutSearchTitle => "layout.search.title"
     LayoutSearchPlaceholder => "layout.search_placeholder"
     LayoutSidebarCategories => "layout.sidebar.categories"
@@ -5139,11 +5295,37 @@ pub fn en_messages() -> Map[String, String] {
     ("layout.pagination.page_suffix", ""),
     ("layout.pagination.previous", "Previous"),
     ("layout.search.button", "Search"),
+    ("layout.search.filter.after", "After"),
+    ("layout.search.filter.author", "Author (@username)"),
+    ("layout.search.filter.author_placeholder", "username"),
+    ("layout.search.filter.before", "Before"),
+    ("layout.search.filter.category", "Category"),
+    ("layout.search.filter.category_all", "All categories"),
+    ("layout.search.filter.clear", "Reset"),
+    ("layout.search.filter.in_title", "Search titles only"),
+    ("layout.search.filter.sort", "Sort by"),
+    ("layout.search.filter.status", "Status"),
+    ("layout.search.filter.tag", "Tag"),
+    ("layout.search.filter.tag_placeholder", "moonbit"),
     ("layout.search.hint", "Type a word to search topics and posts."),
     ("layout.search.no_results", "No results."),
     ("layout.search.no_results_for", "No results for "),
     ("layout.search.no_results_for_end", "."),
+    ("layout.search.placeholder_syntax", "Search keywords or use in:title category:slug #tag @user status:solved"),
+    ("layout.search.post_number_prefix", "Post #"),
     ("layout.search.results_for", "results for "),
+    ("layout.search.sort.latest", "Latest posts"),
+    ("layout.search.sort.likes", "Most liked"),
+    ("layout.search.sort.relevance", "Relevance"),
+    ("layout.search.sort.views", "Most viewed"),
+    ("layout.search.status.all", "All statuses"),
+    ("layout.search.status.archived", "Archived"),
+    ("layout.search.status.closed", "Closed"),
+    ("layout.search.status.open", "Open"),
+    ("layout.search.status.solved", "Solved"),
+    ("layout.search.status.unsolved", "Unsolved"),
+    ("layout.search.syntax_body", "Combine keywords or \"exact phrases\" with in:title, category:slug, #tag, @username, status:open|closed|archived|solved|unsolved, after:YYYY-MM-DD, before:YYYY-MM-DD, order:relevance|latest|likes|views."),
+    ("layout.search.syntax_title", "Search operators"),
     ("layout.search.title", "Search"),
     ("layout.search_placeholder", "Search"),
     ("layout.sidebar.categories", "Categories"),
@@ -5968,11 +6150,37 @@ pub fn en_keys() -> Array[String] {
     "layout.pagination.page_suffix",
     "layout.pagination.previous",
     "layout.search.button",
+    "layout.search.filter.after",
+    "layout.search.filter.author",
+    "layout.search.filter.author_placeholder",
+    "layout.search.filter.before",
+    "layout.search.filter.category",
+    "layout.search.filter.category_all",
+    "layout.search.filter.clear",
+    "layout.search.filter.in_title",
+    "layout.search.filter.sort",
+    "layout.search.filter.status",
+    "layout.search.filter.tag",
+    "layout.search.filter.tag_placeholder",
     "layout.search.hint",
     "layout.search.no_results",
     "layout.search.no_results_for",
     "layout.search.no_results_for_end",
+    "layout.search.placeholder_syntax",
+    "layout.search.post_number_prefix",
     "layout.search.results_for",
+    "layout.search.sort.latest",
+    "layout.search.sort.likes",
+    "layout.search.sort.relevance",
+    "layout.search.sort.views",
+    "layout.search.status.all",
+    "layout.search.status.archived",
+    "layout.search.status.closed",
+    "layout.search.status.open",
+    "layout.search.status.solved",
+    "layout.search.status.unsolved",
+    "layout.search.syntax_body",
+    "layout.search.syntax_title",
     "layout.search.title",
     "layout.search_placeholder",
     "layout.sidebar.categories",
@@ -6797,11 +7005,37 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("layout.pagination.page_suffix", " 页"),
     ("layout.pagination.previous", "上一页"),
     ("layout.search.button", "搜索"),
+    ("layout.search.filter.after", "发布晚于"),
+    ("layout.search.filter.author", "作者（用户名）"),
+    ("layout.search.filter.author_placeholder", "用户名"),
+    ("layout.search.filter.before", "发布早于"),
+    ("layout.search.filter.category", "分类"),
+    ("layout.search.filter.category_all", "全部分类"),
+    ("layout.search.filter.clear", "重置条件"),
+    ("layout.search.filter.in_title", "仅搜索标题"),
+    ("layout.search.filter.sort", "排序方式"),
+    ("layout.search.filter.status", "状态"),
+    ("layout.search.filter.tag", "标签"),
+    ("layout.search.filter.tag_placeholder", "标签名"),
     ("layout.search.hint", "输入关键词搜索主题和帖子。"),
     ("layout.search.no_results", "没有结果。"),
     ("layout.search.no_results_for", "没有找到 "),
     ("layout.search.no_results_for_end", " 的结果。"),
+    ("layout.search.placeholder_syntax", "搜索关键词或使用 in:title category:slug #标签 @用户 status:solved"),
+    ("layout.search.post_number_prefix", "楼层 #"),
     ("layout.search.results_for", "条结果："),
+    ("layout.search.sort.latest", "最新发布"),
+    ("layout.search.sort.likes", "最多点赞"),
+    ("layout.search.sort.relevance", "相关度"),
+    ("layout.search.sort.views", "最多浏览"),
+    ("layout.search.status.all", "全部状态"),
+    ("layout.search.status.archived", "已归档"),
+    ("layout.search.status.closed", "已关闭"),
+    ("layout.search.status.open", "进行中"),
+    ("layout.search.status.solved", "已解决"),
+    ("layout.search.status.unsolved", "未解决"),
+    ("layout.search.syntax_body", "可将关键词或 \"精确短语\" 与以下语法组合：in:title、category:分类slug、#标签、@用户名、status:open|closed|archived|solved|unsolved、after:YYYY-MM-DD、before:YYYY-MM-DD、order:relevance|latest|likes|views。"),
+    ("layout.search.syntax_title", "高级检索语法"),
     ("layout.search.title", "搜索"),
     ("layout.search_placeholder", "搜索"),
     ("layout.sidebar.categories", "分类"),
@@ -7626,11 +7860,37 @@ pub fn zh_cn_keys() -> Array[String] {
     "layout.pagination.page_suffix",
     "layout.pagination.previous",
     "layout.search.button",
+    "layout.search.filter.after",
+    "layout.search.filter.author",
+    "layout.search.filter.author_placeholder",
+    "layout.search.filter.before",
+    "layout.search.filter.category",
+    "layout.search.filter.category_all",
+    "layout.search.filter.clear",
+    "layout.search.filter.in_title",
+    "layout.search.filter.sort",
+    "layout.search.filter.status",
+    "layout.search.filter.tag",
+    "layout.search.filter.tag_placeholder",
     "layout.search.hint",
     "layout.search.no_results",
     "layout.search.no_results_for",
     "layout.search.no_results_for_end",
+    "layout.search.placeholder_syntax",
+    "layout.search.post_number_prefix",
     "layout.search.results_for",
+    "layout.search.sort.latest",
+    "layout.search.sort.likes",
+    "layout.search.sort.relevance",
+    "layout.search.sort.views",
+    "layout.search.status.all",
+    "layout.search.status.archived",
+    "layout.search.status.closed",
+    "layout.search.status.open",
+    "layout.search.status.solved",
+    "layout.search.status.unsolved",
+    "layout.search.syntax_body",
+    "layout.search.syntax_title",
     "layout.search.title",
     "layout.search_placeholder",
     "layout.sidebar.categories",

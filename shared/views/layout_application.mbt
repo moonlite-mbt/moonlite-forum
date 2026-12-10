@@ -679,45 +679,275 @@ pub fn notifications_page(
 //! Search results and tags.
 
 ///|
+fn render_highlight_segments(segments : Array[(String, Bool)]) -> Array[@view.VNode] {
+  let nodes : Array[@view.VNode] = []
+  for seg in segments {
+    let (text, matched) = seg
+    if !text.is_empty() {
+      if matched {
+        nodes.push(
+          @view.VNode::element("mark", [@view.text(text)], attrs=[
+            @view.attr_class("search-highlight"),
+          ]),
+        )
+      } else {
+        nodes.push(@view.text(text))
+      }
+    }
+  }
+  nodes
+}
+
+///|
+fn search_extra_query(filters : SearchFilterValues) -> String {
+  let parts : Array[String] = []
+  if !filters.q.is_empty() {
+    parts.push("q=" + @core.percent_encode(filters.q))
+  }
+  if !filters.category.is_empty() {
+    parts.push("category=" + @core.percent_encode(filters.category))
+  }
+  if !filters.status.is_empty() {
+    parts.push("status=" + @core.percent_encode(filters.status))
+  }
+  if !filters.author.is_empty() {
+    parts.push("author=" + @core.percent_encode(filters.author))
+  }
+  if !filters.tag.is_empty() {
+    parts.push("tag=" + @core.percent_encode(filters.tag))
+  }
+  if filters.in_title {
+    parts.push("in_title=1")
+  }
+  if !filters.after.is_empty() {
+    parts.push("after=" + @core.percent_encode(filters.after))
+  }
+  if !filters.before.is_empty() {
+    parts.push("before=" + @core.percent_encode(filters.before))
+  }
+  if !filters.order.is_empty() && filters.order != "relevance" {
+    parts.push("order=" + @core.percent_encode(filters.order))
+  }
+  parts.join("&")
+}
+
+///|
+fn search_hit_row(frame : Frame, hit : SearchHitView) -> @view.VNode {
+  let topic = hit.topic
+  let meta : Array[@view.VNode] = [category_pill(hit.category)]
+  for tag in hit.tags {
+    meta.push(tag_pill(tag))
+  }
+  if topic.accepted_post_id > 0L {
+    meta.push(ui_badge(frame.t_key(@gen.I18nKey::LayoutTopicSolved), attrs=[
+      @view.attr_class("topic-solved-badge"),
+    ]))
+  }
+  if topic.closed {
+    meta.push(flag_icon("lock", frame.t_key(@gen.I18nKey::LayoutTopicClosed)))
+  }
+  if topic.archived {
+    meta.push(flag_icon("archive", frame.t_key(@gen.I18nKey::LayoutTopicArchived)))
+  }
+  meta.push(
+    ui_badge(frame.t_key(@gen.I18nKey::LayoutSearchPostNumberPrefix) + hit.post_number.to_string(), attrs=[
+      @view.attr_class("search-post-badge"),
+    ]),
+  )
+  let main_children : Array[@view.VNode] = [
+    @view.div([
+      @view.a(safe_url(hit.post_href), render_highlight_segments(hit.title_segments), attrs=[
+        @view.attr_class("topic-title-link"),
+      ]),
+    ], attrs=[@view.attr_class("topic-title-row")]),
+    @view.div(meta, attrs=[@view.attr_class("topic-meta-row")]),
+    @view.p(render_highlight_segments(hit.snippet_segments), attrs=[
+      @view.attr_class("search-snippet"),
+    ]),
+    @view.div([
+      @view.a(safe_url(author_path(hit.author)), [@view.text("@" + hit.author.username)]),
+      @view.span([@view.text(" · " + time_ago(frame.now(), hit.created_at, i18n=Some(frame.i18n)))]),
+    ], attrs=[@view.attr_class("search-result-submeta")]),
+  ]
+  @view.article([
+    @view.div(main_children, attrs=[@view.attr_class("topic-main")]),
+    @view.div([
+      @view.span([@view.text(hit.like_count.to_string())], attrs=[@view.attr_class("topic-replies-link")]),
+      @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersDirectoryStatLikes))], attrs=[
+        @view.attr_class("topic-stat-label"),
+      ]),
+    ], attrs=[@view.attr_class("topic-stats")]),
+    @view.div([
+      @view.span([@view.text(hit.views.to_string() + " " + frame.t_key(@gen.I18nKey::LayoutTopicViewsSuffix))], attrs=[
+        @view.attr_class("topic-stat-label"),
+      ]),
+    ], attrs=[@view.attr_class("topic-age")]),
+    @view.div([
+      @view.a(safe_url(author_path(hit.author)), [avatar(hit.author, size="sm")], attrs=[
+        @view.attr_class("poster"),
+      ]),
+    ], attrs=[@view.attr_class("topic-posters")]),
+  ], attrs=[@view.attr_class("topic-row search-result-row")])
+}
+
+///|
 pub fn search_page(
   frame : Frame,
-  query : String,
-  cards : Array[TopicCard],
+  filters : SearchFilterValues,
+  hits : Array[SearchHitView],
   categories : Array[CategoryView],
+  total_count : Int64,
+  page : Int32,
+  has_more : Bool,
+  has_query : Bool,
 ) -> @view.VNode {
+  let cat_options : Array[(String, String)] = [
+    ("", frame.t_key(@gen.I18nKey::LayoutSearchFilterCategoryAll)),
+  ]
+  for cat in categories {
+    cat_options.push((cat.slug, cat.name))
+  }
+  let status_options : Array[(String, String)] = [
+    ("", frame.t_key(@gen.I18nKey::LayoutSearchStatusAll)),
+    ("open", frame.t_key(@gen.I18nKey::LayoutSearchStatusOpen)),
+    ("closed", frame.t_key(@gen.I18nKey::LayoutSearchStatusClosed)),
+    ("archived", frame.t_key(@gen.I18nKey::LayoutSearchStatusArchived)),
+    ("solved", frame.t_key(@gen.I18nKey::LayoutSearchStatusSolved)),
+    ("unsolved", frame.t_key(@gen.I18nKey::LayoutSearchStatusUnsolved)),
+  ]
+  let sort_options : Array[(String, String)] = [
+    ("relevance", frame.t_key(@gen.I18nKey::LayoutSearchSortRelevance)),
+    ("latest", frame.t_key(@gen.I18nKey::LayoutSearchSortLatest)),
+    ("likes", frame.t_key(@gen.I18nKey::LayoutSearchSortLikes)),
+    ("views", frame.t_key(@gen.I18nKey::LayoutSearchSortViews)),
+  ]
+  let title_check_attrs : Array[@view.Attr] = [
+    @view.attr("type", "checkbox"),
+    @view.attr("name", "in_title"),
+    @view.attr("value", "1"),
+  ]
+  if filters.in_title {
+    title_check_attrs.push(@view.attr("checked", "checked"))
+  }
   let content : Array[@view.VNode] = [
     @view.h1([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchTitle))]),
     @view.form(safe_url("/search"), [
-      ui_input(
-        name="q",
-        value=query,
-        input_type="search",
-        attrs=[@view.attr_class("search-input wide")],
-      ),
-      ui_button(
-        frame.t_key(@gen.I18nKey::LayoutSearchButton),
-        attrs=[@view.attr("type", "submit")],
-      ),
-    ], http_method="get", attrs=[@view.attr_class("search-page-form")]),
+      @view.div([
+        ui_input(
+          name="q",
+          value=filters.q,
+          input_type="search",
+          placeholder=frame.t_key(@gen.I18nKey::LayoutSearchPlaceholderSyntax),
+          attrs=[@view.attr_class("search-input wide")],
+        ),
+        ui_button(
+          frame.t_key(@gen.I18nKey::LayoutSearchButton),
+          attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("button button-primary"),
+          ],
+        ),
+        ui_link_button(
+          frame.t_key(@gen.I18nKey::LayoutSearchFilterClear),
+          "/search",
+          variant="secondary",
+          attrs=[@view.attr_class("button")],
+        ),
+      ], attrs=[@view.attr_class("search-page-form")]),
+      @view.div([
+        select_field(
+          "category",
+          cat_options,
+          label=Some(frame.t_key(@gen.I18nKey::LayoutSearchFilterCategory)),
+          selected=Some(filters.category),
+        ),
+        select_field(
+          "status",
+          status_options,
+          label=Some(frame.t_key(@gen.I18nKey::LayoutSearchFilterStatus)),
+          selected=Some(filters.status),
+        ),
+        select_field(
+          "order",
+          sort_options,
+          label=Some(frame.t_key(@gen.I18nKey::LayoutSearchFilterSort)),
+          selected=Some(if filters.order.is_empty() { "relevance" } else { filters.order }),
+        ),
+        ui_field(
+          frame.t_key(@gen.I18nKey::LayoutSearchFilterAuthor),
+          [
+            ui_input(
+              name="author",
+              value=filters.author,
+              placeholder=frame.t_key(@gen.I18nKey::LayoutSearchFilterAuthorPlaceholder),
+            ),
+          ],
+          name="author",
+        ),
+        ui_field(
+          frame.t_key(@gen.I18nKey::LayoutSearchFilterTag),
+          [
+            ui_input(
+              name="tag",
+              value=filters.tag,
+              placeholder=frame.t_key(@gen.I18nKey::LayoutSearchFilterTagPlaceholder),
+            ),
+          ],
+          name="tag",
+        ),
+        ui_field(
+          frame.t_key(@gen.I18nKey::LayoutSearchFilterAfter),
+          [ui_input(name="after", value=filters.after, input_type="date")],
+          name="after",
+        ),
+        ui_field(
+          frame.t_key(@gen.I18nKey::LayoutSearchFilterBefore),
+          [ui_input(name="before", value=filters.before, input_type="date")],
+          name="before",
+        ),
+        @view.label([
+          @view.input(attrs=title_check_attrs),
+          @view.text(" " + frame.t_key(@gen.I18nKey::LayoutSearchFilterInTitle)),
+        ], attrs=[@view.attr_class("search-in-title-check")]),
+      ], attrs=[@view.attr_class("search-filters-grid")]),
+    ], http_method="get", attrs=[@view.attr_class("search-advanced-form")]),
+    @view.VNode::element("details", [
+      @view.VNode::element("summary", [
+        @view.text(frame.t_key(@gen.I18nKey::LayoutSearchSyntaxTitle)),
+      ]),
+      @view.p([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchSyntaxBody))], attrs=[
+        @view.attr_class("meta"),
+      ]),
+    ], attrs=[@view.attr_class("search-syntax-help")]),
   ]
-  if query.is_empty() {
+  if !has_query {
     content.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchHint))], attrs=[
       @view.attr_class("meta"),
     ]))
   } else {
-    content.push(
-      @view.p([
-        @view.text(
-          if cards.is_empty() {
-            frame.t_key(@gen.I18nKey::LayoutSearchNoResultsFor) + "\"" + query + "\"" + frame.t_key(@gen.I18nKey::LayoutSearchNoResultsForEnd)
-          } else {
-            cards.length().to_string() + " " + frame.t_key(@gen.I18nKey::LayoutSearchResultsFor) + "\"" + query + "\""
-          },
-        ),
-      ], attrs=[@view.attr_class("meta")]),
-    )
-    for node in topic_list(frame, cards, frame.t_key(@gen.I18nKey::LayoutSearchNoResults)) {
-      content.push(node)
+    let summary_label = if filters.q.is_empty() {
+      total_count.to_string() + " " + frame.t_key(@gen.I18nKey::LayoutSearchResultsFor) + frame.t_key(@gen.I18nKey::LayoutSearchTitle)
+    } else if hits.is_empty() {
+      frame.t_key(@gen.I18nKey::LayoutSearchNoResultsFor) + "\"" + filters.q + "\"" + frame.t_key(@gen.I18nKey::LayoutSearchNoResultsForEnd)
+    } else {
+      total_count.to_string() + " " + frame.t_key(@gen.I18nKey::LayoutSearchResultsFor) + "\"" + filters.q + "\""
+    }
+    content.push(@view.p([@view.text(summary_label)], attrs=[@view.attr_class("meta")]))
+    if hits.is_empty() {
+      content.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchNoResults))], attrs=[
+        @view.attr_class("empty-state"),
+      ]))
+    } else {
+      let rows : Array[@view.VNode] = []
+      for hit in hits {
+        rows.push(search_hit_row(frame, hit))
+      }
+      content.push(@view.div(rows, attrs=[@view.attr_class("search-results-list")]))
+      if page > 1 || has_more {
+        content.push(
+          pagination(frame, "/search", page, has_more, extra=search_extra_query(filters)),
+        )
+      }
     }
   }
   page_with_sidebar(frame, frame.t_key(@gen.I18nKey::LayoutSearchTitle), content, category_sidebar(frame, categories))

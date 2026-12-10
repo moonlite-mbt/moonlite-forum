@@ -97,7 +97,7 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | Categories | Colour coded categories with descriptions and ordering, topic and post counters, admin CRUD, category pages |
 | Topics | Latest / Top / New / Unread / category listings (`?status=solved|unsolved`) with pinned first ordering, pagination, read tracking with unread badges, timeline scrubber with `?post=N` jump, bookmark notes & timed reminders, accepted answers (`?status=solved|unsolved`), watch levels, pin/close/archive/delete moderation, topic merge |
 | Posts | Markdown composers with Insert Poll builder, built-in polls (single/multiple choice, public/anonymous voters, auto/manual close), Discourse Markdown extensions (`[details]`, `[spoiler]`, tables, task lists) + code block copy, replies with quotes, inline parent preview and reply drawers, permalink share popovers, likes, multi-emoji reactions (❤️ 👍 🎉 😄 🤔 🚀), solved answers, revision history, soft deletion, move to another topic, per post flags |
-| Discovery | Substring search across titles and bodies, tag pages and a tag directory |
+| Discovery | Advanced Discourse-style search (`in:title`, `category:`, `#tag`, `@author`, `status:`, `before:`/`after:`, quoted phrases, sorting, XSS-safe highlights, strict PM/hidden category/whisper ACL isolation), visibility-filtered autocomplete, tag pages and a tag directory |
 | Notifications | Reply, quote, `@user` and `@group` mention, like, reaction, accepted solution, due bookmark reminder, flag and badge notifications, unread badge, inbox, mark read, live SSE stream |
 | Email | Notification email logged per recipient, SMTP delivery when SMTP_HOST is set, daily and weekly digests, staff email log at /admin/emails |
 | Moderation | Flag reasons, review queue with agree/disagree, reviewer audit fields, staff role toggles, silences and suspensions with deadlines, watched words, muted users, staff action log |
@@ -165,7 +165,7 @@ Community  GET /u  /u/:username  /u/:username/card.json
            GET /g  /g/:slug  POST /g/:slug/join  DELETE /g/:slug/leave
            GET /badges
 
-Discovery  GET /search?q=  /search/autocomplete  /tags  /tag/:name
+Discovery  GET /search?q=&category=&status=&author=&tag=&in_title=&after=&before=&order=  /search/autocomplete  /tags  /tag/:name
 
 Composer   POST /preview                  render Markdown for the composer
            POST /uploads  GET /uploads/:id    multipart image upload (1 MB cap)
@@ -237,7 +237,7 @@ both first shipped in the published `laplaceliu/moonlite@0.2.0`:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # 98 tests, all passing
+moon test                # 103 tests, all passing
 moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
 moonlite verify          # check + test + lint in one gate

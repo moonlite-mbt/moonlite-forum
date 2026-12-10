@@ -516,6 +516,30 @@ pub let en_layout_pagination_previous : String
 
 pub let en_layout_search_button : String
 
+pub let en_layout_search_filter_after : String
+
+pub let en_layout_search_filter_author : String
+
+pub let en_layout_search_filter_author_placeholder : String
+
+pub let en_layout_search_filter_before : String
+
+pub let en_layout_search_filter_category : String
+
+pub let en_layout_search_filter_category_all : String
+
+pub let en_layout_search_filter_clear : String
+
+pub let en_layout_search_filter_in_title : String
+
+pub let en_layout_search_filter_sort : String
+
+pub let en_layout_search_filter_status : String
+
+pub let en_layout_search_filter_tag : String
+
+pub let en_layout_search_filter_tag_placeholder : String
+
 pub let en_layout_search_hint : String
 
 pub let en_layout_search_no_results : String
@@ -526,7 +550,35 @@ pub let en_layout_search_no_results_for_end : String
 
 pub let en_layout_search_placeholder : String
 
+pub let en_layout_search_placeholder_syntax : String
+
+pub let en_layout_search_post_number_prefix : String
+
 pub let en_layout_search_results_for : String
+
+pub let en_layout_search_sort_latest : String
+
+pub let en_layout_search_sort_likes : String
+
+pub let en_layout_search_sort_relevance : String
+
+pub let en_layout_search_sort_views : String
+
+pub let en_layout_search_status_all : String
+
+pub let en_layout_search_status_archived : String
+
+pub let en_layout_search_status_closed : String
+
+pub let en_layout_search_status_open : String
+
+pub let en_layout_search_status_solved : String
+
+pub let en_layout_search_status_unsolved : String
+
+pub let en_layout_search_syntax_body : String
+
+pub let en_layout_search_syntax_title : String
 
 pub let en_layout_search_title : String
 
@@ -2611,11 +2663,37 @@ pub(all) enum I18nKey {
   LayoutPaginationPageSuffix
   LayoutPaginationPrevious
   LayoutSearchButton
+  LayoutSearchFilterAfter
+  LayoutSearchFilterAuthor
+  LayoutSearchFilterAuthorPlaceholder
+  LayoutSearchFilterBefore
+  LayoutSearchFilterCategory
+  LayoutSearchFilterCategoryAll
+  LayoutSearchFilterClear
+  LayoutSearchFilterInTitle
+  LayoutSearchFilterSort
+  LayoutSearchFilterStatus
+  LayoutSearchFilterTag
+  LayoutSearchFilterTagPlaceholder
   LayoutSearchHint
   LayoutSearchNoResults
   LayoutSearchNoResultsFor
   LayoutSearchNoResultsForEnd
+  LayoutSearchPlaceholderSyntax
+  LayoutSearchPostNumberPrefix
   LayoutSearchResultsFor
+  LayoutSearchSortLatest
+  LayoutSearchSortLikes
+  LayoutSearchSortRelevance
+  LayoutSearchSortViews
+  LayoutSearchStatusAll
+  LayoutSearchStatusArchived
+  LayoutSearchStatusClosed
+  LayoutSearchStatusOpen
+  LayoutSearchStatusSolved
+  LayoutSearchStatusUnsolved
+  LayoutSearchSyntaxBody
+  LayoutSearchSyntaxTitle
   LayoutSearchTitle
   LayoutSearchPlaceholder
   LayoutSidebarCategories

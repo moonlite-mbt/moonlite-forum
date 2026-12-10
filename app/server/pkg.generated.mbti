@@ -88,6 +88,8 @@ pub async fn badges_for_user(AppState, @gen.User) -> Array[@gen.Badge] raise @re
 
 pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn build_snippet_segments(String, Array[String]) -> Array[(String, Bool)]
+
 pub async fn can_accept_solution(AppState, @gen.User?, @gen.Topic) -> Bool
 
 pub async fn can_create_in(AppState, @gen.User?, Int64) -> Bool
@@ -160,6 +162,8 @@ pub async fn ensure_can_post(AppState, @gen.User) -> Unit raise @controller.Cont
 
 pub async fn ensure_can_view_topic(AppState, @gen.User?, @gen.Topic) -> Unit raise @controller.ControllerError
 
+pub async fn execute_search(AppState, @gen.User?, SearchQuery, page? : Int32, page_size? : Int32) -> SearchExecution
+
 pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn flag_reason_weight(String) -> Int64
@@ -205,6 +209,8 @@ pub async fn groups_for_user(AppState, @gen.User) -> Array[@gen.Group] raise @re
 pub fn groups_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn hidden_category_ids(AppState, @gen.User?) -> Array[Int64]
+
+pub fn highlight_segments(String, Array[String]) -> Array[(String, Bool)]
 
 pub fn i18n_for(String) -> @view.I18n
 
@@ -258,6 +264,8 @@ pub async fn mark_read(AppState, @gen.User, @gen.Topic, Int64) -> Unit raise @re
 
 pub fn mentioned_usernames(String) -> Array[String]
 
+pub fn merge_search_query(String, String, String, String, String, Bool, String, String, String) -> SearchQuery
+
 pub fn merge_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn messages_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -305,6 +313,10 @@ pub fn page_param(@controller.Context[AppState]) -> Int32
 pub fn parse_int64(String) -> Int64?
 
 pub fn parse_polls(String) -> Array[ParsedPoll]
+
+pub fn parse_search_date_micros(String, end_of_day? : Bool) -> Int64?
+
+pub fn parse_search_query(String) -> SearchQuery
 
 pub fn permission_of(Map[Int64, CategoryPermission], Int64) -> CategoryPermission
 
@@ -602,6 +614,28 @@ pub(all) struct ParsedPoll {
   public_voters : Bool
   closes_at : Int64
   options : Array[String]
+}
+
+pub(all) struct SearchExecution {
+  filters : @views.SearchFilterValues
+  hits : Array[@views.SearchHitView]
+  categories : Array[@gen.Category]
+  total_count : Int64
+  has_more : Bool
+  has_query : Bool
+}
+
+pub(all) struct SearchQuery {
+  raw_q : String
+  terms : Array[String]
+  in_title : Bool
+  category : String
+  status : String
+  author : String
+  tag : String
+  after : String
+  before : String
+  order : String
 }
 
 pub(all) struct WordResult {

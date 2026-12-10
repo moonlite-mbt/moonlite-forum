@@ -163,7 +163,7 @@ pub fn safe_url(String) -> @view.SafeUrl
 
 pub fn sanction_state(AuthorView, Int64) -> String
 
-pub fn search_page(Frame, String, Array[TopicCard], Array[CategoryView]) -> @view.VNode
+pub fn search_page(Frame, SearchFilterValues, Array[SearchHitView], Array[CategoryView], Int64, Int32, Bool, Bool) -> @view.VNode
 
 pub fn select_field(String, Array[(String, String)], label? : String?, selected? : String?, errors? : Map[String, Array[String]], attrs? : Array[@view.Attr]) -> @view.VNode
 
@@ -566,6 +566,32 @@ pub(all) struct RevisionEntry {
   raw : String
   created_at : Int64
   author : AuthorView?
+}
+
+pub(all) struct SearchFilterValues {
+  q : String
+  category : String
+  status : String
+  author : String
+  tag : String
+  in_title : Bool
+  after : String
+  before : String
+  order : String
+}
+
+pub(all) struct SearchHitView {
+  topic : TopicView
+  author : AuthorView
+  category : CategoryView
+  tags : Array[String]
+  post_number : Int64
+  post_href : String
+  title_segments : Array[(String, Bool)]
+  snippet_segments : Array[(String, Bool)]
+  like_count : Int64
+  views : Int64
+  created_at : Int64
 }
 
 pub(all) struct SignupValues {

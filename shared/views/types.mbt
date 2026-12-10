@@ -245,3 +245,31 @@ pub(all) struct PollView {
   options : Array[PollOptionView]
   voters : Array[String]
 }
+
+///|
+pub(all) struct SearchFilterValues {
+  q : String
+  category : String
+  status : String
+  author : String
+  tag : String
+  in_title : Bool
+  after : String
+  before : String
+  order : String
+}
+
+///|
+pub(all) struct SearchHitView {
+  topic : TopicView
+  author : AuthorView
+  category : CategoryView
+  tags : Array[String]
+  post_number : Int64
+  post_href : String
+  title_segments : Array[(String, Bool)]
+  snippet_segments : Array[(String, Bool)]
+  like_count : Int64
+  views : Int64
+  created_at : Int64
+}

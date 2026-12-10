@@ -32,62 +32,94 @@ fn suggestion(kind : String, label : String, href : String) -> Json {
 pub fn autocomplete_action() -> @controller.Action[AppState] {
   async fn(ctx) {
     let state = ctx.state()
-    let query = ctx.query_param("q").unwrap_or("").trim().to_owned()
+    let viewer = current_viewer(state, ctx.request()) catch { _ => None }
+    let hidden = hidden_category_ids(state, viewer) catch { _ => [] }
+    let raw_query = ctx.query_param("q").unwrap_or("").trim().to_owned()
     let items : Array[Json] = []
-    if query.length() >= 1 {
-      let pattern = "%" + query + "%"
-      let repo = state.repo()
-      let seen : Array[Int64] = []
-      let users : Array[@gen.User] = []
-      for user in repo.all(
-        @gen.user_model(),
-        conditions=[@record.where_like("username", pattern)],
-        limit=Some(4),
-      ) {
-        users.push(user)
-        seen.push(user.id)
+    if raw_query.length() >= 1 {
+      let clean_term = if raw_query.has_prefix("@") || raw_query.has_prefix("#") {
+        strip_leading_sigil(raw_query, raw_query.to_array()[0])
+      } else if raw_query.to_lower().has_prefix("category:") {
+        let chars = raw_query.to_array()
+        chars_slice(chars, 9, chars.length()).trim().to_owned()
+      } else {
+        raw_query
       }
-      for user in repo.all(
-        @gen.user_model(),
-        conditions=[@record.where_like("name", pattern)],
-        limit=Some(4),
-      ) {
-        if !seen.contains(user.id) {
+      if !clean_term.is_empty() {
+        let pattern = "%" + clean_term + "%"
+        let repo = state.repo()
+        let seen : Array[Int64] = []
+        let users : Array[@gen.User] = []
+        for user in repo.all(
+          @gen.user_model(),
+          conditions=[@record.where_like("username", pattern)],
+          limit=Some(4),
+        ) {
           users.push(user)
           seen.push(user.id)
         }
-      }
-      for user in users {
-        items.push(
-          suggestion(
-            "user",
-            "@" + user.username,
-            "/u/" + user.username,
-          ),
-        )
-      }
-      for topic in repo.all(
-        @gen.topic_model(),
-        conditions=[
-          @record.where_like("title", pattern),
-          @record.where_eq("deleted", @record.Bool(false)),
-        ],
-        order=Some("last_posted_at"),
-        direction=@record.Desc,
-        limit=Some(5),
-      ) {
-        items.push(
-          suggestion("topic", topic.title, topic_path(topic)),
-        )
-      }
-      for tag in repo.all(
-        @gen.tag_model(),
-        conditions=[@record.where_like("name", pattern)],
-        order=Some("topic_count"),
-        direction=@record.Desc,
-        limit=Some(3),
-      ) {
-        items.push(suggestion("tag", "#" + tag.name, "/tag/" + tag.name))
+        for user in repo.all(
+          @gen.user_model(),
+          conditions=[@record.where_like("name", pattern)],
+          limit=Some(4),
+        ) {
+          if !seen.contains(user.id) {
+            users.push(user)
+            seen.push(user.id)
+          }
+        }
+        for user in users {
+          items.push(
+            suggestion(
+              "user",
+              "@" + user.username,
+              "/u/" + user.username,
+            ),
+          )
+        }
+        if !raw_query.has_prefix("@") && !raw_query.has_prefix("#") {
+          for topic in repo.all(
+            @gen.topic_model(),
+            conditions=[
+              @record.where_like("title", pattern),
+              @record.where_eq("archetype", @record.Text("regular")),
+              @record.where_eq("deleted", @record.Bool(false)),
+            ],
+            order=Some("last_posted_at"),
+            direction=@record.Desc,
+            limit=Some(12),
+          ) {
+            if !hidden.contains(topic.category_id) {
+              items.push(
+                suggestion("topic", topic.title, topic_path(topic)),
+              )
+              if items.length() >= 10 {
+                break
+              }
+            }
+          }
+          let lower_clean = ascii_lower(clean_term)
+          for cat in all_categories(state) {
+            if !hidden.contains(cat.id) &&
+              (ascii_lower(cat.slug).contains(lower_clean) ||
+              ascii_lower(cat.name).contains(lower_clean)) {
+              items.push(
+                suggestion("category", "category:" + cat.slug, "/c/" + cat.slug),
+              )
+            }
+          }
+        }
+        if !raw_query.has_prefix("@") {
+          for tag in repo.all(
+            @gen.tag_model(),
+            conditions=[@record.where_like("name", pattern)],
+            order=Some("topic_count"),
+            direction=@record.Desc,
+            limit=Some(3),
+          ) {
+            items.push(suggestion("tag", "#" + tag.name, "/tag/" + tag.name))
+          }
+        }
       }
     }
     ctx.json_response(
