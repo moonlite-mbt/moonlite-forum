@@ -23,6 +23,10 @@ fn editor_tab(label : String, mode : String, active : Bool) -> @view.VNode {
     }),
     @view.attr("type", "button"),
     @view.attr("data-editor-tab", mode),
+    @view.attr("id", "ml-tab-" + mode),
+    @view.attr("role", "tab"),
+    @view.attr("aria-selected", if active { "true" } else { "false" }),
+    @view.attr("aria-controls", "ml-panel-" + mode),
   ])
 }
 
@@ -78,7 +82,7 @@ pub fn markdown_editor(
       @view.text(i18n_or(i18n, @gen.I18nKey::LayoutEditorChars, " chars")),
     ], attrs=[ui_class(["ml-editor-count"])]),
     @view.span([], attrs=[
-      @view.attr_id("draft-status"),
+      @view.attr("data-editor-status", ""),
       @view.attr_class("draft-status"),
     ]),
     @view.span([@view.text(i18n_or(i18n, @gen.I18nKey::LayoutEditorHint, "Markdown formatting is supported."))], attrs=[
@@ -112,9 +116,18 @@ pub fn markdown_editor(
       @view.attr("aria-label", i18n_or(i18n, @gen.I18nKey::LayoutEditorFormatting, "Formatting")),
     ]),
     @view.div([
-      ui_textarea(name="raw", value=value, errors=errors, attrs=textarea_attrs),
+      @view.div([
+        ui_textarea(name="raw", value=value, errors=errors, attrs=textarea_attrs),
+      ], attrs=[
+        ui_class(["ml-editor-write"]),
+        @view.attr("id", "ml-panel-write"),
+        @view.attr("role", "tabpanel"),
+        @view.attr("aria-labelledby", "ml-tab-write"),
+      ]),
       @view.div([], attrs=[
-        @view.attr_id("preview-raw"),
+        @view.attr_id("ml-panel-preview"),
+        @view.attr("role", "tabpanel"),
+        @view.attr("aria-labelledby", "ml-tab-preview"),
         ui_class(["ml-editor-preview", "hidden"]),
         @view.attr("data-editor-preview", ""),
       ]),
@@ -138,7 +151,7 @@ pub fn markdown_editor(
     [
       ui_class(["ml-editor"]),
       @view.attr("data-editor", ""),
-      @view.attr("data-tiptap", ""),
+      @view.attr("data-markdown-editor", ""),
     ],
     attrs,
   ]))

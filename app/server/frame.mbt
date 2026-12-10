@@ -438,7 +438,7 @@ pub async fn frame_for(
     unread_notifications=unread,
     path=ctx.request().path(),
     script=@assets.script_tag(state.assets().manifest(), "app.js"),
-    editor_script=state.assets().url("tiptap-editor.js"),
+    editor_script=state.assets().url("markdown-editor.js"),
     csp_nonce=@security.csp_nonce(ctx.request()),
     importmap=Some(
       @assets.importmap_tag(

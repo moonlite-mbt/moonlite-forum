@@ -6,7 +6,7 @@ export default defineConfig({
       entry: "src/main.js",
       name: "MoonLiteEditor",
       formats: ["iife"],
-      fileName: () => "tiptap-editor.js",
+      fileName: () => "markdown-editor.js",
     },
     outDir: "../app/assets",
     emptyOutDir: false,

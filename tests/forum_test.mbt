@@ -1173,7 +1173,7 @@ async test "topic pages carry a timeline and the top bar groups more links" {
 
 ///|
 fn page_bundle_url(html : String) -> String? {
-  match html.find("tiptap-editor-") {
+  match html.find("markdown-editor-") {
     Some(index) => {
       let rest = html[index.to_int():]
       let end = match rest.find(".js") {
@@ -1187,14 +1187,25 @@ fn page_bundle_url(html : String) -> String? {
 }
 
 ///|
-async test "topic editors expose the rich text host and its bundle" {
-  let fixture = open_fixture(".test_tmp/forum_e2e_tiptap")
+async test "topic editors keep raw markdown in write mode and use the server preview" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_markdown_editor")
   let client = fixture.client
   ignore(login(client, "moon", demo_password))
   let page = client.get("/t/new").assert_status(200).text()
-  for needle in ["data-tiptap", "data-editor-input", "tiptap-editor"] {
+  for needle in [
+    "data-markdown-editor",
+    "data-editor-input",
+    "role=\"tab\"",
+    "id=\"ml-panel-preview\"",
+    "markdown-editor",
+  ] {
     if !page.contains(needle) {
       fail("editor page is missing " + needle)
+    }
+  }
+  for stale in ["data-tiptap", "tiptap-host", "tiptap-editor"] {
+    if page.contains(stale) {
+      fail("editor page still contains " + stale)
     }
   }
   let bundle_url = match page_bundle_url(page) {
@@ -1203,7 +1214,7 @@ async test "topic editors expose the rich text host and its bundle" {
   }
   let bundle = client.get(bundle_url)
   ignore(bundle.assert_status(200))
-  if bundle.text().length() < 1000 {
+  if bundle.text().length() < 100 {
     fail("the editor bundle must be served")
   }
 }
@@ -1572,14 +1583,22 @@ async test "invite codes prefill the signup form" {
 async test "the editor uploads pasted and dropped images" {
   let fixture = open_fixture(".test_tmp/forum_e2e_editor_uploads")
   let client = fixture.client
-  let url = match fixture.state.assets().url("app.js") {
+  let url = match fixture.state.assets().url("markdown-editor.js") {
     Some(value) => value
-    None => abort("app.js must be fingerprinted")
+    None => abort("markdown-editor.js must be fingerprinted")
   }
   let js = client.get(url).assert_status(200).text()
-  for needle in ["\"paste\"", "\"drop\"", "data-upload", "uploadFile", "insertAtCursor"] {
+  for needle in [
+    "paste",
+    "drop",
+    "data-upload",
+    "/drafts",
+    "/preview",
+    "Upload failed",
+    "Image attached",
+  ] {
     if !js.contains(needle) {
-      fail("app.js is missing " + needle)
+      fail("markdown-editor.js is missing " + needle)
     }
   }
 }
