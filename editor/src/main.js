@@ -170,6 +170,8 @@
     input.addEventListener("keyup", remember);
     input.addEventListener("mouseup", remember);
     input.addEventListener("blur", remember);
+    const formCsrf = () =>
+      (form && ($('input[name="_csrf"]', form) || {}).value) || csrfToken();
     input.addEventListener("input", () => {
       syncCount();
       if (!draftKey || !form) return;
@@ -177,12 +179,18 @@
       saveTimer = setTimeout(async () => {
         try {
           const title = form.querySelector('input[name="title"]');
-          await post("/drafts", {
-            draft_key: draftKey,
-            title: title ? title.value : "",
-            raw: input.value,
-            _csrf: csrfToken(),
-          });
+          const token = formCsrf();
+          const res = await post(
+            "/drafts",
+            {
+              draft_key: draftKey,
+              title: title ? title.value : "",
+              raw: input.value,
+              _csrf: token,
+            },
+            { "x-csrf-token": token },
+          );
+          if (!res.ok) throw new Error(String(res.status));
           setStatus(status, "Saved", 1500);
         } catch (_) {
           setStatus(status, "Draft not saved");

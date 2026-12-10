@@ -98,3 +98,29 @@ test "parse_polls extracts single, multiple, close timestamp and ignores code fe
     fail("expected closes_at > 0 for ISO date")
   }
 }
+
+///|
+test "render_post_html supports single-line details with markdown and XSS escaping" {
+  let raw = "[details=\"Summary\"]Hidden **details**[/details]"
+  let cooked = render_post_html(raw)
+  for needle in [
+    "<details class=\"md-details\"><summary>Summary</summary>",
+    "<div class=\"md-details-body\">",
+    "<strong>details</strong>",
+    "</details>",
+  ] {
+    if !cooked.contains(needle) {
+      fail("single-line details missing expected fragment: " + needle + "\nActual:\n" + cooked)
+    }
+  }
+  let xss_raw = "[details=\"<script>x</script>\"]<img src=x onerror=alert(1)>[/details]"
+  let xss_cooked = render_post_html(xss_raw)
+  for bad in ["<script>", "<img", "<svg", "href=\"javascript:"] {
+    if xss_cooked.contains(bad) {
+      fail("single-line details leaked XSS payload: " + bad + "\nHTML:\n" + xss_cooked)
+    }
+  }
+  if !xss_cooked.contains("&lt;script&gt;") || !xss_cooked.contains("&lt;img") {
+    fail("expected escaped entities in single-line details")
+  }
+}

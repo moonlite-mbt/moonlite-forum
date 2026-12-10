@@ -237,6 +237,30 @@ fn parse_poll_open(trimmed : String) -> Map[String, String]? {
 }
 
 ///|
+fn find_tag_close_bracket(chars : Array[Char], start : Int, end : Int) -> Int {
+  let limit = if end > chars.length() { chars.length() } else { end }
+  let mut i = if start < 0 { 0 } else { start }
+  let mut in_quote : Char? = None
+  while i < limit {
+    let ch = chars[i]
+    match in_quote {
+      Some(q) =>
+        if ch == q {
+          in_quote = None
+        }
+      None =>
+        if ch == '"' || ch == '\'' {
+          in_quote = Some(ch)
+        } else if ch == ']' {
+          return i
+        }
+    }
+    i = i + 1
+  }
+  -1
+}
+
+///|
 fn parse_details_open(trimmed : String) -> String? {
   if !trimmed.has_prefix("[details") || !trimmed.has_suffix("]") {
     return None
@@ -247,6 +271,9 @@ fn parse_details_open(trimmed : String) -> String? {
   }
   let after = chars[8]
   if after != ']' && after != ' ' && after != '\t' && after != '=' {
+    return None
+  }
+  if find_tag_close_bracket(chars, 8, chars.length()) != chars.length() - 1 {
     return None
   }
   let raw_inside = chars_slice(chars, 8, chars.length() - 1).trim().to_owned()
@@ -268,6 +295,31 @@ fn parse_details_open(trimmed : String) -> String? {
   match attrs.get("summary") {
     Some(title) => Some(if title.is_empty() { "Details" } else { title })
     None => Some(if raw_inside.is_empty() { "Details" } else { raw_inside })
+  }
+}
+
+///|
+fn parse_inline_details_line(trimmed : String) -> (String, String)? {
+  if !trimmed.has_prefix("[details") || !trimmed.has_suffix("[/details]") {
+    return None
+  }
+  let chars = trimmed.to_array()
+  if chars.length() < 19 {
+    return None
+  }
+  let after = chars[8]
+  if after != ']' && after != ' ' && after != '\t' && after != '=' {
+    return None
+  }
+  let body_end = chars.length() - 10
+  let close_idx = find_tag_close_bracket(chars, 8, body_end)
+  if close_idx < 8 {
+    return None
+  }
+  let open_tag = chars_slice(chars, 0, close_idx + 1)
+  match parse_details_open(open_tag) {
+    Some(summary) => Some((summary, chars_slice(chars, close_idx + 1, body_end)))
+    None => None
   }
 }
 
@@ -733,7 +785,25 @@ fn render_blocks_html(lines : Array[String], show_poll_preview : Bool) -> String
       None => ()
     }
 
-    // 2. [details="..."] ... [/details]
+    // 2a. Single-line [details="..."] ... [/details]
+    match parse_inline_details_line(trimmed) {
+      Some((summary, body)) => {
+        flush_plain()
+        let inner_html = render_blocks_html([body], show_poll_preview)
+        chunks.push(
+          "<details class=\"md-details\"><summary>" +
+          @core.escape_html(summary) +
+          "</summary><div class=\"md-details-body\">" +
+          inner_html +
+          "</div></details>",
+        )
+        i = i + 1
+        continue
+      }
+      None => ()
+    }
+
+    // 2b. [details="..."] ... [/details]
     match parse_details_open(trimmed) {
       Some(summary) => {
         let mut depth = 1

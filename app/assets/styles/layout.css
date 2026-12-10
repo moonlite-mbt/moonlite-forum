@@ -158,13 +158,13 @@
 
   .floating-tools {
     position: fixed;
-    right: 20px;
-    bottom: 20px;
+    right: 16px;
+    bottom: 16px;
     z-index: 60;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px;
+    gap: 2px;
+    padding: 4px;
     border: 1px solid var(--hairline);
     border-radius: var(--radius-pill);
     background: var(--surface);
@@ -175,15 +175,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 34px;
-    padding: 6px 12px;
+    min-height: 30px;
+    padding: 5px 10px;
     border: 0;
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--ink-muted);
     font: inherit;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
@@ -445,7 +445,7 @@
   .page {
     max-width: 1320px;
     margin: 0 auto;
-    padding: 0 16px 80px;
+    padding: 0 16px 96px;
   }
 
   /* Authentication cards sit alone in the page column. */
@@ -814,7 +814,9 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 12px;
-    flex: none;
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .topic-header-side .button,
@@ -830,14 +832,23 @@
     background: rgba(255, 255, 255, 0.16);
   }
 
-  .topic-header .field label {
+  .topic-header .field label,
+  .topic-header .ui-label,
+  .topic-header label {
     margin-bottom: 4px;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.86);
     font-size: 12px;
     line-height: 16px;
   }
 
-  .topic-header .topic-flag-form .field {
+  .topic-header .topic-flag-form {
+    align-items: flex-end;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .topic-header .topic-flag-form .field,
+  .topic-header .topic-flag-form .ui-field {
     margin-bottom: 0;
   }
 
@@ -855,6 +866,11 @@
     color: var(--white);
     font-size: 13px;
     line-height: 18px;
+  }
+
+  .topic-header .topic-flag-form select option {
+    background-color: var(--neutral-900);
+    color: var(--white);
   }
 
   .topic-header .topic-flag-form select:hover {
@@ -883,7 +899,11 @@
 
   .topic-subscribe {
     display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
     gap: 8px;
+    max-width: 100%;
   }
 
   .topic-submeta {
@@ -1149,7 +1169,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px 8px;
     margin: 0 0 16px;
     padding: 16px 20px;
     border: 0;
@@ -1161,6 +1181,30 @@
   .moderation-bar .inline-form,
   .post-actions .inline-form {
     flex: 0 0 auto;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .moderation-bar .ui-input.slow-mode-input {
+    width: 4.75rem;
+    height: 34px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .moderation-bar .ui-input.slow-mode-input.topic-id-input {
+    width: 6.5rem;
+  }
+
+  .moderation-bar .ui-input.split-title-input {
+    width: 12rem;
+    height: 34px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    line-height: 18px;
   }
 
   .post[data-whisper="true"] {
@@ -1465,8 +1509,9 @@
     }
 
     .floating-tools {
-      right: 12px;
-      bottom: 12px;
+      position: static;
+      width: fit-content;
+      margin: 16px auto 0;
     }
 
     .floating-tool {
@@ -1518,7 +1563,18 @@
     .topic-header-side {
       flex-direction: row;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .topic-subscribe {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .topic-header .topic-flag-form {
+      max-width: 100%;
     }
 
     .topic-header h1,

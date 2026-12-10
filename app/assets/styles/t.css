@@ -10,6 +10,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    margin-bottom: 64px;
     padding: 24px;
     border: 0;
     border-left: 2px solid var(--brand);
@@ -109,10 +110,20 @@
     text-decoration: underline;
   }
 
-  /* Post actions only show on hover; always visible on touch devices. */
+  /* Post actions gently visible at rest so header spacing never looks blank. */
   .post-header-actions {
-    opacity: 0;
+    opacity: 0.72;
     transition: opacity 0.2s ease;
+  }
+
+  .post-head .post-actions {
+    gap: 4px;
+  }
+
+  .post-head .action-button {
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 16px;
   }
 
   .post:hover .post-header-actions,
@@ -137,7 +148,12 @@
 
   /* Bookmark options & reminder popover (in-flow so .topic-header overflow:hidden never clips). */
   .bookmark-details {
-    width: 100%;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .bookmark-details[open] {
+    flex-basis: 100%;
   }
 
   .bookmark-options-btn {
@@ -197,6 +213,35 @@
   .bookmark-popover-actions .button {
     padding: 8px 16px;
     font-size: 13px;
+  }
+
+  .topic-header-side .bookmark-popover .button-primary {
+    background: linear-gradient(0deg, #272727, #272727);
+    box-shadow: 0 -2px 0 0 #080808 inset, var(--shadow-raised);
+    color: var(--white);
+  }
+
+  .topic-header-side .bookmark-popover .button-primary:hover {
+    background: linear-gradient(0deg, #18181b, #18181b);
+    color: var(--white);
+  }
+
+  [data-theme="dark"] .topic-header-side .bookmark-popover .button-primary {
+    background: var(--brand);
+    box-shadow: 0 -2px 0 0 rgba(0, 0, 0, 0.25) inset, var(--shadow-raised);
+    color: var(--white);
+  }
+
+  [data-theme="dark"] .topic-header-side .bookmark-popover .button-primary:hover {
+    background: var(--brand);
+    filter: brightness(1.08);
+    color: var(--white);
+  }
+
+  .topic-header-side .bookmark-popover .action-button.danger {
+    background: var(--brand-soft);
+    box-shadow: none;
+    color: var(--brand);
   }
 
   /* Solved / Accepted answer card & post highlights. */
@@ -494,10 +539,15 @@
   .timeline-track {
     display: flex;
     align-items: center;
+    justify-content: center;
+    padding: 6px 0;
   }
 
   .timeline-range {
-    width: 100%;
+    writing-mode: vertical-lr;
+    width: 24px;
+    height: 112px;
+    margin: 0;
     accent-color: var(--brand);
     cursor: pointer;
   }
@@ -526,14 +576,17 @@
     gap: 6px;
   }
 
-  .timeline-jump-input {
-    width: 72px;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
+  .timeline-jump-input,
+  .timeline-jump-form .ui-input.timeline-jump-input {
+    width: 68px;
+    height: 32px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--hairline);
     background: var(--surface);
     color: var(--ink);
     font-size: 13px;
+    line-height: 18px;
   }
 
   @media (max-width: 760px) {

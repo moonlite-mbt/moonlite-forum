@@ -11,6 +11,18 @@ fn health_handler() -> async (@http.Request) -> @http.Response {
 }
 
 ///|
+fn favicon_handler() -> async (@http.Request) -> @http.Response {
+  fn(_request) {
+    let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#18181b\"/><circle cx=\"16\" cy=\"16\" r=\"8\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.2\"/><circle cx=\"16\" cy=\"16\" r=\"3.5\" fill=\"#ffffff\"/></svg>"
+    let response = @http.Response::new(@http.Status::ok())
+    ignore(response.set_body(@http.Body::from_text(svg)))
+    ignore(response.set_header("content-type", "image/svg+xml; charset=utf-8"))
+    ignore(response.set_header("cache-control", "public, max-age=86400"))
+    response
+  }
+}
+
+///|
 /// Wraps a controller action for a route.
 fn handle(
   state : AppState,
@@ -69,6 +81,7 @@ pub fn router(state : AppState) -> @router.Router raise Error {
   router.get("/top.rss", handle(state, rss_action()), name="top_rss")
   router.get("/sitemap.xml", handle(state, sitemap_action()), name="sitemap")
   router.get("/robots.txt", handle(state, robots_action()), name="robots")
+  router.get("/favicon.ico", favicon_handler(), name="favicon")
   let api_write_rl = @security.RateLimiter::new(state.clock(), 60, window_seconds=60L)
   let api : (@router.Router) -> Unit raise Error = api => {
     api.get(
