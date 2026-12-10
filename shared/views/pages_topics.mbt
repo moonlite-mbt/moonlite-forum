@@ -522,6 +522,7 @@ pub fn topic_page(
                   ("spam", frame.t_key(@gen.I18nKey::TopicsFlagSpam)),
                 ],
                 label=Some(frame.t_key(@gen.I18nKey::TopicsFlagTopic)),
+                attrs=[@view.attr_class("flag-reason topic-header-select")],
               ),
               @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsFlag))], attrs=[
                 @view.attr("type", "submit"),

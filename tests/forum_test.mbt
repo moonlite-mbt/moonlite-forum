@@ -1813,3 +1813,29 @@ async test "theme is applied before render and fonts do not swap" {
     fail("webfonts must not swap after first paint")
   }
 }
+
+///
+async test "topic flag select uses the dark header control style" {
+  let fixture = open_fixture(".test_tmp/forum_e2e_topic_flag_style")
+  let client = fixture.client
+  ignore(login(client, "admin", demo_password))
+  let html = client.get("/t/dark-mode-contrast-on-the-topic-list/4").assert_status(200).text()
+  if !html.contains("class=\"flag-reason topic-header-select\"") {
+    fail("the topic flag select is missing its header control class")
+  }
+  let layout_url = match html.find("/assets/styles/layout-") {
+    Some(index) => {
+      let rest = html[index.to_int():]
+      let end = match rest.find(".css") {
+        Some(value) => value.to_int() + 4
+        None => rest.length()
+      }
+      rest[:end].to_owned()
+    }
+    None => fail("layout.css must be fingerprinted")
+  }
+  let css = client.get(layout_url).assert_status(200).text()
+  if !css.contains(".topic-header .topic-flag-form select") {
+    fail("the topic flag select must be styled for the dark header")
+  }
+}
