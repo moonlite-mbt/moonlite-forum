@@ -37,14 +37,15 @@ fn listing_tabs(frame : Frame, category : CategoryView?, sort : String) -> @view
   }
   let latest = if sort == "top" { base + "?sort=latest" } else { base }
   let top = if sort == "top" { base + "?sort=top" } else { base + "?sort=top" }
-  @view.nav([
-    @view.a(safe_url(latest), [@view.text(frame.t_key(@gen.I18nKey::NavLatest))], attrs=[
-      @view.attr_class(if sort == "top" { "tab" } else { "tab tab-active" }),
-    ]),
-    @view.a(safe_url(top), [@view.text(frame.t_key(@gen.I18nKey::NavTop))], attrs=[
-      @view.attr_class(if sort == "top" { "tab tab-active" } else { "tab" }),
-    ]),
-  ], attrs=[@view.attr_class("tabs")])
+  ui_tabs(
+    [
+      (frame.t_key(@gen.I18nKey::NavLatest), latest, sort != "top"),
+      (frame.t_key(@gen.I18nKey::NavTop), top, sort == "top"),
+    ],
+    class="tabs",
+    tab_class="tab",
+    active_class="tab-active",
+  )
 }
 
 ///|
@@ -124,17 +125,13 @@ pub fn listing_page(
 fn post_meta(frame : Frame, view : PostView) -> Array[@view.VNode] {
   let post = view.post
   [
-    @view.span([@view.text("#" + post.post_number.to_string())], attrs=[
-      @view.attr_class("post-number"),
-    ]),
+    ui_badge("#" + post.post_number.to_string(), attrs=[@view.attr_class("post-number")]),
     @view.span([
       @view.a(safe_url(author_path(view.author)), [
         @view.text(view.author.username),
       ], attrs=[@view.attr("data-user-card", view.author.username)]),
     ], attrs=[@view.attr_class("post-author")]),
-    @view.span([@view.text(time_ago_long(frame.now(), post.created_at))], attrs=[
-      @view.attr_class("post-age"),
-    ]),
+    ui_badge(time_ago_long(frame.now(), post.created_at), attrs=[@view.attr_class("post-age")]),
   ]
 }
 
@@ -154,7 +151,7 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
           safe_url(topic_path_view(topic) + "/posts/" + post.id.to_string() + "/like"),
           frame.csrf_token,
           [
-            @view.button([@view.text(label)], attrs=[
+            ui_button(label, attrs=[
               @view.attr("type", "submit"),
               @view.attr_class(if view.liked { "action-button liked" } else { "action-button" }),
             ]),
@@ -163,17 +160,17 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
         ),
       )
       nodes.push(
-        @view.a(
-          safe_url(topic_path_view(topic) + "?quote=" + post.post_number.to_string() + "#reply"),
-          [@view.text(frame.t_key(@gen.I18nKey::TopicsPostQuote))],
+        ui_link_button(
+          frame.t_key(@gen.I18nKey::TopicsPostQuote),
+          topic_path_view(topic) + "?quote=" + post.post_number.to_string() + "#reply",
           attrs=[@view.attr_class("action-button")],
         ),
       )
       if view.can_edit {
         nodes.push(
-          @view.a(
-            safe_url("/posts/" + post.id.to_string() + "/edit"),
-            [@view.text(frame.t_key(@gen.I18nKey::TopicsPostEdit))],
+          ui_link_button(
+            frame.t_key(@gen.I18nKey::TopicsPostEdit),
+            "/posts/" + post.id.to_string() + "/edit",
             attrs=[@view.attr_class("action-button")],
           ),
         )
@@ -184,15 +181,17 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
             safe_url("/posts/" + post.id.to_string() + "/move"),
             frame.csrf_token,
             [
-              @view.input(attrs=[
-                @view.attr("type", "number"),
-                @view.attr("name", "target_topic_id"),
-                @view.attr("min", "1"),
-                @view.attr("placeholder", frame.t_key(@gen.I18nKey::TopicsPostTopicIdPlaceholder)),
-                @view.attr_class("slow-mode-input topic-id-input"),
-                @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsPostMoveToTopicId)),
-              ]),
-              @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsPostMove))], attrs=[
+              ui_input(
+                name="target_topic_id",
+                input_type="number",
+                attrs=[
+                  @view.attr("min", "1"),
+                  @view.attr("placeholder", frame.t_key(@gen.I18nKey::TopicsPostTopicIdPlaceholder)),
+                  @view.attr_class("slow-mode-input topic-id-input"),
+                  @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsPostMoveToTopicId)),
+                ],
+              ),
+              ui_button(frame.t_key(@gen.I18nKey::TopicsPostMove), attrs=[
                 @view.attr("type", "submit"),
                 @view.attr_class("action-button"),
               ]),
@@ -212,7 +211,7 @@ fn post_action_forms(frame : Frame, topic : TopicView, view : PostView) -> @view
                 ("off_topic", frame.t_key(@gen.I18nKey::TopicsFlagOffTopic)),
                 ("spam", frame.t_key(@gen.I18nKey::TopicsFlagSpam)),
               ], attrs=[@view.attr_class("flag-reason")]),
-              @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsFlag))], attrs=[
+              ui_button(frame.t_key(@gen.I18nKey::TopicsFlag), attrs=[
                 @view.attr("type", "submit"),
                 @view.attr_class("action-button danger"),
               ]),
@@ -318,23 +317,25 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
         @view.attr("name", "action"),
         @view.attr("value", action),
       ]),
-      @view.button([@view.text(label)], attrs=[
+      ui_button(label, attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("action-button"),
       ]),
     ], attrs=[@view.attr_class("inline-form")])
   }
   let slow_mode = @view.form_with_csrf(safe_url(path), frame.csrf_token, [
-    @view.input(attrs=[
-      @view.attr("type", "number"),
-      @view.attr("name", "seconds"),
-      @view.attr("min", "0"),
-      @view.attr("max", "3600"),
-      @view.attr("value", topic.slow_mode_seconds.to_string()),
-      @view.attr_class("slow-mode-input"),
-      @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSlowModeSeconds)),
-    ]),
-    @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsAdminSlowMode))], attrs=[
+    ui_input(
+      name="seconds",
+      value=topic.slow_mode_seconds.to_string(),
+      input_type="number",
+      attrs=[
+        @view.attr("min", "0"),
+        @view.attr("max", "3600"),
+        @view.attr_class("slow-mode-input"),
+        @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSlowModeSeconds)),
+      ],
+    ),
+    ui_button(frame.t_key(@gen.I18nKey::TopicsAdminSlowMode), attrs=[
       @view.attr("type", "submit"),
       @view.attr_class("action-button"),
     ]),
@@ -343,15 +344,17 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
     safe_url(topic_path_view(topic) + "/merge"),
     frame.csrf_token,
     [
-      @view.input(attrs=[
-        @view.attr("type", "number"),
-        @view.attr("name", "into_topic_id"),
-        @view.attr("min", "1"),
-        @view.attr("placeholder", frame.t_key(@gen.I18nKey::TopicsPostTopicIdPlaceholder)),
-        @view.attr_class("slow-mode-input topic-id-input"),
-        @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminMergeIntoTopicId)),
-      ]),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsAdminMerge))], attrs=[
+      ui_input(
+        name="into_topic_id",
+        input_type="number",
+        attrs=[
+          @view.attr("min", "1"),
+          @view.attr("placeholder", frame.t_key(@gen.I18nKey::TopicsPostTopicIdPlaceholder)),
+          @view.attr_class("slow-mode-input topic-id-input"),
+          @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminMergeIntoTopicId)),
+        ],
+      ),
+      ui_button(frame.t_key(@gen.I18nKey::TopicsAdminMerge), attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("action-button"),
       ]),
@@ -362,25 +365,28 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
     safe_url(topic_path_view(topic) + "/split"),
     frame.csrf_token,
     [
-      @view.input(attrs=[
-        @view.attr("type", "text"),
-        @view.attr("name", "title"),
-        @view.attr("minlength", "3"),
-        @view.attr("maxlength", "200"),
-        @view.attr("placeholder", frame.t_key(@gen.I18nKey::TopicsAdminSplitTitle)),
-        @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSplitTitle)),
-        @view.attr_class("split-title-input"),
-      ]),
-      @view.input(attrs=[
-        @view.attr("type", "number"),
-        @view.attr("name", "from_post_number"),
-        @view.attr("min", "2"),
-        @view.attr("max", topic.highest_post_number.to_string()),
-        @view.attr("value", "2"),
-        @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSplitFromPost)),
-        @view.attr_class("slow-mode-input topic-id-input"),
-      ]),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsAdminSplit))], attrs=[
+      ui_input(
+        name="title",
+        attrs=[
+          @view.attr("minlength", "3"),
+          @view.attr("maxlength", "200"),
+          @view.attr("placeholder", frame.t_key(@gen.I18nKey::TopicsAdminSplitTitle)),
+          @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSplitTitle)),
+          @view.attr_class("split-title-input"),
+        ],
+      ),
+      ui_input(
+        name="from_post_number",
+        value="2",
+        input_type="number",
+        attrs=[
+          @view.attr("min", "2"),
+          @view.attr("max", topic.highest_post_number.to_string()),
+          @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSplitFromPost)),
+          @view.attr_class("slow-mode-input topic-id-input"),
+        ],
+      ),
+      ui_button(frame.t_key(@gen.I18nKey::TopicsAdminSplit), attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("action-button"),
       ]),
@@ -407,19 +413,26 @@ fn post_pager(frame : Frame, topic : TopicView, page : Int32, page_count : Int32
   let nodes : Array[@view.VNode] = []
   if page > 1 {
     nodes.push(
-      @view.a(safe_url(topic_path_view(topic) + "?page=" + (page - 1).to_string()), [
-        @view.text(frame.t_key(@gen.I18nKey::TopicsPagerPrevious)),
-      ], attrs=[@view.attr_class("button")]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::TopicsPagerPrevious),
+        topic_path_view(topic) + "?page=" + (page - 1).to_string(),
+        attrs=[@view.attr_class("button")],
+      ),
     )
   }
-  nodes.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::TopicsPagerPagePrefix) + page.to_string() + frame.t_key(@gen.I18nKey::TopicsPagerPageOf) + page_count.to_string())], attrs=[
-    @view.attr_class("page-indicator"),
-  ]))
+  nodes.push(
+    ui_badge(
+      frame.t_key(@gen.I18nKey::TopicsPagerPagePrefix) + page.to_string() + frame.t_key(@gen.I18nKey::TopicsPagerPageOf) + page_count.to_string(),
+      attrs=[@view.attr_class("page-indicator")],
+    ),
+  )
   if page < page_count {
     nodes.push(
-      @view.a(safe_url(topic_path_view(topic) + "?page=" + (page + 1).to_string()), [
-        @view.text(frame.t_key(@gen.I18nKey::TopicsPagerNext)),
-      ], attrs=[@view.attr_class("button")]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::TopicsPagerNext),
+        topic_path_view(topic) + "?page=" + (page + 1).to_string(),
+        attrs=[@view.attr_class("button")],
+      ),
     )
   }
   @view.nav(nodes, attrs=[@view.attr_class("pagination")])
@@ -460,7 +473,7 @@ fn composer(frame : Frame, topic : TopicView, options : TopicPageOptions) -> @vi
             @view.attr("name", "reply_to"),
             @view.attr("value", options.reply_to.to_string()),
           ]),
-          @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsReply))], attrs=[
+          ui_button(frame.t_key(@gen.I18nKey::TopicsReply), attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("button button-primary"),
           ]),
@@ -486,7 +499,7 @@ pub fn topic_page(
 ) -> @view.VNode {
   let heading : Array[@view.VNode] = []
   if topic.archetype == "private_message" {
-    heading.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::TopicsPrivateMessage))], attrs=[
+    heading.push(ui_badge(frame.t_key(@gen.I18nKey::TopicsPrivateMessage), attrs=[
       @view.attr_class("topic-flag"),
     ]))
   }
@@ -528,10 +541,13 @@ pub fn topic_page(
           safe_url(topic_path_view(topic) + "/bookmark"),
           frame.csrf_token,
           [
-            @view.button([@view.text(if options.bookmarked { frame.t_key(@gen.I18nKey::TopicsBookmarked) } else { frame.t_key(@gen.I18nKey::TopicsBookmark) })], attrs=[
-              @view.attr("type", "submit"),
-              @view.attr_class(if options.bookmarked { "action-button liked" } else { "action-button" }),
-            ]),
+            ui_button(
+              if options.bookmarked { frame.t_key(@gen.I18nKey::TopicsBookmarked) } else { frame.t_key(@gen.I18nKey::TopicsBookmark) },
+              attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class(if options.bookmarked { "action-button liked" } else { "action-button" }),
+              ],
+            ),
           ],
           attrs=[@view.attr_class("inline-form")],
         ),
@@ -541,10 +557,13 @@ pub fn topic_page(
           safe_url(topic_path_view(topic) + "/watch"),
           frame.csrf_token,
           [
-            @view.button([@view.text(if options.watching { frame.t_key(@gen.I18nKey::TopicsWatching) } else { frame.t_key(@gen.I18nKey::TopicsWatch) })], attrs=[
-              @view.attr("type", "submit"),
-              @view.attr_class(if options.watching { "action-button liked" } else { "action-button" }),
-            ]),
+            ui_button(
+              if options.watching { frame.t_key(@gen.I18nKey::TopicsWatching) } else { frame.t_key(@gen.I18nKey::TopicsWatch) },
+              attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class(if options.watching { "action-button liked" } else { "action-button" }),
+              ],
+            ),
           ],
           attrs=[@view.attr_class("inline-form")],
         ),
@@ -565,7 +584,7 @@ pub fn topic_page(
                 label=Some(frame.t_key(@gen.I18nKey::TopicsFlagTopic)),
                 attrs=[@view.attr_class("flag-reason topic-header-select")],
               ),
-              @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsFlag))], attrs=[
+              ui_button(frame.t_key(@gen.I18nKey::TopicsFlag), attrs=[
                 @view.attr("type", "submit"),
                 @view.attr_class("action-button"),
               ]),
@@ -711,7 +730,7 @@ pub fn new_topic_page(
         upload_url="/uploads",
         editor_script=frame.editor_script(), i18n=Some(frame.i18n),
       ),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsNewTopicSubmit))], attrs=[
+      ui_button(frame.t_key(@gen.I18nKey::TopicsNewTopicSubmit), attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
@@ -743,7 +762,7 @@ pub fn edit_post_page(
           upload_url="/uploads",
           editor_script=frame.editor_script(), i18n=Some(frame.i18n),
         ),
-        @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsEditPostSave))], attrs=[
+        ui_button(frame.t_key(@gen.I18nKey::TopicsEditPostSave), attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-primary"),
         ]),

@@ -11,7 +11,7 @@ pub fn messages_page(
     let names : Array[@view.VNode] = []
     for user in participants {
       names.push(
-        @view.span([@view.text(user.username)], attrs=[
+        ui_badge(user.username, attrs=[
           @view.attr_class("participant-chip"),
         ]),
       )
@@ -22,7 +22,7 @@ pub fn messages_page(
           @view.div([
             @view.text(topic.title),
             if unread {
-              @view.span([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesNewBadge))], attrs=[
+              ui_badge(frame.t_key(@gen.I18nKey::PagesMessagesNewBadge), attrs=[
                 @view.attr_class("unread-badge"),
               ])
             } else {
@@ -43,9 +43,11 @@ pub fn messages_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesTitle))]),
-      @view.a(safe_url("/my/messages/new"), [
-        @view.text(frame.t_key(@gen.I18nKey::PagesMessagesNew)),
-      ], attrs=[@view.attr_class("button button-primary")]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::PagesMessagesNew),
+        "/my/messages/new",
+        attrs=[@view.attr_class("button button-primary")],
+      ),
     ], attrs=[@view.attr_class("page-header page-header-actions")]),
   ]
   if rows.is_empty() {
@@ -70,29 +72,46 @@ pub fn new_message_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesNew))]),
-      @view.a(safe_url("/my/messages"), [
-        @view.text(frame.t_key(@gen.I18nKey::PagesMessagesBack)),
-      ], attrs=[@view.attr_class("muted-link")]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::PagesMessagesBack),
+        "/my/messages",
+        attrs=[@view.attr_class("muted-link")],
+      ),
     ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(safe_url("/my/messages"), frame.csrf_token, [
-      @view.text_field(
-        "recipients",
-        label=Some(frame.t_key(@gen.I18nKey::PagesMessagesRecipients)),
-        value=recipients,
+      ui_field(
+        frame.t_key(@gen.I18nKey::PagesMessagesRecipients),
+        [ui_input(name="recipients", value=recipients, errors~, attrs=[@view.attr("id", "recipients")])],
+        name="recipients",
         errors~,
+        attrs=[@view.attr_class("field field-recipients")],
       ),
-      @view.text_field("title", label=Some(frame.t_key(@gen.I18nKey::PagesMessagesTitleField)), value=title, errors~),
-      @view.textarea_field(
-        "raw",
-        label=Some(frame.t_key(@gen.I18nKey::PagesMessagesMessageField)),
-        value=raw,
+      ui_field(
+        frame.t_key(@gen.I18nKey::PagesMessagesTitleField),
+        [ui_input(name="title", value=title, errors~, attrs=[@view.attr("id", "title")])],
+        name="title",
         errors~,
-        attrs=[
-          @view.attr_class("composer-input tall"),
-          @view.attr("data-draft-key", "new_message"),
+        attrs=[@view.attr_class("field field-title")],
+      ),
+      ui_field(
+        frame.t_key(@gen.I18nKey::PagesMessagesMessageField),
+        [
+          ui_textarea(
+            name="raw",
+            value=raw,
+            errors~,
+            attrs=[
+              @view.attr_class("composer-input tall"),
+              @view.attr("id", "raw"),
+              @view.attr("data-draft-key", "new_message"),
+            ],
+          ),
         ],
+        name="raw",
+        errors~,
+        attrs=[@view.attr_class("field field-raw")],
       ),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesSend))], attrs=[
+      ui_button(frame.t_key(@gen.I18nKey::PagesMessagesSend), attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),

@@ -72,40 +72,53 @@ pub fn signup_page(
       @view.text(frame.t_key(@gen.I18nKey::UsersSignupDescription)),
     ], attrs=[@view.attr_class("page-description")]),
     @view.form_with_csrf(safe_url("/users"), frame.csrf_token, [
-      @view.text_field(
-        "username",
-        label=Some(frame.t_key(@gen.I18nKey::UsersSignupUsername)),
-        value=values.username,
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersSignupUsername),
+        [ui_input(
+          name="username",
+          value=values.username,
+          errors~,
+          attrs=[@view.attr("required", "")],
+        )],
+        name="username",
         errors~,
-        required=true,
+        attrs=[@view.attr_class("field field-username")],
       ),
-      @view.text_field(
-        "name",
-        label=Some(frame.t_key(@gen.I18nKey::UsersSignupFullNameOptional)),
-        value=values.name,
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersSignupFullNameOptional),
+        [ui_input(name="name", value=values.name, errors~)],
+        name="name",
         errors~,
+        attrs=[@view.attr_class("field field-name")],
       ),
-      @view.text_field(
-        "email",
-        label=Some(frame.t_key(@gen.I18nKey::UsersSignupEmail)),
-        value=values.email,
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersSignupEmail),
+        [ui_input(
+          name="email",
+          value=values.email,
+          input_type="email",
+          errors~,
+          attrs=[@view.attr("required", "")],
+        )],
+        name="email",
         errors~,
-        required=true,
-        attrs=[@view.attr("type", "email")],
+        attrs=[@view.attr_class("field field-email")],
       ),
-      @view.text_field(
-        "password",
-        label=Some(frame.t_key(@gen.I18nKey::UsersSignupPasswordHint)),
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersSignupPasswordHint),
+        [ui_input(name="password", input_type="password", errors~)],
+        name="password",
         errors~,
-        attrs=[@view.attr("type", "password")],
+        attrs=[@view.attr_class("field field-password")],
       ),
-      @view.text_field(
-        "invite",
-        label=Some(frame.t_key(@gen.I18nKey::UsersSignupInviteCode)),
-        value=values.invite,
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersSignupInviteCode),
+        [ui_input(name="invite", value=values.invite, errors~)],
+        name="invite",
         errors~,
+        attrs=[@view.attr_class("field field-invite")],
       ),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::AuthSignupButton))], attrs=[
+      ui_button(frame.t_key(@gen.I18nKey::AuthSignupButton), attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
@@ -143,21 +156,24 @@ fn profile_actions(
     Some(viewer) =>
       if viewer.id == user.id {
         [
-          @view.a(safe_url("/preferences"), [@view.text(frame.t_key(@gen.I18nKey::UsersProfilePreferences))], attrs=[
-            @view.attr_class("button"),
-          ]),
+          ui_link_button(
+            frame.t_key(@gen.I18nKey::UsersProfilePreferences),
+            "/preferences",
+            attrs=[@view.attr_class("button")],
+          ),
         ]
       } else {
         let path = "/u/" + user.username + "/mute"
         [
           @view.form_with_csrf(safe_url(path), frame.csrf_token, [
-            @view.button([
-              @view.icon(name="bell", size=16L),
-              @view.text(if muted { frame.t_key(@gen.I18nKey::UsersProfileUnmute) } else { frame.t_key(@gen.I18nKey::UsersProfileMute) }),
-            ], attrs=[
-              @view.attr("type", "submit"),
-              @view.attr_class("button muted-button"),
-            ]),
+            ui_icon_text_button(
+              "bell",
+              if muted { frame.t_key(@gen.I18nKey::UsersProfileUnmute) } else { frame.t_key(@gen.I18nKey::UsersProfileMute) },
+              attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("button muted-button"),
+              ],
+            ),
           ], http_method=if muted { "delete" } else { "post" }, attrs=[
             @view.attr_class("inline-form"),
           ]),
@@ -170,7 +186,7 @@ fn profile_actions(
                 [("spam", frame.t_key(@gen.I18nKey::UsersProfileFlagSpam)), ("inappropriate", frame.t_key(@gen.I18nKey::UsersProfileFlagInappropriate))],
                 label=Some(frame.t_key(@gen.I18nKey::UsersProfileFlagMember)),
               ),
-              @view.button([@view.text(frame.t_key(@gen.I18nKey::UsersProfileFlag))], attrs=[
+              ui_button(frame.t_key(@gen.I18nKey::UsersProfileFlag), attrs=[
                 @view.attr("type", "submit"),
                 @view.attr_class("action-button"),
               ]),
@@ -199,16 +215,16 @@ pub fn profile_page(
       @view.div([
         @view.text("@" + user.username),
         if user.admin {
-          @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileAdmin))], attrs=[@view.attr_class("topic-flag")])
+          ui_badge(frame.t_key(@gen.I18nKey::UsersProfileAdmin), attrs=[@view.attr_class("topic-flag")])
         } else if user.moderator {
-          @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileModerator))], attrs=[@view.attr_class("topic-flag")])
+          ui_badge(frame.t_key(@gen.I18nKey::UsersProfileModerator), attrs=[@view.attr_class("topic-flag")])
         } else {
           @view.VNode::Empty
         },
         @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileJoined) + time_ago_long(frame.now(), user.created_at))]),
         @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileSeen) + time_ago_long(frame.now(), user.last_seen_at))]),
         @view.a(safe_url("/u?order=likes&period=all"), [
-          @view.span([@view.text(trust_level_badge(progress.level))], attrs=[
+          ui_badge(trust_level_badge(progress.level), attrs=[
             @view.attr_class("trust-pill"),
             @view.attr("title", trust_level_name(progress.level, i18n=Some(frame.i18n))),
           ]),
@@ -290,7 +306,7 @@ pub fn profile_page(
   let member_bits : Array[@view.VNode] = []
   for group in groups {
     member_bits.push(
-      @view.a(safe_url("/g/" + group.slug), [@view.text(group.name)], attrs=[
+      ui_link_button(group.name, "/g/" + group.slug, attrs=[
         @view.attr_class("group-chip"),
       ]),
     )
@@ -356,26 +372,42 @@ pub fn preferences_page(
   let content : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text(frame.t_key(@gen.I18nKey::UsersProfilePreferences))]),
-      @view.a(safe_url("/preferences/notifications"), [
-        @view.text(frame.t_key(@gen.I18nKey::UsersPreferencesNotificationSettings)),
-      ], attrs=[@view.attr_class("muted-link")]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::UsersPreferencesNotificationSettings),
+        "/preferences/notifications",
+        attrs=[@view.attr_class("muted-link")],
+      ),
     ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(safe_url("/preferences"), frame.csrf_token, [
-      @view.text_field("name", label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesFullName)), value=values.name, errors~),
-      @view.textarea_field(
-        "bio",
-        label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesBio)),
-        value=values.bio,
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersPreferencesFullName),
+        [ui_input(name="name", value=values.name, errors~)],
+        name="name",
         errors~,
+        attrs=[@view.attr_class("field field-name")],
       ),
-      @view.text_field(
-        "location",
-        label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesLocation)),
-        value=values.location,
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersPreferencesBio),
+        [ui_textarea(name="bio", value=values.bio, errors~)],
+        name="bio",
         errors~,
+        attrs=[@view.attr_class("field field-bio")],
       ),
-      @view.text_field("website", label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesWebsite)), value=values.website, errors~),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::UsersPreferencesSave))], attrs=[
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersPreferencesLocation),
+        [ui_input(name="location", value=values.location, errors~)],
+        name="location",
+        errors~,
+        attrs=[@view.attr_class("field field-location")],
+      ),
+      ui_field(
+        frame.t_key(@gen.I18nKey::UsersPreferencesWebsite),
+        [ui_input(name="website", value=values.website, errors~)],
+        name="website",
+        errors~,
+        attrs=[@view.attr_class("field field-website")],
+      ),
+      ui_button(frame.t_key(@gen.I18nKey::UsersPreferencesSave), attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),

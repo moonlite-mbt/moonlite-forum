@@ -199,7 +199,7 @@ pub fn trust_progress_nodes(TrustProgress, i18n? : @view.I18n?) -> Array[@view.V
 
 pub fn ui_alert(Array[@view.VNode], title? : String?, variant? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
-pub fn ui_avatar(String, size? : String) -> @view.VNode
+pub fn ui_avatar(String, size? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
 pub fn ui_badge(String, variant? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
@@ -213,15 +213,17 @@ pub fn ui_card_footer(Array[@view.VNode]) -> @view.VNode
 
 pub fn ui_card_header(String, description? : String?) -> @view.VNode
 
-pub fn ui_checkbox(name~ : String, checked? : Bool, value? : String, label? : String) -> @view.VNode
+pub fn ui_checkbox(name~ : String, checked? : Bool, value? : String, label? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
 pub fn ui_dialog(Array[@view.VNode], is_open? : Bool) -> @view.VNode
 
 pub fn ui_dropdown(Array[@view.VNode], Array[@view.VNode], attrs? : Array[@view.Attr]) -> @view.VNode
 
-pub fn ui_field(String, Array[@view.VNode], name~ : String, hint? : String?, errors? : Map[String, Array[String]]) -> @view.VNode
+pub fn ui_field(String, Array[@view.VNode], name~ : String, hint? : String?, errors? : Map[String, Array[String]], attrs? : Array[@view.Attr]) -> @view.VNode
 
 pub fn ui_icon_button(String, label~ : String, variant? : String, attrs? : Array[@view.Attr]) -> @view.VNode
+
+pub fn ui_icon_text_button(String, String, variant? : String, size? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
 pub fn ui_input(name~ : String, value? : String, input_type? : String, placeholder? : String, errors? : Map[String, Array[String]], attrs? : Array[@view.Attr]) -> @view.VNode
 
@@ -241,11 +243,11 @@ pub fn ui_sheet(String, Array[@view.VNode]) -> @view.VNode
 
 pub fn ui_skeleton(width? : String, height? : String) -> @view.VNode
 
-pub fn ui_switch(name~ : String, checked? : Bool, label? : String) -> @view.VNode
+pub fn ui_switch(name~ : String, checked? : Bool, label? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
 pub fn ui_table(Array[String], Array[Array[@view.VNode]], attrs? : Array[@view.Attr]) -> @view.VNode
 
-pub fn ui_tabs(Array[(String, String, Bool)]) -> @view.VNode
+pub fn ui_tabs(Array[(String, String, Bool)], class? : String, tab_class? : String, active_class? : String, attrs? : Array[@view.Attr]) -> @view.VNode
 
 pub fn ui_textarea(name~ : String, value? : String, errors? : Map[String, Array[String]], attrs? : Array[@view.Attr]) -> @view.VNode
 

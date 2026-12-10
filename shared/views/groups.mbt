@@ -16,14 +16,16 @@ fn group_card(frame : Frame, group : GroupView) -> @view.VNode {
     [
       @view.div([
         @view.span([@view.text(group.name)], attrs=[@view.attr_class("group-name")]),
-        @view.span([
-          @view.text(group.member_count.to_string() + frame.t_key(@gen.I18nKey::PagesGroupsMembersSuffix)),
-        ], attrs=[@view.attr_class("group-count")]),
+        ui_badge(
+          group.member_count.to_string() + frame.t_key(@gen.I18nKey::PagesGroupsMembersSuffix),
+          attrs=[@view.attr_class("group-count")],
+        ),
       ], attrs=[@view.attr_class("group-card-head")]),
       @view.p([@view.text(group.bio)], attrs=[@view.attr_class("group-bio")]),
-      @view.span([
-        @view.text(group_visibility_label(frame, group.visibility)),
-      ], attrs=[@view.attr_class("group-visibility")]),
+      ui_badge(
+        group_visibility_label(frame, group.visibility),
+        attrs=[@view.attr_class("group-visibility")],
+      ),
     ],
     attrs=[
       @view.attr_class("group-card"),
@@ -99,7 +101,7 @@ pub fn group_page(
       if is_member {
         actions.push(
           @view.form_with_csrf(safe_url("/g/" + group.slug + "/leave"), frame.csrf_token(), [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsLeave))], attrs=[
+            ui_button(frame.t_key(@gen.I18nKey::PagesGroupsLeave), attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button"),
             ]),
@@ -108,7 +110,7 @@ pub fn group_page(
       } else if group.visibility == 0L {
         actions.push(
           @view.form_with_csrf(safe_url("/g/" + group.slug + "/join"), frame.csrf_token(), [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsJoin))], attrs=[
+            ui_button(frame.t_key(@gen.I18nKey::PagesGroupsJoin), attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button button-primary"),
             ]),
@@ -137,22 +139,19 @@ pub fn group_page(
 }
 
 ///|
-fn admin_group_row(frame : Frame, group : GroupView) -> @view.VNode {
-  @view.tr([
-    @view.td([
-      @view.a(safe_url("/g/" + group.slug), [
-        @view.text(group.name),
-      ]),
+fn admin_group_row(frame : Frame, group : GroupView) -> Array[@view.VNode] {
+  [
+    @view.a(safe_url("/g/" + group.slug), [
+      @view.text(group.name),
     ]),
-    @view.td([@view.text(group.slug)]),
-    @view.td([@view.text(group_visibility_label(frame, group.visibility))]),
-    @view.td([@view.text(group.member_count.to_string())]),
-    @view.td([
-      @view.a(safe_url("/admin/groups/" + group.id.to_string()), [
-        @view.text(frame.t_key(@gen.I18nKey::PagesGroupsEdit)),
-      ]),
-    ]),
-  ], attrs=[@view.attr_class("admin-row")])
+    @view.text(group.slug),
+    @view.text(group_visibility_label(frame, group.visibility)),
+    @view.text(group.member_count.to_string()),
+    ui_link_button(
+      frame.t_key(@gen.I18nKey::PagesGroupsEdit),
+      "/admin/groups/" + group.id.to_string(),
+    ),
+  ]
 }
 
 ///|
@@ -161,25 +160,21 @@ pub fn admin_groups_page(
   groups : Array[GroupView],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
-  let rows : Array[@view.VNode] = []
+  let rows : Array[Array[@view.VNode]] = []
   for group in groups {
     rows.push(admin_group_row(frame, group))
   }
+  let headers = [
+    frame.t_key(@gen.I18nKey::PagesGroupsName),
+    frame.t_key(@gen.I18nKey::PagesGroupsSlug),
+    frame.t_key(@gen.I18nKey::PagesGroupsVisibility),
+    frame.t_key(@gen.I18nKey::PagesGroupsMembers),
+    "",
+  ]
   let listing = if rows.is_empty() {
     @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
-    @view.table([
-      @view.thead([
-        @view.tr([
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsName))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsSlug))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsVisibility))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsMembers))]),
-          @view.th([@view.text("")]),
-        ]),
-      ]),
-      @view.tbody(rows),
-    ], attrs=[@view.attr_class("table")])
+    ui_table(headers, rows, attrs=[@view.attr_class("table")])
   }
   let body : Array[@view.VNode] = [
     @view.div([
@@ -194,7 +189,7 @@ pub fn admin_groups_page(
           ("1", frame.t_key(@gen.I18nKey::PagesGroupsMembersOnly)),
           ("2", frame.t_key(@gen.I18nKey::PagesGroupsStaffOnly)),
         ], label=Some(frame.t_key(@gen.I18nKey::PagesGroupsVisibility))),
-        @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsCreateButton))], attrs=[
+        ui_button(frame.t_key(@gen.I18nKey::PagesGroupsCreateButton), attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-primary"),
         ]),

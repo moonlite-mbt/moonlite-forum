@@ -3,18 +3,16 @@
 
 
 ///|
-fn email_row(frame : Frame, log : EmailLogView, now : Int64) -> @view.VNode {
-  @view.tr([
-    @view.td([
-      @view.a(safe_url("/admin/emails/" + log.id.to_string()), [
-        @view.text(log.subject),
-      ]),
+fn email_row(frame : Frame, log : EmailLogView, now : Int64) -> Array[@view.VNode] {
+  [
+    @view.a(safe_url("/admin/emails/" + log.id.to_string()), [
+      @view.text(log.subject),
     ]),
-    @view.td([@view.text(log.recipient)],),
-    @view.td([@view.text(log.email_type)]),
-    @view.td([@view.text(email_status_label(log.status, i18n=Some(frame.i18n)))]),
-    @view.td([@view.text(time_ago(now, log.created_at))]),
-  ])
+    @view.text(log.recipient),
+    @view.text(log.email_type),
+    @view.text(email_status_label(log.status, i18n=Some(frame.i18n))),
+    @view.text(time_ago(now, log.created_at)),
+  ]
 }
 
 ///|
@@ -22,25 +20,21 @@ pub fn admin_emails_page(
   frame : Frame,
   logs : Array[EmailLogView],
 ) -> @view.VNode {
-  let rows : Array[@view.VNode] = []
+  let rows : Array[Array[@view.VNode]] = []
   for log in logs {
     rows.push(email_row(frame, log, frame.now()))
   }
+  let headers = [
+    frame.t_key(@gen.I18nKey::AdminEmailsColSubject),
+    frame.t_key(@gen.I18nKey::AdminEmailsColTo),
+    frame.t_key(@gen.I18nKey::AdminEmailsColType),
+    frame.t_key(@gen.I18nKey::AdminEmailsColStatus),
+    frame.t_key(@gen.I18nKey::AdminEmailsColWhen),
+  ]
   let listing = if rows.is_empty() {
     @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
-    @view.table([
-      @view.thead([
-        @view.tr([
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColSubject))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColTo))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColType))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColStatus))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColWhen))]),
-        ]),
-      ]),
-      @view.tbody(rows),
-    ], attrs=[@view.attr_class("table")])
+    ui_table(headers, rows, attrs=[@view.attr_class("table")])
   }
   admin_page(frame, "emails", frame.t_key(@gen.I18nKey::AdminEmailsTitle), [
     @view.div([
@@ -54,7 +48,7 @@ pub fn admin_emails_page(
           safe_url("/admin/digests/daily"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsSendDaily))], attrs=[
+            ui_button(frame.t_key(@gen.I18nKey::AdminEmailsSendDaily), attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button button-small"),
             ]),
@@ -65,7 +59,7 @@ pub fn admin_emails_page(
           safe_url("/admin/digests/weekly"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsSendWeekly))], attrs=[
+            ui_button(frame.t_key(@gen.I18nKey::AdminEmailsSendWeekly), attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("action-button"),
             ]),

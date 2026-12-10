@@ -6,12 +6,10 @@
 
 ///|
 fn editor_tool(icon_name : String, command : String, label : String) -> @view.VNode {
-  @view.button([@view.icon(name=icon_name, size=15L)], attrs=[
-    ui_class(["ui-btn", "ui-btn-ghost", "ui-btn-icon", "ml-editor-tool"]),
+  ui_icon_button(icon_name, label=label, variant="ghost", attrs=[
+    @view.attr_class("ml-editor-tool"),
     @view.attr("type", "button"),
     @view.attr("data-md", command),
-    @view.attr("title", label),
-    @view.attr("aria-label", label),
   ])
 }
 
@@ -40,8 +38,7 @@ pub fn markdown_editor(
   i18n~ : @view.I18n? = None,
 ) -> @view.VNode {
   let textarea_attrs : Array[@view.Attr] = [
-    ui_class(["ui-textarea", "ml-editor-input"]),
-    @view.attr("name", "raw"),
+    @view.attr_class("ml-editor-input"),
     @view.attr("rows", rows),
     @view.attr("data-editor-input", ""),
     @view.attr("spellcheck", "true"),
@@ -95,7 +92,7 @@ pub fn markdown_editor(
     @view.div([
       editor_tab(i18n_or(i18n, @gen.I18nKey::LayoutEditorWrite, "Write"), "write", true),
       editor_tab(i18n_or(i18n, @gen.I18nKey::LayoutEditorPreview, "Preview"), "preview", false),
-      @view.span([@view.text(i18n_or(i18n, @gen.I18nKey::LayoutEditorBadge, "Markdown"))], attrs=[ui_class(["ml-editor-badge"])]),
+      ui_badge(i18n_or(i18n, @gen.I18nKey::LayoutEditorBadge, "Markdown"), attrs=[@view.attr_class("ml-editor-badge")]),
     ], attrs=[
       ui_class(["ui-tabs", "ml-editor-tabs"]),
       @view.attr("role", "tablist"),
@@ -115,7 +112,7 @@ pub fn markdown_editor(
       @view.attr("aria-label", i18n_or(i18n, @gen.I18nKey::LayoutEditorFormatting, "Formatting")),
     ]),
     @view.div([
-      @view.textarea([@view.text(value)], attrs=textarea_attrs),
+      ui_textarea(name="raw", value=value, errors=errors, attrs=textarea_attrs),
       @view.div([], attrs=[
         @view.attr_id("preview-raw"),
         ui_class(["ml-editor-preview", "hidden"]),

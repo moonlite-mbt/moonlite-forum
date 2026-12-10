@@ -11,12 +11,13 @@ pub fn badge_type_class(badge_type : Int64) -> String {
 
 ///|
 pub fn badge_chip(badge : BadgeView) -> @view.VNode {
-  @view.span([
-    @view.text(badge.name),
-  ], attrs=[
-    @view.attr_class("badge-chip " + badge_type_class(badge.badge_type)),
-    @view.attr("title", badge.description),
-  ])
+  ui_badge(
+    badge.name,
+    attrs=[
+      @view.attr_class("badge-chip " + badge_type_class(badge.badge_type)),
+      @view.attr("title", badge.description),
+    ],
+  )
 }
 
 ///|
@@ -43,14 +44,14 @@ fn badge_card(
     faces.push(avatar(user, size="xs"))
     shown = shown + 1
   }
-  @view.div([
+  ui_card([
     @view.div([
-      @view.span([@view.text(badge.icon)], attrs=[
+      ui_badge(badge.icon, attrs=[
         @view.attr_class("badge-icon " + badge_type_class(badge.badge_type)),
       ]),
       @view.div([
         @view.h3([@view.text(badge.name)]),
-        @view.span([@view.text(badge_type_label(frame, badge.badge_type))], attrs=[
+        ui_badge(badge_type_label(frame, badge.badge_type), attrs=[
           @view.attr_class("badge-tier"),
         ]),
       ]),
@@ -99,7 +100,7 @@ fn admin_badge_row(
   frame : Frame,
   badge : BadgeView,
   holders : Array[AuthorView],
-) -> @view.VNode {
+) -> Array[@view.VNode] {
   let grants : Array[@view.VNode] = []
   for user in holders {
     grants.push(
@@ -112,7 +113,7 @@ fn admin_badge_row(
           @view.span([@view.text("@" + user.username)], attrs=[
             @view.attr_class("grant-name"),
           ]),
-          @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesRevoke))], attrs=[
+          ui_button(frame.t_key(@gen.I18nKey::PagesBadgesRevoke), attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("button button-small"),
           ]),
@@ -122,12 +123,12 @@ fn admin_badge_row(
       ),
     )
   }
-  @view.tr([
-    @view.td([@view.text(badge.name)]),
-    @view.td([@view.text(badge_type_label(frame, badge.badge_type))]),
-    @view.td([@view.text(badge.description)]),
-    @view.td(grants),
-  ], attrs=[@view.attr_class("admin-row")])
+  [
+    @view.text(badge.name),
+    @view.text(badge_type_label(frame, badge.badge_type)),
+    @view.text(badge.description),
+    @view.div(grants),
+  ]
 }
 
 ///|
@@ -137,26 +138,22 @@ pub fn admin_badges_page(
   holders : Map[Int64, Array[AuthorView]],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
-  let rows : Array[@view.VNode] = []
+  let rows : Array[Array[@view.VNode]] = []
   let options : Array[(String, String)] = []
   for badge in badges {
     rows.push(admin_badge_row(frame, badge, holders.get(badge.id).unwrap_or([])))
     options.push((badge.id.to_string(), badge.name))
   }
+  let headers = [
+    frame.t_key(@gen.I18nKey::PagesBadgesName),
+    frame.t_key(@gen.I18nKey::PagesBadgesTier),
+    frame.t_key(@gen.I18nKey::PagesBadgesDescription),
+    frame.t_key(@gen.I18nKey::PagesBadgesAwarded),
+  ]
   let listing = if rows.is_empty() {
     @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
-    @view.table([
-      @view.thead([
-        @view.tr([
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesName))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesTier))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesDescription))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesAwarded))]),
-        ]),
-      ]),
-      @view.tbody(rows),
-    ], attrs=[@view.attr_class("table")])
+    ui_table(headers, rows, attrs=[@view.attr_class("table")])
   }
   let body : Array[@view.VNode] = [
     @view.div([
@@ -172,7 +169,7 @@ pub fn admin_badges_page(
           ("2", "Silver"),
           ("3", "Bronze"),
         ], label=Some(frame.t_key(@gen.I18nKey::PagesBadgesTier))),
-        @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesCreateButton))], attrs=[
+        ui_button(frame.t_key(@gen.I18nKey::PagesBadgesCreateButton), attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-primary"),
         ]),
@@ -183,7 +180,7 @@ pub fn admin_badges_page(
       @view.form_with_csrf(safe_url("/admin/badges/grant"), frame.csrf_token, [
         select_field("badge_id", options, label=Some(frame.t_key(@gen.I18nKey::PagesBadgesBadge))),
         @view.text_field("username", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesUsername))),
-        @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesGrant))], attrs=[
+        ui_button(frame.t_key(@gen.I18nKey::PagesBadgesGrant), attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button"),
         ]),

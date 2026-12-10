@@ -22,9 +22,10 @@ fn category_box(frame : Frame, box : CategoryBox) -> @view.VNode {
       @view.a(safe_url(topic.path), [@view.text(topic.title)], attrs=[
         @view.attr_class("category-topic-link"),
       ]),
-      @view.span([@view.text(pluralize(topic.replies, frame.t_key(@gen.I18nKey::TopicsReplySingular), frame.t_key(@gen.I18nKey::TopicsReplyPlural)))], attrs=[
-        @view.attr_class("category-topic-meta"),
-      ]),
+      ui_badge(
+        pluralize(topic.replies, frame.t_key(@gen.I18nKey::TopicsReplySingular), frame.t_key(@gen.I18nKey::TopicsReplyPlural)),
+        attrs=[@view.attr_class("category-topic-meta")],
+      ),
     ], attrs=[@view.attr_class("category-topic")]))
   }
   if rows.is_empty() {
@@ -32,7 +33,7 @@ fn category_box(frame : Frame, box : CategoryBox) -> @view.VNode {
       @view.attr_class("empty-state"),
     ]))
   }
-  @view.div([
+  ui_card([
     @view.div([
       @view.span([], attrs=[
         @view.attr_class("category-box-color"),
@@ -52,7 +53,7 @@ fn category_box(frame : Frame, box : CategoryBox) -> @view.VNode {
       @view.attr_class("category-box-description"),
     ]),
     @view.div(rows, attrs=[@view.attr_class("category-box-topics")]),
-  ], attrs=[@view.attr_class("category-box ui-card")])
+  ], attrs=[@view.attr_class("category-box")])
 }
 
 ///|

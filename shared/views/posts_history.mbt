@@ -17,9 +17,10 @@ pub fn history_page(
 ) -> @view.VNode {
   let body : Array[@view.VNode] = [
     @view.p([
-      @view.a(safe_url(topic_path_view(topic)), [
-        @view.text(frame.t_key(@gen.I18nKey::TopicsBackTo) + topic.title),
-      ]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::TopicsBackTo) + topic.title,
+        topic_path_view(topic),
+      ),
     ], attrs=[@view.attr_class("history-back")]),
     @view.h1([@view.text(frame.t_key(@gen.I18nKey::TopicsHistoryTitle))]),
     @view.p([

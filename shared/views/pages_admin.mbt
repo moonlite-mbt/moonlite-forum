@@ -3,24 +3,27 @@
 ///|
 pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
   let item = fn(name : String, path : String, label : String) {
-    @view.a(safe_url(path), [@view.text(label)], attrs=[
-      @view.attr_class(if active == name { "tab tab-active" } else { "tab" }),
-    ])
+    (label, path, active == name)
   }
-  @view.nav([
-    item("dashboard", "/admin", frame.t_key(@gen.I18nKey::AdminNavDashboard)),
-    item("categories", "/admin/categories", frame.t_key(@gen.I18nKey::AdminNavCategories)),
-    item("review", "/admin/flags", frame.t_key(@gen.I18nKey::AdminNavReview)),
-    item("watched_words", "/admin/watched-words", frame.t_key(@gen.I18nKey::AdminNavWatchedWords)),
-    item("users", "/admin/users", frame.t_key(@gen.I18nKey::AdminNavUsers)),
-    item("groups", "/admin/groups", frame.t_key(@gen.I18nKey::AdminNavGroups)),
-    item("badges", "/admin/badges", frame.t_key(@gen.I18nKey::AdminNavBadges)),
-    item("invites", "/admin/invites", frame.t_key(@gen.I18nKey::AdminNavInvites)),
-    item("api_keys", "/admin/api-keys", frame.t_key(@gen.I18nKey::AdminNavApiKeys)),
-    item("emails", "/admin/emails", frame.t_key(@gen.I18nKey::AdminNavEmails)),
-    item("messages", "/admin/messages", frame.t_key(@gen.I18nKey::AdminNavMessages)),
-    item("logs", "/admin/logs", frame.t_key(@gen.I18nKey::AdminNavLogs)),
-  ], attrs=[@view.attr_class("tabs")])
+  ui_tabs(
+    [
+      item("dashboard", "/admin", frame.t_key(@gen.I18nKey::AdminNavDashboard)),
+      item("categories", "/admin/categories", frame.t_key(@gen.I18nKey::AdminNavCategories)),
+      item("review", "/admin/flags", frame.t_key(@gen.I18nKey::AdminNavReview)),
+      item("watched_words", "/admin/watched-words", frame.t_key(@gen.I18nKey::AdminNavWatchedWords)),
+      item("users", "/admin/users", frame.t_key(@gen.I18nKey::AdminNavUsers)),
+      item("groups", "/admin/groups", frame.t_key(@gen.I18nKey::AdminNavGroups)),
+      item("badges", "/admin/badges", frame.t_key(@gen.I18nKey::AdminNavBadges)),
+      item("invites", "/admin/invites", frame.t_key(@gen.I18nKey::AdminNavInvites)),
+      item("api_keys", "/admin/api-keys", frame.t_key(@gen.I18nKey::AdminNavApiKeys)),
+      item("emails", "/admin/emails", frame.t_key(@gen.I18nKey::AdminNavEmails)),
+      item("messages", "/admin/messages", frame.t_key(@gen.I18nKey::AdminNavMessages)),
+      item("logs", "/admin/logs", frame.t_key(@gen.I18nKey::AdminNavLogs)),
+    ],
+    class="tabs",
+    tab_class="tab",
+    active_class="tab-active",
+  )
 }
 
 ///|
@@ -93,20 +96,40 @@ fn category_form(
   submit : String,
 ) -> @view.VNode {
   @view.form_with_csrf(safe_url(action), frame.csrf_token, [
-    @view.text_field("name", label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesName)), value=values.name, errors~),
-    @view.text_field("slug", label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesSlug)), value=values.slug, errors~),
-    @view.text_field("color", label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesColour)), value=values.color, errors~),
-    @view.textarea_field(
-      "description",
-      label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesDescription)),
-      value=values.description,
+    ui_field(
+      frame.t_key(@gen.I18nKey::AdminCategoriesName),
+      [ui_input(name="name", value=values.name, attrs=[@view.attr("id", "name")], errors~)],
+      name="name",
       errors~,
+      attrs=[@view.attr_class("field field-name")],
     ),
-    @view.text_field(
-      "position",
-      label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesPosition)),
-      value=values.position,
+    ui_field(
+      frame.t_key(@gen.I18nKey::AdminCategoriesSlug),
+      [ui_input(name="slug", value=values.slug, attrs=[@view.attr("id", "slug")], errors~)],
+      name="slug",
       errors~,
+      attrs=[@view.attr_class("field field-slug")],
+    ),
+    ui_field(
+      frame.t_key(@gen.I18nKey::AdminCategoriesColour),
+      [ui_input(name="color", value=values.color, attrs=[@view.attr("id", "color")], errors~)],
+      name="color",
+      errors~,
+      attrs=[@view.attr_class("field field-color")],
+    ),
+    ui_field(
+      frame.t_key(@gen.I18nKey::AdminCategoriesDescription),
+      [ui_textarea(name="description", value=values.description, attrs=[@view.attr("id", "description")], errors~)],
+      name="description",
+      errors~,
+      attrs=[@view.attr_class("field field-description")],
+    ),
+    ui_field(
+      frame.t_key(@gen.I18nKey::AdminCategoriesPosition),
+      [ui_input(name="position", value=values.position, attrs=[@view.attr("id", "position")], errors~)],
+      name="position",
+      errors~,
+      attrs=[@view.attr_class("field field-position")],
     ),
     select_field(
       "parent_id",
@@ -115,13 +138,14 @@ fn category_form(
       selected=Some(values.parent_id),
       errors~,
     ),
-    @view.text_field(
-      "groups",
-      label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesVisibleGroups)),
-      value=values.groups,
+    ui_field(
+      frame.t_key(@gen.I18nKey::AdminCategoriesVisibleGroups),
+      [ui_input(name="groups", value=values.groups, attrs=[@view.attr("id", "groups")], errors~)],
+      name="groups",
       errors~,
+      attrs=[@view.attr_class("field field-groups")],
     ),
-    @view.button([@view.text(submit)], attrs=[
+    ui_button(submit, attrs=[
       @view.attr("type", "submit"),
       @view.attr_class("button button-primary"),
     ]),
@@ -150,9 +174,11 @@ fn category_row(frame : Frame, category : CategoryView, child : Bool) -> @view.V
     ], attrs=[@view.attr_class("meta")]),
   )
   children.push(
-    @view.a(safe_url("/admin/categories/" + category.id.to_string() + "/edit"), [
-      @view.text(frame.t_key(@gen.I18nKey::AdminCategoriesEdit)),
-    ], attrs=[@view.attr_class("link-button")]),
+    ui_link_button(
+      frame.t_key(@gen.I18nKey::AdminCategoriesEdit),
+      "/admin/categories/" + category.id.to_string() + "/edit",
+      attrs=[@view.attr_class("link-button")],
+    ),
   )
   @view.div(children, attrs=[
     @view.attr_class(if child { "admin-row child-row" } else { "admin-row" }),
@@ -208,7 +234,7 @@ pub fn admin_category_edit_page(
       safe_url("/admin/categories/" + category.id.to_string()),
       frame.csrf_token,
       [
-        @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminCategoriesDelete))], attrs=[
+        ui_button(frame.t_key(@gen.I18nKey::AdminCategoriesDelete), variant="danger", attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("danger"),
         ]),
@@ -244,7 +270,7 @@ pub fn admin_watched_words_page(
           safe_url("/admin/watched-words/" + word.id.to_string() + "/delete"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminWatchedWordsRemove))], attrs=[
+            ui_button(frame.t_key(@gen.I18nKey::AdminWatchedWordsRemove), attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -258,7 +284,12 @@ pub fn admin_watched_words_page(
     safe_url("/admin/watched-words"),
     frame.csrf_token,
     [
-      @view.text_field("word", label=Some(frame.t_key(@gen.I18nKey::AdminWatchedWordsWordLabel))),
+      ui_field(
+        frame.t_key(@gen.I18nKey::AdminWatchedWordsWordLabel),
+        [ui_input(name="word", attrs=[@view.attr("id", "word")])],
+        name="word",
+        attrs=[@view.attr_class("field field-word")],
+      ),
       select_field(
         "action",
         [
@@ -269,8 +300,13 @@ pub fn admin_watched_words_page(
         ],
         label=Some(frame.t_key(@gen.I18nKey::AdminWatchedWordsActionLabel)),
       ),
-      @view.text_field("replacement", label=Some(frame.t_key(@gen.I18nKey::AdminWatchedWordsReplacementLabel))),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminWatchedWordsAdd))], attrs=[
+      ui_field(
+        frame.t_key(@gen.I18nKey::AdminWatchedWordsReplacementLabel),
+        [ui_input(name="replacement", attrs=[@view.attr("id", "replacement")])],
+        name="replacement",
+        attrs=[@view.attr_class("field field-replacement")],
+      ),
+      ui_button(frame.t_key(@gen.I18nKey::AdminWatchedWordsAdd), attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
@@ -311,7 +347,7 @@ fn review_decision_form(
         @view.attr("name", "decision"),
         @view.attr("value", decision),
       ]),
-      @view.button([@view.text(label)], attrs=[
+      ui_button(label, attrs=[
         @view.attr("type", "submit"),
         @view.attr_class(if primary { "button" } else { "action-button" }),
       ]),
@@ -353,10 +389,10 @@ pub fn admin_review_page(
       @view.div([
         @view.strong([@view.text(reviewable.target_type + ": " + entry.label)]),
         @view.span([@view.text(" · " + frame.t_key(@gen.I18nKey::AdminReviewReportedBy) + " " + entry.reporter + " " + frame.t_key(@gen.I18nKey::AdminReviewAs) + " " + reviewable.reason)]),
-        @view.span([@view.text(" · " + frame.t_key(@gen.I18nKey::AdminReviewScore) + " " + reviewable.score.to_string())], attrs=[
+        ui_badge(" · " + frame.t_key(@gen.I18nKey::AdminReviewScore) + " " + reviewable.score.to_string(), attrs=[
           @view.attr_class("review-score"),
         ]),
-        @view.span([@view.text(" · " + time_ago(frame.now(), reviewable.created_at, i18n=Some(frame.i18n)))], attrs=[
+        ui_badge(" · " + time_ago(frame.now(), reviewable.created_at, i18n=Some(frame.i18n)), attrs=[
           @view.attr_class("topic-age"),
         ]),
       ], attrs=[@view.attr_class("review-head")]),
@@ -381,7 +417,7 @@ pub fn admin_review_page(
           safe_url(path + "/claim"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminReviewClaim))], attrs=[
+            ui_button(frame.t_key(@gen.I18nKey::AdminReviewClaim), attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("action-button"),
             ]),
@@ -431,14 +467,14 @@ pub fn admin_users_page(
   for user in users {
     let badges : Array[@view.VNode] = []
     if user.admin {
-      badges.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileAdmin))], attrs=[@view.attr_class("topic-flag")]))
+      badges.push(ui_badge(frame.t_key(@gen.I18nKey::UsersProfileAdmin), attrs=[@view.attr_class("topic-flag")]))
     }
     if user.moderator {
-      badges.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileModerator))], attrs=[@view.attr_class("topic-flag")]))
+      badges.push(ui_badge(frame.t_key(@gen.I18nKey::UsersProfileModerator), attrs=[@view.attr_class("topic-flag")]))
     }
     let controls : Array[@view.VNode] = []
     if pending.contains(user.id) {
-      badges.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::AdminUsersPendingApproval))], attrs=[
+      badges.push(ui_badge(frame.t_key(@gen.I18nKey::AdminUsersPendingApproval), attrs=[
         @view.attr_class("topic-flag danger-flag"),
       ]))
       controls.push(
@@ -446,7 +482,7 @@ pub fn admin_users_page(
           safe_url("/admin/users/" + user.id.to_string() + "/approve"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminUsersApprove))], attrs=[
+            ui_button(frame.t_key(@gen.I18nKey::AdminUsersApprove), attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -465,7 +501,7 @@ pub fn admin_users_page(
             @view.attr("name", "role"),
             @view.attr("value", action),
           ]),
-          @view.button([@view.text(label)], attrs=[
+          ui_button(label, attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("link-button"),
           ]),
@@ -490,13 +526,13 @@ pub fn admin_users_page(
     let state_label = sanction_state(user, frame.now())
     if state_label != "active" {
       badges.push(
-        @view.span([@view.text(state_label)], attrs=[
+        ui_badge(state_label, attrs=[
           @view.attr_class("topic-flag danger-flag"),
         ]),
       )
     }
     let sanction_button = fn(action : String, label : String) {
-      @view.button([@view.text(label)], attrs=[
+      ui_button(label, attrs=[
         @view.attr("type", "submit"),
         @view.attr("name", "action"),
         @view.attr("value", action),

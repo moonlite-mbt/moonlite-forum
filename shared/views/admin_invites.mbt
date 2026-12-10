@@ -10,18 +10,18 @@ pub(all) struct InviteEntry {
 }
 
 ///|
-fn invite_row(frame : Frame, entry : InviteEntry) -> @view.VNode {
+fn invite_row(frame : Frame, entry : InviteEntry) -> Array[@view.VNode] {
   let creator = match entry.creator {
     Some(author) => author.username
     None => "deleted"
   }
-  @view.tr([
-    @view.td([@view.code([@view.text(entry.code)])]),
-    @view.td([@view.text(if entry.email.is_empty() { "any" } else { entry.email })]),
-    @view.td([@view.text(entry.uses_left.to_string())]),
-    @view.td([@view.text("@" + creator)]),
-    @view.td([@view.text(time_ago(frame.now(), entry.created_at))]),
-  ])
+  [
+    @view.code([@view.text(entry.code)]),
+    @view.text(if entry.email.is_empty() { "any" } else { entry.email }),
+    @view.text(entry.uses_left.to_string()),
+    @view.text("@" + creator),
+    @view.text(time_ago(frame.now(), entry.created_at)),
+  ]
 }
 
 ///|
@@ -30,51 +30,49 @@ pub fn admin_invites_page(
   invites : Array[InviteEntry],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
-  let rows : Array[@view.VNode] = []
+  let rows : Array[Array[@view.VNode]] = []
   for entry in invites {
     rows.push(invite_row(frame, entry))
   }
+  let headers = [
+    frame.t_key(@gen.I18nKey::AdminInvitesColCode),
+    frame.t_key(@gen.I18nKey::AdminInvitesColEmail),
+    frame.t_key(@gen.I18nKey::AdminInvitesUsesLeft),
+    frame.t_key(@gen.I18nKey::AdminInvitesColCreatedBy),
+    frame.t_key(@gen.I18nKey::AdminInvitesColCreated),
+  ]
   let table = if rows.is_empty() {
     @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
-    @view.table([
-      @view.thead([
-        @view.tr([
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColCode))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColEmail))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesUsesLeft))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColCreatedBy))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColCreated))]),
-        ]),
-      ]),
-      @view.tbody(rows),
-    ], attrs=[@view.attr_class("admin-table invites-table")])
+    ui_table(headers, rows, attrs=[@view.attr_class("admin-table invites-table")])
   }
   let content : Array[@view.VNode] = [
     @view.p([
       @view.text(frame.t_key(@gen.I18nKey::AdminInvitesDescription)),
     ], attrs=[@view.attr_class("page-description")]),
     @view.form_with_csrf(safe_url("/admin/invites"), frame.csrf_token, [
-      @view.text_field(
-        "email",
-        label=Some(frame.t_key(@gen.I18nKey::AdminInvitesEmailLabel)),
+      ui_field(
+        frame.t_key(@gen.I18nKey::AdminInvitesEmailLabel),
+        [ui_input(name="email", input_type="email", attrs=[@view.attr("id", "email")], errors~)],
+        name="email",
         errors~,
-        attrs=[@view.attr("type", "email")],
+        attrs=[@view.attr_class("field field-email")],
       ),
-      @view.text_field(
-        "uses",
-        label=Some("Uses left"),
-        value="1",
+      ui_field(
+        "Uses left",
+        [ui_input(name="uses", value="1", input_type="number", attrs=[@view.attr("id", "uses"), @view.attr("min", "1")], errors~)],
+        name="uses",
         errors~,
-        attrs=[@view.attr("type", "number"), @view.attr("min", "1")],
+        attrs=[@view.attr_class("field field-uses")],
       ),
-      @view.button([
-        @view.icon(name="sparkles", size=16L),
-        @view.text(frame.t_key(@gen.I18nKey::AdminInvitesCreate)),
-      ], attrs=[
-        @view.attr("type", "submit"),
-        @view.attr_class("button button-primary inline-flex"),
-      ]),
+      ui_icon_text_button(
+        "sparkles",
+        frame.t_key(@gen.I18nKey::AdminInvitesCreate),
+        attrs=[
+          @view.attr("type", "submit"),
+          @view.attr_class("button button-primary inline-flex"),
+        ],
+      ),
     ], attrs=[@view.attr_class("stacked invite-form")]),
     table,
   ]

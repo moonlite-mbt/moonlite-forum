@@ -7,7 +7,14 @@ pub fn staff_logs_page(
   actors : Map[Int64, String],
   targets : Map[Int64, String],
 ) -> @view.VNode {
-  let rows : Array[@view.VNode] = []
+  let headers = [
+    frame.t_key(@gen.I18nKey::AdminModerationColWhen),
+    frame.t_key(@gen.I18nKey::AdminModerationColActor),
+    frame.t_key(@gen.I18nKey::AdminModerationColAction),
+    frame.t_key(@gen.I18nKey::AdminModerationColTarget),
+    frame.t_key(@gen.I18nKey::AdminModerationColDetails),
+  ]
+  let rows : Array[Array[@view.VNode]] = []
   for log in logs {
     rows.push(
       staff_log_row(
@@ -21,18 +28,7 @@ pub fn staff_logs_page(
   let listing = if rows.is_empty() {
     @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
-    @view.table([
-      @view.thead([
-        @view.tr([
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColWhen))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColActor))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColAction))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColTarget))]),
-          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColDetails))]),
-        ]),
-      ]),
-      @view.tbody(rows),
-    ], attrs=[@view.attr_class("table")])
+    ui_table(headers, rows, attrs=[@view.attr_class("table")])
   }
   admin_page(frame, "logs", frame.t_key(@gen.I18nKey::AdminModerationTitle), [
     @view.div([listing], attrs=[@view.attr_class("panel")]),
@@ -45,14 +41,14 @@ fn staff_log_row(
   log : StaffLogView,
   actor : String,
   target : String,
-) -> @view.VNode {
-  @view.tr([
-    @view.td([@view.text(time_ago(frame.now(), log.created_at))]),
-    @view.td([@view.text(actor)]),
-    @view.td([@view.text(log.action)]),
-    @view.td([@view.text(target)]),
-    @view.td([@view.text(log.details)]),
-  ])
+) -> Array[@view.VNode] {
+  [
+    @view.text(time_ago(frame.now(), log.created_at)),
+    @view.text(actor),
+    @view.text(log.action),
+    @view.text(target),
+    @view.text(log.details),
+  ]
 }
 
 ///|

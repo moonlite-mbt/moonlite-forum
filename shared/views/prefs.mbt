@@ -87,9 +87,11 @@ pub fn notification_preferences_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.h1([@view.text(frame.t_key(@gen.I18nKey::UsersPrefsTitle))]),
-      @view.a(safe_url("/preferences"), [
-        @view.text(frame.t_key(@gen.I18nKey::UsersPrefsBack)),
-      ], attrs=[@view.attr_class("muted-link")]),
+      ui_link_button(
+        frame.t_key(@gen.I18nKey::UsersPrefsBack),
+        "/preferences",
+        attrs=[@view.attr_class("muted-link")],
+      ),
     ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(
       safe_url("/preferences/notifications"),
@@ -119,7 +121,7 @@ pub fn notification_preferences_page(
             ),
           ], attrs=[@view.attr_class("hint")]),
         ], attrs=[@view.attr_class("panel")]),
-        @view.button([@view.text(frame.t_key(@gen.I18nKey::UsersPrefsSave))], attrs=[
+        ui_button(frame.t_key(@gen.I18nKey::UsersPrefsSave), attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-primary"),
         ]),

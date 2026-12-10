@@ -47,16 +47,16 @@ pub fn trust_progress_nodes(
 ) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = [
     @view.div([
-      @view.span([
-        @view.text(trust_level_badge(progress.level) + " · " + trust_level_name(progress.level, i18n=i18n)),
-      ], attrs=[@view.attr_class("trust-level")]),
-      @view.span([
-        @view.text(
-          progress.posts.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatPosts, " posts · ") +
-          progress.likes.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatLikes, " likes · ") +
-          progress.days.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatDays, " days"),
-        ),
-      ], attrs=[@view.attr_class("trust-stats")]),
+      ui_badge(
+        trust_level_badge(progress.level) + " · " + trust_level_name(progress.level, i18n=i18n),
+        attrs=[@view.attr_class("trust-level")],
+      ),
+      ui_badge(
+        progress.posts.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatPosts, " posts · ") +
+        progress.likes.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatLikes, " likes · ") +
+        progress.days.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatDays, " days"),
+        attrs=[@view.attr_class("trust-stats")],
+      ),
     ], attrs=[@view.attr_class("trust-head")]),
   ]
   if progress.level < 3L {

@@ -2,7 +2,7 @@
 
 ///|
 fn avatar_letters(display : String, username : String, size : String) -> @view.VNode {
-  @view.div([@view.text(avatar_letter_of(display, username))], attrs=[
+  ui_avatar(avatar_letter_of(display, username), size=size, attrs=[
     @view.attr_class("avatar avatar-" + size),
   ])
 }
@@ -23,7 +23,7 @@ pub fn avatar_viewer(viewer : @view.Viewer, size~ : String = "md") -> @view.VNod
 ///|
 pub fn category_pill(category : CategoryView) -> @view.VNode {
   let style = "background-color: #" + category.color + ";"
-  @view.span([@view.text(category.name)], attrs=[
+  ui_badge(category.name, attrs=[
     @view.attr_class("category-pill"),
     @view.attr("style", style),
   ])
@@ -53,14 +53,16 @@ fn nav_link(frame : Frame, path : String, label : String, name : String) -> @vie
 fn search_form(frame : Frame) -> @view.VNode {
   @view.div([
     @view.form(safe_url("/search"), [
-      @view.input(attrs=[
-        @view.attr("type", "search"),
-        @view.attr("name", "q"),
-        @view.attr("placeholder", frame.t_key(@gen.I18nKey::LayoutSearchPlaceholder)),
-        @view.attr_class("search-input"),
-        @view.attr("data-autocomplete", "/search/autocomplete"),
-        @view.attr("autocomplete", "off"),
-      ]),
+      ui_input(
+        name="q",
+        input_type="search",
+        placeholder=frame.t_key(@gen.I18nKey::LayoutSearchPlaceholder),
+        attrs=[
+          @view.attr_class("search-input"),
+          @view.attr("data-autocomplete", "/search/autocomplete"),
+          @view.attr("autocomplete", "off"),
+        ],
+      ),
     ], http_method="get", attrs=[@view.attr_class("search-form")]),
     @view.div([], attrs=[
       @view.attr_id("search-suggestions"),
@@ -76,7 +78,7 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
       let badge : Array[@view.VNode] = []
       if frame.unread_notifications > 0L {
         badge.push(
-          @view.span([@view.text(frame.unread_notifications.to_string())], attrs=[
+          ui_badge(frame.unread_notifications.to_string(), attrs=[
             @view.attr_class("count-badge"),
           ]),
         )
@@ -113,10 +115,13 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
       }
       account_items.push(
         @view.form_with_csrf(safe_url("/logout"), frame.csrf_token, [
-          @view.button([@view.text(frame.t_key(@gen.I18nKey::NavLogout))], attrs=[
-            @view.attr("type", "submit"),
-            @view.attr_class("ui-dropdown-item"),
-          ]),
+          ui_button(
+            frame.t_key(@gen.I18nKey::NavLogout),
+            attrs=[
+              @view.attr("type", "submit"),
+              @view.attr_class("ui-dropdown-item"),
+            ],
+          ),
         ], http_method="delete", attrs=[@view.attr_class("inline-form")]),
       )
       let account_menu = ui_dropdown([
@@ -180,18 +185,23 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
 fn floating_controls(frame : Frame) -> @view.VNode {
   let locale_path = if frame.locale() == "zh" { "/locale/en" } else { "/locale/zh" }
   @view.div([
-    @view.a(safe_url(locale_path), [@view.text(frame.t_key(@gen.I18nKey::LayoutLocaleSwitch))], attrs=[
-      @view.attr_class("floating-tool locale-switch"),
-    ]),
-    @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutNavDark))], attrs=[
-      @view.attr_id("theme-toggle"),
-      @view.attr_class("floating-tool theme-toggle"),
-      @view.attr("type", "button"),
-      @view.attr("aria-label", frame.t_key(@gen.I18nKey::LayoutNavToggleDarkMode)),
-      @view.attr("aria-pressed", "false"),
-      @view.attr("data-label-light", frame.t_key(@gen.I18nKey::LayoutNavLight)),
-      @view.attr("data-label-dark", frame.t_key(@gen.I18nKey::LayoutNavDark)),
-    ]),
+    ui_link_button(
+      frame.t_key(@gen.I18nKey::LayoutLocaleSwitch),
+      locale_path,
+      attrs=[@view.attr_class("floating-tool locale-switch")],
+    ),
+    ui_button(
+      frame.t_key(@gen.I18nKey::LayoutNavDark),
+      attrs=[
+        @view.attr_id("theme-toggle"),
+        @view.attr_class("floating-tool theme-toggle"),
+        @view.attr("type", "button"),
+        @view.attr("aria-label", frame.t_key(@gen.I18nKey::LayoutNavToggleDarkMode)),
+        @view.attr("aria-pressed", "false"),
+        @view.attr("data-label-light", frame.t_key(@gen.I18nKey::LayoutNavLight)),
+        @view.attr("data-label-dark", frame.t_key(@gen.I18nKey::LayoutNavDark)),
+      ],
+    ),
   ], attrs=[@view.attr_class("floating-tools")])
 }
 
@@ -200,14 +210,14 @@ fn flash_nodes(frame : Frame) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = []
   match frame.notice {
     Some(message) =>
-      nodes.push(@view.div([@view.text(message)], attrs=[
+      nodes.push(ui_alert([@view.text(message)], attrs=[
         @view.attr_class("flash flash-notice"),
       ]))
     None => ()
   }
   match frame.alert {
     Some(message) =>
-      nodes.push(@view.div([@view.text(message)], attrs=[
+      nodes.push(ui_alert([@view.text(message)], attrs=[
         @view.attr_class("flash flash-alert"),
       ]))
     None => ()
@@ -341,7 +351,7 @@ fn unread_badge(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
     return []
   }
   [
-    @view.span([@view.text(card.unread.to_string())], attrs=[
+    ui_badge(card.unread.to_string(), attrs=[
       @view.attr_class("unread-badge"),
       @view.attr("title", frame.t_key(@gen.I18nKey::LayoutTopicUnreadReplies)),
     ]),
@@ -473,9 +483,10 @@ pub fn pagination(
       attrs=[@view.attr_class("button")],
     ))
   }
-  nodes.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::LayoutPaginationPagePrefix) + page.to_string() + frame.t_key(@gen.I18nKey::LayoutPaginationPageSuffix))], attrs=[
-    @view.attr_class("page-indicator"),
-  ]))
+  nodes.push(ui_badge(
+    frame.t_key(@gen.I18nKey::LayoutPaginationPagePrefix) + page.to_string() + frame.t_key(@gen.I18nKey::LayoutPaginationPageSuffix),
+    attrs=[@view.attr_class("page-indicator")],
+  ))
   if has_more {
     let next = query_path(base_path, extra, page + 1)
     nodes.push(ui_link_button(
@@ -576,10 +587,13 @@ pub fn notifications_page(
     @view.div([
       @view.h1([@view.text(frame.t_key(@gen.I18nKey::LayoutNotificationsTitle))]),
       @view.form_with_csrf(safe_url("/notifications/read_all"), frame.csrf_token, [
-        @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutNotificationsMarkAllRead))], attrs=[
-          @view.attr("type", "submit"),
-          @view.attr_class("button"),
-        ]),
+        ui_button(
+          frame.t_key(@gen.I18nKey::LayoutNotificationsMarkAllRead),
+          attrs=[
+            @view.attr("type", "submit"),
+            @view.attr_class("button"),
+          ],
+        ),
       ], attrs=[@view.attr_class("inline-form")]),
     ], attrs=[@view.attr_class("page-header")]),
   ]
@@ -594,9 +608,10 @@ pub fn notifications_page(
       @view.div([
         @view.strong([@view.text(entry.actor_name)]),
         @view.span([@view.text(" " + entry.summary)]),
-        @view.span([@view.text(" · " + time_ago(frame.now(), notification.created_at, i18n=Some(frame.i18n)))], attrs=[
-          @view.attr_class("topic-age"),
-        ]),
+        ui_badge(
+          " · " + time_ago(frame.now(), notification.created_at, i18n=Some(frame.i18n)),
+          attrs=[@view.attr_class("topic-age")],
+        ),
       ], attrs=[@view.attr_class("notification-text")]),
       @view.div([
         @view.a(safe_url(entry.href), [@view.text(entry.topic_title)]),
@@ -609,10 +624,13 @@ pub fn notifications_page(
           safe_url("/notifications/" + notification.id.to_string() + "/read"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutNotificationsMarkRead))], attrs=[
-              @view.attr("type", "submit"),
-              @view.attr_class("link-button"),
-            ]),
+            ui_button(
+              frame.t_key(@gen.I18nKey::LayoutNotificationsMarkRead),
+              attrs=[
+                @view.attr("type", "submit"),
+                @view.attr_class("link-button"),
+              ],
+            ),
           ],
           attrs=[@view.attr_class("inline-form")],
         ),
@@ -642,13 +660,16 @@ pub fn search_page(
   let content : Array[@view.VNode] = [
     @view.h1([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchTitle))]),
     @view.form(safe_url("/search"), [
-      @view.input(attrs=[
-        @view.attr("type", "search"),
-        @view.attr("name", "q"),
-        @view.attr("value", query),
-        @view.attr_class("search-input wide"),
-      ]),
-      @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchButton))], attrs=[@view.attr("type", "submit")]),
+      ui_input(
+        name="q",
+        value=query,
+        input_type="search",
+        attrs=[@view.attr_class("search-input wide")],
+      ),
+      ui_button(
+        frame.t_key(@gen.I18nKey::LayoutSearchButton),
+        attrs=[@view.attr("type", "submit")],
+      ),
     ], http_method="get", attrs=[@view.attr_class("search-page-form")]),
   ]
   if query.is_empty() {
@@ -685,7 +706,7 @@ pub fn tags_page(
     pills.push(
       @view.a(safe_url("/tag/" + tag.name), [
         @view.span([@view.text(tag.name)]),
-        @view.span([@view.text(tag.topic_count.to_string())], attrs=[
+        ui_badge(tag.topic_count.to_string(), attrs=[
           @view.attr_class("tag-count"),
         ]),
       ], attrs=[@view.attr_class("tag-card")]),

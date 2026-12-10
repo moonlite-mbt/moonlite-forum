@@ -50,6 +50,25 @@ pub fn ui_icon_button(
 }
 
 ///|
+/// Button with a leading icon, for actions that need both a glyph and a label.
+pub fn ui_icon_text_button(
+  icon_name : String,
+  label : String,
+  variant~ : String = "default",
+  size~ : String = "md",
+  attrs~ : Array[@view.Attr] = [],
+) -> @view.VNode {
+  let classes = ["ui-btn", ui_variant("ui-btn", variant)]
+  if size != "md" {
+    classes.push(ui_variant("ui-btn", size))
+  }
+  @view.button(
+    [@view.icon(name=icon_name, size=16L), @view.text(label)],
+    attrs=@view.merge_attrs([[ui_class(classes)], attrs]),
+  )
+}
+
+///|
 pub fn ui_link_button(
   label : String,
   href : String,
@@ -238,6 +257,7 @@ pub fn ui_field(
   name~ : String,
   hint~ : String? = None,
   errors~ : Map[String, Array[String]] = Map([]),
+  attrs~ : Array[@view.Attr] = [],
 ) -> @view.VNode {
   let nodes : Array[@view.VNode] = [ui_label(label, for_name=Some(name))]
   for node in children {
@@ -255,7 +275,7 @@ pub fn ui_field(
       ui_class(["ui-error"]),
     ]))
   }
-  @view.div(nodes, attrs=[ui_class(["ui-field"])])
+  @view.div(nodes, attrs=@view.merge_attrs([[ui_class(["ui-field"])], attrs]))
 }
 
 ///|
@@ -291,35 +311,41 @@ pub fn ui_checkbox(
   checked~ : Bool = false,
   value~ : String = "1",
   label~ : String = "",
+  attrs~ : Array[@view.Attr] = [],
 ) -> @view.VNode {
-  let attrs : Array[@view.Attr] = [
+  let input_attrs : Array[@view.Attr] = [
     @view.attr("type", "checkbox"),
     @view.attr("name", name),
     @view.attr("value", value),
     ui_class(["ui-checkbox"]),
   ]
   if checked {
-    attrs.push(@view.attr("checked", ""))
+    input_attrs.push(@view.attr("checked", ""))
   }
   @view.label([
-    @view.input(attrs=attrs),
+    @view.input(attrs=@view.merge_attrs([input_attrs, attrs])),
     @view.span([@view.text(label)]),
   ], attrs=[ui_class(["ui-choice"])])
 }
 
 ///|
-pub fn ui_switch(name~ : String, checked~ : Bool = false, label~ : String = "") -> @view.VNode {
-  let attrs : Array[@view.Attr] = [
+pub fn ui_switch(
+  name~ : String,
+  checked~ : Bool = false,
+  label~ : String = "",
+  attrs~ : Array[@view.Attr] = [],
+) -> @view.VNode {
+  let input_attrs : Array[@view.Attr] = [
     @view.attr("type", "checkbox"),
     @view.attr("name", name),
     @view.attr("value", "1"),
     ui_class(["ui-switch"]),
   ]
   if checked {
-    attrs.push(@view.attr("checked", ""))
+    input_attrs.push(@view.attr("checked", ""))
   }
   @view.label([
-    @view.input(attrs=attrs),
+    @view.input(attrs=@view.merge_attrs([input_attrs, attrs])),
     @view.span([@view.text(label)]),
   ], attrs=[ui_class(["ui-choice"])])
 }
@@ -375,21 +401,27 @@ pub fn ui_table(
 }
 
 ///|
-pub fn ui_tabs(items : Array[(String, String, Bool)]) -> @view.VNode {
+pub fn ui_tabs(
+  items : Array[(String, String, Bool)],
+  class~ : String = "ui-tabs",
+  tab_class~ : String = "ui-tab",
+  active_class~ : String = "ui-tab-active",
+  attrs~ : Array[@view.Attr] = [],
+) -> @view.VNode {
   let links : Array[@view.VNode] = []
   for item in items {
     let (label, href, active) = item
     links.push(
       @view.a(safe_url(href), [@view.text(label)], attrs=[
         ui_class(if active {
-          ["ui-tab", "ui-tab-active"]
+          [tab_class, active_class]
         } else {
-          ["ui-tab"]
+          [tab_class]
         }),
       ]),
     )
   }
-  @view.nav(links, attrs=[ui_class(["ui-tabs"])])
+  @view.nav(links, attrs=@view.merge_attrs([[ui_class([class])], attrs]))
 }
 
 ///|
@@ -440,12 +472,16 @@ pub fn ui_separator() -> @view.VNode {
 }
 
 ///|
-pub fn ui_avatar(letter : String, size~ : String = "md") -> @view.VNode {
+pub fn ui_avatar(
+  letter : String,
+  size~ : String = "md",
+  attrs~ : Array[@view.Attr] = [],
+) -> @view.VNode {
   let classes = ["ui-avatar"]
   if size != "md" {
     classes.push(ui_variant("ui-avatar", size))
   }
-  @view.span([@view.text(letter)], attrs=[ui_class(classes)])
+  @view.span([@view.text(letter)], attrs=@view.merge_attrs([[ui_class(classes)], attrs]))
 }
 
 ///|

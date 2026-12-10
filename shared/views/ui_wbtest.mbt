@@ -141,3 +141,58 @@ test "form and status components render their ui classes" {
     }
   }
 }
+
+///
+test "extended component attributes keep legacy classes and semantics" {
+  let icon_button = @view.render(
+    ui_icon_text_button(
+      "check",
+      "Apply",
+      variant="secondary",
+      attrs=[@view.attr("type", "submit"), @view.attr_class("button button-primary")],
+    ),
+  )
+  for needle in [
+    "class=\"ui-btn ui-btn-secondary button button-primary\"",
+    "type=\"submit\"",
+    ">Apply<",
+  ] {
+    if !icon_button.contains(needle) {
+      fail("icon text button is missing " + needle)
+    }
+  }
+  let tabs = @view.render(
+    ui_tabs(
+      [("All", "/latest", true)],
+      class="tabs",
+      tab_class="tab",
+      active_class="tab-active",
+    ),
+  )
+  for needle in ["class=\"tabs\"", "class=\"tab tab-active\"", "href=\"/latest\""] {
+    if !tabs.contains(needle) {
+      fail("legacy tabs are missing " + needle)
+    }
+  }
+  let avatar = @view.render(
+    ui_avatar("M", size="sm", attrs=[@view.attr_class("avatar avatar-sm")]),
+  )
+  for needle in ["ui-avatar ui-avatar-sm avatar avatar-sm", ">M<"] {
+    if !avatar.contains(needle) {
+      fail("avatar is missing " + needle)
+    }
+  }
+  let checkbox = @view.render(
+    ui_checkbox(
+      name="digest",
+      checked=true,
+      label="Digest",
+      attrs=[@view.attr_class("checkbox-input")],
+    ),
+  )
+  for needle in ["ui-checkbox checkbox-input", "checked", ">Digest<"] {
+    if !checkbox.contains(needle) {
+      fail("checkbox is missing " + needle)
+    }
+  }
+}
