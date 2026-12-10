@@ -177,6 +177,7 @@ pub(all) struct TopicView {
   excerpt : String
   archetype : String
   slow_mode_seconds : Int64
+  split_from_topic_id : Int64
 }
 
 ///|

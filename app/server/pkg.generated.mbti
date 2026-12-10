@@ -8,7 +8,6 @@ import {
   "laplaceliu/moonlite/controller",
   "laplaceliu/moonlite/core",
   "laplaceliu/moonlite/forum/app/db",
-  "laplaceliu/moonlite/forum/app/model",
   "laplaceliu/moonlite/forum/gen",
   "laplaceliu/moonlite/forum/shared/views",
   "laplaceliu/moonlite/http",
@@ -35,19 +34,21 @@ pub fn admin_email_action() -> async (@controller.Context[AppState]) -> @http.Re
 
 pub fn admin_emails_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn admin_group_page(@views.Frame, @model.Group, Array[@model.User], Map[String, Array[String]]) -> @view.VNode
+pub fn admin_group_page(@views.Frame, @gen.Group, Array[@gen.User], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_group_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn admin_groups_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn admin_messages_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn admin_users_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn all_badges(AppState) -> Array[@model.Badge] raise @record.DbError
+pub async fn all_badges(AppState) -> Array[@gen.Badge] raise @record.DbError
 
-pub async fn all_categories(AppState) -> Array[@model.Category] raise @record.DbError
+pub async fn all_categories(AppState) -> Array[@gen.Category] raise @record.DbError
 
-pub async fn all_groups(AppState) -> Array[@model.Group] raise @record.DbError
+pub async fn all_groups(AppState) -> Array[@gen.Group] raise @record.DbError
 
 pub fn api_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -65,39 +66,39 @@ pub async fn apply_words(AppState, String) -> WordResult raise @controller.Contr
 
 pub fn approve_user_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn attach_tag(AppState, @model.Topic, String) -> Unit raise @record.DbError
+pub async fn attach_tag(AppState, @gen.Topic, String) -> Unit raise @record.DbError
 
-pub async fn authenticate_api_key(AppState, @http.Request) -> @model.ApiKey?
+pub async fn authenticate_api_key(AppState, @http.Request) -> @gen.ApiKey?
 
 pub fn autocomplete_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn badge_by_id(AppState, Int64) -> @model.Badge? raise @record.DbError
+pub async fn badge_by_id(AppState, Int64) -> @gen.Badge? raise @record.DbError
 
-pub async fn badge_by_slug(AppState, String) -> @model.Badge? raise @record.DbError
+pub async fn badge_by_slug(AppState, String) -> @gen.Badge? raise @record.DbError
 
-pub async fn badge_holders(AppState) -> Map[Int64, Array[@model.User]] raise @record.DbError
+pub async fn badge_holders(AppState) -> Map[Int64, Array[@gen.User]] raise @record.DbError
 
 pub fn badges_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn badges_for_user(AppState, @model.User) -> Array[@model.Badge] raise @record.DbError
+pub async fn badges_for_user(AppState, @gen.User) -> Array[@gen.Badge] raise @record.DbError
 
 pub fn bookmark_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn can_create_in(AppState, @model.User?, Int64) -> Bool
+pub async fn can_create_in(AppState, @gen.User?, Int64) -> Bool
 
-pub fn can_edit_post(@model.User?, @model.Post) -> Bool
+pub fn can_edit_post(@gen.User?, @gen.Post) -> Bool
 
-pub async fn can_moderate_category(AppState, @model.User?, Int64) -> Bool
+pub async fn can_moderate_category(AppState, @gen.User?, Int64) -> Bool
 
-pub async fn can_reply_in(AppState, @model.User?, Int64) -> Bool
+pub async fn can_reply_in(AppState, @gen.User?, Int64) -> Bool
 
-pub async fn can_view_private_topic(AppState, @model.User?, @model.Topic) -> Bool raise @record.DbError
+pub async fn can_view_private_topic(AppState, @gen.User?, @gen.Topic) -> Bool raise @record.DbError
 
 pub fn categories_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn category_by_slug(AppState, String) -> @model.Category? raise @record.DbError
+pub async fn category_by_slug(AppState, String) -> @gen.Category? raise @record.DbError
 
-pub async fn category_permission_map(AppState, @model.User?) -> Map[Int64, CategoryPermission]
+pub async fn category_permission_map(AppState, @gen.User?) -> Map[Int64, CategoryPermission]
 
 pub fn claim_reviewable_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -117,9 +118,9 @@ pub fn create_topic_action() -> async (@controller.Context[AppState]) -> @http.R
 
 pub fn create_watched_word_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn current_user(AppState, @http.Request) -> @model.User? raise @record.DbError
+pub async fn current_user(AppState, @http.Request) -> @gen.User? raise @record.DbError
 
-pub async fn current_viewer(AppState, @http.Request) -> @model.User?
+pub async fn current_viewer(AppState, @http.Request) -> @gen.User?
 
 pub fn dashboard_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -137,7 +138,7 @@ pub fn directory_action() -> async (@controller.Context[AppState]) -> @http.Resp
 
 pub fn directory_cutoff(String, Int64) -> Int64
 
-pub async fn draft_for(AppState, Int64, String) -> @model.Draft? raise @record.DbError
+pub async fn draft_for(AppState, Int64, String) -> @gen.Draft? raise @record.DbError
 
 pub fn drafts_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -145,7 +146,7 @@ pub fn edit_category_action() -> async (@controller.Context[AppState]) -> @http.
 
 pub fn edit_post_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn ensure_can_post(AppState, @model.User) -> Unit raise @controller.ControllerError
+pub async fn ensure_can_post(AppState, @gen.User) -> Unit raise @controller.ControllerError
 
 pub fn flag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -169,27 +170,27 @@ pub fn form_text(Array[(String, String)], String) -> String
 
 pub fn form_value(Array[(String, String)], String) -> String?
 
-pub async fn frame_for(AppState, @controller.Context[AppState], @model.User?) -> @views.Frame
+pub async fn frame_for(AppState, @controller.Context[AppState], @gen.User?) -> @views.Frame
 
 pub async fn grant_badge(AppState, Int64, String) -> Bool raise @record.DbError
 
 pub fn grant_badge_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn group_by_id(AppState, Int64) -> @model.Group? raise @record.DbError
+pub async fn group_by_id(AppState, Int64) -> @gen.Group? raise @record.DbError
 
-pub async fn group_by_slug(AppState, String) -> @model.Group? raise @record.DbError
+pub async fn group_by_slug(AppState, String) -> @gen.Group? raise @record.DbError
 
 pub async fn group_member(AppState, Int64, Int64) -> Bool raise @record.DbError
 
-pub async fn group_members(AppState, Int64, limit? : Int32) -> Array[@model.User] raise @record.DbError
+pub async fn group_members(AppState, Int64, limit? : Int32) -> Array[@gen.User] raise @record.DbError
 
 pub fn group_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn groups_for_user(AppState, @model.User) -> Array[@model.Group] raise @record.DbError
+pub async fn groups_for_user(AppState, @gen.User) -> Array[@gen.Group] raise @record.DbError
 
 pub fn groups_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn hidden_category_ids(AppState, @model.User?) -> Array[Int64]
+pub async fn hidden_category_ids(AppState, @gen.User?) -> Array[Int64]
 
 pub fn i18n_for(String) -> @view.I18n
 
@@ -207,21 +208,21 @@ pub fn like_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn like_term(String) -> String
 
-pub fn liked_post_ids(Array[@model.PostAction]) -> Map[Int64, Bool]
+pub fn liked_post_ids(Array[@gen.PostAction]) -> Map[Int64, Bool]
 
 pub fn listing_action(String, String?) -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn load_liked(AppState, @model.User?, Array[@model.Post]) -> Map[Int64, Bool] raise @record.DbError
+pub async fn load_liked(AppState, @gen.User?, Array[@gen.Post]) -> Map[Int64, Bool] raise @record.DbError
 
-pub async fn load_post_view(AppState, @model.User?, @model.Post, @model.Topic) -> @views.PostView raise @record.DbError
+pub async fn load_post_view(AppState, @gen.User?, @gen.Post, @gen.Topic) -> @views.PostView raise @record.DbError
 
-pub async fn load_topic_cards(AppState, @model.User?, Array[@model.Topic]) -> Array[@views.TopicCard] raise @record.DbError
+pub async fn load_topic_cards(AppState, @gen.User?, Array[@gen.Topic]) -> Array[@views.TopicCard] raise @record.DbError
 
 pub fn locale_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn locale_for(@http.Request) -> String
 
-pub async fn log_staff(AppState, @model.User, String, String, Int64, String) -> Unit
+pub async fn log_staff(AppState, @gen.User, String, String, Int64, String) -> Unit
 
 pub fn login_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -233,7 +234,7 @@ pub fn mark_all_read_action() -> async (@controller.Context[AppState]) -> @http.
 
 pub fn mark_notification_read_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn mark_read(AppState, @model.User, @model.Topic, Int64) -> Unit raise @record.DbError
+pub async fn mark_read(AppState, @gen.User, @gen.Topic, Int64) -> Unit raise @record.DbError
 
 pub fn mentioned_usernames(String) -> Array[String]
 
@@ -255,13 +256,13 @@ pub fn new_message_action() -> async (@controller.Context[AppState]) -> @http.Re
 
 pub fn new_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn notification_email(AppState, @model.User, String, String, String, String, locale? : String) -> Unit
+pub async fn notification_email(AppState, @gen.User, String, String, String, String, locale? : String) -> Unit
 
 pub fn notification_email_subject(AppState, String, String, String, locale? : String) -> String
 
 pub fn notification_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn notification_summary(@model.Notification, locale? : String) -> String
+pub fn notification_summary(@gen.Notification, locale? : String) -> String
 
 pub fn notification_topic(Int64) -> String
 
@@ -271,9 +272,9 @@ pub fn notifications_stream_action() -> async (@controller.Context[AppState]) ->
 
 pub async fn notify(AppState, Int64, String, Int64, Int64, Int64, locale? : String) -> Unit
 
-pub async fn notify_linked(AppState, @model.Topic, Int64, @model.User, String) -> Unit
+pub async fn notify_linked(AppState, @gen.Topic, Int64, @gen.User, String) -> Unit
 
-pub async fn notify_reply(AppState, @model.Topic, Int64, @model.User, String, Int64) -> Unit
+pub async fn notify_reply(AppState, @gen.Topic, Int64, @gen.User, String, Int64) -> Unit
 
 pub fn page_param(@controller.Context[AppState]) -> Int32
 
@@ -281,11 +282,11 @@ pub fn parse_int64(String) -> Int64?
 
 pub fn permission_of(Map[Int64, CategoryPermission], Int64) -> CategoryPermission
 
-pub fn placeholder_user(Int64, String) -> @model.User
+pub fn placeholder_user(Int64, String) -> @gen.User
 
 pub fn post_revisions_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn post_views(Array[@model.Post], @repo.Loaded[@model.Post, @model.User], Map[Int64, Bool], @model.User?, @model.Topic) -> Array[@views.PostView]
+pub fn post_views(Array[@gen.Post], @repo.Loaded[@gen.Post, @gen.User], Map[Int64, Bool], @gen.User?, @gen.Topic) -> Array[@views.PostView]
 
 pub fn preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -295,25 +296,25 @@ pub async fn private_participant(AppState, Int64, Int64) -> Bool raise @record.D
 
 pub fn profile_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn queue_post_review(AppState, Int64, Int64, @model.User, String, Int64) -> Unit
+pub async fn queue_post_review(AppState, Int64, Int64, @gen.User, String, Int64) -> Unit
 
 pub async fn refresh_group_count(AppState, Int64) -> Unit raise @record.DbError
 
-pub async fn refresh_trust_level(AppState, @model.User) -> Int64 raise @record.DbError
+pub async fn refresh_trust_level(AppState, @gen.User) -> Int64 raise @record.DbError
 
 pub fn remove_group_member_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn reply_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn require_admin(AppState, @http.Request) -> @model.User raise @controller.ControllerError
+pub async fn require_admin(AppState, @http.Request) -> @gen.User raise @controller.ControllerError
 
-pub async fn require_post(AppState, @controller.Context[AppState], name? : String) -> @model.Post raise @controller.ControllerError
+pub async fn require_post(AppState, @controller.Context[AppState], name? : String) -> @gen.Post raise @controller.ControllerError
 
-pub async fn require_staff(AppState, @http.Request) -> @model.User raise @controller.ControllerError
+pub async fn require_staff(AppState, @http.Request) -> @gen.User raise @controller.ControllerError
 
-pub async fn require_topic(AppState, @controller.Context[AppState]) -> @model.Topic raise @controller.ControllerError
+pub async fn require_topic(AppState, @controller.Context[AppState]) -> @gen.Topic raise @controller.ControllerError
 
-pub async fn require_user(AppState, @http.Request) -> @model.User raise @controller.ControllerError
+pub async fn require_user(AppState, @http.Request) -> @gen.User raise @controller.ControllerError
 
 pub fn reset_password_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -367,9 +368,11 @@ pub fn sitemap_action() -> async (@controller.Context[AppState]) -> @http.Respon
 
 pub fn split_tags(String) -> Array[String]
 
+pub fn split_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn staff_logs_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn submit_flag(AppState, @model.User, String, Int64, Int64, Int64, String, String) -> Bool raise @record.DbError
+pub async fn submit_flag(AppState, @gen.User, String, Int64, Int64, Int64, String, String) -> Bool raise @record.DbError
 
 pub fn t_args_req_key(@http.Request, @gen.I18nKey, Map[String, String]) -> String
 
@@ -379,19 +382,21 @@ pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn tags_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn target_user_by_username(AppState, @controller.Context[AppState]) -> @model.User raise @controller.ControllerError
+pub async fn target_user_by_username(AppState, @controller.Context[AppState]) -> @gen.User raise @controller.ControllerError
 
-pub fn topic_last_path(@model.Topic) -> String
+pub fn topic_last_path(@gen.Topic) -> String
 
-pub async fn topic_of(AppState, @model.Post) -> @model.Topic raise @controller.ControllerError
+pub async fn topic_of(AppState, @gen.Post) -> @gen.Topic raise @controller.ControllerError
 
-pub fn topic_path(@model.Topic) -> String
+pub async fn topic_participants(AppState, Int64) -> Array[@gen.User] raise @record.DbError
 
-pub async fn touch_presence(AppState, @model.User) -> Unit
+pub fn topic_path(@gen.Topic) -> String
+
+pub async fn touch_presence(AppState, @gen.User) -> Unit
 
 pub fn unmute_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn unread_notification_count(AppState, @model.User?) -> Int64
+pub async fn unread_notification_count(AppState, @gen.User?) -> Int64
 
 pub fn update_category_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -407,73 +412,73 @@ pub fn update_user_role_action() -> async (@controller.Context[AppState]) -> @ht
 
 pub fn upload_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub async fn user_by_username(AppState, String) -> @model.User? raise @record.DbError
+pub async fn user_by_username(AppState, String) -> @gen.User? raise @record.DbError
 
 pub fn user_card_action() -> async (@controller.Context[AppState]) -> @http.Response
 
-pub fn user_card_json(AppState, @model.User, Array[@model.Group], Array[@model.Badge]) -> @json.Json
+pub fn user_card_json(AppState, @gen.User, Array[@gen.Group], Array[@gen.Badge]) -> @json.Json
 
 pub fn valid_flag_reason(String, String) -> Bool
 
-pub fn view_author(@model.User) -> @views.AuthorView
+pub fn view_author(@gen.User) -> @views.AuthorView
 
-pub fn view_authors(Array[@model.User]) -> Array[@views.AuthorView]
+pub fn view_authors(Array[@gen.User]) -> Array[@views.AuthorView]
 
-pub fn view_badge(@model.Badge) -> @views.BadgeView
+pub fn view_badge(@gen.Badge) -> @views.BadgeView
 
-pub fn view_badge_map(Map[Int64, Array[@model.Badge]]) -> Map[Int64, Array[@views.BadgeView]]
+pub fn view_badge_map(Map[Int64, Array[@gen.Badge]]) -> Map[Int64, Array[@views.BadgeView]]
 
-pub fn view_badges(Array[@model.Badge]) -> Array[@views.BadgeView]
+pub fn view_badges(Array[@gen.Badge]) -> Array[@views.BadgeView]
 
-pub fn view_categories(Array[@model.Category]) -> Array[@views.CategoryView]
+pub fn view_categories(Array[@gen.Category]) -> Array[@views.CategoryView]
 
-pub fn view_category(@model.Category) -> @views.CategoryView
+pub fn view_category(@gen.Category) -> @views.CategoryView
 
-pub fn view_draft(@model.Draft) -> @views.DraftView
+pub fn view_draft(@gen.Draft) -> @views.DraftView
 
-pub fn view_drafts(Array[@model.Draft]) -> Array[@views.DraftView]
+pub fn view_drafts(Array[@gen.Draft]) -> Array[@views.DraftView]
 
-pub fn view_email_log(@model.EmailLog) -> @views.EmailLogView
+pub fn view_email_log(@gen.EmailLog) -> @views.EmailLogView
 
-pub fn view_email_logs(Array[@model.EmailLog]) -> Array[@views.EmailLogView]
+pub fn view_email_logs(Array[@gen.EmailLog]) -> Array[@views.EmailLogView]
 
-pub fn view_flag(@model.Flag) -> @views.FlagView
+pub fn view_flag(@gen.Flag) -> @views.FlagView
 
-pub fn view_group(@model.Group) -> @views.GroupView
+pub fn view_group(@gen.Group) -> @views.GroupView
 
-pub fn view_group_map(Map[Int64, Array[@model.Group]]) -> Map[Int64, Array[@views.GroupView]]
+pub fn view_group_map(Map[Int64, Array[@gen.Group]]) -> Map[Int64, Array[@views.GroupView]]
 
-pub fn view_groups(Array[@model.Group]) -> Array[@views.GroupView]
+pub fn view_groups(Array[@gen.Group]) -> Array[@views.GroupView]
 
-pub fn view_holder_map(Map[Int64, Array[@model.User]]) -> Map[Int64, Array[@views.AuthorView]]
+pub fn view_holder_map(Map[Int64, Array[@gen.User]]) -> Map[Int64, Array[@views.AuthorView]]
 
-pub fn view_notification(@model.Notification) -> @views.NotificationView
+pub fn view_notification(@gen.Notification) -> @views.NotificationView
 
-pub fn view_post(@model.Post) -> @views.PostRowView
+pub fn view_post(@gen.Post) -> @views.PostRowView
 
-pub fn view_posts(Array[@model.Post]) -> Array[@views.PostRowView]
+pub fn view_posts(Array[@gen.Post]) -> Array[@views.PostRowView]
 
-pub fn view_reviewable(@model.Reviewable) -> @views.ReviewableView
+pub fn view_reviewable(@gen.Reviewable) -> @views.ReviewableView
 
-pub fn view_staff_log(@model.StaffLog) -> @views.StaffLogView
+pub fn view_staff_log(@gen.StaffLog) -> @views.StaffLogView
 
-pub fn view_staff_logs(Array[@model.StaffLog]) -> Array[@views.StaffLogView]
+pub fn view_staff_logs(Array[@gen.StaffLog]) -> Array[@views.StaffLogView]
 
-pub fn view_tag(@model.Tag) -> @views.TagView
+pub fn view_tag(@gen.Tag) -> @views.TagView
 
-pub fn view_tags(Array[@model.Tag]) -> Array[@views.TagView]
+pub fn view_tags(Array[@gen.Tag]) -> Array[@views.TagView]
 
-pub fn view_topic(@model.Topic) -> @views.TopicView
+pub fn view_topic(@gen.Topic) -> @views.TopicView
 
-pub fn view_topic_map(Map[Int64, @model.Topic]) -> Map[Int64, @views.TopicView]
+pub fn view_topic_map(Map[Int64, @gen.Topic]) -> Map[Int64, @views.TopicView]
 
-pub fn view_topics(Array[@model.Topic]) -> Array[@views.TopicView]
+pub fn view_topics(Array[@gen.Topic]) -> Array[@views.TopicView]
 
-pub fn view_viewer(@model.User?) -> @views.AuthorView?
+pub fn view_viewer(@gen.User?) -> @views.AuthorView?
 
-pub fn view_watched_word(@model.WatchedWord) -> @views.WatchedWordView
+pub fn view_watched_word(@gen.WatchedWord) -> @views.WatchedWordView
 
-pub fn view_watched_words(Array[@model.WatchedWord]) -> Array[@views.WatchedWordView]
+pub fn view_watched_words(Array[@gen.WatchedWord]) -> Array[@views.WatchedWordView]
 
 pub fn watch_action() -> async (@controller.Context[AppState]) -> @http.Response
 

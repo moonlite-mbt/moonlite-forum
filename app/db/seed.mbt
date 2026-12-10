@@ -39,6 +39,8 @@ async fn insert_user(
     last_seen_at: created_at,
     silenced_until: 0L,
     suspended_until: 0L,
+    warnings: 0L,
+    approved: 1L,
   }
   match repo.insert(@model.user_model(), row) {
     Some(id) => id
@@ -189,6 +191,7 @@ async fn publish_topic(
     excerpt,
     archetype: "regular",
     slow_mode_seconds: 0L,
+    split_from_topic_id: 0L,
   }
   let topic_id = match repo.insert(@model.topic_model(), topic) {
     Some(id) => id

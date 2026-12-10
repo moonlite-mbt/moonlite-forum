@@ -16,6 +16,8 @@ pub(all) struct TopicPageOptions {
   parent_category : CategoryView?
   tags : Array[String]
   posts : Array[PostView]
+  participants : Array[AuthorView]
+  split_from : (String, String)?
   page : Int32
   page_count : Int32
   bookmarked : Bool
@@ -356,6 +358,35 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
     ],
     attrs=[@view.attr_class("inline-form")],
   )
+  let split = @view.form_with_csrf(
+    safe_url(topic_path_view(topic) + "/split"),
+    frame.csrf_token,
+    [
+      @view.input(attrs=[
+        @view.attr("type", "text"),
+        @view.attr("name", "title"),
+        @view.attr("minlength", "3"),
+        @view.attr("maxlength", "200"),
+        @view.attr("placeholder", frame.t_key(@gen.I18nKey::TopicsAdminSplitTitle)),
+        @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSplitTitle)),
+        @view.attr_class("split-title-input"),
+      ]),
+      @view.input(attrs=[
+        @view.attr("type", "number"),
+        @view.attr("name", "from_post_number"),
+        @view.attr("min", "2"),
+        @view.attr("max", topic.highest_post_number.to_string()),
+        @view.attr("value", "2"),
+        @view.attr("aria-label", frame.t_key(@gen.I18nKey::TopicsAdminSplitFromPost)),
+        @view.attr_class("slow-mode-input topic-id-input"),
+      ]),
+      @view.button([@view.text(frame.t_key(@gen.I18nKey::TopicsAdminSplit))], attrs=[
+        @view.attr("type", "submit"),
+        @view.attr_class("action-button"),
+      ]),
+    ],
+    attrs=[@view.attr_class("inline-form split-form")],
+  )
   @view.div([
     toggle("pin", if topic.pinned { frame.t_key(@gen.I18nKey::TopicsAdminUnpin) } else { frame.t_key(@gen.I18nKey::TopicsAdminPin) }),
     toggle("close", if topic.closed { frame.t_key(@gen.I18nKey::TopicsAdminOpen) } else { frame.t_key(@gen.I18nKey::TopicsAdminClose) }),
@@ -364,6 +395,7 @@ fn topic_admin_bar(frame : Frame, topic : TopicView, options : TopicPageOptions)
     toggle("delete", frame.t_key(@gen.I18nKey::TopicsAdminDelete)),
     slow_mode,
     merge,
+    split,
   ], attrs=[@view.attr_class("moderation-bar")])
 }
 
@@ -475,6 +507,15 @@ pub fn topic_page(
     heading.push(category_pill(options.category))
   }
   heading.push(@view.h1([@view.text(topic.title)], attrs=[@view.attr_class("topic-title")]))
+  match options.split_from {
+    Some((title, path)) =>
+      heading.push(
+        @view.a(safe_url(path), [
+          @view.text(frame.t_key(@gen.I18nKey::TopicsSplitFromPrefix) + title),
+        ], attrs=[@view.attr_class("breadcrumb-link split-from")]),
+      )
+    None => ()
+  }
   let tag_nodes : Array[@view.VNode] = []
   for tag in options.tags {
     tag_nodes.push(tag_pill(tag))
@@ -578,12 +619,30 @@ pub fn topic_page(
     @view.div(posts, attrs=[@view.attr_id("topic-posts")]),
     post_pager(frame, topic, options.page, options.page_count),
   ]
+  let participants : Array[@view.VNode] = []
+  for participant in options.participants {
+    participants.push(
+      @view.a(safe_url(author_path(participant)), [
+        avatar(participant, size="sm"),
+      ], attrs=[
+        @view.attr("data-user-card", participant.username),
+        @view.attr("title", participant.username),
+        @view.attr_class("timeline-participant"),
+      ]),
+    )
+  }
   let timeline : Array[@view.VNode] = [
     @view.div([
       @view.strong([@view.text(topic.posts_count.to_string())]),
       @view.text(frame.t_key(@gen.I18nKey::TopicsTimelinePosts)),
     ], attrs=[@view.attr_class("timeline-count")]),
     ui_progress(options.posts.length().to_int64(), max=topic.posts_count),
+    @view.div([
+      @view.span([@view.text(frame.t_key(@gen.I18nKey::TopicsTimelineParticipants))], attrs=[
+        @view.attr_class("timeline-participants-label"),
+      ]),
+      @view.div(participants, attrs=[@view.attr_class("timeline-participants")]),
+    ], attrs=[@view.attr_class("timeline-section")]),
     @view.a(safe_url("#reply"), [@view.text(frame.t_key(@gen.I18nKey::TopicsReply))], attrs=[
       @view.attr_class("timeline-reply"),
     ]),

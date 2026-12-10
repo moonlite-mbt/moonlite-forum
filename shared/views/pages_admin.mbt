@@ -18,6 +18,7 @@ pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
     item("invites", "/admin/invites", frame.t_key(@gen.I18nKey::AdminNavInvites)),
     item("api_keys", "/admin/api-keys", frame.t_key(@gen.I18nKey::AdminNavApiKeys)),
     item("emails", "/admin/emails", frame.t_key(@gen.I18nKey::AdminNavEmails)),
+    item("messages", "/admin/messages", frame.t_key(@gen.I18nKey::AdminNavMessages)),
     item("logs", "/admin/logs", frame.t_key(@gen.I18nKey::AdminNavLogs)),
   ], attrs=[@view.attr_class("tabs")])
 }
@@ -554,4 +555,48 @@ pub fn admin_users_page(
   admin_page(frame, "users", frame.t_key(@gen.I18nKey::AdminUsersTitle), [
     @view.div(rows, attrs=[@view.attr_class("admin-list")]),
   ])
+}
+
+///
+/// Read-only staff index of private conversations.
+pub fn admin_messages_page(
+  frame : Frame,
+  entries : Array[(TopicView, Array[AuthorView])],
+) -> @view.VNode {
+  let rows : Array[@view.VNode] = []
+  for (topic, participants) in entries {
+    let names : Array[String] = []
+    for participant in participants {
+      names.push(participant.username)
+    }
+    rows.push(
+      @view.div([
+        @view.div([
+          @view.a(safe_url(topic_path_view(topic)), [@view.text(topic.title)], attrs=[
+            @view.attr_class("admin-row-title"),
+          ]),
+          @view.span([@view.text(time_ago(frame.now(), topic.last_posted_at))], attrs=[
+            @view.attr_class("meta"),
+          ]),
+        ], attrs=[@view.attr_class("admin-row-head")]),
+        @view.div([
+          @view.span([@view.text(frame.t_key(@gen.I18nKey::AdminMessagesParticipants))], attrs=[
+            @view.attr_class("meta"),
+          ]),
+          @view.text(names.join(", ")),
+          @view.span([@view.text(" · " + pluralize(topic.posts_count, frame.t_key(@gen.I18nKey::AdminMessagesPostSingular), frame.t_key(@gen.I18nKey::AdminMessagesPostPlural)))], attrs=[
+            @view.attr_class("meta"),
+          ]),
+        ], attrs=[@view.attr_class("admin-row-body")]),
+      ], attrs=[@view.attr_class("admin-row")]),
+    )
+  }
+  let listing = if rows.is_empty() {
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminMessagesEmpty))], attrs=[
+      @view.attr_class("empty-state"),
+    ])
+  } else {
+    @view.div(rows, attrs=[@view.attr_class("admin-list")])
+  }
+  admin_page(frame, "messages", frame.t_key(@gen.I18nKey::AdminMessagesTitle), [listing])
 }

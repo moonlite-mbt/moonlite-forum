@@ -67,6 +67,7 @@ fn sample_topic() -> TopicView {
     excerpt: "Hello from the snapshot",
     archetype: "regular",
     slow_mode_seconds: 0L,
+    split_from_topic_id: 0L,
   }
 }
 
@@ -102,6 +103,8 @@ test "topic pages render the post, author, category and actions" {
     parent_category: None,
     tags: ["moonbit"],
     posts: [view],
+    participants: [author],
+    split_from: None,
     page: 1,
     page_count: 1,
     bookmarked: false,

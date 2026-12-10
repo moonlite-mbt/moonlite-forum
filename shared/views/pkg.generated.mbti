@@ -29,6 +29,8 @@ pub fn admin_groups_page(Frame, Array[GroupView], Map[String, Array[String]]) ->
 
 pub fn admin_invites_page(Frame, Array[InviteEntry], Map[String, Array[String]]) -> @view.VNode
 
+pub fn admin_messages_page(Frame, Array[(TopicView, Array[AuthorView])]) -> @view.VNode
+
 pub fn admin_nav(Frame, String) -> @view.VNode
 
 pub fn admin_page(Frame, String, String, Array[@view.VNode]) -> @view.VNode
@@ -529,6 +531,8 @@ pub(all) struct TopicPageOptions {
   parent_category : CategoryView?
   tags : Array[String]
   posts : Array[PostView]
+  participants : Array[AuthorView]
+  split_from : (String, String)?
   page : Int32
   page_count : Int32
   bookmarked : Bool
@@ -561,6 +565,7 @@ pub(all) struct TopicView {
   excerpt : String
   archetype : String
   slow_mode_seconds : Int64
+  split_from_topic_id : Int64
 }
 
 pub(all) struct TrustProgress {

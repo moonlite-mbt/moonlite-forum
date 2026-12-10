@@ -197,6 +197,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     handle(state, merge_topic_action()),
     name="merge_topic",
   )
+  router.post(
+    "/t/:slug/:id<int>/split",
+    handle(state, split_topic_action()),
+    name="split_topic",
+  )
   // People.
   router.get("/u", handle(state, directory_action()), name="directory")
   router.get(
@@ -385,6 +390,11 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/admin/users/:id<int>/approve",
     handle(state, approve_user_action()),
     name="admin_approve_user",
+  )
+  router.get(
+    "/admin/messages",
+    handle(state, admin_messages_action()),
+    name="admin_messages",
   )
   router.get(
     "/admin/emails",

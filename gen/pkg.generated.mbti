@@ -2,10 +2,156 @@
 package "laplaceliu/moonlite/forum/gen"
 
 import {
+  "laplaceliu/moonlite/record/repo",
   "laplaceliu/moonlite/view",
+  "moonbitlang/core/debug",
 }
 
 // Values
+pub let api_key_created_at : @repo.Column[ApiKey, Int64]
+
+pub let api_key_id : @repo.Column[ApiKey, Int64]
+
+pub let api_key_key_hash : @repo.Column[ApiKey, String]
+
+pub let api_key_last_used_at : @repo.Column[ApiKey, Int64]
+
+pub fn api_key_model() -> @repo.ModelDef[ApiKey]
+
+pub let api_key_name : @repo.Column[ApiKey, String]
+
+pub let api_key_prefix : @repo.Column[ApiKey, String]
+
+pub let api_key_revoked : @repo.Column[ApiKey, Bool]
+
+pub let api_key_scopes : @repo.Column[ApiKey, String]
+
+pub let api_key_table : String
+
+pub let api_key_user_id : @repo.Column[ApiKey, Int64]
+
+pub let badge_badge_type : @repo.Column[Badge, Int64]
+
+pub let badge_color : @repo.Column[Badge, String]
+
+pub let badge_created_at : @repo.Column[Badge, Int64]
+
+pub let badge_description : @repo.Column[Badge, String]
+
+pub let badge_icon : @repo.Column[Badge, String]
+
+pub let badge_id : @repo.Column[Badge, Int64]
+
+pub fn badge_model() -> @repo.ModelDef[Badge]
+
+pub let badge_name : @repo.Column[Badge, String]
+
+pub let badge_slug : @repo.Column[Badge, String]
+
+pub let badge_table : String
+
+pub let category_color : @repo.Column[Category, String]
+
+pub let category_created_at : @repo.Column[Category, Int64]
+
+pub let category_description : @repo.Column[Category, String]
+
+pub let category_group_category_id : @repo.Column[CategoryGroup, Int64]
+
+pub let category_group_group_id : @repo.Column[CategoryGroup, Int64]
+
+pub let category_group_id : @repo.Column[CategoryGroup, Int64]
+
+pub fn category_group_model() -> @repo.ModelDef[CategoryGroup]
+
+pub let category_group_permission : @repo.Column[CategoryGroup, String]
+
+pub let category_group_table : String
+
+pub let category_id : @repo.Column[Category, Int64]
+
+pub fn category_model() -> @repo.ModelDef[Category]
+
+pub let category_moderator_category_id : @repo.Column[CategoryModerator, Int64]
+
+pub let category_moderator_id : @repo.Column[CategoryModerator, Int64]
+
+pub fn category_moderator_model() -> @repo.ModelDef[CategoryModerator]
+
+pub let category_moderator_table : String
+
+pub let category_moderator_user_id : @repo.Column[CategoryModerator, Int64]
+
+pub let category_name : @repo.Column[Category, String]
+
+pub let category_parent_id : @repo.Column[Category, Int64]
+
+pub let category_position : @repo.Column[Category, Int64]
+
+pub let category_post_count : @repo.Column[Category, Int64]
+
+pub let category_slug : @repo.Column[Category, String]
+
+pub let category_table : String
+
+pub let category_topic_count : @repo.Column[Category, Int64]
+
+pub let draft_draft_key : @repo.Column[Draft, String]
+
+pub let draft_id : @repo.Column[Draft, Int64]
+
+pub fn draft_model() -> @repo.ModelDef[Draft]
+
+pub let draft_raw : @repo.Column[Draft, String]
+
+pub let draft_table : String
+
+pub let draft_title : @repo.Column[Draft, String]
+
+pub let draft_updated_at : @repo.Column[Draft, Int64]
+
+pub let draft_user_id : @repo.Column[Draft, Int64]
+
+pub let email_log_body : @repo.Column[EmailLog, String]
+
+pub let email_log_created_at : @repo.Column[EmailLog, Int64]
+
+pub let email_log_detail : @repo.Column[EmailLog, String]
+
+pub let email_log_email_type : @repo.Column[EmailLog, String]
+
+pub let email_log_id : @repo.Column[EmailLog, Int64]
+
+pub fn email_log_model() -> @repo.ModelDef[EmailLog]
+
+pub let email_log_recipient : @repo.Column[EmailLog, String]
+
+pub let email_log_status : @repo.Column[EmailLog, String]
+
+pub let email_log_subject : @repo.Column[EmailLog, String]
+
+pub let email_log_table : String
+
+pub let email_log_user_id : @repo.Column[EmailLog, Int64]
+
+pub let email_token_created_at : @repo.Column[EmailToken, Int64]
+
+pub let email_token_expires_at : @repo.Column[EmailToken, Int64]
+
+pub let email_token_id : @repo.Column[EmailToken, Int64]
+
+pub let email_token_kind : @repo.Column[EmailToken, String]
+
+pub fn email_token_model() -> @repo.ModelDef[EmailToken]
+
+pub let email_token_table : String
+
+pub let email_token_token : @repo.Column[EmailToken, String]
+
+pub let email_token_used_at : @repo.Column[EmailToken, Int64]
+
+pub let email_token_user_id : @repo.Column[EmailToken, Int64]
+
 pub let en_admin_api_keys_ago : String
 
 pub let en_admin_api_keys_col_last_used : String
@@ -148,6 +294,16 @@ pub let en_admin_invites_title : String
 
 pub let en_admin_invites_uses_left : String
 
+pub let en_admin_messages_empty : String
+
+pub let en_admin_messages_participants : String
+
+pub let en_admin_messages_post_plural : String
+
+pub let en_admin_messages_post_singular : String
+
+pub let en_admin_messages_title : String
+
 pub let en_admin_moderation_col_action : String
 
 pub let en_admin_moderation_col_actor : String
@@ -177,6 +333,8 @@ pub let en_admin_nav_groups : String
 pub let en_admin_nav_invites : String
 
 pub let en_admin_nav_logs : String
+
+pub let en_admin_nav_messages : String
 
 pub let en_admin_nav_review : String
 
@@ -830,6 +988,16 @@ pub let en_server_error_slow_mode_wait : String
 
 pub let en_server_error_slug_invalid : String
 
+pub let en_server_error_split_failed : String
+
+pub let en_server_error_split_no_posts : String
+
+pub let en_server_error_split_post_range : String
+
+pub let en_server_error_split_private : String
+
+pub let en_server_error_split_title_invalid : String
+
 pub let en_server_error_staff_only : String
 
 pub let en_server_error_suspended_login : String
@@ -958,6 +1126,8 @@ pub let en_server_flash_topic_deleted : String
 
 pub let en_server_flash_topic_removed : String
 
+pub let en_server_flash_topic_split : String
+
 pub let en_server_flash_topic_updated : String
 
 pub let en_server_flash_user_approved : String
@@ -1049,6 +1219,12 @@ pub let en_topics_admin_restore : String
 pub let en_topics_admin_slow_mode : String
 
 pub let en_topics_admin_slow_mode_seconds : String
+
+pub let en_topics_admin_split : String
+
+pub let en_topics_admin_split_from_post : String
+
+pub let en_topics_admin_split_title : String
 
 pub let en_topics_admin_unarchive : String
 
@@ -1168,7 +1344,11 @@ pub let en_topics_reply_plural : String
 
 pub let en_topics_reply_singular : String
 
+pub let en_topics_split_from_prefix : String
+
 pub let en_topics_started_by : String
+
+pub let en_topics_timeline_participants : String
 
 pub let en_topics_timeline_posts : String
 
@@ -1396,6 +1576,402 @@ pub let en_users_trust_stat_likes : String
 
 pub let en_users_trust_stat_posts : String
 
+pub let flag_created_at : @repo.Column[Flag, Int64]
+
+pub let flag_handled_at : @repo.Column[Flag, Int64]
+
+pub let flag_handled_by : @repo.Column[Flag, Int64]
+
+pub let flag_id : @repo.Column[Flag, Int64]
+
+pub let flag_message : @repo.Column[Flag, String]
+
+pub fn flag_model() -> @repo.ModelDef[Flag]
+
+pub let flag_post_id : @repo.Column[Flag, Int64]
+
+pub let flag_reason : @repo.Column[Flag, String]
+
+pub let flag_status : @repo.Column[Flag, String]
+
+pub let flag_table : String
+
+pub let flag_target_id : @repo.Column[Flag, Int64]
+
+pub let flag_target_type : @repo.Column[Flag, String]
+
+pub let flag_user_id : @repo.Column[Flag, Int64]
+
+pub let flag_weight : @repo.Column[Flag, Int64]
+
+pub let group_bio : @repo.Column[Group, String]
+
+pub let group_color : @repo.Column[Group, String]
+
+pub let group_created_at : @repo.Column[Group, Int64]
+
+pub let group_id : @repo.Column[Group, Int64]
+
+pub let group_member_count : @repo.Column[Group, Int64]
+
+pub let group_member_created_at : @repo.Column[GroupMember, Int64]
+
+pub let group_member_group_id : @repo.Column[GroupMember, Int64]
+
+pub let group_member_id : @repo.Column[GroupMember, Int64]
+
+pub fn group_member_model() -> @repo.ModelDef[GroupMember]
+
+pub let group_member_table : String
+
+pub let group_member_user_id : @repo.Column[GroupMember, Int64]
+
+pub fn group_model() -> @repo.ModelDef[Group]
+
+pub let group_name : @repo.Column[Group, String]
+
+pub let group_slug : @repo.Column[Group, String]
+
+pub let group_table : String
+
+pub let group_visibility : @repo.Column[Group, Int64]
+
+pub let invite_code : @repo.Column[Invite, String]
+
+pub let invite_created_at : @repo.Column[Invite, Int64]
+
+pub let invite_created_by : @repo.Column[Invite, Int64]
+
+pub let invite_email : @repo.Column[Invite, String]
+
+pub let invite_id : @repo.Column[Invite, Int64]
+
+pub fn invite_model() -> @repo.ModelDef[Invite]
+
+pub let invite_table : String
+
+pub let invite_uses_left : @repo.Column[Invite, Int64]
+
+pub let muted_user_created_at : @repo.Column[MutedUser, Int64]
+
+pub let muted_user_id : @repo.Column[MutedUser, Int64]
+
+pub fn muted_user_model() -> @repo.ModelDef[MutedUser]
+
+pub let muted_user_muted_user_id : @repo.Column[MutedUser, Int64]
+
+pub let muted_user_table : String
+
+pub let muted_user_user_id : @repo.Column[MutedUser, Int64]
+
+pub let notification_actor_id : @repo.Column[Notification, Int64]
+
+pub let notification_created_at : @repo.Column[Notification, Int64]
+
+pub let notification_id : @repo.Column[Notification, Int64]
+
+pub fn notification_model() -> @repo.ModelDef[Notification]
+
+pub let notification_notification_type : @repo.Column[Notification, String]
+
+pub let notification_post_id : @repo.Column[Notification, Int64]
+
+pub let notification_read : @repo.Column[Notification, Bool]
+
+pub let notification_table : String
+
+pub let notification_topic_id : @repo.Column[Notification, Int64]
+
+pub let notification_user_id : @repo.Column[Notification, Int64]
+
+pub let post_action_action_type : @repo.Column[PostAction, String]
+
+pub let post_action_created_at : @repo.Column[PostAction, Int64]
+
+pub let post_action_id : @repo.Column[PostAction, Int64]
+
+pub fn post_action_model() -> @repo.ModelDef[PostAction]
+
+pub let post_action_post_id : @repo.Column[PostAction, Int64]
+
+pub let post_action_table : String
+
+pub let post_action_user_id : @repo.Column[PostAction, Int64]
+
+pub let post_cooked : @repo.Column[Post, String]
+
+pub let post_created_at : @repo.Column[Post, Int64]
+
+pub let post_deleted : @repo.Column[Post, Bool]
+
+pub let post_id : @repo.Column[Post, Int64]
+
+pub let post_like_count : @repo.Column[Post, Int64]
+
+pub fn post_model() -> @repo.ModelDef[Post]
+
+pub let post_post_number : @repo.Column[Post, Int64]
+
+pub let post_raw : @repo.Column[Post, String]
+
+pub let post_reads : @repo.Column[Post, Int64]
+
+pub let post_reply_to_post_number : @repo.Column[Post, Int64]
+
+pub let post_revision_cooked : @repo.Column[PostRevision, String]
+
+pub let post_revision_created_at : @repo.Column[PostRevision, Int64]
+
+pub let post_revision_id : @repo.Column[PostRevision, Int64]
+
+pub fn post_revision_model() -> @repo.ModelDef[PostRevision]
+
+pub let post_revision_post_id : @repo.Column[PostRevision, Int64]
+
+pub let post_revision_raw : @repo.Column[PostRevision, String]
+
+pub let post_revision_table : String
+
+pub let post_revision_user_id : @repo.Column[PostRevision, Int64]
+
+pub let post_revision_version : @repo.Column[PostRevision, Int64]
+
+pub let post_table : String
+
+pub let post_topic_id : @repo.Column[Post, Int64]
+
+pub let post_updated_at : @repo.Column[Post, Int64]
+
+pub let post_user_id : @repo.Column[Post, Int64]
+
+pub let post_version : @repo.Column[Post, Int64]
+
+pub let post_word_count : @repo.Column[Post, Int64]
+
+pub let reviewable_claimed_by : @repo.Column[Reviewable, Int64]
+
+pub let reviewable_created_at : @repo.Column[Reviewable, Int64]
+
+pub let reviewable_flag_id : @repo.Column[Reviewable, Int64]
+
+pub let reviewable_handled_at : @repo.Column[Reviewable, Int64]
+
+pub let reviewable_handled_by : @repo.Column[Reviewable, Int64]
+
+pub let reviewable_id : @repo.Column[Reviewable, Int64]
+
+pub fn reviewable_model() -> @repo.ModelDef[Reviewable]
+
+pub let reviewable_reason : @repo.Column[Reviewable, String]
+
+pub let reviewable_score : @repo.Column[Reviewable, Int64]
+
+pub let reviewable_status : @repo.Column[Reviewable, String]
+
+pub let reviewable_table : String
+
+pub let reviewable_target_id : @repo.Column[Reviewable, Int64]
+
+pub let reviewable_target_type : @repo.Column[Reviewable, String]
+
+pub let staff_log_action : @repo.Column[StaffLog, String]
+
+pub let staff_log_actor_id : @repo.Column[StaffLog, Int64]
+
+pub let staff_log_created_at : @repo.Column[StaffLog, Int64]
+
+pub let staff_log_details : @repo.Column[StaffLog, String]
+
+pub let staff_log_id : @repo.Column[StaffLog, Int64]
+
+pub fn staff_log_model() -> @repo.ModelDef[StaffLog]
+
+pub let staff_log_table : String
+
+pub let staff_log_target_id : @repo.Column[StaffLog, Int64]
+
+pub let staff_log_target_type : @repo.Column[StaffLog, String]
+
+pub let tag_id : @repo.Column[Tag, Int64]
+
+pub fn tag_model() -> @repo.ModelDef[Tag]
+
+pub let tag_name : @repo.Column[Tag, String]
+
+pub let tag_table : String
+
+pub let tag_topic_count : @repo.Column[Tag, Int64]
+
+pub fn topic_model() -> @repo.ModelDef[Topic]
+
+pub let topic_table : String
+
+pub fn topic_tag_model() -> @repo.ModelDef[TopicTag]
+
+pub let topic_tag_table : String
+
+pub let topic_tag_tag_id : @repo.Column[TopicTag, Int64]
+
+pub let topic_tag_topic_id : @repo.Column[TopicTag, Int64]
+
+pub let topic_user_bookmarked : @repo.Column[TopicUser, Bool]
+
+pub let topic_user_created_at : @repo.Column[TopicUser, Int64]
+
+pub let topic_user_id : @repo.Column[TopicUser, Int64]
+
+pub let topic_user_last_read_post_number : @repo.Column[TopicUser, Int64]
+
+pub fn topic_user_model() -> @repo.ModelDef[TopicUser]
+
+pub let topic_user_notification_level : @repo.Column[TopicUser, Int64]
+
+pub let topic_user_table : String
+
+pub let topic_user_topic_id : @repo.Column[TopicUser, Int64]
+
+pub let topic_user_updated_at : @repo.Column[TopicUser, Int64]
+
+pub let topic_user_user_id : @repo.Column[TopicUser, Int64]
+
+pub let topics_archetype : @repo.Column[Topic, String]
+
+pub let topics_archived : @repo.Column[Topic, Bool]
+
+pub let topics_category_id : @repo.Column[Topic, Int64]
+
+pub let topics_closed : @repo.Column[Topic, Bool]
+
+pub let topics_created_at : @repo.Column[Topic, Int64]
+
+pub let topics_deleted : @repo.Column[Topic, Bool]
+
+pub let topics_excerpt : @repo.Column[Topic, String]
+
+pub let topics_highest_post_number : @repo.Column[Topic, Int64]
+
+pub let topics_id : @repo.Column[Topic, Int64]
+
+pub let topics_last_posted_at : @repo.Column[Topic, Int64]
+
+pub let topics_like_count : @repo.Column[Topic, Int64]
+
+pub let topics_pinned : @repo.Column[Topic, Bool]
+
+pub let topics_posts_count : @repo.Column[Topic, Int64]
+
+pub let topics_reply_count : @repo.Column[Topic, Int64]
+
+pub let topics_slow_mode_seconds : @repo.Column[Topic, Int64]
+
+pub let topics_slug : @repo.Column[Topic, String]
+
+pub let topics_split_from_topic_id : @repo.Column[Topic, Int64]
+
+pub let topics_title : @repo.Column[Topic, String]
+
+pub let topics_updated_at : @repo.Column[Topic, Int64]
+
+pub let topics_user_id : @repo.Column[Topic, Int64]
+
+pub let topics_views : @repo.Column[Topic, Int64]
+
+pub let upload_byte_size : @repo.Column[Upload, Int64]
+
+pub let upload_content_type : @repo.Column[Upload, String]
+
+pub let upload_created_at : @repo.Column[Upload, Int64]
+
+pub let upload_file_name : @repo.Column[Upload, String]
+
+pub let upload_id : @repo.Column[Upload, Int64]
+
+pub fn upload_model() -> @repo.ModelDef[Upload]
+
+pub let upload_storage_key : @repo.Column[Upload, String]
+
+pub let upload_table : String
+
+pub let upload_user_id : @repo.Column[Upload, Int64]
+
+pub let user_admin : @repo.Column[User, Bool]
+
+pub let user_approved : @repo.Column[User, Int64]
+
+pub let user_badge_badge_id : @repo.Column[UserBadge, Int64]
+
+pub let user_badge_granted_at : @repo.Column[UserBadge, Int64]
+
+pub let user_badge_id : @repo.Column[UserBadge, Int64]
+
+pub fn user_badge_model() -> @repo.ModelDef[UserBadge]
+
+pub let user_badge_table : String
+
+pub let user_badge_user_id : @repo.Column[UserBadge, Int64]
+
+pub let user_bio : @repo.Column[User, String]
+
+pub let user_created_at : @repo.Column[User, Int64]
+
+pub let user_email : @repo.Column[User, String]
+
+pub let user_email_level : @repo.Column[User, Int64]
+
+pub let user_id : @repo.Column[User, Int64]
+
+pub let user_last_seen_at : @repo.Column[User, Int64]
+
+pub let user_likes_given : @repo.Column[User, Int64]
+
+pub let user_likes_received : @repo.Column[User, Int64]
+
+pub let user_location : @repo.Column[User, String]
+
+pub fn user_model() -> @repo.ModelDef[User]
+
+pub let user_moderator : @repo.Column[User, Bool]
+
+pub let user_name : @repo.Column[User, String]
+
+pub let user_notification_prefs : @repo.Column[User, String]
+
+pub let user_password_hash : @repo.Column[User, String]
+
+pub let user_post_count : @repo.Column[User, Int64]
+
+pub let user_silenced_until : @repo.Column[User, Int64]
+
+pub let user_suspended_until : @repo.Column[User, Int64]
+
+pub let user_table : String
+
+pub let user_topic_count : @repo.Column[User, Int64]
+
+pub let user_trust_level : @repo.Column[User, Int64]
+
+pub let user_username : @repo.Column[User, String]
+
+pub let user_warnings : @repo.Column[User, Int64]
+
+pub let user_website : @repo.Column[User, String]
+
+pub let watched_word_action : @repo.Column[WatchedWord, String]
+
+pub let watched_word_created_at : @repo.Column[WatchedWord, Int64]
+
+pub let watched_word_enabled : @repo.Column[WatchedWord, Bool]
+
+pub let watched_word_id : @repo.Column[WatchedWord, Int64]
+
+pub fn watched_word_model() -> @repo.ModelDef[WatchedWord]
+
+pub let watched_word_replacement : @repo.Column[WatchedWord, String]
+
+pub let watched_word_table : String
+
+pub let watched_word_word : @repo.Column[WatchedWord, String]
+
 pub fn zh_cn_keys() -> Array[String]
 
 pub fn zh_cn_messages() -> Map[String, String]
@@ -1403,6 +1979,130 @@ pub fn zh_cn_messages() -> Map[String, String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ApiKey {
+  id : Int64
+  key_hash : String
+  prefix : String
+  user_id : Int64
+  name : String
+  scopes : String
+  created_at : Int64
+  last_used_at : Int64
+  revoked : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Badge {
+  id : Int64
+  name : String
+  slug : String
+  description : String
+  icon : String
+  color : String
+  badge_type : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Category {
+  id : Int64
+  name : String
+  slug : String
+  color : String
+  description : String
+  position : Int64
+  topic_count : Int64
+  post_count : Int64
+  created_at : Int64
+  parent_id : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CategoryGroup {
+  id : Int64
+  category_id : Int64
+  group_id : Int64
+  permission : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CategoryModerator {
+  id : Int64
+  category_id : Int64
+  user_id : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Draft {
+  id : Int64
+  user_id : Int64
+  draft_key : String
+  title : String
+  raw : String
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmailLog {
+  id : Int64
+  user_id : Int64
+  recipient : String
+  email_type : String
+  subject : String
+  body : String
+  status : String
+  detail : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmailToken {
+  id : Int64
+  user_id : Int64
+  token : String
+  kind : String
+  expires_at : Int64
+  used_at : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Flag {
+  id : Int64
+  post_id : Int64
+  target_type : String
+  target_id : Int64
+  user_id : Int64
+  reason : String
+  message : String
+  weight : Int64
+  status : String
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Group {
+  id : Int64
+  name : String
+  slug : String
+  color : String
+  bio : String
+  visibility : Int64
+  member_count : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GroupMember {
+  id : Int64
+  group_id : Int64
+  user_id : Int64
+  created_at : Int64
+}
+
 pub(all) enum I18nKey {
   AdminApiKeysAgo
   AdminApiKeysColLastUsed
@@ -1475,6 +2175,11 @@ pub(all) enum I18nKey {
   AdminInvitesEmpty
   AdminInvitesTitle
   AdminInvitesUsesLeft
+  AdminMessagesEmpty
+  AdminMessagesParticipants
+  AdminMessagesPostPlural
+  AdminMessagesPostSingular
+  AdminMessagesTitle
   AdminModerationColAction
   AdminModerationColActor
   AdminModerationColDetails
@@ -1490,6 +2195,7 @@ pub(all) enum I18nKey {
   AdminNavGroups
   AdminNavInvites
   AdminNavLogs
+  AdminNavMessages
   AdminNavReview
   AdminNavUsers
   AdminNavWatchedWords
@@ -1814,6 +2520,11 @@ pub(all) enum I18nKey {
   ServerErrorSlowModeRange
   ServerErrorSlowModeWait
   ServerErrorSlugInvalid
+  ServerErrorSplitFailed
+  ServerErrorSplitNoPosts
+  ServerErrorSplitPostRange
+  ServerErrorSplitPrivate
+  ServerErrorSplitTitleInvalid
   ServerErrorStaffOnly
   ServerErrorSuspendedLogin
   ServerErrorTitleTooLong
@@ -1878,6 +2589,7 @@ pub(all) enum I18nKey {
   ServerFlashTopicCreated
   ServerFlashTopicDeleted
   ServerFlashTopicRemoved
+  ServerFlashTopicSplit
   ServerFlashTopicUpdated
   ServerFlashUserApproved
   ServerFlashUserMuted
@@ -1924,6 +2636,9 @@ pub(all) enum I18nKey {
   TopicsAdminRestore
   TopicsAdminSlowMode
   TopicsAdminSlowModeSeconds
+  TopicsAdminSplit
+  TopicsAdminSplitFromPost
+  TopicsAdminSplitTitle
   TopicsAdminUnarchive
   TopicsAdminUnpin
   TopicsBackTo
@@ -1983,7 +2698,9 @@ pub(all) enum I18nKey {
   TopicsReply
   TopicsReplyPlural
   TopicsReplySingular
+  TopicsSplitFromPrefix
   TopicsStartedBy
+  TopicsTimelineParticipants
   TopicsTimelinePosts
   TopicsViewsSuffix
   TopicsWatch
@@ -2100,6 +2817,206 @@ pub(all) enum I18nKey {
 }
 pub fn I18nKey::key(Self) -> String
 pub impl @view.Translation for I18nKey
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Invite {
+  id : Int64
+  code : String
+  created_by : Int64
+  email : String
+  uses_left : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MutedUser {
+  id : Int64
+  user_id : Int64
+  muted_user_id : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Notification {
+  id : Int64
+  user_id : Int64
+  notification_type : String
+  topic_id : Int64
+  post_id : Int64
+  actor_id : Int64
+  read : Bool
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Post {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  post_number : Int64
+  raw : String
+  cooked : String
+  reply_to_post_number : Int64
+  like_count : Int64
+  reads : Int64
+  word_count : Int64
+  version : Int64
+  deleted : Bool
+  created_at : Int64
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PostAction {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  action_type : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PostRevision {
+  id : Int64
+  post_id : Int64
+  user_id : Int64
+  raw : String
+  cooked : String
+  version : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Reviewable {
+  id : Int64
+  target_type : String
+  target_id : Int64
+  flag_id : Int64
+  reason : String
+  score : Int64
+  status : String
+  claimed_by : Int64
+  handled_by : Int64
+  handled_at : Int64
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StaffLog {
+  id : Int64
+  actor_id : Int64
+  action : String
+  target_type : String
+  target_id : Int64
+  details : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Tag {
+  id : Int64
+  name : String
+  topic_count : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Topic {
+  id : Int64
+  title : String
+  slug : String
+  category_id : Int64
+  user_id : Int64
+  posts_count : Int64
+  reply_count : Int64
+  like_count : Int64
+  views : Int64
+  highest_post_number : Int64
+  last_posted_at : Int64
+  created_at : Int64
+  updated_at : Int64
+  pinned : Bool
+  closed : Bool
+  archived : Bool
+  deleted : Bool
+  excerpt : String
+  archetype : String
+  slow_mode_seconds : Int64
+  split_from_topic_id : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TopicTag {
+  topic_id : Int64
+  tag_id : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TopicUser {
+  id : Int64
+  topic_id : Int64
+  user_id : Int64
+  last_read_post_number : Int64
+  notification_level : Int64
+  bookmarked : Bool
+  created_at : Int64
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Upload {
+  id : Int64
+  user_id : Int64
+  file_name : String
+  content_type : String
+  byte_size : Int64
+  storage_key : String
+  created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct User {
+  id : Int64
+  username : String
+  email : String
+  name : String
+  password_hash : String
+  bio : String
+  location : String
+  website : String
+  admin : Bool
+  moderator : Bool
+  trust_level : Int64
+  topic_count : Int64
+  post_count : Int64
+  likes_given : Int64
+  likes_received : Int64
+  created_at : Int64
+  last_seen_at : Int64
+  email_level : Int64
+  notification_prefs : String
+  silenced_until : Int64
+  suspended_until : Int64
+  warnings : Int64
+  approved : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UserBadge {
+  id : Int64
+  badge_id : Int64
+  user_id : Int64
+  granted_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WatchedWord {
+  id : Int64
+  word : String
+  action : String
+  replacement : String
+  enabled : Bool
+  created_at : Int64
+}
 
 // Type aliases
 

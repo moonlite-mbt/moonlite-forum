@@ -42,6 +42,44 @@
     margin: 2px 0 6px;
   }
 
+  .timeline-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .timeline-participants-label {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .timeline-participants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .timeline-participant {
+    display: inline-flex;
+  }
+
+  .timeline-participant .avatar-sm {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .split-from {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  .split-form .split-title-input {
+    width: 190px;
+  }
+
   /* Replies that quote another post. */
   .post-quoted-by {
     display: flex;

@@ -846,3 +846,47 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
     ctx.redirect_to("/admin/users")
   }
 }
+
+///
+/// Staff-wide view of every private conversation; individual messages stay
+/// readable only by their participants and administrators.
+pub fn admin_messages_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let staff = require_staff(state, ctx.request())
+    let repo = state.repo()
+    let topics = repo.all(
+      @model.topic_model(),
+      conditions=[
+        @record.where_eq("archetype", @record.Text("private_message")),
+        @record.where_eq("deleted", @record.Bool(false)),
+      ],
+      order=Some("last_posted_at"),
+      direction=@record.Desc,
+      limit=Some(200),
+    ) catch { _ => [] }
+    let entries : Array[(@views.TopicView, Array[@views.AuthorView])] = []
+    for topic in topics {
+      let memberships = repo.all(
+        @model.topic_user_model(),
+        conditions=[@record.where_eq("topic_id", @record.Int64(topic.id))],
+      ) catch { _ => [] }
+      let participants : Array[@model.User] = []
+      for membership in memberships {
+        match repo.find(@model.user_model(), membership.user_id) {
+          Some(user) => participants.push(user)
+          None => ()
+        }
+      }
+      if participants.is_empty() {
+        match repo.find(@model.user_model(), topic.user_id) {
+          Some(user) => participants.push(user)
+          None => ()
+        }
+      }
+      entries.push((view_topic(topic), view_authors(participants)))
+    }
+    let frame = frame_for(state, ctx, Some(staff))
+    ctx.html_ok(@views.admin_messages_page(frame, entries))
+  }
+}

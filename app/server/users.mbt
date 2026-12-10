@@ -153,6 +153,8 @@ pub fn signup_action() -> @controller.Action[AppState] {
       last_seen_at: now,
       silenced_until: 0L,
       suspended_until: 0L,
+      warnings: 0L,
+      approved: 1L,
     }
     let created = try {
       state.repo().insert(@model.user_model(), row)

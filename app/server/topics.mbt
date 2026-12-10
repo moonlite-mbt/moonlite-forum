@@ -24,6 +24,8 @@ pub fn placeholder_user(id : Int64, username : String) -> @model.User {
     last_seen_at: 0L,
     silenced_until: 0L,
     suspended_until: 0L,
+    warnings: 0L,
+    approved: 1L,
   }
 }
 
@@ -432,12 +434,23 @@ async fn render_topic(
     Some(value) => Some(view_category(value))
     None => None
   }
+  let participants = topic_participants(state, topic.id) catch { _ => [] }
+  let split_from : (String, String)? = if topic.split_from_topic_id == 0L {
+    None
+  } else {
+    match repo.find(@model.topic_model(), topic.split_from_topic_id) {
+      Some(source) => Some((source.title, topic_path(source)))
+      None => None
+    }
+  }
   let options = @views.TopicPageOptions::{
     author: view_author(author),
     category: view_category(category),
     parent_category: parent_view,
     tags: tag_names,
     posts: views,
+    participants: view_authors(participants),
+    split_from,
     page: current,
     page_count,
     bookmarked,
@@ -778,6 +791,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       excerpt,
       archetype: "regular",
       slow_mode_seconds: 0L,
+      split_from_topic_id: 0L,
     }
     for tag in split_tags(tags_text) {
       attach_tag(state, topic_row, tag) catch { _ => () }
@@ -1141,5 +1155,171 @@ pub fn merge_topic_action() -> @controller.Action[AppState] {
         }
       None => ctx.redirect_to(source_path)
     }
+  }
+}
+
+///
+/// Distinct authors of the visible posts, in first appearance order.
+pub async fn topic_participants(
+  state : AppState,
+  topic_id : Int64,
+) -> Array[@model.User] raise @record.DbError {
+  let repo = state.repo()
+  let rows = repo.all(
+    @model.post_model(),
+    conditions=[
+      @record.where_eq("topic_id", @record.Int64(topic_id)),
+      @record.where_eq("deleted", @record.Bool(false)),
+    ],
+    order=Some("post_number"),
+  )
+  let users : Array[@model.User] = []
+  let seen : Map[Int64, Bool] = Map([])
+  for row in rows {
+    if !seen.contains(row.user_id) {
+      seen[row.user_id] = true
+      match repo.find(@model.user_model(), row.user_id) {
+        Some(user) => users.push(user)
+        None => ()
+      }
+    }
+  }
+  users
+}
+
+///
+/// Staff action: move posts from `from_post_number` onwards into a new topic.
+pub fn split_topic_action() -> @controller.Action[AppState] {
+  async fn(ctx) {
+    let state = ctx.state()
+    let user = require_user(state, ctx.request())
+    let source = require_topic(state, ctx)
+    let source_path = topic_path(source)
+    if !can_moderate_category(state, Some(user), source.category_id) {
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCanModerateOwnCategories))
+    }
+    let invalid = fn(message : String) -> @http.Response {
+      ctx.flash().alert(message)
+      ctx.redirect_to(source_path)
+    }
+    if source.archetype == "private_message" {
+      return invalid(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorSplitPrivate))
+    }
+    let pairs = ctx.form_pairs()
+    let title = form_text(pairs, "title").trim().to_owned()
+    let from = form_int(pairs, "from_post_number").unwrap_or(0L)
+    if title.length() < 3 || title.length() > 200 {
+      return invalid(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorSplitTitleInvalid))
+    }
+    if from < 2L || from > source.highest_post_number {
+      return invalid(
+        t_args_req_key(ctx.request(), @gen.I18nKey::ServerErrorSplitPostRange, Map([("max", source.highest_post_number.to_string())])),
+      )
+    }
+    let repo = state.repo()
+    let posts = repo.all(
+      @model.post_model(),
+      conditions=[
+        @record.where_eq("topic_id", @record.Int64(source.id)),
+        @record.where_eq("deleted", @record.Bool(false)),
+      ],
+      order_expr=Some("post_number ASC"),
+    ) catch { _ => [] }
+    let moved : Array[@model.Post] = []
+    let mut source_last_at = source.created_at
+    for post in posts {
+      if post.post_number >= from {
+        moved.push(post)
+      } else {
+        source_last_at = post.created_at
+      }
+    }
+    if moved.is_empty() {
+      return invalid(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorSplitNoPosts))
+    }
+    let now = state.now_micros()
+    let slug = @views.slug_or(title, "topic")
+    let excerpt = @core.truncate(@markdown.plain_text(moved[0].raw), 180)
+    let author_id = moved[0].user_id
+    let new_id = repo.transaction(
+      async fn(tx) -> Int64 raise @record.DbError {
+        let id = insert_row_id(
+          tx.connection(),
+          state.repo().dialect(),
+          "INSERT INTO topics (title, slug, category_id, user_id, posts_count, reply_count, like_count, views, highest_post_number, last_posted_at, created_at, updated_at, pinned, closed, archived, deleted, excerpt, archetype, slow_mode_seconds, split_from_topic_id) VALUES (?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?, ?, FALSE, FALSE, FALSE, FALSE, ?, 'regular', 0, ?)",
+          [
+            @record.Text(title),
+            @record.Text(slug),
+            @record.Int64(source.category_id),
+            @record.Int64(author_id),
+            @record.Int64(moved.length().to_int64()),
+            @record.Int64(moved.length().to_int64()),
+            @record.TimestampUtc(moved[moved.length() - 1].created_at),
+            @record.TimestampUtc(now),
+            @record.TimestampUtc(now),
+            @record.Text(excerpt),
+            @record.Int64(source.id),
+          ],
+        )
+        let mut number = 0L
+        for post in moved {
+          number = number + 1L
+          ignore(
+            tx.execute(
+              "UPDATE posts SET topic_id = ?, post_number = ?, reply_to_post_number = 0 WHERE id = ?",
+              [
+                @record.Int64(id),
+                @record.Int64(number),
+                @record.Int64(post.id),
+              ],
+            ),
+          )
+        }
+        let remaining = source.posts_count - moved.length().to_int64()
+        let reply_count = if remaining > 1L { remaining - 1L } else { 0L }
+        ignore(
+          tx.execute(
+            "UPDATE topics SET posts_count = ?, reply_count = ?, highest_post_number = ?, last_posted_at = ? WHERE id = ?",
+            [
+              @record.Int64(remaining),
+              @record.Int64(reply_count),
+              @record.Int64(from - 1L),
+              @record.TimestampUtc(source_last_at),
+              @record.Int64(source.id),
+            ],
+          ),
+        )
+        ignore(
+          tx.execute(
+            "UPDATE categories SET topic_count = topic_count + 1 WHERE id = ?",
+            [@record.Int64(source.category_id)],
+          ),
+        )
+        ignore(
+          tx.execute(
+            "UPDATE users SET topic_count = topic_count + 1 WHERE id = ?",
+            [@record.Int64(author_id)],
+          ),
+        )
+        id
+      },
+    ) catch {
+      err => {
+        ctx.flash().alert(
+          t_args_req_key(ctx.request(), @gen.I18nKey::ServerErrorSplitFailed, Map([("error", @record.DbError::message(err))])),
+        )
+        return ctx.redirect_to(source_path)
+      }
+    }
+    log_staff(
+      state,
+      user,
+      "split_topic",
+      "topic",
+      source.id,
+      "into " + new_id.to_string(),
+    )
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicSplit))
+    ctx.redirect_to("/t/" + slug + "/" + new_id.to_string())
   }
 }

@@ -2,422 +2,145 @@
 package "laplaceliu/moonlite/forum/app/model"
 
 import {
+  "laplaceliu/moonlite/forum/gen",
   "laplaceliu/moonlite/record/repo",
   "moonbitlang/core/debug",
 }
 
 // Values
-pub fn api_key_model() -> @repo.ModelDef[ApiKey]
+pub fn api_key_model() -> @repo.ModelDef[@gen.ApiKey]
 
-pub fn badge_model() -> @repo.ModelDef[Badge]
+pub fn badge_model() -> @repo.ModelDef[@gen.Badge]
 
-pub fn category_group_model() -> @repo.ModelDef[CategoryGroup]
+pub fn category_group_model() -> @repo.ModelDef[@gen.CategoryGroup]
 
-pub fn category_model() -> @repo.ModelDef[Category]
+pub fn category_model() -> @repo.ModelDef[@gen.Category]
 
-pub fn category_moderator_model() -> @repo.ModelDef[CategoryModerator]
-
-pub let category_slug : @repo.Column[Category, String]
+pub fn category_moderator_model() -> @repo.ModelDef[@gen.CategoryModerator]
 
 pub fn count_row_model() -> @repo.ModelDef[CountRow]
 
-pub fn draft_model() -> @repo.ModelDef[Draft]
+pub fn draft_model() -> @repo.ModelDef[@gen.Draft]
 
-pub fn email_log_model() -> @repo.ModelDef[EmailLog]
+pub fn email_log_model() -> @repo.ModelDef[@gen.EmailLog]
 
-pub fn email_token_model() -> @repo.ModelDef[EmailToken]
+pub fn email_token_model() -> @repo.ModelDef[@gen.EmailToken]
 
-pub fn flag_model() -> @repo.ModelDef[Flag]
+pub fn flag_model() -> @repo.ModelDef[@gen.Flag]
 
-pub fn group_member_model() -> @repo.ModelDef[GroupMember]
+pub fn group_member_model() -> @repo.ModelDef[@gen.GroupMember]
 
-pub fn group_members_users() -> @repo.BelongsTo[GroupMember, User]
+pub fn group_members_users() -> @repo.BelongsTo[@gen.GroupMember, @gen.User]
 
-pub fn group_model() -> @repo.ModelDef[Group]
+pub fn group_model() -> @repo.ModelDef[@gen.Group]
 
-pub let group_slug : @repo.Column[Group, String]
+pub fn invite_model() -> @repo.ModelDef[@gen.Invite]
 
-pub fn invite_model() -> @repo.ModelDef[Invite]
+pub fn muted_user_model() -> @repo.ModelDef[@gen.MutedUser]
 
-pub fn muted_user_model() -> @repo.ModelDef[MutedUser]
+pub fn notification_actor() -> @repo.BelongsTo[@gen.Notification, @gen.User]
 
-pub fn notification_actor() -> @repo.BelongsTo[Notification, User]
+pub fn notification_model() -> @repo.ModelDef[@gen.Notification]
 
-pub fn notification_model() -> @repo.ModelDef[Notification]
+pub fn post_action_model() -> @repo.ModelDef[@gen.PostAction]
 
-pub fn post_action_model() -> @repo.ModelDef[PostAction]
+pub fn post_author() -> @repo.BelongsTo[@gen.Post, @gen.User]
 
-pub fn post_author() -> @repo.BelongsTo[Post, User]
+pub fn post_model() -> @repo.ModelDef[@gen.Post]
 
-pub let post_deleted : @repo.Column[Post, Bool]
+pub fn post_revision_model() -> @repo.ModelDef[@gen.PostRevision]
 
-pub fn post_model() -> @repo.ModelDef[Post]
+pub fn reviewable_model() -> @repo.ModelDef[@gen.Reviewable]
 
-pub fn post_revision_model() -> @repo.ModelDef[PostRevision]
+pub fn staff_log_model() -> @repo.ModelDef[@gen.StaffLog]
 
-pub let post_topic : @repo.Column[Post, Int64]
+pub fn tag_model() -> @repo.ModelDef[@gen.Tag]
 
-pub fn reviewable_model() -> @repo.ModelDef[Reviewable]
+pub fn topic_author() -> @repo.BelongsTo[@gen.Topic, @gen.User]
 
-pub fn staff_log_model() -> @repo.ModelDef[StaffLog]
+pub fn topic_category_of() -> @repo.BelongsTo[@gen.Topic, @gen.Category]
 
-pub fn tag_model() -> @repo.ModelDef[Tag]
+pub fn topic_model() -> @repo.ModelDef[@gen.Topic]
 
-pub fn topic_author() -> @repo.BelongsTo[Topic, User]
+pub fn topic_posts() -> @repo.HasMany[@gen.Topic, @gen.Post]
 
-pub let topic_category : @repo.Column[Topic, Int64]
+pub fn topic_tags() -> @repo.ManyToMany[@gen.Topic, @gen.Tag]
 
-pub fn topic_category_of() -> @repo.BelongsTo[Topic, Category]
+pub fn topic_user_model() -> @repo.ModelDef[@gen.TopicUser]
 
-pub let topic_deleted : @repo.Column[Topic, Bool]
+pub fn upload_model() -> @repo.ModelDef[@gen.Upload]
 
-pub fn topic_model() -> @repo.ModelDef[Topic]
+pub fn user_badge_model() -> @repo.ModelDef[@gen.UserBadge]
 
-pub fn topic_posts() -> @repo.HasMany[Topic, Post]
+pub fn user_badges_many() -> @repo.ManyToMany[@gen.User, @gen.Badge]
 
-pub fn topic_tags() -> @repo.ManyToMany[Topic, Tag]
+pub fn user_groups() -> @repo.ManyToMany[@gen.User, @gen.Group]
 
-pub fn topic_user_model() -> @repo.ModelDef[TopicUser]
+pub fn user_model() -> @repo.ModelDef[@gen.User]
 
-pub fn upload_model() -> @repo.ModelDef[Upload]
+pub let user_username : @repo.Column[@gen.User, String]
 
-pub fn user_badge_model() -> @repo.ModelDef[UserBadge]
-
-pub fn user_badges_many() -> @repo.ManyToMany[User, Badge]
-
-pub let user_email : @repo.Column[User, String]
-
-pub fn user_groups() -> @repo.ManyToMany[User, Group]
-
-pub fn user_model() -> @repo.ModelDef[User]
-
-pub let user_username : @repo.Column[User, String]
-
-pub fn watched_word_model() -> @repo.ModelDef[WatchedWord]
+pub fn watched_word_model() -> @repo.ModelDef[@gen.WatchedWord]
 
 // Errors
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub(all) struct ApiKey {
-  id : Int64
-  key_hash : String
-  prefix : String
-  user_id : Int64
-  name : String
-  scopes : String
-  created_at : Int64
-  last_used_at : Int64
-  revoked : Bool
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Badge {
-  id : Int64
-  name : String
-  slug : String
-  description : String
-  icon : String
-  color : String
-  badge_type : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Category {
-  id : Int64
-  name : String
-  slug : String
-  color : String
-  description : String
-  position : Int64
-  topic_count : Int64
-  post_count : Int64
-  created_at : Int64
-  parent_id : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct CategoryGroup {
-  id : Int64
-  category_id : Int64
-  group_id : Int64
-  permission : String
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct CategoryModerator {
-  id : Int64
-  category_id : Int64
-  user_id : Int64
-}
-
-#derive(Eq, @debug.Debug)
 pub(all) struct CountRow {
   value : Int64
 }
 
-#derive(Eq, @debug.Debug)
-pub(all) struct Draft {
-  id : Int64
-  user_id : Int64
-  draft_key : String
-  title : String
-  raw : String
-  updated_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct EmailLog {
-  id : Int64
-  user_id : Int64
-  recipient : String
-  email_type : String
-  subject : String
-  body : String
-  status : String
-  detail : String
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct EmailToken {
-  id : Int64
-  user_id : Int64
-  token : String
-  kind : String
-  expires_at : Int64
-  used_at : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Flag {
-  id : Int64
-  post_id : Int64
-  target_type : String
-  target_id : Int64
-  user_id : Int64
-  reason : String
-  message : String
-  weight : Int64
-  status : String
-  handled_by : Int64
-  handled_at : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Group {
-  id : Int64
-  name : String
-  slug : String
-  color : String
-  bio : String
-  visibility : Int64
-  member_count : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct GroupMember {
-  id : Int64
-  group_id : Int64
-  user_id : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Invite {
-  id : Int64
-  code : String
-  created_by : Int64
-  email : String
-  uses_left : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct MutedUser {
-  id : Int64
-  user_id : Int64
-  muted_user_id : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Notification {
-  id : Int64
-  user_id : Int64
-  notification_type : String
-  topic_id : Int64
-  post_id : Int64
-  actor_id : Int64
-  read : Bool
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Post {
-  id : Int64
-  topic_id : Int64
-  user_id : Int64
-  post_number : Int64
-  raw : String
-  cooked : String
-  reply_to_post_number : Int64
-  like_count : Int64
-  reads : Int64
-  word_count : Int64
-  version : Int64
-  deleted : Bool
-  created_at : Int64
-  updated_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct PostAction {
-  id : Int64
-  post_id : Int64
-  user_id : Int64
-  action_type : String
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct PostRevision {
-  id : Int64
-  post_id : Int64
-  user_id : Int64
-  raw : String
-  cooked : String
-  version : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Reviewable {
-  id : Int64
-  target_type : String
-  target_id : Int64
-  flag_id : Int64
-  reason : String
-  score : Int64
-  status : String
-  claimed_by : Int64
-  handled_by : Int64
-  handled_at : Int64
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct StaffLog {
-  id : Int64
-  actor_id : Int64
-  action : String
-  target_type : String
-  target_id : Int64
-  details : String
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Tag {
-  id : Int64
-  name : String
-  topic_count : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Topic {
-  id : Int64
-  title : String
-  slug : String
-  category_id : Int64
-  user_id : Int64
-  posts_count : Int64
-  reply_count : Int64
-  like_count : Int64
-  views : Int64
-  highest_post_number : Int64
-  last_posted_at : Int64
-  created_at : Int64
-  updated_at : Int64
-  pinned : Bool
-  closed : Bool
-  archived : Bool
-  deleted : Bool
-  excerpt : String
-  archetype : String
-  slow_mode_seconds : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct TopicUser {
-  id : Int64
-  topic_id : Int64
-  user_id : Int64
-  last_read_post_number : Int64
-  notification_level : Int64
-  bookmarked : Bool
-  created_at : Int64
-  updated_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Upload {
-  id : Int64
-  user_id : Int64
-  file_name : String
-  content_type : String
-  byte_size : Int64
-  storage_key : String
-  created_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct User {
-  id : Int64
-  username : String
-  email : String
-  name : String
-  password_hash : String
-  bio : String
-  location : String
-  website : String
-  admin : Bool
-  moderator : Bool
-  trust_level : Int64
-  topic_count : Int64
-  post_count : Int64
-  likes_given : Int64
-  likes_received : Int64
-  email_level : Int64
-  notification_prefs : String
-  created_at : Int64
-  last_seen_at : Int64
-  silenced_until : Int64
-  suspended_until : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct UserBadge {
-  id : Int64
-  badge_id : Int64
-  user_id : Int64
-  granted_at : Int64
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct WatchedWord {
-  id : Int64
-  word : String
-  action : String
-  replacement : String
-  enabled : Bool
-  created_at : Int64
-}
-
 // Type aliases
+pub using @gen {type ApiKey}
+
+pub using @gen {type Badge}
+
+pub using @gen {type Category}
+
+pub using @gen {type CategoryGroup}
+
+pub using @gen {type CategoryModerator}
+
+pub using @gen {type Draft}
+
+pub using @gen {type EmailLog}
+
+pub using @gen {type EmailToken}
+
+pub using @gen {type Flag}
+
+pub using @gen {type Group}
+
+pub using @gen {type GroupMember}
+
+pub using @gen {type Invite}
+
+pub using @gen {type MutedUser}
+
+pub using @gen {type Notification}
+
+pub using @gen {type Post}
+
+pub using @gen {type PostAction}
+
+pub using @gen {type PostRevision}
+
+pub using @gen {type Reviewable}
+
+pub using @gen {type StaffLog}
+
+pub using @gen {type Tag}
+
+pub using @gen {type Topic}
+
+pub using @gen {type TopicUser}
+
+pub using @gen {type Upload}
+
+pub using @gen {type User}
+
+pub using @gen {type UserBadge}
+
+pub using @gen {type WatchedWord}
 
 // Traits

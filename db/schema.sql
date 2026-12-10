@@ -248,7 +248,8 @@ CREATE TABLE IF NOT EXISTS topics (
   deleted BOOLEAN NOT NULL DEFAULT 0,
   excerpt TEXT NOT NULL DEFAULT '',
   archetype TEXT NOT NULL DEFAULT 'regular',
-  slow_mode_seconds INTEGER NOT NULL DEFAULT 0
+  slow_mode_seconds INTEGER NOT NULL DEFAULT 0,
+  split_from_topic_id INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS uploads (
@@ -329,6 +330,7 @@ CREATE INDEX topics_archetype_idx ON topics (archetype);
 CREATE INDEX topics_author_idx ON topics (user_id, id);
 CREATE INDEX topics_category_idx ON topics (category_id, deleted, last_posted_at);
 CREATE INDEX topics_listing_idx ON topics (deleted, pinned, last_posted_at);
+CREATE INDEX topics_split_from_idx ON topics (split_from_topic_id);
 CREATE INDEX uploads_user_idx ON uploads (user_id, created_at);
 CREATE INDEX user_badges_user_idx ON user_badges (user_id);
 CREATE INDEX users_created_idx ON users (created_at);

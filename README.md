@@ -13,7 +13,7 @@ framework and no `moon.work` workspace is needed.
 
 ```bash
 moon check               # type check
-moon test                # 66 end to end tests
+moon test                # 76 end to end tests
 moon run app/main        # http://127.0.0.1:3000
 ```
 
@@ -99,6 +99,7 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | Messages | Private messages with participant access control, inbox with unread state, hidden from public listings and search, administrators can audit |
 | Uploads | Composer image uploads (png/jpeg/gif/webp, 1 MB) parsed from multipart, stored under `data/uploads`, served immutably and embedded as Markdown |
 | Composer | Autosaved drafts per composer, server rendered live preview, search suggestions, @mentions |
+| Conversations | Staff topic splitting with a link back to the source, participant lists on topic pages, and a staff-wide private message inbox |
 | Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
 | API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles, plus staff managed bearer API keys |
 
@@ -130,6 +131,7 @@ Topics     GET /t/new  POST /t
            POST /t/:slug/:id/posts/:post_id/like
            POST /t/:slug/:id/bookmark  /watch  /moderate  /flag
            POST /t/:slug/:id/merge            merge another topic into this one
+           POST /t/:slug/:id/split            split posts from a number into a new topic
 
 Posts      GET /posts/:post_id/edit  /posts/:post_id/revisions
            PATCH|DELETE /posts/:post_id
@@ -158,7 +160,7 @@ Inbox      GET /notifications  POST /notifications/read_all  /notifications/:id/
 Ops        GET /latest.rss  /top.rss  /sitemap.xml  /robots.txt
            GET /health  /assets/*path  /about (example page from `shared/views`)
 
-Admin      GET /admin  /admin/logs
+Admin      GET /admin  /admin/logs  /admin/messages
            GET|POST /admin/categories  GET /admin/categories/:id/edit  PATCH|DELETE /admin/categories/:id
            GET /admin/flags  POST /admin/flags/:id  /admin/flags/:id/claim
            GET|POST /admin/watched-words  POST /admin/watched-words/:id/delete
@@ -188,13 +190,14 @@ GET /api/v1/me                     the bearer token owner
 ```
 app/main      native entry point (env, keyring, database, server)
 app/db        migrations, seed data, denormalised counter recount
-app/model     row structs, ModelDefs, associations, scalar count model
+app/model     associations and scalar count model over the generated rows
 app/server    state, sessions, actions, views and the router
 app/islands   the shared page island compiled to JS/Wasm-GC
 app/assets    the stylesheet, the progressive enhancement script and fonts
 shared/views  view components shared by the server and the islands
-config        the import map
+config        the import map and locale catalogs
 db            schema snapshots and the SQLite / PostgreSQL migrations
+gen           generated row models, typed i18n keys and the agent manifest
 editor        the Vite project that builds the composer bundle
 tests         end to end assertions through the real router and database
 ```
@@ -216,7 +219,7 @@ both ship in the published `laplaceliu/moonlite@0.2.0`:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # 66 tests, all passing
+moon test                # 76 tests, all passing
 moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
 moonlite verify          # check + test + lint in one gate

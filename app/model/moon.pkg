@@ -1,4 +1,5 @@
 import {
+  "laplaceliu/moonlite/forum/gen",
   "laplaceliu/moonlite/record",
   "laplaceliu/moonlite/record/repo",
 }
