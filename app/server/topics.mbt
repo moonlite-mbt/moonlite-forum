@@ -532,15 +532,15 @@ pub fn listing_action(
     }
     let title = match category {
       Some(value) => value.name
-      None => if active_sort == "top" { t_req(ctx.request(), "server.page.top_title") } else { t_req(ctx.request(), "server.page.latest_title") }
+      None => if active_sort == "top" { t_req_key(ctx.request(), @gen.I18nKey::ServerPageTopTitle) } else { t_req_key(ctx.request(), @gen.I18nKey::ServerPageLatestTitle) }
     }
     let description = match category {
       Some(value) => value.description
       None =>
         if active_sort == "top" {
-          t_req(ctx.request(), "server.page.top_description")
+          t_req_key(ctx.request(), @gen.I18nKey::ServerPageTopDescription)
         } else {
-          t_req(ctx.request(), "server.page.latest_description")
+          t_req_key(ctx.request(), @gen.I18nKey::ServerPageLatestDescription)
         }
     }
     let frame = frame_for(state, ctx, viewer)
@@ -553,7 +553,7 @@ pub fn listing_action(
     }
     if ctx.query_param("partial") == Some("1") {
       return ctx.fragment([
-        @view.div(@views.topic_list(frame, cards, frame.t("empty.topics")), attrs=[
+        @view.div(@views.topic_list(frame, cards, frame.t_key(@gen.I18nKey::EmptyTopics)), attrs=[
           @view.attr_id("topic-list"),
           @view.attr("data-next-url", next_url),
         ]),
@@ -671,19 +671,19 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     let tags_text = form_text(pairs, "tags").trim().to_owned()
     let category_id = form_int(pairs, "category_id").unwrap_or(0L)
     if !can_create_in(state, viewer, category_id) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.category_no_new_topics"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCategoryNoNewTopics))
     }
     let categories = all_categories(state)
     let frame = frame_for(state, ctx, viewer)
     let errors : Array[(String, String)] = []
     if title.length() < 8 {
-      errors.push(("title", t_req(ctx.request(), "server.error.password_too_short")))
+      errors.push(("title", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorPasswordTooShort)))
     }
     if title.length() > 200 {
-      errors.push(("title", t_req(ctx.request(), "server.error.title_too_long")))
+      errors.push(("title", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorTitleTooLong)))
     }
     if raw.length() < 15 {
-      errors.push(("raw", t_req(ctx.request(), "server.error.body_too_short_15")))
+      errors.push(("raw", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorBodyTooShort15)))
     }
     let mut category = None
     for candidate in categories {
@@ -692,7 +692,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       }
     }
     if category is None {
-      errors.push(("category_id", t_req(ctx.request(), "server.error.choose_a_category")))
+      errors.push(("category_id", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorChooseACategory)))
     }
     let values = @views.ComposerValues::{
       title,
@@ -787,7 +787,7 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
       queue_post_review(state, topic_id, 1L, user, reason, 2L) catch { _ => () }
     }
     notify_linked(state, topic_row, 0L, user, raw) catch { _ => () }
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.topic_created"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicCreated))
     ctx.redirect_to(topic_path(topic_row))
   }
 }
@@ -831,10 +831,10 @@ pub fn reply_action() -> @controller.Action[AppState] {
     ensure_can_post(state, user)
     let topic = require_topic(state, ctx)
     if !can_reply_in(state, viewer, topic.category_id) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.category_no_replies"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCategoryNoReplies))
     }
     if topic.closed || topic.archived {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.topic_closed"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorTopicClosed))
     }
     if topic.slow_mode_seconds > 0L &&
       !user.admin &&
@@ -852,10 +852,10 @@ pub fn reply_action() -> @controller.Action[AppState] {
     let reply_to = form_int(pairs, "reply_to").unwrap_or(0L)
     let errors : Array[(String, String)] = []
     if raw.length() < 2 {
-      errors.push(("raw", t_req(ctx.request(), "server.error.cannot_be_blank")))
+      errors.push(("raw", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCannotBeBlank)))
     }
     if reply_to > topic.highest_post_number {
-      errors.push(("raw", t_req(ctx.request(), "server.error.quoted_post_missing")))
+      errors.push(("raw", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorQuotedPostMissing)))
     }
     if !errors.is_empty() {
       return render_topic(
@@ -920,7 +920,7 @@ pub fn reply_action() -> @controller.Action[AppState] {
     }
     ignore(grant_badge(state, user.id, "first_post") catch { _ => false })
     ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.reply_posted"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashReplyPosted))
     ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(number))
   }
 }
@@ -945,7 +945,7 @@ pub fn moderate_action() -> @controller.Action[AppState] {
       require_topic(state, ctx)
     }
     if !can_moderate_category(state, Some(user), topic.category_id) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.can_moderate_own_categories"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCanModerateOwnCategories))
     }
     let statement = match action {
       "pin" =>
@@ -974,11 +974,11 @@ pub fn moderate_action() -> @controller.Action[AppState] {
         ),
       )
       log_staff(state, user, "moderate_slow", "topic", topic.id, seconds.to_string())
-      ctx.flash().notice(t_req(ctx.request(), "server.flash.slow_mode_set"))
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashSlowModeSet))
       return ctx.redirect_to(topic_path(topic))
     }
     if statement.is_empty() {
-      raise @controller.InvalidParam(field="action", message=t_req(ctx.request(), "server.error.unknown_action"))
+      raise @controller.InvalidParam(field="action", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorUnknownAction))
     }
     ignore(state.repo().execute(statement, [@record.Int64(topic.id)]))
     log_staff(state, user, "moderate_" + action, "topic", topic.id, "")
@@ -996,11 +996,11 @@ pub fn moderate_action() -> @controller.Action[AppState] {
         ]),
       )
       state.forum().recount() catch { _ => () }
-      ctx.flash().notice(t_req(ctx.request(), "server.flash.topic_removed"))
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicRemoved))
       return ctx.redirect_to("/latest")
     }
     state.forum().recount() catch { _ => () }
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.topic_updated"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicUpdated))
     ctx.redirect_to(topic_path(topic))
   }
 }
@@ -1072,7 +1072,7 @@ pub fn merge_topic_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     let source = require_topic(state, ctx)
     if !can_moderate_category(state, Some(user), source.category_id) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.can_moderate_own_categories"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCanModerateOwnCategories))
     }
     let source_path = "/t/" + source.slug + "/" + source.id.to_string()
     let pairs = ctx.form_pairs()

@@ -31,13 +31,13 @@ fn api_key_row(frame : Frame, entry : ApiKeyEntry) -> @view.VNode {
     @view.td([@view.text(last_used)]),
     @view.td([
       if entry.revoked {
-        @view.span([@view.text(frame.t("admin.api_keys.revoked"))], attrs=[@view.attr_class("topic-flag")])
+        @view.span([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysRevoked))], attrs=[@view.attr_class("topic-flag")])
       } else {
         @view.form_with_csrf(
           safe_url("/admin/api-keys/" + entry.id.to_string() + "/revoke"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t("admin.api_keys.revoke"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysRevoke))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -61,17 +61,17 @@ pub fn admin_api_keys_page(
     rows.push(api_key_row(frame, entry))
   }
   let table = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.api_keys.empty"))], attrs=[@view.attr_class("empty-state")])
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text(frame.t("admin.api_keys.col.prefix"))]),
-          @view.th([@view.text(frame.t("admin.api_keys.col.name"))]),
-          @view.th([@view.text(frame.t("admin.api_keys.col.owner"))]),
-          @view.th([@view.text(frame.t("admin.api_keys.col.scopes"))]),
-          @view.th([@view.text(frame.t("admin.api_keys.col.last_used"))]),
-          @view.th([@view.text(frame.t("admin.api_keys.col.status"))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysColPrefix))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysColName))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysColOwner))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysColScopes))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysColLastUsed))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysColStatus))]),
         ]),
       ]),
       @view.tbody(rows),
@@ -82,10 +82,10 @@ pub fn admin_api_keys_page(
     Some(key) =>
       created.push(
         @view.div([
-          @view.strong([@view.text(frame.t("admin.api_keys.copy_key"))]),
+          @view.strong([@view.text(frame.t_key(@gen.I18nKey::AdminApiKeysCopyKey))]),
           @view.code([@view.text(key)]),
           @view.p([
-            @view.text(frame.t("admin.api_keys.key_notice")),
+            @view.text(frame.t_key(@gen.I18nKey::AdminApiKeysKeyNotice)),
           ]),
         ], attrs=[@view.attr_class("new-api-key")]),
       )
@@ -94,7 +94,7 @@ pub fn admin_api_keys_page(
   let content : Array[@view.VNode] = [
     @view.p([
       @view.text(
-        frame.t("admin.api_keys.description"),
+        frame.t_key(@gen.I18nKey::AdminApiKeysDescription),
       ),
     ], attrs=[@view.attr_class("page-description")]),
   ]
@@ -105,20 +105,20 @@ pub fn admin_api_keys_page(
     @view.form_with_csrf(safe_url("/admin/api-keys"), frame.csrf_token, [
       @view.text_field(
         "username",
-        label=Some(frame.t("admin.api_keys.owner_username")),
+        label=Some(frame.t_key(@gen.I18nKey::AdminApiKeysOwnerUsername)),
         errors~,
         required=true,
       ),
-      @view.text_field("name", label=Some(frame.t("admin.api_keys.key_name")), errors~, required=true),
+      @view.text_field("name", label=Some(frame.t_key(@gen.I18nKey::AdminApiKeysKeyName)), errors~, required=true),
       @view.text_field(
         "scopes",
-        label=Some(frame.t("admin.api_keys.scopes_label")),
+        label=Some(frame.t_key(@gen.I18nKey::AdminApiKeysScopesLabel)),
         value="read",
         errors~,
       ),
       @view.button([
         @view.icon(name="check", size=16L),
-        @view.text(frame.t("admin.api_keys.create")),
+        @view.text(frame.t_key(@gen.I18nKey::AdminApiKeysCreate)),
       ], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
@@ -126,5 +126,5 @@ pub fn admin_api_keys_page(
     ], attrs=[@view.attr_class("stacked api-key-form")]),
   )
   content.push(table)
-  admin_page(frame, "api_keys", frame.t("admin.api_keys.title"), content)
+  admin_page(frame, "api_keys", frame.t_key(@gen.I18nKey::AdminApiKeysTitle), content)
 }

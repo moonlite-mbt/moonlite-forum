@@ -1,9 +1,12 @@
 //! Trust level display helpers.
 
 /// Translate a display value with an English fallback for bare frames.
-fn trust_t(i18n : @view.I18n?, key : String, fallback : String) -> String {
+fn trust_t(i18n : @view.I18n?, key : @gen.I18nKey, fallback : String) -> String {
   match i18n {
-    Some(dict) => if dict.has(key) { dict.t(key) } else { fallback }
+    Some(dict) => {
+      let value = dict.t_msg(key)
+      if value == key.key() { fallback } else { value }
+    }
     None => fallback
   }
 }
@@ -11,12 +14,12 @@ fn trust_t(i18n : @view.I18n?, key : String, fallback : String) -> String {
 ///|
 pub fn trust_level_name(level : Int64, i18n~ : @view.I18n? = None) -> String {
   match level {
-    0 => trust_t(i18n, "users.trust.level.new_user", "New user")
-    1 => trust_t(i18n, "users.trust.level.basic_user", "Basic user")
-    2 => trust_t(i18n, "users.trust.level.member", "Member")
-    3 => trust_t(i18n, "users.trust.level.regular", "Regular")
-    4 => trust_t(i18n, "users.trust.level.leader", "Leader")
-    _ => trust_t(i18n, "users.trust.level.member", "Member")
+    0 => trust_t(i18n, @gen.I18nKey::UsersTrustLevelNewUser, "New user")
+    1 => trust_t(i18n, @gen.I18nKey::UsersTrustLevelBasicUser, "Basic user")
+    2 => trust_t(i18n, @gen.I18nKey::UsersTrustLevelMember, "Member")
+    3 => trust_t(i18n, @gen.I18nKey::UsersTrustLevelRegular, "Regular")
+    4 => trust_t(i18n, @gen.I18nKey::UsersTrustLevelLeader, "Leader")
+    _ => trust_t(i18n, @gen.I18nKey::UsersTrustLevelMember, "Member")
   }
 }
 
@@ -49,9 +52,9 @@ pub fn trust_progress_nodes(
       ], attrs=[@view.attr_class("trust-level")]),
       @view.span([
         @view.text(
-          progress.posts.to_string() + trust_t(i18n, "users.trust.stat.posts", " posts · ") +
-          progress.likes.to_string() + trust_t(i18n, "users.trust.stat.likes", " likes · ") +
-          progress.days.to_string() + trust_t(i18n, "users.trust.stat.days", " days"),
+          progress.posts.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatPosts, " posts · ") +
+          progress.likes.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatLikes, " likes · ") +
+          progress.days.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustStatDays, " days"),
         ),
       ], attrs=[@view.attr_class("trust-stats")]),
     ], attrs=[@view.attr_class("trust-head")]),
@@ -59,13 +62,13 @@ pub fn trust_progress_nodes(
   if progress.level < 3L {
     let needs : Array[String] = []
     if progress.posts_needed > 0L {
-      needs.push(progress.posts_needed.to_string() + trust_t(i18n, "users.trust.need.posts", " more posts"))
+      needs.push(progress.posts_needed.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustNeedPosts, " more posts"))
     }
     if progress.likes_needed > 0L {
-      needs.push(progress.likes_needed.to_string() + trust_t(i18n, "users.trust.need.likes", " more likes received"))
+      needs.push(progress.likes_needed.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustNeedLikes, " more likes received"))
     }
     if progress.days_needed > 0L {
-      needs.push(progress.days_needed.to_string() + trust_t(i18n, "users.trust.need.days", " more days"))
+      needs.push(progress.days_needed.to_string() + trust_t(i18n, @gen.I18nKey::UsersTrustNeedDays, " more days"))
     }
     let mut suffix = ""
     if !needs.is_empty() {
@@ -73,17 +76,17 @@ pub fn trust_progress_nodes(
       let mut first = true
       for need in needs {
         if !first {
-          text = text + trust_t(i18n, "users.trust.list_separator", ", ")
+          text = text + trust_t(i18n, @gen.I18nKey::UsersTrustListSeparator, ", ")
         }
         text = text + need
         first = false
       }
-      suffix = trust_t(i18n, "users.trust.needs_open", " (needs ") + text + ")"
+      suffix = trust_t(i18n, @gen.I18nKey::UsersTrustNeedsOpen, " (needs ") + text + ")"
     }
     nodes.push(
       @view.p([
         @view.text(
-          trust_t(i18n, "users.trust.next", "Next: ") + trust_level_name(progress.next_level, i18n=i18n) + suffix,
+          trust_t(i18n, @gen.I18nKey::UsersTrustNext, "Next: ") + trust_level_name(progress.next_level, i18n=i18n) + suffix,
         ),
       ], attrs=[@view.attr_class("trust-next")]),
     )

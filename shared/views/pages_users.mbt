@@ -22,23 +22,23 @@ pub fn login_page(
       @view.attr("value", next),
     ]),
     ui_field(
-      frame.t("users.login.identity"),
+      frame.t_key(@gen.I18nKey::UsersLoginIdentity),
       [ui_input(name="identity", value=identity, attrs=[@view.attr("required", "")])],
       name="identity",
     ),
     ui_field(
-      frame.t("users.login.password"),
+      frame.t_key(@gen.I18nKey::UsersLoginPassword),
       [ui_input(name="password", input_type="password", attrs=[@view.attr("required", "")])],
       name="password",
     ),
-    ui_button(frame.t("auth.login_button"), attrs=[@view.attr("type", "submit")]),
+    ui_button(frame.t_key(@gen.I18nKey::AuthLoginButton), attrs=[@view.attr("type", "submit")]),
   ]
   let content : Array[@view.VNode] = []
   if failed {
     content.push(
       ui_alert(
-        [@view.text(frame.t("users.login.failed_message"))],
-        title=Some(frame.t("users.login.failed_title")),
+        [@view.text(frame.t_key(@gen.I18nKey::UsersLoginFailedMessage))],
+        title=Some(frame.t_key(@gen.I18nKey::UsersLoginFailedTitle)),
         variant="danger",
       ),
     )
@@ -46,18 +46,18 @@ pub fn login_page(
   content.push(@view.form_with_csrf(safe_url("/login"), frame.csrf_token, form))
   let card = ui_card([
     ui_card_header(
-      frame.t("auth.login_title"),
-      description=Some(frame.t("users.login.description")),
+      frame.t_key(@gen.I18nKey::AuthLoginTitle),
+      description=Some(frame.t_key(@gen.I18nKey::UsersLoginDescription)),
     ),
     ui_card_content(content),
     ui_card_footer([
-      @view.span([@view.text(frame.t("users.login.no_account"))]),
-      ui_link_button(frame.t("nav.signup"), "/signup", variant="link"),
+      @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersLoginNoAccount))]),
+      ui_link_button(frame.t_key(@gen.I18nKey::NavSignup), "/signup", variant="link"),
       @view.span([@view.text(" · ")]),
-      ui_link_button(frame.t("users.login.forgot_password"), "/forgot-password", variant="link"),
+      ui_link_button(frame.t_key(@gen.I18nKey::UsersLoginForgotPassword), "/forgot-password", variant="link"),
     ]),
   ])
-  page(frame, frame.t("auth.login_title"), [card])
+  page(frame, frame.t_key(@gen.I18nKey::AuthLoginTitle), [card])
 }
 
 ///|
@@ -67,27 +67,27 @@ pub fn signup_page(
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text(frame.t("auth.signup_title"))]),
+    @view.h1([@view.text(frame.t_key(@gen.I18nKey::AuthSignupTitle))]),
     @view.p([
-      @view.text(frame.t("users.signup.description")),
+      @view.text(frame.t_key(@gen.I18nKey::UsersSignupDescription)),
     ], attrs=[@view.attr_class("page-description")]),
     @view.form_with_csrf(safe_url("/users"), frame.csrf_token, [
       @view.text_field(
         "username",
-        label=Some(frame.t("users.signup.username")),
+        label=Some(frame.t_key(@gen.I18nKey::UsersSignupUsername)),
         value=values.username,
         errors~,
         required=true,
       ),
       @view.text_field(
         "name",
-        label=Some(frame.t("users.signup.full_name_optional")),
+        label=Some(frame.t_key(@gen.I18nKey::UsersSignupFullNameOptional)),
         value=values.name,
         errors~,
       ),
       @view.text_field(
         "email",
-        label=Some(frame.t("users.signup.email")),
+        label=Some(frame.t_key(@gen.I18nKey::UsersSignupEmail)),
         value=values.email,
         errors~,
         required=true,
@@ -95,23 +95,23 @@ pub fn signup_page(
       ),
       @view.text_field(
         "password",
-        label=Some(frame.t("users.signup.password_hint")),
+        label=Some(frame.t_key(@gen.I18nKey::UsersSignupPasswordHint)),
         errors~,
         attrs=[@view.attr("type", "password")],
       ),
       @view.text_field(
         "invite",
-        label=Some(frame.t("users.signup.invite_code")),
+        label=Some(frame.t_key(@gen.I18nKey::UsersSignupInviteCode)),
         value=values.invite,
         errors~,
       ),
-      @view.button([@view.text(frame.t("auth.signup_button"))], attrs=[
+      @view.button([@view.text(frame.t_key(@gen.I18nKey::AuthSignupButton))], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
     ], attrs=[@view.attr_class("stacked auth-form")]),
   ]
-  page(frame, frame.t("auth.signup_title"), content)
+  page(frame, frame.t_key(@gen.I18nKey::AuthSignupTitle), content)
 }
 
 ///|
@@ -143,7 +143,7 @@ fn profile_actions(
     Some(viewer) =>
       if viewer.id == user.id {
         [
-          @view.a(safe_url("/preferences"), [@view.text(frame.t("users.profile.preferences"))], attrs=[
+          @view.a(safe_url("/preferences"), [@view.text(frame.t_key(@gen.I18nKey::UsersProfilePreferences))], attrs=[
             @view.attr_class("button"),
           ]),
         ]
@@ -153,7 +153,7 @@ fn profile_actions(
           @view.form_with_csrf(safe_url(path), frame.csrf_token, [
             @view.button([
               @view.icon(name="bell", size=16L),
-              @view.text(if muted { frame.t("users.profile.unmute") } else { frame.t("users.profile.mute") }),
+              @view.text(if muted { frame.t_key(@gen.I18nKey::UsersProfileUnmute) } else { frame.t_key(@gen.I18nKey::UsersProfileMute) }),
             ], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button muted-button"),
@@ -167,10 +167,10 @@ fn profile_actions(
             [
               @view.select_field(
                 "reason",
-                [("spam", frame.t("users.profile.flag_spam")), ("inappropriate", frame.t("users.profile.flag_inappropriate"))],
-                label=Some(frame.t("users.profile.flag_member")),
+                [("spam", frame.t_key(@gen.I18nKey::UsersProfileFlagSpam)), ("inappropriate", frame.t_key(@gen.I18nKey::UsersProfileFlagInappropriate))],
+                label=Some(frame.t_key(@gen.I18nKey::UsersProfileFlagMember)),
               ),
-              @view.button([@view.text(frame.t("users.profile.flag"))], attrs=[
+              @view.button([@view.text(frame.t_key(@gen.I18nKey::UsersProfileFlag))], attrs=[
                 @view.attr("type", "submit"),
                 @view.attr_class("action-button"),
               ]),
@@ -199,14 +199,14 @@ pub fn profile_page(
       @view.div([
         @view.text("@" + user.username),
         if user.admin {
-          @view.span([@view.text(frame.t("users.profile.admin"))], attrs=[@view.attr_class("topic-flag")])
+          @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileAdmin))], attrs=[@view.attr_class("topic-flag")])
         } else if user.moderator {
-          @view.span([@view.text(frame.t("users.profile.moderator"))], attrs=[@view.attr_class("topic-flag")])
+          @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileModerator))], attrs=[@view.attr_class("topic-flag")])
         } else {
           @view.VNode::Empty
         },
-        @view.span([@view.text(frame.t("users.profile.joined") + time_ago_long(frame.now(), user.created_at))]),
-        @view.span([@view.text(frame.t("users.profile.seen") + time_ago_long(frame.now(), user.last_seen_at))]),
+        @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileJoined) + time_ago_long(frame.now(), user.created_at))]),
+        @view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileSeen) + time_ago_long(frame.now(), user.last_seen_at))]),
         @view.a(safe_url("/u?order=likes&period=all"), [
           @view.span([@view.text(trust_level_badge(progress.level))], attrs=[
             @view.attr_class("trust-pill"),
@@ -226,7 +226,7 @@ pub fn profile_page(
     ]))
   }
   if !user.location.is_empty() {
-    about.push(@view.p([@view.text(frame.t("users.profile.location") + user.location)], attrs=[
+    about.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::UsersProfileLocation) + user.location)], attrs=[
       @view.attr_class("meta"),
     ]))
   }
@@ -240,16 +240,16 @@ pub fn profile_page(
     )
   }
   let stats : Array[@view.VNode] = [
-    stat(frame.t("users.profile.stat_topics"), user.topic_count),
-    stat(frame.t("users.profile.stat_posts"), user.post_count),
-    stat(frame.t("users.profile.stat_likes_given"), user.likes_given),
-    stat(frame.t("users.profile.stat_likes_received"), user.likes_received),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatTopics), user.topic_count),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatPosts), user.post_count),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatLikesGiven), user.likes_given),
+    stat(frame.t_key(@gen.I18nKey::UsersProfileStatLikesReceived), user.likes_received),
   ]
   let topics : Array[@view.VNode] = [
-    @view.h2([@view.text(frame.t("users.profile.recent_topics"))]),
+    @view.h2([@view.text(frame.t_key(@gen.I18nKey::UsersProfileRecentTopics))]),
   ]
   if activity.topics.is_empty() {
-    topics.push(@view.p([@view.text(frame.t("users.profile.no_topics"))], attrs=[
+    topics.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::UsersProfileNoTopics))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
@@ -264,15 +264,15 @@ pub fn profile_page(
     )
   }
   let posts : Array[@view.VNode] = [
-    @view.h2([@view.text(frame.t("users.profile.recent_replies"))]),
+    @view.h2([@view.text(frame.t_key(@gen.I18nKey::UsersProfileRecentReplies))]),
   ]
   if activity.posts.is_empty() {
-    posts.push(@view.p([@view.text(frame.t("users.profile.no_replies"))], attrs=[
+    posts.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::UsersProfileNoReplies))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
   for post in activity.posts {
-    let title = activity.topic_titles.get(post.topic_id).unwrap_or(frame.t("users.profile.deleted_topic"))
+    let title = activity.topic_titles.get(post.topic_id).unwrap_or(frame.t_key(@gen.I18nKey::UsersProfileDeletedTopic))
     let href = match activity.topics_by_id.get(post.topic_id) {
       Some(topic) =>
         topic_path_view(topic) + "#" + post_anchor(post.post_number)
@@ -305,7 +305,7 @@ pub fn profile_page(
     ], attrs=[@view.attr_class("profile-hero")]),
     @view.div(stats, attrs=[@view.attr_class("stats profile-stats")]),
     @view.div([
-      @view.h3([@view.text(frame.t("users.profile.trust"))]),
+      @view.h3([@view.text(frame.t_key(@gen.I18nKey::UsersProfileTrust))]),
       @view.div(trust_progress_nodes(progress, i18n=Some(frame.i18n)), attrs=[
         @view.attr_class("trust-panel"),
       ]),
@@ -314,7 +314,7 @@ pub fn profile_page(
   if !member_bits.is_empty() {
     content.push(
       @view.div([
-        @view.h3([@view.text(frame.t("users.profile.groups"))]),
+        @view.h3([@view.text(frame.t_key(@gen.I18nKey::UsersProfileGroups))]),
         @view.div(member_bits, attrs=[@view.attr_class("directory-groups")]),
       ], attrs=[@view.attr_class("profile-section")]),
     )
@@ -322,7 +322,7 @@ pub fn profile_page(
   if !badge_bits.is_empty() {
     content.push(
       @view.div([
-        @view.h3([@view.text(frame.t("users.profile.badges"))]),
+        @view.h3([@view.text(frame.t_key(@gen.I18nKey::UsersProfileBadges))]),
         @view.div(badge_bits, attrs=[@view.attr_class("badge-faces")]),
       ], attrs=[@view.attr_class("profile-section")]),
     )
@@ -355,33 +355,33 @@ pub fn preferences_page(
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text(frame.t("users.profile.preferences"))]),
+      @view.h1([@view.text(frame.t_key(@gen.I18nKey::UsersProfilePreferences))]),
       @view.a(safe_url("/preferences/notifications"), [
-        @view.text(frame.t("users.preferences.notification_settings")),
+        @view.text(frame.t_key(@gen.I18nKey::UsersPreferencesNotificationSettings)),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(safe_url("/preferences"), frame.csrf_token, [
-      @view.text_field("name", label=Some(frame.t("users.preferences.full_name")), value=values.name, errors~),
+      @view.text_field("name", label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesFullName)), value=values.name, errors~),
       @view.textarea_field(
         "bio",
-        label=Some(frame.t("users.preferences.bio")),
+        label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesBio)),
         value=values.bio,
         errors~,
       ),
       @view.text_field(
         "location",
-        label=Some(frame.t("users.preferences.location")),
+        label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesLocation)),
         value=values.location,
         errors~,
       ),
-      @view.text_field("website", label=Some(frame.t("users.preferences.website")), value=values.website, errors~),
-      @view.button([@view.text(frame.t("users.preferences.save"))], attrs=[
+      @view.text_field("website", label=Some(frame.t_key(@gen.I18nKey::UsersPreferencesWebsite)), value=values.website, errors~),
+      @view.button([@view.text(frame.t_key(@gen.I18nKey::UsersPreferencesSave))], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
     ], http_method="patch", attrs=[@view.attr_class("stacked")]),
   ]
-  page(frame, frame.t("users.profile.preferences"), content)
+  page(frame, frame.t_key(@gen.I18nKey::UsersProfilePreferences), content)
 }
 
 ///|
@@ -392,7 +392,7 @@ pub fn forgot_password_page(
 ) -> @view.VNode {
   let form : Array[@view.VNode] = [
     ui_field(
-      frame.t("users.signup.email"),
+      frame.t_key(@gen.I18nKey::UsersSignupEmail),
       [
         ui_input(
           name="email",
@@ -402,7 +402,7 @@ pub fn forgot_password_page(
       ],
       name="email",
     ),
-    ui_button(frame.t("users.forgot.send_link"), attrs=[@view.attr("type", "submit")]),
+    ui_button(frame.t_key(@gen.I18nKey::UsersForgotSendLink), attrs=[@view.attr("type", "submit")]),
   ]
   let content : Array[@view.VNode] = []
   match notice {
@@ -410,7 +410,7 @@ pub fn forgot_password_page(
       content.push(
         ui_alert(
           [@view.text(text)],
-          title=Some(frame.t("users.forgot.check_inbox")),
+          title=Some(frame.t_key(@gen.I18nKey::UsersForgotCheckInbox)),
           variant="info",
         ),
       )
@@ -418,7 +418,7 @@ pub fn forgot_password_page(
   }
   if !error.is_empty() {
     content.push(
-      ui_alert([@view.text(error)], title=Some(frame.t("users.forgot.try_again")), variant="danger"),
+      ui_alert([@view.text(error)], title=Some(frame.t_key(@gen.I18nKey::UsersForgotTryAgain)), variant="danger"),
     )
   }
   content.push(
@@ -426,15 +426,15 @@ pub fn forgot_password_page(
   )
   let card = ui_card([
     ui_card_header(
-      frame.t("users.forgot.title"),
-      description=Some(frame.t("users.forgot.description")),
+      frame.t_key(@gen.I18nKey::UsersForgotTitle),
+      description=Some(frame.t_key(@gen.I18nKey::UsersForgotDescription)),
     ),
     ui_card_content(content),
     ui_card_footer([
-      ui_link_button(frame.t("users.forgot.back_to_sign_in"), "/login", variant="link"),
+      ui_link_button(frame.t_key(@gen.I18nKey::UsersForgotBackToSignIn), "/login", variant="link"),
     ]),
   ])
-  page(frame, frame.t("users.forgot.title"), [card])
+  page(frame, frame.t_key(@gen.I18nKey::UsersForgotTitle), [card])
 }
 
 ///|
@@ -446,7 +446,7 @@ pub fn reset_password_page(
   let content : Array[@view.VNode] = []
   if !error.is_empty() {
     content.push(
-      ui_alert([@view.text(error)], title=Some(frame.t("users.reset.cannot_save")), variant="danger"),
+      ui_alert([@view.text(error)], title=Some(frame.t_key(@gen.I18nKey::UsersResetCannotSave)), variant="danger"),
     )
   }
   content.push(
@@ -455,7 +455,7 @@ pub fn reset_password_page(
       frame.csrf_token,
       [
         ui_field(
-          frame.t("users.reset.new_password"),
+          frame.t_key(@gen.I18nKey::UsersResetNewPassword),
           [
             ui_input(
               name="password",
@@ -468,16 +468,16 @@ pub fn reset_password_page(
           ],
           name="password",
         ),
-        ui_button(frame.t("users.reset.save_password"), attrs=[@view.attr("type", "submit")]),
+        ui_button(frame.t_key(@gen.I18nKey::UsersResetSavePassword), attrs=[@view.attr("type", "submit")]),
       ],
     ),
   )
   let card = ui_card([
     ui_card_header(
-      frame.t("users.reset.title"),
-      description=Some(frame.t("users.reset.description")),
+      frame.t_key(@gen.I18nKey::UsersResetTitle),
+      description=Some(frame.t_key(@gen.I18nKey::UsersResetDescription)),
     ),
     ui_card_content(content),
   ])
-  page(frame, frame.t("users.reset.title"), [card])
+  page(frame, frame.t_key(@gen.I18nKey::UsersResetTitle), [card])
 }

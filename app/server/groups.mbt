@@ -162,7 +162,7 @@ pub fn join_group_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="group")
     }
     if group.visibility != 0L && !user.admin && !user.moderator {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.staff_only"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorStaffOnly))
     }
     let repo = state.repo()
     if !group_member(state, group.id, user.id) {
@@ -175,7 +175,7 @@ pub fn join_group_action() -> @controller.Action[AppState] {
       ignore(repo.insert(@model.group_member_model(), row))
       refresh_group_count(state, group.id)
     }
-    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.group_joined", Map([("group", group.name)])))
+    ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashGroupJoined, Map([("group", group.name)])))
     ctx.redirect_to("/g/" + group.slug)
   }
 }
@@ -196,7 +196,7 @@ pub fn leave_group_action() -> @controller.Action[AppState] {
       ),
     )
     refresh_group_count(state, group.id)
-    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.group_left", Map([("group", group.name)])))
+    ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashGroupLeft, Map([("group", group.name)])))
     ctx.redirect_to("/g/" + group.slug)
   }
 }
@@ -242,10 +242,10 @@ pub fn create_group_action() -> @controller.Action[AppState] {
     let (name, slug, color, bio, visibility) = group_form_values(pairs)
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
-      errors.push(("name", t_req(ctx.request(), "server.error.name_too_short")))
+      errors.push(("name", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNameTooShort)))
     }
     if slug.is_empty() {
-      errors.push(("name", t_req(ctx.request(), "server.error.slug_invalid")))
+      errors.push(("name", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorSlugInvalid)))
     }
     let repo = state.repo()
     let existing = repo.all(
@@ -254,7 +254,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
       limit=Some(1),
     )
     if !existing.is_empty() {
-      errors.push(("slug", t_req(ctx.request(), "server.error.is_taken")))
+      errors.push(("slug", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsTaken)))
     }
     if !errors.is_empty() {
       return ctx.html(
@@ -297,7 +297,7 @@ pub fn create_group_action() -> @controller.Action[AppState] {
       )
       refresh_group_count(state, created)
     }
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.group_created"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashGroupCreated))
     ctx.redirect_to("/admin/groups")
   }
 }
@@ -348,7 +348,7 @@ pub fn admin_group_page(
   let body : Array[@view.VNode] = [
     @view.div([
       @view.a(@views.safe_url("/g/" + group.slug), [
-        @view.text(frame.t("server.admin.view_public_page")),
+        @view.text(frame.t_key(@gen.I18nKey::ServerAdminViewPublicPage)),
       ], attrs=[@view.attr_class("muted-link")]),
       @view.form_with_csrf(
         @views.safe_url("/admin/groups/" + group.id.to_string()),
@@ -357,13 +357,13 @@ pub fn admin_group_page(
           @view.text_field("name", label=Some("Name"), value=group.name, errors~),
           @view.text_field("slug", label=Some("Slug"), value=group.slug),
           @view.text_field("color", label=Some("Color"), value=group.color),
-          @view.text_field("bio", label=Some(frame.t("server.field.description")), value=group.bio),
+          @view.text_field("bio", label=Some(frame.t_key(@gen.I18nKey::ServerFieldDescription)), value=group.bio),
           @view.select_field("visibility", [
             ("0", "Public"),
-            ("1", frame.t("server.admin.visibility_members")),
-            ("2", frame.t("server.admin.visibility_staff")),
-          ], label=Some(frame.t("server.field.visibility")), selected=Some(group.visibility.to_string())),
-          @view.button([@view.text(frame.t("server.admin.save_group"))], attrs=[
+            ("1", frame.t_key(@gen.I18nKey::ServerAdminVisibilityMembers)),
+            ("2", frame.t_key(@gen.I18nKey::ServerAdminVisibilityStaff)),
+          ], label=Some(frame.t_key(@gen.I18nKey::ServerFieldVisibility)), selected=Some(group.visibility.to_string())),
+          @view.button([@view.text(frame.t_key(@gen.I18nKey::ServerAdminSaveGroup))], attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("button button-primary"),
           ]),
@@ -373,13 +373,13 @@ pub fn admin_group_page(
       ),
     ], attrs=[@view.attr_class("panel")]),
     @view.div([
-      @view.h2([@view.text(frame.t("server.admin.add_member_heading"))]),
+      @view.h2([@view.text(frame.t_key(@gen.I18nKey::ServerAdminAddMemberHeading))]),
       @view.form_with_csrf(
         @views.safe_url("/admin/groups/" + group.id.to_string() + "/members"),
         frame.csrf_token(),
         [
-          @view.text_field("username", label=Some(frame.t("server.field.username"))),
-          @view.button([@view.text(frame.t("server.admin.add_member"))], attrs=[
+          @view.text_field("username", label=Some(frame.t_key(@gen.I18nKey::ServerFieldUsername))),
+          @view.button([@view.text(frame.t_key(@gen.I18nKey::ServerAdminAddMember))], attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("button"),
           ]),
@@ -392,7 +392,7 @@ pub fn admin_group_page(
       @views.safe_url("/admin/groups/" + group.id.to_string()),
       frame.csrf_token(),
       [
-        @view.button([@view.text(frame.t("server.admin.delete_group"))], attrs=[
+        @view.button([@view.text(frame.t_key(@gen.I18nKey::ServerAdminDeleteGroup))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-danger"),
         ]),
@@ -416,10 +416,10 @@ pub fn update_group_action() -> @controller.Action[AppState] {
     let (name, slug, color, bio, visibility) = group_form_values(ctx.form_pairs())
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
-      errors.push(("name", t_req(ctx.request(), "server.error.name_too_short")))
+      errors.push(("name", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNameTooShort)))
     }
     if slug.is_empty() {
-      errors.push(("slug", t_req(ctx.request(), "server.error.is_required")))
+      errors.push(("slug", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired)))
     }
     if !errors.is_empty() {
       return ctx.html(
@@ -445,7 +445,7 @@ pub fn update_group_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.group_updated"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashGroupUpdated))
     ctx.redirect_to("/admin/groups/" + group.id.to_string())
   }
 }
@@ -469,7 +469,7 @@ pub fn delete_group_action() -> @controller.Action[AppState] {
         [@record.Int64(group_id)],
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.group_deleted"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashGroupDeleted))
     ctx.redirect_to("/admin/groups")
   }
 }
@@ -485,7 +485,7 @@ pub fn add_group_member_action() -> @controller.Action[AppState] {
     let user = match user_by_username(state, username) {
       Some(value) => value
       None => {
-        ctx.flash().alert(t_args_req(ctx.request(), "server.flash.no_user_named", Map([("username", username)])))
+        ctx.flash().alert(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashNoUserNamed, Map([("username", username)])))
         return ctx.redirect_to("/admin/groups/" + group_id.to_string())
       }
     }
@@ -503,7 +503,7 @@ pub fn add_group_member_action() -> @controller.Action[AppState] {
       )
       refresh_group_count(state, group_id)
     }
-    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.group_member_added", Map([("username", user.username)])))
+    ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashGroupMemberAdded, Map([("username", user.username)])))
     ctx.redirect_to("/admin/groups/" + group_id.to_string())
   }
 }
@@ -524,7 +524,7 @@ pub fn remove_group_member_action() -> @controller.Action[AppState] {
       ),
     )
     refresh_group_count(state, id.to_int64())
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.member_removed"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashMemberRemoved))
     ctx.redirect_to("/admin/groups/" + id.to_string())
   }
 }

@@ -22,9 +22,9 @@ pub fn badge_chip(badge : BadgeView) -> @view.VNode {
 ///|
 pub fn badge_type_label(frame : Frame, badge_type : Int64) -> String {
   match badge_type {
-    1 => frame.t("pages.badges.gold")
-    2 => frame.t("pages.badges.silver")
-    _ => frame.t("pages.badges.bronze")
+    1 => frame.t_key(@gen.I18nKey::PagesBadgesGold)
+    2 => frame.t_key(@gen.I18nKey::PagesBadgesSilver)
+    _ => frame.t_key(@gen.I18nKey::PagesBadgesBronze)
   }
 }
 
@@ -58,7 +58,7 @@ fn badge_card(
     @view.p([@view.text(badge.description)], attrs=[@view.attr_class("badge-description")]),
     @view.div(faces, attrs=[@view.attr_class("badge-faces")]),
     @view.p([
-      @view.text(holders.length().to_string() + frame.t("pages.badges.awarded_suffix")),
+      @view.text(holders.length().to_string() + frame.t_key(@gen.I18nKey::PagesBadgesAwardedSuffix)),
     ], attrs=[@view.attr_class("badge-awarded")]),
   ], attrs=[@view.attr_class("badge-card")])
 }
@@ -75,10 +75,10 @@ pub fn badges_page(
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text(frame.t("pages.badges.title"))]),
+      @view.h1([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesTitle))]),
       @view.p([
         @view.text(
-          frame.t("pages.badges.intro"),
+          frame.t_key(@gen.I18nKey::PagesBadgesIntro),
         ),
       ], attrs=[@view.attr_class("page-description")]),
     ], attrs=[@view.attr_class("page-header")]),
@@ -87,11 +87,11 @@ pub fn badges_page(
   if frame.staff() {
     body.push(
       @view.p([
-        @view.a(safe_url("/admin/badges"), [@view.text(frame.t("pages.badges.manage"))]),
+        @view.a(safe_url("/admin/badges"), [@view.text(frame.t_key(@gen.I18nKey::PagesBadgesManage))]),
       ], attrs=[@view.attr_class("admin-shortcut")]),
     )
   }
-  page(frame, frame.t("pages.badges.title"), body)
+  page(frame, frame.t_key(@gen.I18nKey::PagesBadgesTitle), body)
 }
 
 ///|
@@ -112,7 +112,7 @@ fn admin_badge_row(
           @view.span([@view.text("@" + user.username)], attrs=[
             @view.attr_class("grant-name"),
           ]),
-          @view.button([@view.text(frame.t("pages.badges.revoke"))], attrs=[
+          @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesRevoke))], attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("button button-small"),
           ]),
@@ -144,15 +144,15 @@ pub fn admin_badges_page(
     options.push((badge.id.to_string(), badge.name))
   }
   let listing = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text(frame.t("pages.badges.name"))]),
-          @view.th([@view.text(frame.t("pages.badges.tier"))]),
-          @view.th([@view.text(frame.t("pages.badges.description"))]),
-          @view.th([@view.text(frame.t("pages.badges.awarded"))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesName))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesTier))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesDescription))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesAwarded))]),
         ]),
       ]),
       @view.tbody(rows),
@@ -160,39 +160,39 @@ pub fn admin_badges_page(
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h2([@view.text(frame.t("pages.badges.create"))]),
+      @view.h2([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesCreate))]),
       @view.form_with_csrf(safe_url("/admin/badges"), frame.csrf_token, [
-        @view.text_field("name", label=Some(frame.t("pages.badges.name")), errors~),
-        @view.text_field("slug", label=Some(frame.t("pages.badges.slug_optional"))),
-        @view.text_field("icon", label=Some(frame.t("pages.badges.icon")), value="award"),
-        @view.text_field("color", label=Some(frame.t("pages.badges.color")), value="E45735"),
-        @view.text_field("description", label=Some(frame.t("pages.badges.description"))),
+        @view.text_field("name", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesName)), errors~),
+        @view.text_field("slug", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesSlugOptional))),
+        @view.text_field("icon", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesIcon)), value="award"),
+        @view.text_field("color", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesColor)), value="E45735"),
+        @view.text_field("description", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesDescription))),
         @view.select_field("badge_type", [
           ("1", "Gold"),
           ("2", "Silver"),
           ("3", "Bronze"),
-        ], label=Some(frame.t("pages.badges.tier"))),
-        @view.button([@view.text(frame.t("pages.badges.create_button"))], attrs=[
+        ], label=Some(frame.t_key(@gen.I18nKey::PagesBadgesTier))),
+        @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesCreateButton))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-primary"),
         ]),
       ], attrs=[@view.attr_class("stacked")]),
     ], attrs=[@view.attr_class("panel")]),
     @view.div([
-      @view.h2([@view.text(frame.t("pages.badges.grant_title"))]),
+      @view.h2([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesGrantTitle))]),
       @view.form_with_csrf(safe_url("/admin/badges/grant"), frame.csrf_token, [
-        @view.select_field("badge_id", options, label=Some(frame.t("pages.badges.badge"))),
-        @view.text_field("username", label=Some(frame.t("pages.badges.username"))),
-        @view.button([@view.text(frame.t("pages.badges.grant"))], attrs=[
+        @view.select_field("badge_id", options, label=Some(frame.t_key(@gen.I18nKey::PagesBadgesBadge))),
+        @view.text_field("username", label=Some(frame.t_key(@gen.I18nKey::PagesBadgesUsername))),
+        @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesGrant))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button"),
         ]),
       ], attrs=[@view.attr_class("inline-form")]),
     ], attrs=[@view.attr_class("panel")]),
     @view.div([
-      @view.h2([@view.text(frame.t("pages.badges.all"))]),
+      @view.h2([@view.text(frame.t_key(@gen.I18nKey::PagesBadgesAll))]),
       listing,
     ], attrs=[@view.attr_class("panel")]),
   ]
-  admin_page(frame, "badges", frame.t("pages.badges.title"), body)
+  admin_page(frame, "badges", frame.t_key(@gen.I18nKey::PagesBadgesTitle), body)
 }

@@ -7,17 +7,17 @@ pub fn notification_summary(
 ) -> String {
   let dict = i18n_for(locale)
   match notification.notification_type {
-    "replied" => dict.t("server.notification.replied")
-    "quoted" => dict.t("server.notification.quoted")
-    "linked" => dict.t("server.notification.linked")
-    "edited" => dict.t("server.notification.edited")
-    "bookmarked" => dict.t("server.notification.bookmarked")
-    "mentioned" => dict.t("server.notification.mentioned")
-    "liked" => dict.t("server.notification.liked")
-    "flagged" => dict.t("server.notification.flagged")
-    "approved" => dict.t("server.notification.approved")
-    "private_message" => dict.t("server.notification.private_message")
-    _ => dict.t("server.notification.default")
+    "replied" => dict.t_msg(@gen.I18nKey::ServerNotificationReplied)
+    "quoted" => dict.t_msg(@gen.I18nKey::ServerNotificationQuoted)
+    "linked" => dict.t_msg(@gen.I18nKey::ServerNotificationLinked)
+    "edited" => dict.t_msg(@gen.I18nKey::ServerNotificationEdited)
+    "bookmarked" => dict.t_msg(@gen.I18nKey::ServerNotificationBookmarked)
+    "mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationMentioned)
+    "liked" => dict.t_msg(@gen.I18nKey::ServerNotificationLiked)
+    "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
+    "approved" => dict.t_msg(@gen.I18nKey::ServerNotificationApproved)
+    "private_message" => dict.t_msg(@gen.I18nKey::ServerNotificationPrivateMessage)
+    _ => dict.t_msg(@gen.I18nKey::ServerNotificationDefault)
   }
 }
 
@@ -108,7 +108,7 @@ pub fn mark_notification_read_action() -> @controller.Action[AppState] {
     let raw = ctx.param_required("id")
     let id = match parse_int64(raw) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+      None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
     ignore(
       state.repo().execute(
@@ -131,7 +131,7 @@ pub fn mark_all_read_action() -> @controller.Action[AppState] {
         [@record.Int64(user.id)],
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.all_notifications_read"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashAllNotificationsRead))
     ctx.redirect_to("/notifications")
   }
 }
@@ -224,7 +224,7 @@ pub fn tag_action() -> @controller.Action[AppState] {
     let state = ctx.state()
     let viewer = current_viewer(state, ctx.request()) catch { _ => None }
     let name = ctx.param_required("name") catch {
-      _ => raise @controller.InvalidParam(field="name", message=t_req(ctx.request(), "server.error.is_required"))
+      _ => raise @controller.InvalidParam(field="name", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired))
     }
     let rows = state.repo().raw_query(
       @model.count_row_model(),
@@ -262,7 +262,7 @@ pub fn tag_action() -> @controller.Action[AppState] {
         @view.text(@views.pluralize(cards.length().to_int64(), "topic", "topics")),
       ], attrs=[@view.attr_class("page-description")]),
     ]
-    for node in @views.topic_list(frame, cards, t_req(ctx.request(), "server.empty.tag_topics")) {
+    for node in @views.topic_list(frame, cards, t_req_key(ctx.request(), @gen.I18nKey::ServerEmptyTagTopics)) {
       content.push(node)
     }
     ctx.html_ok(

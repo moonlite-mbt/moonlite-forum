@@ -117,6 +117,11 @@ pub fn Frame::t(self : Frame, key : String) -> String {
 }
 
 ///|
+/// Translate a generated, compile time checked key.
+pub fn Frame::t_key(self : Frame, key : @gen.I18nKey) -> String {
+  self.i18n.t_msg(key)
+}
+
 pub fn Frame::locale(self : Frame) -> String {
   self.i18n.locale()
 }

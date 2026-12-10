@@ -60,7 +60,7 @@ pub fn rss_action() -> @controller.Action[AppState] {
       "<rss version=\"2.0\"><channel>" +
       "<title>" + xml_escape(state.site_name()) + "</title>" +
       "<link>" + xml_escape(base + "/latest") + "</link>" +
-      "<description>" + xml_escape(t_args_req(ctx.request(), "server.rss.description", Map([("site", state.site_name())]))) +
+      "<description>" + xml_escape(t_args_req_key(ctx.request(), @gen.I18nKey::ServerRssDescription, Map([("site", state.site_name())]))) +
       "</description>" +
       "<language>" + (if locale_for(ctx.request()) == "zh" { "zh-CN" } else { "en" }) + "</language>" +
       items.to_string() +

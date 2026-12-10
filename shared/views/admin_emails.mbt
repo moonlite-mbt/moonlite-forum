@@ -27,26 +27,26 @@ pub fn admin_emails_page(
     rows.push(email_row(frame, log, frame.now()))
   }
   let listing = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text(frame.t("admin.emails.col.subject"))]),
-          @view.th([@view.text(frame.t("admin.emails.col.to"))]),
-          @view.th([@view.text(frame.t("admin.emails.col.type"))]),
-          @view.th([@view.text(frame.t("admin.emails.col.status"))]),
-          @view.th([@view.text(frame.t("admin.emails.col.when"))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColSubject))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColTo))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColType))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColStatus))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsColWhen))]),
         ]),
       ]),
       @view.tbody(rows),
     ], attrs=[@view.attr_class("table")])
   }
-  admin_page(frame, "emails", frame.t("admin.emails.title"), [
+  admin_page(frame, "emails", frame.t_key(@gen.I18nKey::AdminEmailsTitle), [
     @view.div([
       @view.p([
         @view.text(
-          frame.t("admin.emails.description"),
+          frame.t_key(@gen.I18nKey::AdminEmailsDescription),
         ),
       ], attrs=[@view.attr_class("hint")]),
       @view.div([
@@ -54,7 +54,7 @@ pub fn admin_emails_page(
           safe_url("/admin/digests/daily"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t("admin.emails.send_daily"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsSendDaily))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button button-small"),
             ]),
@@ -65,7 +65,7 @@ pub fn admin_emails_page(
           safe_url("/admin/digests/weekly"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t("admin.emails.send_weekly"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsSendWeekly))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("action-button"),
             ]),
@@ -95,7 +95,7 @@ pub fn admin_email_page(
   if !log.detail.is_empty() {
     body.push(
       @view.div([
-        @view.h2([@view.text(frame.t("admin.emails.delivery_detail"))]),
+        @view.h2([@view.text(frame.t_key(@gen.I18nKey::AdminEmailsDeliveryDetail))]),
         @view.pre([@view.text(log.detail)], attrs=[@view.attr_class("email-body")]),
       ], attrs=[@view.attr_class("panel")]),
     )
@@ -106,8 +106,8 @@ pub fn admin_email_page(
 ///|
 pub fn email_status_label(status : String, i18n~ : @view.I18n? = None) -> String {
   match status {
-    "sent" => i18n_or(i18n, "admin.email.status.delivered", "Delivered")
-    "failed" => i18n_or(i18n, "admin.email.status.failed", "Failed")
-    _ => i18n_or(i18n, "admin.email.status.logged", "Logged (no SMTP configured)")
+    "sent" => i18n_or(i18n, @gen.I18nKey::AdminEmailStatusDelivered, "Delivered")
+    "failed" => i18n_or(i18n, @gen.I18nKey::AdminEmailStatusFailed, "Failed")
+    _ => i18n_or(i18n, @gen.I18nKey::AdminEmailStatusLogged, "Logged (no SMTP configured)")
   }
 }

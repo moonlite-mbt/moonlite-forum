@@ -2,6 +2,7 @@
 package "laplaceliu/moonlite/forum/shared/views"
 
 import {
+  "laplaceliu/moonlite/forum/gen",
   "laplaceliu/moonlite/view",
 }
 
@@ -24,8 +25,6 @@ pub fn admin_email_page(Frame, EmailLogView) -> @view.VNode
 
 pub fn admin_emails_page(Frame, Array[EmailLogView]) -> @view.VNode
 
-pub fn admin_en_messages() -> Map[String, String]
-
 pub fn admin_groups_page(Frame, Array[GroupView], Map[String, Array[String]]) -> @view.VNode
 
 pub fn admin_invites_page(Frame, Array[InviteEntry], Map[String, Array[String]]) -> @view.VNode
@@ -39,8 +38,6 @@ pub fn admin_review_page(Frame, Array[ReviewEntry], Array[ReviewEntry]) -> @view
 pub fn admin_users_page(Frame, Array[AuthorView], Array[Int64]) -> @view.VNode
 
 pub fn admin_watched_words_page(Frame, Array[WatchedWordView]) -> @view.VNode
-
-pub fn admin_zh_messages() -> Map[String, String]
 
 pub fn author_path(AuthorView) -> String
 
@@ -92,11 +89,7 @@ pub fn groups_page(Frame, Array[GroupView]) -> @view.VNode
 
 pub fn history_page(Frame, TopicView, PostRowView, Array[RevisionEntry]) -> @view.VNode
 
-pub fn i18n_or(@view.I18n?, String, String) -> String
-
-pub fn layout_en_messages() -> Map[String, String]
-
-pub fn layout_zh_messages() -> Map[String, String]
+pub fn i18n_or(@view.I18n?, @gen.I18nKey, String) -> String
 
 pub fn listing_page(Frame, String, String, Array[TopicCard], Array[CategoryView], CategoryView?, String, Int32, Bool, String, String) -> @view.VNode
 
@@ -117,10 +110,6 @@ pub fn notifications_page(Frame, Array[NotificationEntry]) -> @view.VNode
 pub fn page(Frame, String, Array[@view.VNode]) -> @view.VNode
 
 pub fn page_with_sidebar(Frame, String, Array[@view.VNode], Array[@view.VNode]) -> @view.VNode
-
-pub fn pages_en_messages() -> Map[String, String]
-
-pub fn pages_zh_messages() -> Map[String, String]
 
 pub fn pagination(Frame, String, Int32, Bool, extra? : String) -> @view.VNode
 
@@ -143,10 +132,6 @@ pub fn safe_url(String) -> @view.SafeUrl
 pub fn sanction_state(AuthorView, Int64) -> String
 
 pub fn search_page(Frame, String, Array[TopicCard], Array[CategoryView]) -> @view.VNode
-
-pub fn server_en_messages() -> Map[String, String]
-
-pub fn server_zh_messages() -> Map[String, String]
 
 pub fn signup_page(Frame, SignupValues, Map[String, Array[String]]) -> @view.VNode
 
@@ -171,10 +156,6 @@ pub fn topic_page(Frame, TopicView, TopicPageOptions) -> @view.VNode
 pub fn topic_path_view(TopicView) -> String
 
 pub fn topic_row(Frame, TopicCard) -> @view.VNode
-
-pub fn topics_en_messages() -> Map[String, String]
-
-pub fn topics_zh_messages() -> Map[String, String]
 
 pub fn trust_level_badge(Int64) -> String
 
@@ -241,10 +222,6 @@ pub fn ui_toast(Array[@view.VNode], variant? : String) -> @view.VNode
 pub fn ui_tooltip(Array[@view.VNode], String) -> @view.VNode
 
 pub fn user_path_name(String) -> String
-
-pub fn users_en_messages() -> Map[String, String]
-
-pub fn users_zh_messages() -> Map[String, String]
 
 pub fn zh_i18n() -> @view.I18n
 
@@ -394,6 +371,7 @@ pub fn Frame::site_name(Self) -> String
 pub fn Frame::staff(Self) -> Bool
 pub fn Frame::stylesheets(Self) -> Array[@view.VNode]
 pub fn Frame::t(Self, String) -> String
+pub fn Frame::t_key(Self, @gen.I18nKey) -> String
 pub fn Frame::viewer(Self) -> @view.Viewer?
 pub fn Frame::viewer_id(Self) -> Int64?
 

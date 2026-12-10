@@ -53,11 +53,11 @@ pub fn upload_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     let content_type = ctx.request().header("content-type").unwrap_or("")
     if !content_type.has_prefix("multipart/form-data") {
-      raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.multipart_required"))
+      raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorMultipartRequired))
     }
     let boundary = match multipart_boundary(content_type) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.missing_boundary"))
+      None => raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorMissingBoundary))
     }
     let body = ctx.request().body().to_bytes() catch {
       err => raise @controller.InvalidParam(field="file", message=@http.HttpError::message(err))
@@ -68,15 +68,15 @@ pub fn upload_action() -> @controller.Action[AppState] {
     let files = form.files()
     let file = match files {
       [first, ..] => first
-      [] => raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.no_file_uploaded"))
+      [] => raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNoFileUploaded))
     }
     let allowed = ["image/png", "image/jpeg", "image/gif", "image/webp"]
     let media_type = file.content_type().to_lower()
     if !allowed.contains(media_type) {
-      raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.invalid_image_type"))
+      raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorInvalidImageType))
     }
     if file.size() > 1048576 {
-      raise @controller.InvalidParam(field="file", message=t_req(ctx.request(), "server.error.image_too_large"))
+      raise @controller.InvalidParam(field="file", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorImageTooLarge))
     }
     let file_name = basename(file.file_name())
     let extension = upload_extension(file_name, media_type)

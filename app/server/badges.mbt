@@ -196,7 +196,7 @@ pub fn create_badge_action() -> @controller.Action[AppState] {
         },
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.badge_created"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashBadgeCreated))
     ctx.redirect_to("/admin/badges")
   }
 }
@@ -215,21 +215,21 @@ pub fn grant_badge_action() -> @controller.Action[AppState] {
     let user = match user_by_username(state, username) {
       Some(value) => value
       None => {
-        ctx.flash().alert(t_args_req(ctx.request(), "server.flash.no_user_named", Map([("username", username)])))
+        ctx.flash().alert(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashNoUserNamed, Map([("username", username)])))
         return ctx.redirect_to("/admin/badges")
       }
     }
     let badge = match badge_by_id(state, badge_id) {
       Some(value) => value
       None => {
-        ctx.flash().alert(t_req(ctx.request(), "server.flash.pick_badge"))
+        ctx.flash().alert(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashPickBadge))
         return ctx.redirect_to("/admin/badges")
       }
     }
     if grant_badge(state, user.id, badge.slug) {
-      ctx.flash().notice(t_args_req(ctx.request(), "server.flash.badge_awarded", Map([("badge", badge.name), ("username", user.username)])))
+      ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashBadgeAwarded, Map([("badge", badge.name), ("username", user.username)])))
     } else {
-      ctx.flash().notice(t_args_req(ctx.request(), "server.flash.badge_already_owned", Map([("username", user.username)])))
+      ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashBadgeAlreadyOwned, Map([("username", user.username)])))
     }
     ctx.redirect_to("/admin/badges")
   }
@@ -255,7 +255,7 @@ pub fn revoke_badge_action() -> @controller.Action[AppState] {
         ],
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.badge_revoked"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashBadgeRevoked))
     ctx.redirect_to("/admin/badges")
   }
 }

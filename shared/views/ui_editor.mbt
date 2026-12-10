@@ -54,7 +54,7 @@ pub fn markdown_editor(
     upload.push(
       @view.label([
         @view.icon(name="image", size=15L),
-        @view.text(i18n_or(i18n, "layout.editor.attach", "Attach")),
+        @view.text(i18n_or(i18n, @gen.I18nKey::LayoutEditorAttach, "Attach")),
         @view.input(attrs=[
           @view.attr("type", "file"),
           @view.attr("name", "file"),
@@ -78,13 +78,13 @@ pub fn markdown_editor(
       @view.span([@view.text(value.length().to_string())], attrs=[
         @view.attr("data-editor-count", ""),
       ]),
-      @view.text(i18n_or(i18n, "layout.editor.chars", " chars")),
+      @view.text(i18n_or(i18n, @gen.I18nKey::LayoutEditorChars, " chars")),
     ], attrs=[ui_class(["ml-editor-count"])]),
     @view.span([], attrs=[
       @view.attr_id("draft-status"),
       @view.attr_class("draft-status"),
     ]),
-    @view.span([@view.text(i18n_or(i18n, "layout.editor.hint", "Markdown formatting is supported."))], attrs=[
+    @view.span([@view.text(i18n_or(i18n, @gen.I18nKey::LayoutEditorHint, "Markdown formatting is supported."))], attrs=[
       ui_class(["ml-editor-hint"]),
     ]),
   ]
@@ -93,26 +93,26 @@ pub fn markdown_editor(
   }
   let root : Array[@view.VNode] = [
     @view.div([
-      editor_tab(i18n_or(i18n, "layout.editor.write", "Write"), "write", true),
-      editor_tab(i18n_or(i18n, "layout.editor.preview", "Preview"), "preview", false),
-      @view.span([@view.text(i18n_or(i18n, "layout.editor.badge", "Markdown"))], attrs=[ui_class(["ml-editor-badge"])]),
+      editor_tab(i18n_or(i18n, @gen.I18nKey::LayoutEditorWrite, "Write"), "write", true),
+      editor_tab(i18n_or(i18n, @gen.I18nKey::LayoutEditorPreview, "Preview"), "preview", false),
+      @view.span([@view.text(i18n_or(i18n, @gen.I18nKey::LayoutEditorBadge, "Markdown"))], attrs=[ui_class(["ml-editor-badge"])]),
     ], attrs=[
       ui_class(["ui-tabs", "ml-editor-tabs"]),
       @view.attr("role", "tablist"),
     ]),
     @view.div([
-      editor_tool("bold", "bold", i18n_or(i18n, "layout.editor.bold", "Bold (Ctrl+B)")),
-      editor_tool("italic", "italic", i18n_or(i18n, "layout.editor.italic", "Italic (Ctrl+I)")),
-      editor_tool("heading", "heading", i18n_or(i18n, "layout.editor.heading", "Heading")),
-      editor_tool("link", "link", i18n_or(i18n, "layout.editor.link", "Link (Ctrl+K)")),
-      editor_tool("quote", "quote", i18n_or(i18n, "layout.editor.quote", "Quote")),
-      editor_tool("code", "code", i18n_or(i18n, "layout.editor.inline_code", "Inline code")),
-      editor_tool("list", "list", i18n_or(i18n, "layout.editor.bulleted_list", "Bulleted list")),
-      editor_tool("list-ordered", "ordered", i18n_or(i18n, "layout.editor.numbered_list", "Numbered list")),
+      editor_tool("bold", "bold", i18n_or(i18n, @gen.I18nKey::LayoutEditorBold, "Bold (Ctrl+B)")),
+      editor_tool("italic", "italic", i18n_or(i18n, @gen.I18nKey::LayoutEditorItalic, "Italic (Ctrl+I)")),
+      editor_tool("heading", "heading", i18n_or(i18n, @gen.I18nKey::LayoutEditorHeading, "Heading")),
+      editor_tool("link", "link", i18n_or(i18n, @gen.I18nKey::LayoutEditorLink, "Link (Ctrl+K)")),
+      editor_tool("quote", "quote", i18n_or(i18n, @gen.I18nKey::LayoutEditorQuote, "Quote")),
+      editor_tool("code", "code", i18n_or(i18n, @gen.I18nKey::LayoutEditorInlineCode, "Inline code")),
+      editor_tool("list", "list", i18n_or(i18n, @gen.I18nKey::LayoutEditorBulletedList, "Bulleted list")),
+      editor_tool("list-ordered", "ordered", i18n_or(i18n, @gen.I18nKey::LayoutEditorNumberedList, "Numbered list")),
     ], attrs=[
       ui_class(["ml-editor-toolbar"]),
       @view.attr("role", "toolbar"),
-      @view.attr("aria-label", i18n_or(i18n, "layout.editor.formatting", "Formatting")),
+      @view.attr("aria-label", i18n_or(i18n, @gen.I18nKey::LayoutEditorFormatting, "Formatting")),
     ]),
     @view.div([
       @view.textarea([@view.text(value)], attrs=textarea_attrs),

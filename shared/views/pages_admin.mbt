@@ -8,17 +8,17 @@ pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
     ])
   }
   @view.nav([
-    item("dashboard", "/admin", frame.t("admin.nav.dashboard")),
-    item("categories", "/admin/categories", frame.t("admin.nav.categories")),
-    item("review", "/admin/flags", frame.t("admin.nav.review")),
-    item("watched_words", "/admin/watched-words", frame.t("admin.nav.watched_words")),
-    item("users", "/admin/users", frame.t("admin.nav.users")),
-    item("groups", "/admin/groups", frame.t("admin.nav.groups")),
-    item("badges", "/admin/badges", frame.t("admin.nav.badges")),
-    item("invites", "/admin/invites", frame.t("admin.nav.invites")),
-    item("api_keys", "/admin/api-keys", frame.t("admin.nav.api_keys")),
-    item("emails", "/admin/emails", frame.t("admin.nav.emails")),
-    item("logs", "/admin/logs", frame.t("admin.nav.logs")),
+    item("dashboard", "/admin", frame.t_key(@gen.I18nKey::AdminNavDashboard)),
+    item("categories", "/admin/categories", frame.t_key(@gen.I18nKey::AdminNavCategories)),
+    item("review", "/admin/flags", frame.t_key(@gen.I18nKey::AdminNavReview)),
+    item("watched_words", "/admin/watched-words", frame.t_key(@gen.I18nKey::AdminNavWatchedWords)),
+    item("users", "/admin/users", frame.t_key(@gen.I18nKey::AdminNavUsers)),
+    item("groups", "/admin/groups", frame.t_key(@gen.I18nKey::AdminNavGroups)),
+    item("badges", "/admin/badges", frame.t_key(@gen.I18nKey::AdminNavBadges)),
+    item("invites", "/admin/invites", frame.t_key(@gen.I18nKey::AdminNavInvites)),
+    item("api_keys", "/admin/api-keys", frame.t_key(@gen.I18nKey::AdminNavApiKeys)),
+    item("emails", "/admin/emails", frame.t_key(@gen.I18nKey::AdminNavEmails)),
+    item("logs", "/admin/logs", frame.t_key(@gen.I18nKey::AdminNavLogs)),
   ], attrs=[@view.attr_class("tabs")])
 }
 
@@ -56,15 +56,15 @@ pub fn admin_dashboard_page(
       @view.div([@view.text(label)], attrs=[@view.attr_class("stat-label")]),
     ], attrs=[@view.attr_class("stat admin-stat")])
   }
-  cards.push(card(frame.t("admin.dashboard.users"), users, "/admin/users"))
-  cards.push(card(frame.t("admin.dashboard.topics"), topics, "/latest"))
-  cards.push(card(frame.t("admin.dashboard.posts"), posts, "/latest"))
-  cards.push(card(frame.t("admin.dashboard.pending_flags"), pending_flags, "/admin/flags"))
-  admin_page(frame, "dashboard", frame.t("admin.dashboard.title"), [
+  cards.push(card(frame.t_key(@gen.I18nKey::AdminDashboardUsers), users, "/admin/users"))
+  cards.push(card(frame.t_key(@gen.I18nKey::AdminDashboardTopics), topics, "/latest"))
+  cards.push(card(frame.t_key(@gen.I18nKey::AdminDashboardPosts), posts, "/latest"))
+  cards.push(card(frame.t_key(@gen.I18nKey::AdminDashboardPendingFlags), pending_flags, "/admin/flags"))
+  admin_page(frame, "dashboard", frame.t_key(@gen.I18nKey::AdminDashboardTitle), [
     @view.div(cards, attrs=[@view.attr_class("stats")]),
     @view.p([
       @view.text(
-        frame.t("admin.dashboard.description"),
+        frame.t_key(@gen.I18nKey::AdminDashboardDescription),
       ),
     ], attrs=[@view.attr_class("meta")]),
   ])
@@ -92,31 +92,31 @@ fn category_form(
   submit : String,
 ) -> @view.VNode {
   @view.form_with_csrf(safe_url(action), frame.csrf_token, [
-    @view.text_field("name", label=Some(frame.t("admin.categories.name")), value=values.name, errors~),
-    @view.text_field("slug", label=Some(frame.t("admin.categories.slug")), value=values.slug, errors~),
-    @view.text_field("color", label=Some(frame.t("admin.categories.colour")), value=values.color, errors~),
+    @view.text_field("name", label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesName)), value=values.name, errors~),
+    @view.text_field("slug", label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesSlug)), value=values.slug, errors~),
+    @view.text_field("color", label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesColour)), value=values.color, errors~),
     @view.textarea_field(
       "description",
-      label=Some(frame.t("admin.categories.description")),
+      label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesDescription)),
       value=values.description,
       errors~,
     ),
     @view.text_field(
       "position",
-      label=Some(frame.t("admin.categories.position")),
+      label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesPosition)),
       value=values.position,
       errors~,
     ),
     @view.select_field(
       "parent_id",
       parents,
-      label=Some(frame.t("admin.categories.parent_category")),
+      label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesParentCategory)),
       selected=Some(values.parent_id),
       errors~,
     ),
     @view.text_field(
       "groups",
-      label=Some(frame.t("admin.categories.visible_groups")),
+      label=Some(frame.t_key(@gen.I18nKey::AdminCategoriesVisibleGroups)),
       value=values.groups,
       errors~,
     ),
@@ -144,13 +144,13 @@ fn category_row(frame : Frame, category : CategoryView, child : Bool) -> @view.V
   children.push(
     @view.span([
       @view.text(
-        category.topic_count.to_string() + " " + frame.t("admin.categories.topics") + " · " + category.description,
+        category.topic_count.to_string() + " " + frame.t_key(@gen.I18nKey::AdminCategoriesTopics) + " · " + category.description,
       ),
     ], attrs=[@view.attr_class("meta")]),
   )
   children.push(
     @view.a(safe_url("/admin/categories/" + category.id.to_string() + "/edit"), [
-      @view.text(frame.t("admin.categories.edit")),
+      @view.text(frame.t_key(@gen.I18nKey::AdminCategoriesEdit)),
     ], attrs=[@view.attr_class("link-button")]),
   )
   @view.div(children, attrs=[
@@ -178,10 +178,10 @@ pub fn admin_categories_page(
       }
     }
   }
-  admin_page(frame, "categories", frame.t("admin.categories.title"), [
+  admin_page(frame, "categories", frame.t_key(@gen.I18nKey::AdminCategoriesTitle), [
     @view.div(rows, attrs=[@view.attr_class("admin-list")]),
-    @view.h2([@view.text(frame.t("admin.categories.new_category"))]),
-    category_form(frame, "/admin/categories", values, parents, errors, "post", frame.t("admin.categories.create")),
+    @view.h2([@view.text(frame.t_key(@gen.I18nKey::AdminCategoriesNewCategory))]),
+    category_form(frame, "/admin/categories", values, parents, errors, "post", frame.t_key(@gen.I18nKey::AdminCategoriesCreate)),
   ])
 }
 
@@ -193,7 +193,7 @@ pub fn admin_category_edit_page(
   parents : Array[(String, String)],
   errors : Map[String, Array[String]],
 ) -> @view.VNode {
-  admin_page(frame, "categories", frame.t("admin.categories.edit_prefix") + category.name, [
+  admin_page(frame, "categories", frame.t_key(@gen.I18nKey::AdminCategoriesEditPrefix) + category.name, [
     category_form(
       frame,
       "/admin/categories/" + category.id.to_string(),
@@ -201,13 +201,13 @@ pub fn admin_category_edit_page(
       parents,
       errors,
       "patch",
-      frame.t("admin.categories.save"),
+      frame.t_key(@gen.I18nKey::AdminCategoriesSave),
     ),
     @view.form_with_csrf(
       safe_url("/admin/categories/" + category.id.to_string()),
       frame.csrf_token,
       [
-        @view.button([@view.text(frame.t("admin.categories.delete"))], attrs=[
+        @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminCategoriesDelete))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("danger"),
         ]),
@@ -225,7 +225,7 @@ pub fn admin_watched_words_page(
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   if words.is_empty() {
-    rows.push(@view.p([@view.text(frame.t("admin.watched_words.empty"))], attrs=[
+    rows.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::AdminWatchedWordsEmpty))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
@@ -243,7 +243,7 @@ pub fn admin_watched_words_page(
           safe_url("/admin/watched-words/" + word.id.to_string() + "/delete"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t("admin.watched_words.remove"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminWatchedWordsRemove))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -257,28 +257,28 @@ pub fn admin_watched_words_page(
     safe_url("/admin/watched-words"),
     frame.csrf_token,
     [
-      @view.text_field("word", label=Some(frame.t("admin.watched_words.word_label"))),
+      @view.text_field("word", label=Some(frame.t_key(@gen.I18nKey::AdminWatchedWordsWordLabel))),
       @view.select_field(
         "action",
         [
-          ("block", frame.t("admin.watched_words.action.block")),
-          ("censor", frame.t("admin.watched_words.action.censor")),
-          ("flag", frame.t("admin.watched_words.action.flag")),
-          ("replace", frame.t("admin.watched_words.action.replace")),
+          ("block", frame.t_key(@gen.I18nKey::AdminWatchedWordsActionBlock)),
+          ("censor", frame.t_key(@gen.I18nKey::AdminWatchedWordsActionCensor)),
+          ("flag", frame.t_key(@gen.I18nKey::AdminWatchedWordsActionFlag)),
+          ("replace", frame.t_key(@gen.I18nKey::AdminWatchedWordsActionReplace)),
         ],
-        label=Some(frame.t("admin.watched_words.action_label")),
+        label=Some(frame.t_key(@gen.I18nKey::AdminWatchedWordsActionLabel)),
       ),
-      @view.text_field("replacement", label=Some(frame.t("admin.watched_words.replacement_label"))),
-      @view.button([@view.text(frame.t("admin.watched_words.add"))], attrs=[
+      @view.text_field("replacement", label=Some(frame.t_key(@gen.I18nKey::AdminWatchedWordsReplacementLabel))),
+      @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminWatchedWordsAdd))], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
     ],
     attrs=[@view.attr_class("stacked")],
   )
-  admin_page(frame, "watched_words", frame.t("admin.watched_words.title"), [
+  admin_page(frame, "watched_words", frame.t_key(@gen.I18nKey::AdminWatchedWordsTitle), [
     @view.div(rows, attrs=[@view.attr_class("admin-list")]),
-    @view.h2([@view.text(frame.t("admin.watched_words.add_heading"))]),
+    @view.h2([@view.text(frame.t_key(@gen.I18nKey::AdminWatchedWordsAddHeading))]),
     form,
   ])
 }
@@ -327,7 +327,7 @@ pub fn admin_review_page(
 ) -> @view.VNode {
   let rows : Array[@view.VNode] = []
   if entries.is_empty() {
-    rows.push(@view.p([@view.text(frame.t("admin.review.empty"))], attrs=[
+    rows.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::AdminReviewEmpty))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
@@ -335,24 +335,24 @@ pub fn admin_review_page(
     let reviewable = entry.reviewable
     let path = "/admin/flags/" + reviewable.id.to_string()
     let agree_label = if reviewable.reason == "queued_post" {
-      frame.t("admin.review.approve_post")
+      frame.t_key(@gen.I18nKey::AdminReviewApprovePost)
     } else {
       match reviewable.target_type {
-        "topic" => frame.t("admin.review.agree_close_topic")
-        "user" => frame.t("admin.review.agree_warn_member")
-        _ => frame.t("admin.review.agree_hide_post")
+        "topic" => frame.t_key(@gen.I18nKey::AdminReviewAgreeCloseTopic)
+        "user" => frame.t_key(@gen.I18nKey::AdminReviewAgreeWarnMember)
+        _ => frame.t_key(@gen.I18nKey::AdminReviewAgreeHidePost)
       }
     }
     let disagree_label = if reviewable.reason == "queued_post" {
-      frame.t("admin.review.reject_post")
+      frame.t_key(@gen.I18nKey::AdminReviewRejectPost)
     } else {
-      frame.t("admin.review.disagree")
+      frame.t_key(@gen.I18nKey::AdminReviewDisagree)
     }
     let nodes : Array[@view.VNode] = [
       @view.div([
         @view.strong([@view.text(reviewable.target_type + ": " + entry.label)]),
-        @view.span([@view.text(" · " + frame.t("admin.review.reported_by") + " " + entry.reporter + " " + frame.t("admin.review.as") + " " + reviewable.reason)]),
-        @view.span([@view.text(" · " + frame.t("admin.review.score") + " " + reviewable.score.to_string())], attrs=[
+        @view.span([@view.text(" · " + frame.t_key(@gen.I18nKey::AdminReviewReportedBy) + " " + entry.reporter + " " + frame.t_key(@gen.I18nKey::AdminReviewAs) + " " + reviewable.reason)]),
+        @view.span([@view.text(" · " + frame.t_key(@gen.I18nKey::AdminReviewScore) + " " + reviewable.score.to_string())], attrs=[
           @view.attr_class("review-score"),
         ]),
         @view.span([@view.text(" · " + time_ago(frame.now(), reviewable.created_at, i18n=Some(frame.i18n)))], attrs=[
@@ -380,7 +380,7 @@ pub fn admin_review_page(
           safe_url(path + "/claim"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t("admin.review.claim"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminReviewClaim))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("action-button"),
             ]),
@@ -390,7 +390,7 @@ pub fn admin_review_page(
       )
     } else {
       actions.push(
-        @view.span([@view.text(frame.t("admin.review.claimed_by") + entry.claimant)], attrs=[
+        @view.span([@view.text(frame.t_key(@gen.I18nKey::AdminReviewClaimedBy) + entry.claimant)], attrs=[
           @view.attr_class("meta"),
         ]),
       )
@@ -399,10 +399,10 @@ pub fn admin_review_page(
     rows.push(@view.div(nodes, attrs=[@view.attr_class("review-item")]))
   }
   let recent : Array[@view.VNode] = [
-    @view.h2([@view.text(frame.t("admin.review.recently_handled"))]),
+    @view.h2([@view.text(frame.t_key(@gen.I18nKey::AdminReviewRecentlyHandled))]),
   ]
   if handled.is_empty() {
-    recent.push(@view.p([@view.text(frame.t("admin.review.no_handled"))], attrs=[
+    recent.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::AdminReviewNoHandled))], attrs=[
       @view.attr_class("meta"),
     ]))
   }
@@ -414,7 +414,7 @@ pub fn admin_review_page(
       ], attrs=[@view.attr_class("admin-row")]),
     )
   }
-  admin_page(frame, "review", frame.t("admin.review.title"), [
+  admin_page(frame, "review", frame.t_key(@gen.I18nKey::AdminReviewTitle), [
     @view.div(rows, attrs=[@view.attr_class("review-list")]),
     @view.div(recent, attrs=[@view.attr_class("admin-list")]),
   ])
@@ -430,14 +430,14 @@ pub fn admin_users_page(
   for user in users {
     let badges : Array[@view.VNode] = []
     if user.admin {
-      badges.push(@view.span([@view.text(frame.t("users.profile.admin"))], attrs=[@view.attr_class("topic-flag")]))
+      badges.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileAdmin))], attrs=[@view.attr_class("topic-flag")]))
     }
     if user.moderator {
-      badges.push(@view.span([@view.text(frame.t("users.profile.moderator"))], attrs=[@view.attr_class("topic-flag")]))
+      badges.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::UsersProfileModerator))], attrs=[@view.attr_class("topic-flag")]))
     }
     let controls : Array[@view.VNode] = []
     if pending.contains(user.id) {
-      badges.push(@view.span([@view.text(frame.t("admin.users.pending_approval"))], attrs=[
+      badges.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::AdminUsersPendingApproval))], attrs=[
         @view.attr_class("topic-flag danger-flag"),
       ]))
       controls.push(
@@ -445,7 +445,7 @@ pub fn admin_users_page(
           safe_url("/admin/users/" + user.id.to_string() + "/approve"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t("admin.users.approve"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::AdminUsersApprove))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -473,14 +473,14 @@ pub fn admin_users_page(
       )
     }
     if user.admin {
-      controls.push(toggle("demote_admin", frame.t("admin.users.remove_admin")))
+      controls.push(toggle("demote_admin", frame.t_key(@gen.I18nKey::AdminUsersRemoveAdmin)))
     } else {
-      controls.push(toggle("promote_admin", frame.t("admin.users.make_admin")))
+      controls.push(toggle("promote_admin", frame.t_key(@gen.I18nKey::AdminUsersMakeAdmin)))
     }
     if user.moderator {
-      controls.push(toggle("demote_moderator", frame.t("admin.users.remove_moderator")))
+      controls.push(toggle("demote_moderator", frame.t_key(@gen.I18nKey::AdminUsersRemoveModerator)))
     } else {
-      controls.push(toggle("promote_moderator", frame.t("admin.users.make_moderator")))
+      controls.push(toggle("promote_moderator", frame.t_key(@gen.I18nKey::AdminUsersMakeModerator)))
     }
     let controls_node : Array[@view.VNode] = []
     for node in controls {
@@ -504,14 +504,14 @@ pub fn admin_users_page(
     }
     let sanction_buttons : Array[@view.VNode] = []
     if state_label == "silenced" {
-      sanction_buttons.push(sanction_button("unsilence", frame.t("admin.users.unsilence")))
+      sanction_buttons.push(sanction_button("unsilence", frame.t_key(@gen.I18nKey::AdminUsersUnsilence)))
     } else if state_label != "suspended" && state_label != "suspended + silenced" {
-      sanction_buttons.push(sanction_button("silence", frame.t("admin.users.silence")))
+      sanction_buttons.push(sanction_button("silence", frame.t_key(@gen.I18nKey::AdminUsersSilence)))
     }
     if state_label == "suspended" {
-      sanction_buttons.push(sanction_button("unsuspend", frame.t("admin.users.unsuspend")))
+      sanction_buttons.push(sanction_button("unsuspend", frame.t_key(@gen.I18nKey::AdminUsersUnsuspend)))
     } else {
-      sanction_buttons.push(sanction_button("suspend", frame.t("admin.users.suspend")))
+      sanction_buttons.push(sanction_button("suspend", frame.t_key(@gen.I18nKey::AdminUsersSuspend)))
     }
     rows.push(
       @view.div([
@@ -536,7 +536,7 @@ pub fn admin_users_page(
             @view.input(attrs=[
               @view.attr("type", "text"),
               @view.attr("name", "reason"),
-              @view.attr("placeholder", frame.t("admin.users.reason_placeholder")),
+              @view.attr("placeholder", frame.t_key(@gen.I18nKey::AdminUsersReasonPlaceholder)),
               @view.attr_class("reason-input"),
             ]),
             @view.div(sanction_buttons, attrs=[
@@ -551,7 +551,7 @@ pub fn admin_users_page(
       ]),
     )
   }
-  admin_page(frame, "users", frame.t("admin.users.title"), [
+  admin_page(frame, "users", frame.t_key(@gen.I18nKey::AdminUsersTitle), [
     @view.div(rows, attrs=[@view.attr_class("admin-list")]),
   ])
 }

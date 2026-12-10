@@ -69,12 +69,12 @@ pub async fn notify(
   let found_actor = repo.find(@model.user_model(), actor_id) catch { _ => None }
   let actor_name = match found_actor {
     Some(value) => value.username
-    None => i18n_for(locale).t("server.common.someone")
+    None => i18n_for(locale).t_msg(@gen.I18nKey::ServerCommonSomeone)
   }
   let found_topic = repo.find(@model.topic_model(), topic_id) catch { _ => None }
   let topic_title = match found_topic {
     Some(value) => value.title
-    None => i18n_for(locale).t("server.common.topic_fallback")
+    None => i18n_for(locale).t_msg(@gen.I18nKey::ServerCommonTopicFallback)
   }
   let href = if topic_id > 0L {
     "/t/" + @core.slugify(topic_title) + "/" + topic_id.to_string()

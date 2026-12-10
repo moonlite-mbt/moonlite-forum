@@ -55,13 +55,13 @@ pub fn create_api_key_action() -> @controller.Action[AppState] {
     let frame = frame_for(state, ctx, Some(staff))
     let errors : Array[(String, String)] = []
     if username.is_empty() {
-      errors.push(("username", t_req(ctx.request(), "server.error.is_required")))
+      errors.push(("username", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired)))
     }
     if name.is_empty() {
-      errors.push(("name", t_req(ctx.request(), "server.error.is_required")))
+      errors.push(("name", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired)))
     }
     if scopes != "read" && scopes != "write" {
-      errors.push(("scopes", t_req(ctx.request(), "server.error.scopes_invalid")))
+      errors.push(("scopes", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorScopesInvalid)))
     }
     let owners = if username.is_empty() {
       []
@@ -79,7 +79,7 @@ pub fn create_api_key_action() -> @controller.Action[AppState] {
       [] => None
     }
     if !username.is_empty() && owner is None {
-      errors.push(("username", t_req(ctx.request(), "server.error.does_not_exist")))
+      errors.push(("username", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorDoesNotExist)))
     }
     if !errors.is_empty() {
       let entries = load_api_key_entries(state)
@@ -137,7 +137,7 @@ pub fn revoke_api_key_action() -> @controller.Action[AppState] {
         @record.Int64(id),
       ]),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.api_key_revoked"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashApiKeyRevoked))
     ctx.redirect_to("/admin/api-keys")
   }
 }

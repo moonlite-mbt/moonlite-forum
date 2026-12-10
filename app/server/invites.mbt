@@ -45,7 +45,7 @@ pub fn create_invite_action() -> @controller.Action[AppState] {
     if uses < 1L || uses > 100L {
       raise @controller.InvalidParam(
         field="uses",
-        message=t_req(ctx.request(), "server.error.invite_uses_range"),
+        message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorInviteUsesRange),
       )
     }
     let generated = @core.uuid_v4(state.rng()) catch {
@@ -63,7 +63,7 @@ pub fn create_invite_action() -> @controller.Action[AppState] {
     let _inserted = state.repo().insert(@model.invite_model(), row) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.invite_created"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashInviteCreated))
     ctx.redirect_to("/admin/invites")
   }
 }

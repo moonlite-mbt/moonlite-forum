@@ -104,12 +104,16 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 
 ## Internationalization
 
-All UI copy, flash messages, validation errors, notification summaries and email text live in the
-`shared/views/i18n_*.mbt` catalogs. `shared/views/i18n_catalog.mbt` merges them into the request
-dictionary, and `app/server/i18n.mbt` resolves the locale from `?lang=`, the `ml-locale` cookie and
-`Accept-Language`. Views call `frame.t("key")`; server handlers call `t_req(ctx.request(), "key")`
-or `t_args_req(...)` for `{name}` substitution. To add a language, add a catalog file with both
-English and translated messages plus a merged dictionary in `i18n_catalog.mbt`.
+All UI copy, flash messages, validation errors, notification summaries and email text live in
+`config/locales/en.json` and `config/locales/zh-CN.json`. Running `moonlite generate` writes
+`gen/i18n_keys.mbt`, which contains a typed `I18nKey` enum plus an `en_messages()` and
+`zh_cn_messages()` table. Views call `frame.t_key(@gen.I18nKey::...)` and handlers call
+`t_req_key(...)` / `t_args_req_key(...)`; a misspelled key is a compile error. `moonlite verify`
+also checks that every locale covers the reference keys (`ML-I18N-001/002`).
+
+`app/server/i18n.mbt` resolves the locale from `?lang=`, the `ml-locale` cookie and
+`Accept-Language`. To add a language, add a JSON file under `config/locales/`, run
+`moonlite generate`, and load its generated message table in `i18n_for()`.
 
 The navbar has a language switcher linked to `/locale/:lang`, which sets the cookie and returns to
 the latest listing. The document `lang` attribute and RSS `<language>` follow the active locale.

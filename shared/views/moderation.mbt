@@ -13,28 +13,28 @@ pub fn staff_logs_page(
       staff_log_row(
         frame,
         log,
-        actors.get(log.actor_id).unwrap_or(frame.t("admin.moderation.deleted")),
-        targets.get(log.target_id).unwrap_or(frame.t("admin.moderation.deleted")),
+        actors.get(log.actor_id).unwrap_or(frame.t_key(@gen.I18nKey::AdminModerationDeleted)),
+        targets.get(log.target_id).unwrap_or(frame.t_key(@gen.I18nKey::AdminModerationDeleted)),
       ),
     )
   }
   let listing = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text(frame.t("admin.moderation.col.when"))]),
-          @view.th([@view.text(frame.t("admin.moderation.col.actor"))]),
-          @view.th([@view.text(frame.t("admin.moderation.col.action"))]),
-          @view.th([@view.text(frame.t("admin.moderation.col.target"))]),
-          @view.th([@view.text(frame.t("admin.moderation.col.details"))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColWhen))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColActor))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColAction))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColTarget))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminModerationColDetails))]),
         ]),
       ]),
       @view.tbody(rows),
     ], attrs=[@view.attr_class("table")])
   }
-  admin_page(frame, "logs", frame.t("admin.moderation.title"), [
+  admin_page(frame, "logs", frame.t_key(@gen.I18nKey::AdminModerationTitle), [
     @view.div([listing], attrs=[@view.attr_class("panel")]),
   ])
 }

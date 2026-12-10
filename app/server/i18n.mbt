@@ -1,54 +1,6 @@
-//! Request locale resolution and the built in message tables.
+//! Request locale resolution, backed by the generated locale catalogs.
 
-///|
-fn en_messages() -> Map[String, String] {
-  Map([
-    ("nav.latest", "Latest"),
-    ("nav.top", "Top"),
-    ("nav.categories", "Categories"),
-    ("nav.tags", "Tags"),
-    ("nav.new_topic", "New topic"),
-    ("nav.alerts", "Alerts"),
-    ("nav.messages", "Messages"),
-    ("nav.drafts", "Drafts"),
-    ("nav.preferences", "Preferences"),
-    ("nav.admin", "Admin"),
-    ("nav.logout", "Log out"),
-    ("nav.login", "Log in"),
-    ("nav.signup", "Sign up"),
-    ("auth.login_title", "Log in"),
-    ("auth.signup_title", "Sign up"),
-    ("auth.signup_button", "Create account"),
-    ("auth.login_button", "Log in"),
-    ("empty.topics", "No topics here yet."),
-  ])
-}
-
-///|
-fn zh_messages() -> Map[String, String] {
-  Map([
-    ("nav.latest", "最新"),
-    ("nav.top", "热门"),
-    ("nav.categories", "分类"),
-    ("nav.tags", "标签"),
-    ("nav.new_topic", "新建主题"),
-    ("nav.alerts", "通知"),
-    ("nav.messages", "私信"),
-    ("nav.drafts", "草稿"),
-    ("nav.preferences", "偏好设置"),
-    ("nav.admin", "管理"),
-    ("nav.logout", "退出登录"),
-    ("nav.login", "登录"),
-    ("nav.signup", "注册"),
-    ("auth.login_title", "登录"),
-    ("auth.signup_title", "注册"),
-    ("auth.signup_button", "创建账户"),
-    ("auth.login_button", "登录"),
-    ("empty.topics", "这里还没有主题。"),
-  ])
-}
-
-///|
+///
 /// Reads the `ml-locale` cookie when present.
 fn cookie_locale(req : @http.Request) -> String? {
   match req.header("cookie") {
@@ -71,7 +23,7 @@ fn cookie_locale(req : @http.Request) -> String? {
   }
 }
 
-///|
+///
 /// Resolves the request locale: `?lang=`, then the cookie, then
 /// Accept-Language, then en.
 pub fn locale_for(req : @http.Request) -> String {
@@ -101,7 +53,7 @@ pub fn locale_for(req : @http.Request) -> String {
   }
 }
 
-///|
+///
 /// Switches the locale cookie and returns to the latest listing.
 pub fn locale_action() -> @controller.Action[AppState] {
   async fn(ctx) {
@@ -124,21 +76,28 @@ pub fn locale_action() -> @controller.Action[AppState] {
   }
 }
 
-///|
-/// Builds the request dictionary. Domain catalogs live in the shared views
-/// package so view tests render the same English strings as the server.
+///
+/// Request dictionary assembled from `moonlite generate` output.
 pub fn i18n_for(locale : String) -> @view.I18n {
-  let translator = if locale == "zh" { @views.zh_i18n() } else { @views.en_i18n() }
-  translator.load_messages(if locale == "zh" { zh_messages() } else { en_messages() })
-  translator
+  if locale == "zh" {
+    @view.I18n::from_messages(@gen.zh_cn_messages(), locale~)
+  } else {
+    @view.I18n::from_messages(@gen.en_messages(), locale~)
+  }
 }
 
-/// Translates a server side message for the current request.
-pub fn t_req(req : @http.Request, key : String) -> String {
-  i18n_for(locale_for(req)).t(key)
+///
+/// Translates a generated key for the current request.
+pub fn t_req_key(req : @http.Request, key : @gen.I18nKey) -> String {
+  i18n_for(locale_for(req)).t_msg(key)
 }
 
-/// Translates a server side message and substitutes `{name}` placeholders.
-pub fn t_args_req(req : @http.Request, key : String, args : Map[String, String]) -> String {
-  i18n_for(locale_for(req)).t_args(key, args)
+///
+/// Translates a generated key and substitutes `{name}` placeholders.
+pub fn t_args_req_key(
+  req : @http.Request,
+  key : @gen.I18nKey,
+  args : Map[String, String],
+) -> String {
+  i18n_for(locale_for(req)).t_args(key.key(), args)
 }

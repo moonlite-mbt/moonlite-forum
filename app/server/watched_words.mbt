@@ -144,7 +144,7 @@ pub fn create_watched_word_action() -> @controller.Action[AppState] {
     let action = form_text(pairs, "action")
     let replacement = form_text(pairs, "replacement").trim().to_owned()
     if word.is_empty() || !["block", "censor", "flag", "replace"].contains(action) {
-      raise @controller.InvalidParam(field="word", message=t_req(ctx.request(), "server.error.watched_word_invalid"))
+      raise @controller.InvalidParam(field="word", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorWatchedWordInvalid))
     }
     let row : @model.WatchedWord = {
       id: 0L,
@@ -165,7 +165,7 @@ pub fn create_watched_word_action() -> @controller.Action[AppState] {
     }
     ignore(created)
     log_staff(state, staff, "create_watched_word", "watched_word", 0L, action)
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.watched_word_added"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashWatchedWordAdded))
     ctx.redirect_to("/admin/watched-words")
   }
 }
@@ -177,7 +177,7 @@ pub fn delete_watched_word_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let id = match parse_int64(ctx.param_required("id")) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+      None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
     let found = state.repo().find(@model.watched_word_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -192,7 +192,7 @@ pub fn delete_watched_word_action() -> @controller.Action[AppState] {
       },
     )
     log_staff(state, staff, "delete_watched_word", "watched_word", word.id, word.word)
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.watched_word_removed"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashWatchedWordRemoved))
     ctx.redirect_to("/admin/watched-words")
   }
 }

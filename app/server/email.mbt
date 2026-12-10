@@ -56,9 +56,9 @@ fn notification_email_body(
     "private_message" => "server.email.body.private_message"
     _ => "server.email.body.default"
   }
-  dict.t_args("server.email.greeting", Map([("name", user.name)])) +
+  dict.t_args(@gen.I18nKey::ServerEmailGreeting.key(), Map([("name", user.name)])) +
   dict.t_args(key, args) + ".\n\n" + url + "\n\n" +
-  dict.t_args("server.email.body.footer", Map([("base", state.base_url())]))
+  dict.t_args(@gen.I18nKey::ServerEmailBodyFooter.key(), Map([("base", state.base_url())]))
 }
 
 ///|

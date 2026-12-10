@@ -35,16 +35,16 @@ pub fn admin_invites_page(
     rows.push(invite_row(frame, entry))
   }
   let table = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.invites.empty"))], attrs=[@view.attr_class("empty-state")])
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text(frame.t("admin.invites.col.code"))]),
-          @view.th([@view.text(frame.t("admin.invites.col.email"))]),
-          @view.th([@view.text(frame.t("admin.invites.uses_left"))]),
-          @view.th([@view.text(frame.t("admin.invites.col.created_by"))]),
-          @view.th([@view.text(frame.t("admin.invites.col.created"))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColCode))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColEmail))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesUsesLeft))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColCreatedBy))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::AdminInvitesColCreated))]),
         ]),
       ]),
       @view.tbody(rows),
@@ -52,12 +52,12 @@ pub fn admin_invites_page(
   }
   let content : Array[@view.VNode] = [
     @view.p([
-      @view.text(frame.t("admin.invites.description")),
+      @view.text(frame.t_key(@gen.I18nKey::AdminInvitesDescription)),
     ], attrs=[@view.attr_class("page-description")]),
     @view.form_with_csrf(safe_url("/admin/invites"), frame.csrf_token, [
       @view.text_field(
         "email",
-        label=Some(frame.t("admin.invites.email_label")),
+        label=Some(frame.t_key(@gen.I18nKey::AdminInvitesEmailLabel)),
         errors~,
         attrs=[@view.attr("type", "email")],
       ),
@@ -70,7 +70,7 @@ pub fn admin_invites_page(
       ),
       @view.button([
         @view.icon(name="sparkles", size=16L),
-        @view.text(frame.t("admin.invites.create")),
+        @view.text(frame.t_key(@gen.I18nKey::AdminInvitesCreate)),
       ], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary inline-flex"),
@@ -78,5 +78,5 @@ pub fn admin_invites_page(
     ], attrs=[@view.attr_class("stacked invite-form")]),
     table,
   ]
-  admin_page(frame, "invites", frame.t("admin.invites.title"), content)
+  admin_page(frame, "invites", frame.t_key(@gen.I18nKey::AdminInvitesTitle), content)
 }

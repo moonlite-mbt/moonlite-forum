@@ -31,7 +31,7 @@ pub fn save_draft_action() -> @controller.Action[AppState] {
     let pairs = ctx.form_pairs()
     let key = form_text(pairs, "draft_key").trim().to_owned()
     if key.is_empty() || key.length() > 80 {
-      raise @controller.InvalidParam(field="draft_key", message=t_req(ctx.request(), "server.error.is_required"))
+      raise @controller.InvalidParam(field="draft_key", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired))
     }
     let title = form_text(pairs, "title")
     let raw = form_text(pairs, "raw")
@@ -95,7 +95,7 @@ pub fn delete_draft_action() -> @controller.Action[AppState] {
         [@record.Int64(user.id), @record.Text(key)],
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.draft_deleted"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashDraftDeleted))
     ctx.redirect_to("/drafts")
   }
 }

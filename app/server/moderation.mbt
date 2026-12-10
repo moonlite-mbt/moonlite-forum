@@ -103,7 +103,7 @@ pub fn sanction_action() -> @controller.Action[AppState] {
       ),
     )
     log_staff(state, staff, log_action, "user", target.id, detail)
-    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.sanction_applied", Map([("action", action), ("username", target.username)])))
+    ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashSanctionApplied, Map([("action", action), ("username", target.username)])))
     ctx.redirect_to("/admin/users#user-" + target.id.to_string())
   }
 }

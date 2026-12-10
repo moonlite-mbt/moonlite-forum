@@ -104,13 +104,13 @@ fn notification_summary_of(
 ) -> String {
   let dict = i18n_for(locale)
   match notification.notification_type {
-    "replied" => dict.t("server.notification.replied")
-    "mentioned" => dict.t("server.notification.mentioned")
-    "liked" => dict.t("server.notification.liked")
-    "flagged" => dict.t("server.notification.flagged")
-    "badge_granted" => dict.t("server.notification.badge_granted")
-    "private_message" => dict.t("server.notification.private_message")
-    _ => dict.t("server.notification.default")
+    "replied" => dict.t_msg(@gen.I18nKey::ServerNotificationReplied)
+    "mentioned" => dict.t_msg(@gen.I18nKey::ServerNotificationMentioned)
+    "liked" => dict.t_msg(@gen.I18nKey::ServerNotificationLiked)
+    "flagged" => dict.t_msg(@gen.I18nKey::ServerNotificationFlagged)
+    "badge_granted" => dict.t_msg(@gen.I18nKey::ServerNotificationBadgeGranted)
+    "private_message" => dict.t_msg(@gen.I18nKey::ServerNotificationPrivateMessage)
+    _ => dict.t_msg(@gen.I18nKey::ServerNotificationDefault)
   }
 }
 

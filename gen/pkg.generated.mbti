@@ -1,0 +1,2106 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "laplaceliu/moonlite/forum/gen"
+
+import {
+  "laplaceliu/moonlite/view",
+}
+
+// Values
+pub let en_admin_api_keys_ago : String
+
+pub let en_admin_api_keys_col_last_used : String
+
+pub let en_admin_api_keys_col_name : String
+
+pub let en_admin_api_keys_col_owner : String
+
+pub let en_admin_api_keys_col_prefix : String
+
+pub let en_admin_api_keys_col_scopes : String
+
+pub let en_admin_api_keys_col_status : String
+
+pub let en_admin_api_keys_copy_key : String
+
+pub let en_admin_api_keys_create : String
+
+pub let en_admin_api_keys_deleted : String
+
+pub let en_admin_api_keys_description : String
+
+pub let en_admin_api_keys_empty : String
+
+pub let en_admin_api_keys_key_name : String
+
+pub let en_admin_api_keys_key_notice : String
+
+pub let en_admin_api_keys_never : String
+
+pub let en_admin_api_keys_owner_username : String
+
+pub let en_admin_api_keys_revoke : String
+
+pub let en_admin_api_keys_revoked : String
+
+pub let en_admin_api_keys_scopes_label : String
+
+pub let en_admin_api_keys_title : String
+
+pub let en_admin_categories_colour : String
+
+pub let en_admin_categories_create : String
+
+pub let en_admin_categories_delete : String
+
+pub let en_admin_categories_description : String
+
+pub let en_admin_categories_edit : String
+
+pub let en_admin_categories_edit_prefix : String
+
+pub let en_admin_categories_name : String
+
+pub let en_admin_categories_new_category : String
+
+pub let en_admin_categories_parent_category : String
+
+pub let en_admin_categories_position : String
+
+pub let en_admin_categories_save : String
+
+pub let en_admin_categories_slug : String
+
+pub let en_admin_categories_title : String
+
+pub let en_admin_categories_topics : String
+
+pub let en_admin_categories_visible_groups : String
+
+pub let en_admin_common_back_dashboard : String
+
+pub let en_admin_common_deleted : String
+
+pub let en_admin_common_empty : String
+
+pub let en_admin_dashboard_description : String
+
+pub let en_admin_dashboard_pending_flags : String
+
+pub let en_admin_dashboard_posts : String
+
+pub let en_admin_dashboard_title : String
+
+pub let en_admin_dashboard_topics : String
+
+pub let en_admin_dashboard_users : String
+
+pub let en_admin_email_status_delivered : String
+
+pub let en_admin_email_status_failed : String
+
+pub let en_admin_email_status_logged : String
+
+pub let en_admin_emails_back_to_log : String
+
+pub let en_admin_emails_col_status : String
+
+pub let en_admin_emails_col_subject : String
+
+pub let en_admin_emails_col_to : String
+
+pub let en_admin_emails_col_type : String
+
+pub let en_admin_emails_col_when : String
+
+pub let en_admin_emails_delivery_detail : String
+
+pub let en_admin_emails_description : String
+
+pub let en_admin_emails_send_daily : String
+
+pub let en_admin_emails_send_weekly : String
+
+pub let en_admin_emails_title : String
+
+pub let en_admin_emails_to_prefix : String
+
+pub let en_admin_invites_any : String
+
+pub let en_admin_invites_col_code : String
+
+pub let en_admin_invites_col_created : String
+
+pub let en_admin_invites_col_created_by : String
+
+pub let en_admin_invites_col_email : String
+
+pub let en_admin_invites_create : String
+
+pub let en_admin_invites_deleted : String
+
+pub let en_admin_invites_description : String
+
+pub let en_admin_invites_email_label : String
+
+pub let en_admin_invites_empty : String
+
+pub let en_admin_invites_title : String
+
+pub let en_admin_invites_uses_left : String
+
+pub let en_admin_moderation_col_action : String
+
+pub let en_admin_moderation_col_actor : String
+
+pub let en_admin_moderation_col_details : String
+
+pub let en_admin_moderation_col_target : String
+
+pub let en_admin_moderation_col_when : String
+
+pub let en_admin_moderation_deleted : String
+
+pub let en_admin_moderation_title : String
+
+pub let en_admin_nav_api_keys : String
+
+pub let en_admin_nav_badges : String
+
+pub let en_admin_nav_categories : String
+
+pub let en_admin_nav_dashboard : String
+
+pub let en_admin_nav_emails : String
+
+pub let en_admin_nav_groups : String
+
+pub let en_admin_nav_invites : String
+
+pub let en_admin_nav_logs : String
+
+pub let en_admin_nav_review : String
+
+pub let en_admin_nav_users : String
+
+pub let en_admin_nav_watched_words : String
+
+pub let en_admin_review_agree_close_topic : String
+
+pub let en_admin_review_agree_hide_post : String
+
+pub let en_admin_review_agree_warn_member : String
+
+pub let en_admin_review_approve_post : String
+
+pub let en_admin_review_as : String
+
+pub let en_admin_review_claim : String
+
+pub let en_admin_review_claimed_by : String
+
+pub let en_admin_review_disagree : String
+
+pub let en_admin_review_empty : String
+
+pub let en_admin_review_no_handled : String
+
+pub let en_admin_review_recently_handled : String
+
+pub let en_admin_review_reject_post : String
+
+pub let en_admin_review_reported_by : String
+
+pub let en_admin_review_score : String
+
+pub let en_admin_review_title : String
+
+pub let en_admin_users_approve : String
+
+pub let en_admin_users_make_admin : String
+
+pub let en_admin_users_make_moderator : String
+
+pub let en_admin_users_pending_approval : String
+
+pub let en_admin_users_reason_placeholder : String
+
+pub let en_admin_users_remove_admin : String
+
+pub let en_admin_users_remove_moderator : String
+
+pub let en_admin_users_silence : String
+
+pub let en_admin_users_suspend : String
+
+pub let en_admin_users_title : String
+
+pub let en_admin_users_unsilence : String
+
+pub let en_admin_users_unsuspend : String
+
+pub let en_admin_watched_words_action_block : String
+
+pub let en_admin_watched_words_action_censor : String
+
+pub let en_admin_watched_words_action_flag : String
+
+pub let en_admin_watched_words_action_label : String
+
+pub let en_admin_watched_words_action_replace : String
+
+pub let en_admin_watched_words_add : String
+
+pub let en_admin_watched_words_add_heading : String
+
+pub let en_admin_watched_words_empty : String
+
+pub let en_admin_watched_words_remove : String
+
+pub let en_admin_watched_words_replacement_label : String
+
+pub let en_admin_watched_words_title : String
+
+pub let en_admin_watched_words_word_label : String
+
+pub let en_auth_login_button : String
+
+pub let en_auth_login_title : String
+
+pub let en_auth_signup_button : String
+
+pub let en_auth_signup_title : String
+
+pub let en_empty_topics : String
+
+pub fn en_keys() -> Array[String]
+
+pub let en_layout_about_browse_latest : String
+
+pub let en_layout_about_description : String
+
+pub let en_layout_about_title : String
+
+pub let en_layout_editor_attach : String
+
+pub let en_layout_editor_badge : String
+
+pub let en_layout_editor_bold : String
+
+pub let en_layout_editor_bulleted_list : String
+
+pub let en_layout_editor_chars : String
+
+pub let en_layout_editor_formatting : String
+
+pub let en_layout_editor_heading : String
+
+pub let en_layout_editor_hint : String
+
+pub let en_layout_editor_inline_code : String
+
+pub let en_layout_editor_italic : String
+
+pub let en_layout_editor_link : String
+
+pub let en_layout_editor_numbered_list : String
+
+pub let en_layout_editor_preview : String
+
+pub let en_layout_editor_quote : String
+
+pub let en_layout_editor_write : String
+
+pub let en_layout_footer_built_with : String
+
+pub let en_layout_locale_switch : String
+
+pub let en_layout_nav_badges : String
+
+pub let en_layout_nav_bookmarks : String
+
+pub let en_layout_nav_categories : String
+
+pub let en_layout_nav_dark : String
+
+pub let en_layout_nav_groups : String
+
+pub let en_layout_nav_light : String
+
+pub let en_layout_nav_members : String
+
+pub let en_layout_nav_more : String
+
+pub let en_layout_nav_my_likes : String
+
+pub let en_layout_nav_new : String
+
+pub let en_layout_nav_notifications_aria : String
+
+pub let en_layout_nav_toggle_dark_mode : String
+
+pub let en_layout_nav_unread : String
+
+pub let en_layout_notifications_empty : String
+
+pub let en_layout_notifications_mark_all_read : String
+
+pub let en_layout_notifications_mark_read : String
+
+pub let en_layout_notifications_title : String
+
+pub let en_layout_pagination_next : String
+
+pub let en_layout_pagination_page_prefix : String
+
+pub let en_layout_pagination_page_suffix : String
+
+pub let en_layout_pagination_previous : String
+
+pub let en_layout_search_button : String
+
+pub let en_layout_search_hint : String
+
+pub let en_layout_search_no_results : String
+
+pub let en_layout_search_no_results_for : String
+
+pub let en_layout_search_no_results_for_end : String
+
+pub let en_layout_search_placeholder : String
+
+pub let en_layout_search_results_for : String
+
+pub let en_layout_search_title : String
+
+pub let en_layout_sidebar_categories : String
+
+pub let en_layout_sidebar_manage_categories : String
+
+pub let en_layout_tags_description : String
+
+pub let en_layout_tags_title : String
+
+pub let en_layout_time_ago : String
+
+pub let en_layout_time_days : String
+
+pub let en_layout_time_hours : String
+
+pub let en_layout_time_just_now : String
+
+pub let en_layout_time_minutes : String
+
+pub let en_layout_time_months : String
+
+pub let en_layout_time_weeks : String
+
+pub let en_layout_time_years : String
+
+pub let en_layout_topic_archived : String
+
+pub let en_layout_topic_bookmarked : String
+
+pub let en_layout_topic_closed : String
+
+pub let en_layout_topic_pinned : String
+
+pub let en_layout_topic_replies : String
+
+pub let en_layout_topic_unread_replies : String
+
+pub let en_layout_topic_views_suffix : String
+
+pub fn en_messages() -> Map[String, String]
+
+pub let en_nav_admin : String
+
+pub let en_nav_alerts : String
+
+pub let en_nav_categories : String
+
+pub let en_nav_drafts : String
+
+pub let en_nav_latest : String
+
+pub let en_nav_login : String
+
+pub let en_nav_logout : String
+
+pub let en_nav_messages : String
+
+pub let en_nav_new_topic : String
+
+pub let en_nav_preferences : String
+
+pub let en_nav_signup : String
+
+pub let en_nav_tags : String
+
+pub let en_nav_top : String
+
+pub let en_pages_about_about : String
+
+pub let en_pages_about_description : String
+
+pub let en_pages_about_heading_prefix : String
+
+pub let en_pages_about_latest : String
+
+pub let en_pages_about_point_controllers : String
+
+pub let en_pages_about_point_fragment : String
+
+pub let en_pages_about_point_views : String
+
+pub let en_pages_about_signed_in_prefix : String
+
+pub let en_pages_about_signed_in_suffix : String
+
+pub let en_pages_about_welcome_guest : String
+
+pub let en_pages_badges_all : String
+
+pub let en_pages_badges_awarded : String
+
+pub let en_pages_badges_awarded_suffix : String
+
+pub let en_pages_badges_back_to_dashboard : String
+
+pub let en_pages_badges_badge : String
+
+pub let en_pages_badges_bronze : String
+
+pub let en_pages_badges_color : String
+
+pub let en_pages_badges_create : String
+
+pub let en_pages_badges_create_button : String
+
+pub let en_pages_badges_description : String
+
+pub let en_pages_badges_gold : String
+
+pub let en_pages_badges_grant : String
+
+pub let en_pages_badges_grant_title : String
+
+pub let en_pages_badges_icon : String
+
+pub let en_pages_badges_intro : String
+
+pub let en_pages_badges_manage : String
+
+pub let en_pages_badges_name : String
+
+pub let en_pages_badges_revoke : String
+
+pub let en_pages_badges_silver : String
+
+pub let en_pages_badges_slug_optional : String
+
+pub let en_pages_badges_tier : String
+
+pub let en_pages_badges_title : String
+
+pub let en_pages_badges_username : String
+
+pub let en_pages_drafts_delete : String
+
+pub let en_pages_drafts_draft : String
+
+pub let en_pages_drafts_empty : String
+
+pub let en_pages_drafts_intro : String
+
+pub let en_pages_drafts_title : String
+
+pub let en_pages_drafts_updated : String
+
+pub let en_pages_groups_all : String
+
+pub let en_pages_groups_back_to_dashboard : String
+
+pub let en_pages_groups_color : String
+
+pub let en_pages_groups_create : String
+
+pub let en_pages_groups_create_button : String
+
+pub let en_pages_groups_description : String
+
+pub let en_pages_groups_edit : String
+
+pub let en_pages_groups_intro : String
+
+pub let en_pages_groups_join : String
+
+pub let en_pages_groups_leave : String
+
+pub let en_pages_groups_manage : String
+
+pub let en_pages_groups_members : String
+
+pub let en_pages_groups_members_only : String
+
+pub let en_pages_groups_members_suffix : String
+
+pub let en_pages_groups_name : String
+
+pub let en_pages_groups_public : String
+
+pub let en_pages_groups_slug : String
+
+pub let en_pages_groups_slug_optional : String
+
+pub let en_pages_groups_staff_only : String
+
+pub let en_pages_groups_title : String
+
+pub let en_pages_groups_visibility : String
+
+pub let en_pages_messages_back : String
+
+pub let en_pages_messages_empty : String
+
+pub let en_pages_messages_message_field : String
+
+pub let en_pages_messages_new : String
+
+pub let en_pages_messages_new_badge : String
+
+pub let en_pages_messages_recipients : String
+
+pub let en_pages_messages_replies : String
+
+pub let en_pages_messages_reply : String
+
+pub let en_pages_messages_send : String
+
+pub let en_pages_messages_title : String
+
+pub let en_pages_messages_title_field : String
+
+pub let en_server_admin_add_member : String
+
+pub let en_server_admin_add_member_heading : String
+
+pub let en_server_admin_delete_group : String
+
+pub let en_server_admin_deleted_post : String
+
+pub let en_server_admin_deleted_topic : String
+
+pub let en_server_admin_parent_top_level : String
+
+pub let en_server_admin_remove : String
+
+pub let en_server_admin_review_post_label : String
+
+pub let en_server_admin_save_group : String
+
+pub let en_server_admin_unknown_member : String
+
+pub let en_server_admin_view_public_page : String
+
+pub let en_server_admin_visibility_members : String
+
+pub let en_server_admin_visibility_public : String
+
+pub let en_server_admin_visibility_staff : String
+
+pub let en_server_common_agreed : String
+
+pub let en_server_common_deleted_topic : String
+
+pub let en_server_common_disagreed : String
+
+pub let en_server_common_silence : String
+
+pub let en_server_common_someone : String
+
+pub let en_server_common_suspend : String
+
+pub let en_server_common_topic : String
+
+pub let en_server_common_topic_fallback : String
+
+pub let en_server_common_topics : String
+
+pub let en_server_common_unsilence : String
+
+pub let en_server_common_unsuspend : String
+
+pub let en_server_email_body_approved : String
+
+pub let en_server_email_body_badge_granted : String
+
+pub let en_server_email_body_bookmarked : String
+
+pub let en_server_email_body_default : String
+
+pub let en_server_email_body_edited : String
+
+pub let en_server_email_body_flagged : String
+
+pub let en_server_email_body_footer : String
+
+pub let en_server_email_body_liked : String
+
+pub let en_server_email_body_linked : String
+
+pub let en_server_email_body_mentioned : String
+
+pub let en_server_email_body_private_message : String
+
+pub let en_server_email_body_quoted : String
+
+pub let en_server_email_body_replied : String
+
+pub let en_server_email_digest_daily : String
+
+pub let en_server_email_digest_footer_open : String
+
+pub let en_server_email_digest_footer_settings : String
+
+pub let en_server_email_digest_intro : String
+
+pub let en_server_email_digest_item : String
+
+pub let en_server_email_digest_subject : String
+
+pub let en_server_email_digest_weekly : String
+
+pub let en_server_email_greeting : String
+
+pub let en_server_email_password_reset_body : String
+
+pub let en_server_email_password_reset_subject : String
+
+pub let en_server_email_reset_notice : String
+
+pub let en_server_email_subject_approved : String
+
+pub let en_server_email_subject_badge_granted : String
+
+pub let en_server_email_subject_bookmarked : String
+
+pub let en_server_email_subject_default : String
+
+pub let en_server_email_subject_edited : String
+
+pub let en_server_email_subject_flagged : String
+
+pub let en_server_email_subject_liked : String
+
+pub let en_server_email_subject_linked : String
+
+pub let en_server_email_subject_mentioned : String
+
+pub let en_server_email_subject_private_message : String
+
+pub let en_server_email_subject_quoted : String
+
+pub let en_server_email_subject_replied : String
+
+pub let en_server_email_unknown_topic : String
+
+pub let en_server_empty_tag_topics : String
+
+pub let en_server_empty_topics : String
+
+pub let en_server_error_account_silenced : String
+
+pub let en_server_error_account_suspended : String
+
+pub let en_server_error_admin_only : String
+
+pub let en_server_error_awaiting_approval : String
+
+pub let en_server_error_bio_too_long : String
+
+pub let en_server_error_body_too_short_15 : String
+
+pub let en_server_error_body_too_short_2 : String
+
+pub let en_server_error_can_moderate_own_categories : String
+
+pub let en_server_error_cannot_be_blank : String
+
+pub let en_server_error_cannot_be_empty : String
+
+pub let en_server_error_cannot_remove_own_admin : String
+
+pub let en_server_error_category_no_new_topics : String
+
+pub let en_server_error_category_no_replies : String
+
+pub let en_server_error_category_not_found : String
+
+pub let en_server_error_choose_a_category : String
+
+pub let en_server_error_color_invalid : String
+
+pub let en_server_error_contains_blocked_word : String
+
+pub let en_server_error_could_not_be_stored : String
+
+pub let en_server_error_could_not_create_message : String
+
+pub let en_server_error_could_not_create_message_category : String
+
+pub let en_server_error_could_not_record_upload : String
+
+pub let en_server_error_delete_or_reparent_subcategories_first : String
+
+pub let en_server_error_delete_post : String
+
+pub let en_server_error_does_not_exist : String
+
+pub let en_server_error_edit_post : String
+
+pub let en_server_error_email_invalid : String
+
+pub let en_server_error_flag_self_post : String
+
+pub let en_server_error_flag_self_topic : String
+
+pub let en_server_error_flag_self_user : String
+
+pub let en_server_error_image_too_large : String
+
+pub let en_server_error_invalid_api_key : String
+
+pub let en_server_error_invalid_image_type : String
+
+pub let en_server_error_invite_invalid : String
+
+pub let en_server_error_invite_uses_range : String
+
+pub let en_server_error_is_required : String
+
+pub let en_server_error_is_taken : String
+
+pub let en_server_error_missing_boundary : String
+
+pub let en_server_error_move_or_delete_topics_first : String
+
+pub let en_server_error_multipart_required : String
+
+pub let en_server_error_mute_self : String
+
+pub let en_server_error_name_or_slug_taken : String
+
+pub let en_server_error_name_too_long : String
+
+pub let en_server_error_name_too_short : String
+
+pub let en_server_error_no_file_uploaded : String
+
+pub let en_server_error_no_recipients : String
+
+pub let en_server_error_no_user_named : String
+
+pub let en_server_error_not_an_id : String
+
+pub let en_server_error_parent_not_top_level : String
+
+pub let en_server_error_parent_self : String
+
+pub let en_server_error_password_too_short : String
+
+pub let en_server_error_pick_a_reason : String
+
+pub let en_server_error_quoted_post_missing : String
+
+pub let en_server_error_remove_subcategories_first : String
+
+pub let en_server_error_reset_password_too_short : String
+
+pub let en_server_error_review_already_claimed : String
+
+pub let en_server_error_review_claimed : String
+
+pub let en_server_error_scopes_invalid : String
+
+pub let en_server_error_sign_in_required : String
+
+pub let en_server_error_slow_mode_range : String
+
+pub let en_server_error_slow_mode_wait : String
+
+pub let en_server_error_slug_invalid : String
+
+pub let en_server_error_staff_only : String
+
+pub let en_server_error_suspended_login : String
+
+pub let en_server_error_title_too_long : String
+
+pub let en_server_error_title_too_short : String
+
+pub let en_server_error_topic_closed : String
+
+pub let en_server_error_unknown_action : String
+
+pub let en_server_error_unknown_digest : String
+
+pub let en_server_error_unknown_role_change : String
+
+pub let en_server_error_unknown_sanction : String
+
+pub let en_server_error_username_invalid : String
+
+pub let en_server_error_watched_word_invalid : String
+
+pub let en_server_error_website_too_long : String
+
+pub let en_server_error_word_already_watched : String
+
+pub let en_server_field_color : String
+
+pub let en_server_field_description : String
+
+pub let en_server_field_name : String
+
+pub let en_server_field_slug : String
+
+pub let en_server_field_username : String
+
+pub let en_server_field_visibility : String
+
+pub let en_server_flash_all_notifications_read : String
+
+pub let en_server_flash_api_key_revoked : String
+
+pub let en_server_flash_badge_already_owned : String
+
+pub let en_server_flash_badge_awarded : String
+
+pub let en_server_flash_badge_created : String
+
+pub let en_server_flash_badge_revoked : String
+
+pub let en_server_flash_category_created : String
+
+pub let en_server_flash_category_deleted : String
+
+pub let en_server_flash_category_updated : String
+
+pub let en_server_flash_digest_sent : String
+
+pub let en_server_flash_draft_deleted : String
+
+pub let en_server_flash_flag_post_already : String
+
+pub let en_server_flash_flag_post_thanks : String
+
+pub let en_server_flash_flag_topic_already : String
+
+pub let en_server_flash_flag_topic_thanks : String
+
+pub let en_server_flash_flag_user_already : String
+
+pub let en_server_flash_flag_user_thanks : String
+
+pub let en_server_flash_group_created : String
+
+pub let en_server_flash_group_deleted : String
+
+pub let en_server_flash_group_joined : String
+
+pub let en_server_flash_group_left : String
+
+pub let en_server_flash_group_member_added : String
+
+pub let en_server_flash_group_updated : String
+
+pub let en_server_flash_invite_created : String
+
+pub let en_server_flash_like_removed : String
+
+pub let en_server_flash_liked : String
+
+pub let en_server_flash_member_removed : String
+
+pub let en_server_flash_message_sent : String
+
+pub let en_server_flash_no_user_named : String
+
+pub let en_server_flash_notification_prefs_saved : String
+
+pub let en_server_flash_pick_badge : String
+
+pub let en_server_flash_post_deleted : String
+
+pub let en_server_flash_post_updated : String
+
+pub let en_server_flash_preferences_saved : String
+
+pub let en_server_flash_reply_posted : String
+
+pub let en_server_flash_review_claimed : String
+
+pub let en_server_flash_review_decision : String
+
+pub let en_server_flash_role_updated : String
+
+pub let en_server_flash_sanction_applied : String
+
+pub let en_server_flash_signed_in : String
+
+pub let en_server_flash_signed_out : String
+
+pub let en_server_flash_slow_mode_set : String
+
+pub let en_server_flash_topic_created : String
+
+pub let en_server_flash_topic_deleted : String
+
+pub let en_server_flash_topic_removed : String
+
+pub let en_server_flash_topic_updated : String
+
+pub let en_server_flash_user_approved : String
+
+pub let en_server_flash_user_muted : String
+
+pub let en_server_flash_user_unmuted : String
+
+pub let en_server_flash_watched_word_added : String
+
+pub let en_server_flash_watched_word_removed : String
+
+pub let en_server_flash_welcome : String
+
+pub let en_server_notification_approved : String
+
+pub let en_server_notification_badge_granted : String
+
+pub let en_server_notification_bookmarked : String
+
+pub let en_server_notification_default : String
+
+pub let en_server_notification_edited : String
+
+pub let en_server_notification_flagged : String
+
+pub let en_server_notification_liked : String
+
+pub let en_server_notification_linked : String
+
+pub let en_server_notification_mentioned : String
+
+pub let en_server_notification_private_message : String
+
+pub let en_server_notification_quoted : String
+
+pub let en_server_notification_replied : String
+
+pub let en_server_page_bookmarks_description : String
+
+pub let en_server_page_bookmarks_title : String
+
+pub let en_server_page_edit_group : String
+
+pub let en_server_page_edit_group_heading : String
+
+pub let en_server_page_latest_description : String
+
+pub let en_server_page_latest_title : String
+
+pub let en_server_page_my_likes_description : String
+
+pub let en_server_page_my_likes_title : String
+
+pub let en_server_page_my_topics_description : String
+
+pub let en_server_page_my_topics_title : String
+
+pub let en_server_page_new_description : String
+
+pub let en_server_page_new_title : String
+
+pub let en_server_page_top_description : String
+
+pub let en_server_page_top_title : String
+
+pub let en_server_page_unread_description : String
+
+pub let en_server_page_unread_title : String
+
+pub let en_server_rss_description : String
+
+pub let en_topics_admin_archive : String
+
+pub let en_topics_admin_close : String
+
+pub let en_topics_admin_delete : String
+
+pub let en_topics_admin_merge : String
+
+pub let en_topics_admin_merge_into_topic_id : String
+
+pub let en_topics_admin_open : String
+
+pub let en_topics_admin_pin : String
+
+pub let en_topics_admin_restore : String
+
+pub let en_topics_admin_slow_mode : String
+
+pub let en_topics_admin_slow_mode_seconds : String
+
+pub let en_topics_admin_unarchive : String
+
+pub let en_topics_admin_unpin : String
+
+pub let en_topics_back_to : String
+
+pub let en_topics_back_to_top : String
+
+pub let en_topics_bookmark : String
+
+pub let en_topics_bookmarked : String
+
+pub let en_topics_categories : String
+
+pub let en_topics_categories_description : String
+
+pub let en_topics_category_no_topics : String
+
+pub let en_topics_category_topic_count_suffix : String
+
+pub let en_topics_composer_closed_notice : String
+
+pub let en_topics_composer_join_prefix : String
+
+pub let en_topics_composer_log_in : String
+
+pub let en_topics_composer_or : String
+
+pub let en_topics_composer_sign_up : String
+
+pub let en_topics_composer_to_reply : String
+
+pub let en_topics_create_topic : String
+
+pub let en_topics_edit_post_save : String
+
+pub let en_topics_edit_post_title : String
+
+pub let en_topics_edit_post_title_prefix : String
+
+pub let en_topics_flag : String
+
+pub let en_topics_flag_inappropriate : String
+
+pub let en_topics_flag_off_topic : String
+
+pub let en_topics_flag_spam : String
+
+pub let en_topics_flag_topic : String
+
+pub let en_topics_history_ago_suffix : String
+
+pub let en_topics_history_by_prefix : String
+
+pub let en_topics_history_current_version : String
+
+pub let en_topics_history_deleted : String
+
+pub let en_topics_history_no_revisions : String
+
+pub let en_topics_history_post_prefix : String
+
+pub let en_topics_history_title : String
+
+pub let en_topics_history_version_prefix : String
+
+pub let en_topics_new_topic_category_label : String
+
+pub let en_topics_new_topic_submit : String
+
+pub let en_topics_new_topic_tags_label : String
+
+pub let en_topics_new_topic_title_label : String
+
+pub let en_topics_pager_next : String
+
+pub let en_topics_pager_page_of : String
+
+pub let en_topics_pager_page_prefix : String
+
+pub let en_topics_pager_previous : String
+
+pub let en_topics_post_edit : String
+
+pub let en_topics_post_edited_prefix : String
+
+pub let en_topics_post_edited_suffix : String
+
+pub let en_topics_post_history : String
+
+pub let en_topics_post_like : String
+
+pub let en_topics_post_move : String
+
+pub let en_topics_post_move_to_topic_id : String
+
+pub let en_topics_post_plural : String
+
+pub let en_topics_post_quote : String
+
+pub let en_topics_post_quoted_by : String
+
+pub let en_topics_post_replying_to : String
+
+pub let en_topics_post_singular : String
+
+pub let en_topics_post_topic_id_placeholder : String
+
+pub let en_topics_post_unlike : String
+
+pub let en_topics_private_message : String
+
+pub let en_topics_reply : String
+
+pub let en_topics_reply_plural : String
+
+pub let en_topics_reply_singular : String
+
+pub let en_topics_started_by : String
+
+pub let en_topics_timeline_posts : String
+
+pub let en_topics_views_suffix : String
+
+pub let en_topics_watch : String
+
+pub let en_topics_watching : String
+
+pub let en_users_directory_description : String
+
+pub let en_users_directory_filter_order : String
+
+pub let en_users_directory_filter_period : String
+
+pub let en_users_directory_stat_likes : String
+
+pub let en_users_directory_stat_posts : String
+
+pub let en_users_directory_tab_all_time : String
+
+pub let en_users_directory_tab_most_liked : String
+
+pub let en_users_directory_tab_most_posts : String
+
+pub let en_users_directory_tab_most_topics : String
+
+pub let en_users_directory_tab_this_month : String
+
+pub let en_users_directory_tab_this_week : String
+
+pub let en_users_directory_title : String
+
+pub let en_users_forgot_back_to_sign_in : String
+
+pub let en_users_forgot_check_inbox : String
+
+pub let en_users_forgot_description : String
+
+pub let en_users_forgot_email : String
+
+pub let en_users_forgot_send_link : String
+
+pub let en_users_forgot_title : String
+
+pub let en_users_forgot_try_again : String
+
+pub let en_users_login_description : String
+
+pub let en_users_login_failed_message : String
+
+pub let en_users_login_failed_title : String
+
+pub let en_users_login_forgot_password : String
+
+pub let en_users_login_identity : String
+
+pub let en_users_login_no_account : String
+
+pub let en_users_login_password : String
+
+pub let en_users_preferences_bio : String
+
+pub let en_users_preferences_full_name : String
+
+pub let en_users_preferences_location : String
+
+pub let en_users_preferences_notification_settings : String
+
+pub let en_users_preferences_save : String
+
+pub let en_users_preferences_title : String
+
+pub let en_users_preferences_website : String
+
+pub let en_users_prefs_back : String
+
+pub let en_users_prefs_current_setting : String
+
+pub let en_users_prefs_email_digest : String
+
+pub let en_users_prefs_hint : String
+
+pub let en_users_prefs_level_always : String
+
+pub let en_users_prefs_level_away : String
+
+pub let en_users_prefs_level_away_recommended : String
+
+pub let en_users_prefs_level_daily_digest : String
+
+pub let en_users_prefs_level_never : String
+
+pub let en_users_prefs_level_weekly_digest : String
+
+pub let en_users_prefs_notify_about : String
+
+pub let en_users_prefs_save : String
+
+pub let en_users_prefs_send_email : String
+
+pub let en_users_prefs_smtp_hint : String
+
+pub let en_users_prefs_title : String
+
+pub let en_users_prefs_type_approved : String
+
+pub let en_users_prefs_type_badge_granted : String
+
+pub let en_users_prefs_type_bookmarked : String
+
+pub let en_users_prefs_type_edited : String
+
+pub let en_users_prefs_type_flagged : String
+
+pub let en_users_prefs_type_liked : String
+
+pub let en_users_prefs_type_linked : String
+
+pub let en_users_prefs_type_mentioned : String
+
+pub let en_users_prefs_type_private_message : String
+
+pub let en_users_prefs_type_quoted : String
+
+pub let en_users_prefs_type_replied : String
+
+pub let en_users_profile_admin : String
+
+pub let en_users_profile_badges : String
+
+pub let en_users_profile_deleted_topic : String
+
+pub let en_users_profile_flag : String
+
+pub let en_users_profile_flag_inappropriate : String
+
+pub let en_users_profile_flag_member : String
+
+pub let en_users_profile_flag_spam : String
+
+pub let en_users_profile_groups : String
+
+pub let en_users_profile_joined : String
+
+pub let en_users_profile_location : String
+
+pub let en_users_profile_moderator : String
+
+pub let en_users_profile_mute : String
+
+pub let en_users_profile_no_replies : String
+
+pub let en_users_profile_no_topics : String
+
+pub let en_users_profile_preferences : String
+
+pub let en_users_profile_recent_replies : String
+
+pub let en_users_profile_recent_topics : String
+
+pub let en_users_profile_seen : String
+
+pub let en_users_profile_stat_likes_given : String
+
+pub let en_users_profile_stat_likes_received : String
+
+pub let en_users_profile_stat_posts : String
+
+pub let en_users_profile_stat_topics : String
+
+pub let en_users_profile_trust : String
+
+pub let en_users_profile_unmute : String
+
+pub let en_users_reset_cannot_save : String
+
+pub let en_users_reset_description : String
+
+pub let en_users_reset_new_password : String
+
+pub let en_users_reset_save_password : String
+
+pub let en_users_reset_title : String
+
+pub let en_users_signup_description : String
+
+pub let en_users_signup_email : String
+
+pub let en_users_signup_full_name_optional : String
+
+pub let en_users_signup_invite_code : String
+
+pub let en_users_signup_password_hint : String
+
+pub let en_users_signup_username : String
+
+pub let en_users_trust_level_basic_user : String
+
+pub let en_users_trust_level_leader : String
+
+pub let en_users_trust_level_member : String
+
+pub let en_users_trust_level_new_user : String
+
+pub let en_users_trust_level_regular : String
+
+pub let en_users_trust_list_separator : String
+
+pub let en_users_trust_need_days : String
+
+pub let en_users_trust_need_likes : String
+
+pub let en_users_trust_need_posts : String
+
+pub let en_users_trust_needs_close : String
+
+pub let en_users_trust_needs_open : String
+
+pub let en_users_trust_next : String
+
+pub let en_users_trust_stat_days : String
+
+pub let en_users_trust_stat_likes : String
+
+pub let en_users_trust_stat_posts : String
+
+pub fn zh_cn_keys() -> Array[String]
+
+pub fn zh_cn_messages() -> Map[String, String]
+
+// Errors
+
+// Types and methods
+pub(all) enum I18nKey {
+  AdminApiKeysAgo
+  AdminApiKeysColLastUsed
+  AdminApiKeysColName
+  AdminApiKeysColOwner
+  AdminApiKeysColPrefix
+  AdminApiKeysColScopes
+  AdminApiKeysColStatus
+  AdminApiKeysCopyKey
+  AdminApiKeysCreate
+  AdminApiKeysDeleted
+  AdminApiKeysDescription
+  AdminApiKeysEmpty
+  AdminApiKeysKeyName
+  AdminApiKeysKeyNotice
+  AdminApiKeysNever
+  AdminApiKeysOwnerUsername
+  AdminApiKeysRevoke
+  AdminApiKeysRevoked
+  AdminApiKeysScopesLabel
+  AdminApiKeysTitle
+  AdminCategoriesColour
+  AdminCategoriesCreate
+  AdminCategoriesDelete
+  AdminCategoriesDescription
+  AdminCategoriesEdit
+  AdminCategoriesEditPrefix
+  AdminCategoriesName
+  AdminCategoriesNewCategory
+  AdminCategoriesParentCategory
+  AdminCategoriesPosition
+  AdminCategoriesSave
+  AdminCategoriesSlug
+  AdminCategoriesTitle
+  AdminCategoriesTopics
+  AdminCategoriesVisibleGroups
+  AdminCommonBackDashboard
+  AdminCommonDeleted
+  AdminCommonEmpty
+  AdminDashboardDescription
+  AdminDashboardPendingFlags
+  AdminDashboardPosts
+  AdminDashboardTitle
+  AdminDashboardTopics
+  AdminDashboardUsers
+  AdminEmailStatusDelivered
+  AdminEmailStatusFailed
+  AdminEmailStatusLogged
+  AdminEmailsBackToLog
+  AdminEmailsColStatus
+  AdminEmailsColSubject
+  AdminEmailsColTo
+  AdminEmailsColType
+  AdminEmailsColWhen
+  AdminEmailsDeliveryDetail
+  AdminEmailsDescription
+  AdminEmailsSendDaily
+  AdminEmailsSendWeekly
+  AdminEmailsTitle
+  AdminEmailsToPrefix
+  AdminInvitesAny
+  AdminInvitesColCode
+  AdminInvitesColCreated
+  AdminInvitesColCreatedBy
+  AdminInvitesColEmail
+  AdminInvitesCreate
+  AdminInvitesDeleted
+  AdminInvitesDescription
+  AdminInvitesEmailLabel
+  AdminInvitesEmpty
+  AdminInvitesTitle
+  AdminInvitesUsesLeft
+  AdminModerationColAction
+  AdminModerationColActor
+  AdminModerationColDetails
+  AdminModerationColTarget
+  AdminModerationColWhen
+  AdminModerationDeleted
+  AdminModerationTitle
+  AdminNavApiKeys
+  AdminNavBadges
+  AdminNavCategories
+  AdminNavDashboard
+  AdminNavEmails
+  AdminNavGroups
+  AdminNavInvites
+  AdminNavLogs
+  AdminNavReview
+  AdminNavUsers
+  AdminNavWatchedWords
+  AdminReviewAgreeCloseTopic
+  AdminReviewAgreeHidePost
+  AdminReviewAgreeWarnMember
+  AdminReviewApprovePost
+  AdminReviewAs
+  AdminReviewClaim
+  AdminReviewClaimedBy
+  AdminReviewDisagree
+  AdminReviewEmpty
+  AdminReviewNoHandled
+  AdminReviewRecentlyHandled
+  AdminReviewRejectPost
+  AdminReviewReportedBy
+  AdminReviewScore
+  AdminReviewTitle
+  AdminUsersApprove
+  AdminUsersMakeAdmin
+  AdminUsersMakeModerator
+  AdminUsersPendingApproval
+  AdminUsersReasonPlaceholder
+  AdminUsersRemoveAdmin
+  AdminUsersRemoveModerator
+  AdminUsersSilence
+  AdminUsersSuspend
+  AdminUsersTitle
+  AdminUsersUnsilence
+  AdminUsersUnsuspend
+  AdminWatchedWordsActionBlock
+  AdminWatchedWordsActionCensor
+  AdminWatchedWordsActionFlag
+  AdminWatchedWordsActionReplace
+  AdminWatchedWordsActionLabel
+  AdminWatchedWordsAdd
+  AdminWatchedWordsAddHeading
+  AdminWatchedWordsEmpty
+  AdminWatchedWordsRemove
+  AdminWatchedWordsReplacementLabel
+  AdminWatchedWordsTitle
+  AdminWatchedWordsWordLabel
+  AuthLoginButton
+  AuthLoginTitle
+  AuthSignupButton
+  AuthSignupTitle
+  EmptyTopics
+  LayoutAboutBrowseLatest
+  LayoutAboutDescription
+  LayoutAboutTitle
+  LayoutEditorAttach
+  LayoutEditorBadge
+  LayoutEditorBold
+  LayoutEditorBulletedList
+  LayoutEditorChars
+  LayoutEditorFormatting
+  LayoutEditorHeading
+  LayoutEditorHint
+  LayoutEditorInlineCode
+  LayoutEditorItalic
+  LayoutEditorLink
+  LayoutEditorNumberedList
+  LayoutEditorPreview
+  LayoutEditorQuote
+  LayoutEditorWrite
+  LayoutFooterBuiltWith
+  LayoutLocaleSwitch
+  LayoutNavBadges
+  LayoutNavBookmarks
+  LayoutNavCategories
+  LayoutNavDark
+  LayoutNavGroups
+  LayoutNavLight
+  LayoutNavMembers
+  LayoutNavMore
+  LayoutNavMyLikes
+  LayoutNavNew
+  LayoutNavNotificationsAria
+  LayoutNavToggleDarkMode
+  LayoutNavUnread
+  LayoutNotificationsEmpty
+  LayoutNotificationsMarkAllRead
+  LayoutNotificationsMarkRead
+  LayoutNotificationsTitle
+  LayoutPaginationNext
+  LayoutPaginationPagePrefix
+  LayoutPaginationPageSuffix
+  LayoutPaginationPrevious
+  LayoutSearchButton
+  LayoutSearchHint
+  LayoutSearchNoResults
+  LayoutSearchNoResultsFor
+  LayoutSearchNoResultsForEnd
+  LayoutSearchResultsFor
+  LayoutSearchTitle
+  LayoutSearchPlaceholder
+  LayoutSidebarCategories
+  LayoutSidebarManageCategories
+  LayoutTagsDescription
+  LayoutTagsTitle
+  LayoutTimeAgo
+  LayoutTimeDays
+  LayoutTimeHours
+  LayoutTimeJustNow
+  LayoutTimeMinutes
+  LayoutTimeMonths
+  LayoutTimeWeeks
+  LayoutTimeYears
+  LayoutTopicArchived
+  LayoutTopicBookmarked
+  LayoutTopicClosed
+  LayoutTopicPinned
+  LayoutTopicReplies
+  LayoutTopicUnreadReplies
+  LayoutTopicViewsSuffix
+  NavAdmin
+  NavAlerts
+  NavCategories
+  NavDrafts
+  NavLatest
+  NavLogin
+  NavLogout
+  NavMessages
+  NavNewTopic
+  NavPreferences
+  NavSignup
+  NavTags
+  NavTop
+  PagesAboutAbout
+  PagesAboutDescription
+  PagesAboutHeadingPrefix
+  PagesAboutLatest
+  PagesAboutPointControllers
+  PagesAboutPointFragment
+  PagesAboutPointViews
+  PagesAboutSignedInPrefix
+  PagesAboutSignedInSuffix
+  PagesAboutWelcomeGuest
+  PagesBadgesAll
+  PagesBadgesAwarded
+  PagesBadgesAwardedSuffix
+  PagesBadgesBackToDashboard
+  PagesBadgesBadge
+  PagesBadgesBronze
+  PagesBadgesColor
+  PagesBadgesCreate
+  PagesBadgesCreateButton
+  PagesBadgesDescription
+  PagesBadgesGold
+  PagesBadgesGrant
+  PagesBadgesGrantTitle
+  PagesBadgesIcon
+  PagesBadgesIntro
+  PagesBadgesManage
+  PagesBadgesName
+  PagesBadgesRevoke
+  PagesBadgesSilver
+  PagesBadgesSlugOptional
+  PagesBadgesTier
+  PagesBadgesTitle
+  PagesBadgesUsername
+  PagesDraftsDelete
+  PagesDraftsDraft
+  PagesDraftsEmpty
+  PagesDraftsIntro
+  PagesDraftsTitle
+  PagesDraftsUpdated
+  PagesGroupsAll
+  PagesGroupsBackToDashboard
+  PagesGroupsColor
+  PagesGroupsCreate
+  PagesGroupsCreateButton
+  PagesGroupsDescription
+  PagesGroupsEdit
+  PagesGroupsIntro
+  PagesGroupsJoin
+  PagesGroupsLeave
+  PagesGroupsManage
+  PagesGroupsMembers
+  PagesGroupsMembersOnly
+  PagesGroupsMembersSuffix
+  PagesGroupsName
+  PagesGroupsPublic
+  PagesGroupsSlug
+  PagesGroupsSlugOptional
+  PagesGroupsStaffOnly
+  PagesGroupsTitle
+  PagesGroupsVisibility
+  PagesMessagesBack
+  PagesMessagesEmpty
+  PagesMessagesMessageField
+  PagesMessagesNew
+  PagesMessagesNewBadge
+  PagesMessagesRecipients
+  PagesMessagesReplies
+  PagesMessagesReply
+  PagesMessagesSend
+  PagesMessagesTitle
+  PagesMessagesTitleField
+  ServerAdminAddMember
+  ServerAdminAddMemberHeading
+  ServerAdminDeleteGroup
+  ServerAdminDeletedPost
+  ServerAdminDeletedTopic
+  ServerAdminParentTopLevel
+  ServerAdminRemove
+  ServerAdminReviewPostLabel
+  ServerAdminSaveGroup
+  ServerAdminUnknownMember
+  ServerAdminViewPublicPage
+  ServerAdminVisibilityMembers
+  ServerAdminVisibilityPublic
+  ServerAdminVisibilityStaff
+  ServerCommonAgreed
+  ServerCommonDeletedTopic
+  ServerCommonDisagreed
+  ServerCommonSilence
+  ServerCommonSomeone
+  ServerCommonSuspend
+  ServerCommonTopic
+  ServerCommonTopicFallback
+  ServerCommonTopics
+  ServerCommonUnsilence
+  ServerCommonUnsuspend
+  ServerEmailBodyApproved
+  ServerEmailBodyBadgeGranted
+  ServerEmailBodyBookmarked
+  ServerEmailBodyDefault
+  ServerEmailBodyEdited
+  ServerEmailBodyFlagged
+  ServerEmailBodyFooter
+  ServerEmailBodyLiked
+  ServerEmailBodyLinked
+  ServerEmailBodyMentioned
+  ServerEmailBodyPrivateMessage
+  ServerEmailBodyQuoted
+  ServerEmailBodyReplied
+  ServerEmailDigestDaily
+  ServerEmailDigestFooterOpen
+  ServerEmailDigestFooterSettings
+  ServerEmailDigestIntro
+  ServerEmailDigestItem
+  ServerEmailDigestSubject
+  ServerEmailDigestWeekly
+  ServerEmailGreeting
+  ServerEmailPasswordResetBody
+  ServerEmailPasswordResetSubject
+  ServerEmailResetNotice
+  ServerEmailSubjectApproved
+  ServerEmailSubjectBadgeGranted
+  ServerEmailSubjectBookmarked
+  ServerEmailSubjectDefault
+  ServerEmailSubjectEdited
+  ServerEmailSubjectFlagged
+  ServerEmailSubjectLiked
+  ServerEmailSubjectLinked
+  ServerEmailSubjectMentioned
+  ServerEmailSubjectPrivateMessage
+  ServerEmailSubjectQuoted
+  ServerEmailSubjectReplied
+  ServerEmailUnknownTopic
+  ServerEmptyTagTopics
+  ServerEmptyTopics
+  ServerErrorAccountSilenced
+  ServerErrorAccountSuspended
+  ServerErrorAdminOnly
+  ServerErrorAwaitingApproval
+  ServerErrorBioTooLong
+  ServerErrorBodyTooShort15
+  ServerErrorBodyTooShort2
+  ServerErrorCanModerateOwnCategories
+  ServerErrorCannotBeBlank
+  ServerErrorCannotBeEmpty
+  ServerErrorCannotRemoveOwnAdmin
+  ServerErrorCategoryNoNewTopics
+  ServerErrorCategoryNoReplies
+  ServerErrorCategoryNotFound
+  ServerErrorChooseACategory
+  ServerErrorColorInvalid
+  ServerErrorContainsBlockedWord
+  ServerErrorCouldNotBeStored
+  ServerErrorCouldNotCreateMessage
+  ServerErrorCouldNotCreateMessageCategory
+  ServerErrorCouldNotRecordUpload
+  ServerErrorDeleteOrReparentSubcategoriesFirst
+  ServerErrorDeletePost
+  ServerErrorDoesNotExist
+  ServerErrorEditPost
+  ServerErrorEmailInvalid
+  ServerErrorFlagSelfPost
+  ServerErrorFlagSelfTopic
+  ServerErrorFlagSelfUser
+  ServerErrorImageTooLarge
+  ServerErrorInvalidApiKey
+  ServerErrorInvalidImageType
+  ServerErrorInviteInvalid
+  ServerErrorInviteUsesRange
+  ServerErrorIsRequired
+  ServerErrorIsTaken
+  ServerErrorMissingBoundary
+  ServerErrorMoveOrDeleteTopicsFirst
+  ServerErrorMultipartRequired
+  ServerErrorMuteSelf
+  ServerErrorNameOrSlugTaken
+  ServerErrorNameTooLong
+  ServerErrorNameTooShort
+  ServerErrorNoFileUploaded
+  ServerErrorNoRecipients
+  ServerErrorNoUserNamed
+  ServerErrorNotAnId
+  ServerErrorParentNotTopLevel
+  ServerErrorParentSelf
+  ServerErrorPasswordTooShort
+  ServerErrorPickAReason
+  ServerErrorQuotedPostMissing
+  ServerErrorRemoveSubcategoriesFirst
+  ServerErrorResetPasswordTooShort
+  ServerErrorReviewAlreadyClaimed
+  ServerErrorReviewClaimed
+  ServerErrorScopesInvalid
+  ServerErrorSignInRequired
+  ServerErrorSlowModeRange
+  ServerErrorSlowModeWait
+  ServerErrorSlugInvalid
+  ServerErrorStaffOnly
+  ServerErrorSuspendedLogin
+  ServerErrorTitleTooLong
+  ServerErrorTitleTooShort
+  ServerErrorTopicClosed
+  ServerErrorUnknownAction
+  ServerErrorUnknownDigest
+  ServerErrorUnknownRoleChange
+  ServerErrorUnknownSanction
+  ServerErrorUsernameInvalid
+  ServerErrorWatchedWordInvalid
+  ServerErrorWebsiteTooLong
+  ServerErrorWordAlreadyWatched
+  ServerFieldColor
+  ServerFieldDescription
+  ServerFieldName
+  ServerFieldSlug
+  ServerFieldUsername
+  ServerFieldVisibility
+  ServerFlashAllNotificationsRead
+  ServerFlashApiKeyRevoked
+  ServerFlashBadgeAlreadyOwned
+  ServerFlashBadgeAwarded
+  ServerFlashBadgeCreated
+  ServerFlashBadgeRevoked
+  ServerFlashCategoryCreated
+  ServerFlashCategoryDeleted
+  ServerFlashCategoryUpdated
+  ServerFlashDigestSent
+  ServerFlashDraftDeleted
+  ServerFlashFlagPostAlready
+  ServerFlashFlagPostThanks
+  ServerFlashFlagTopicAlready
+  ServerFlashFlagTopicThanks
+  ServerFlashFlagUserAlready
+  ServerFlashFlagUserThanks
+  ServerFlashGroupCreated
+  ServerFlashGroupDeleted
+  ServerFlashGroupJoined
+  ServerFlashGroupLeft
+  ServerFlashGroupMemberAdded
+  ServerFlashGroupUpdated
+  ServerFlashInviteCreated
+  ServerFlashLikeRemoved
+  ServerFlashLiked
+  ServerFlashMemberRemoved
+  ServerFlashMessageSent
+  ServerFlashNoUserNamed
+  ServerFlashNotificationPrefsSaved
+  ServerFlashPickBadge
+  ServerFlashPostDeleted
+  ServerFlashPostUpdated
+  ServerFlashPreferencesSaved
+  ServerFlashReplyPosted
+  ServerFlashReviewClaimed
+  ServerFlashReviewDecision
+  ServerFlashRoleUpdated
+  ServerFlashSanctionApplied
+  ServerFlashSignedIn
+  ServerFlashSignedOut
+  ServerFlashSlowModeSet
+  ServerFlashTopicCreated
+  ServerFlashTopicDeleted
+  ServerFlashTopicRemoved
+  ServerFlashTopicUpdated
+  ServerFlashUserApproved
+  ServerFlashUserMuted
+  ServerFlashUserUnmuted
+  ServerFlashWatchedWordAdded
+  ServerFlashWatchedWordRemoved
+  ServerFlashWelcome
+  ServerNotificationApproved
+  ServerNotificationBadgeGranted
+  ServerNotificationBookmarked
+  ServerNotificationDefault
+  ServerNotificationEdited
+  ServerNotificationFlagged
+  ServerNotificationLiked
+  ServerNotificationLinked
+  ServerNotificationMentioned
+  ServerNotificationPrivateMessage
+  ServerNotificationQuoted
+  ServerNotificationReplied
+  ServerPageBookmarksDescription
+  ServerPageBookmarksTitle
+  ServerPageEditGroup
+  ServerPageEditGroupHeading
+  ServerPageLatestDescription
+  ServerPageLatestTitle
+  ServerPageMyLikesDescription
+  ServerPageMyLikesTitle
+  ServerPageMyTopicsDescription
+  ServerPageMyTopicsTitle
+  ServerPageNewDescription
+  ServerPageNewTitle
+  ServerPageTopDescription
+  ServerPageTopTitle
+  ServerPageUnreadDescription
+  ServerPageUnreadTitle
+  ServerRssDescription
+  TopicsAdminArchive
+  TopicsAdminClose
+  TopicsAdminDelete
+  TopicsAdminMerge
+  TopicsAdminMergeIntoTopicId
+  TopicsAdminOpen
+  TopicsAdminPin
+  TopicsAdminRestore
+  TopicsAdminSlowMode
+  TopicsAdminSlowModeSeconds
+  TopicsAdminUnarchive
+  TopicsAdminUnpin
+  TopicsBackTo
+  TopicsBackToTop
+  TopicsBookmark
+  TopicsBookmarked
+  TopicsCategories
+  TopicsCategoriesDescription
+  TopicsCategoryNoTopics
+  TopicsCategoryTopicCountSuffix
+  TopicsComposerClosedNotice
+  TopicsComposerJoinPrefix
+  TopicsComposerLogIn
+  TopicsComposerOr
+  TopicsComposerSignUp
+  TopicsComposerToReply
+  TopicsCreateTopic
+  TopicsEditPostSave
+  TopicsEditPostTitle
+  TopicsEditPostTitlePrefix
+  TopicsFlag
+  TopicsFlagInappropriate
+  TopicsFlagOffTopic
+  TopicsFlagSpam
+  TopicsFlagTopic
+  TopicsHistoryAgoSuffix
+  TopicsHistoryByPrefix
+  TopicsHistoryCurrentVersion
+  TopicsHistoryDeleted
+  TopicsHistoryNoRevisions
+  TopicsHistoryPostPrefix
+  TopicsHistoryTitle
+  TopicsHistoryVersionPrefix
+  TopicsNewTopicCategoryLabel
+  TopicsNewTopicSubmit
+  TopicsNewTopicTagsLabel
+  TopicsNewTopicTitleLabel
+  TopicsPagerNext
+  TopicsPagerPageOf
+  TopicsPagerPagePrefix
+  TopicsPagerPrevious
+  TopicsPostEdit
+  TopicsPostEditedPrefix
+  TopicsPostEditedSuffix
+  TopicsPostHistory
+  TopicsPostLike
+  TopicsPostMove
+  TopicsPostMoveToTopicId
+  TopicsPostPlural
+  TopicsPostQuote
+  TopicsPostQuotedBy
+  TopicsPostReplyingTo
+  TopicsPostSingular
+  TopicsPostTopicIdPlaceholder
+  TopicsPostUnlike
+  TopicsPrivateMessage
+  TopicsReply
+  TopicsReplyPlural
+  TopicsReplySingular
+  TopicsStartedBy
+  TopicsTimelinePosts
+  TopicsViewsSuffix
+  TopicsWatch
+  TopicsWatching
+  UsersDirectoryDescription
+  UsersDirectoryFilterOrder
+  UsersDirectoryFilterPeriod
+  UsersDirectoryStatLikes
+  UsersDirectoryStatPosts
+  UsersDirectoryTabAllTime
+  UsersDirectoryTabMostLiked
+  UsersDirectoryTabMostPosts
+  UsersDirectoryTabMostTopics
+  UsersDirectoryTabThisMonth
+  UsersDirectoryTabThisWeek
+  UsersDirectoryTitle
+  UsersForgotBackToSignIn
+  UsersForgotCheckInbox
+  UsersForgotDescription
+  UsersForgotEmail
+  UsersForgotSendLink
+  UsersForgotTitle
+  UsersForgotTryAgain
+  UsersLoginDescription
+  UsersLoginFailedMessage
+  UsersLoginFailedTitle
+  UsersLoginForgotPassword
+  UsersLoginIdentity
+  UsersLoginNoAccount
+  UsersLoginPassword
+  UsersPreferencesBio
+  UsersPreferencesFullName
+  UsersPreferencesLocation
+  UsersPreferencesNotificationSettings
+  UsersPreferencesSave
+  UsersPreferencesTitle
+  UsersPreferencesWebsite
+  UsersPrefsBack
+  UsersPrefsCurrentSetting
+  UsersPrefsEmailDigest
+  UsersPrefsHint
+  UsersPrefsLevelAlways
+  UsersPrefsLevelAway
+  UsersPrefsLevelAwayRecommended
+  UsersPrefsLevelDailyDigest
+  UsersPrefsLevelNever
+  UsersPrefsLevelWeeklyDigest
+  UsersPrefsNotifyAbout
+  UsersPrefsSave
+  UsersPrefsSendEmail
+  UsersPrefsSmtpHint
+  UsersPrefsTitle
+  UsersPrefsTypeApproved
+  UsersPrefsTypeBadgeGranted
+  UsersPrefsTypeBookmarked
+  UsersPrefsTypeEdited
+  UsersPrefsTypeFlagged
+  UsersPrefsTypeLiked
+  UsersPrefsTypeLinked
+  UsersPrefsTypeMentioned
+  UsersPrefsTypePrivateMessage
+  UsersPrefsTypeQuoted
+  UsersPrefsTypeReplied
+  UsersProfileAdmin
+  UsersProfileBadges
+  UsersProfileDeletedTopic
+  UsersProfileFlag
+  UsersProfileFlagInappropriate
+  UsersProfileFlagMember
+  UsersProfileFlagSpam
+  UsersProfileGroups
+  UsersProfileJoined
+  UsersProfileLocation
+  UsersProfileModerator
+  UsersProfileMute
+  UsersProfileNoReplies
+  UsersProfileNoTopics
+  UsersProfilePreferences
+  UsersProfileRecentReplies
+  UsersProfileRecentTopics
+  UsersProfileSeen
+  UsersProfileStatLikesGiven
+  UsersProfileStatLikesReceived
+  UsersProfileStatPosts
+  UsersProfileStatTopics
+  UsersProfileTrust
+  UsersProfileUnmute
+  UsersResetCannotSave
+  UsersResetDescription
+  UsersResetNewPassword
+  UsersResetSavePassword
+  UsersResetTitle
+  UsersSignupDescription
+  UsersSignupEmail
+  UsersSignupFullNameOptional
+  UsersSignupInviteCode
+  UsersSignupPasswordHint
+  UsersSignupUsername
+  UsersTrustLevelBasicUser
+  UsersTrustLevelLeader
+  UsersTrustLevelMember
+  UsersTrustLevelNewUser
+  UsersTrustLevelRegular
+  UsersTrustListSeparator
+  UsersTrustNeedDays
+  UsersTrustNeedLikes
+  UsersTrustNeedPosts
+  UsersTrustNeedsClose
+  UsersTrustNeedsOpen
+  UsersTrustNext
+  UsersTrustStatDays
+  UsersTrustStatLikes
+  UsersTrustStatPosts
+}
+pub fn I18nKey::key(Self) -> String
+pub impl @view.Translation for I18nKey
+
+// Type aliases
+
+// Traits

@@ -22,13 +22,13 @@ fn category_box(frame : Frame, box : CategoryBox) -> @view.VNode {
       @view.a(safe_url(topic.path), [@view.text(topic.title)], attrs=[
         @view.attr_class("category-topic-link"),
       ]),
-      @view.span([@view.text(pluralize(topic.replies, frame.t("topics.reply.singular"), frame.t("topics.reply.plural")))], attrs=[
+      @view.span([@view.text(pluralize(topic.replies, frame.t_key(@gen.I18nKey::TopicsReplySingular), frame.t_key(@gen.I18nKey::TopicsReplyPlural)))], attrs=[
         @view.attr_class("category-topic-meta"),
       ]),
     ], attrs=[@view.attr_class("category-topic")]))
   }
   if rows.is_empty() {
-    rows.push(@view.p([@view.text(frame.t("topics.category.no_topics"))], attrs=[
+    rows.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::TopicsCategoryNoTopics))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
@@ -44,7 +44,7 @@ fn category_box(frame : Frame, box : CategoryBox) -> @view.VNode {
         ]),
         @view.text(box.category.name),
       ], attrs=[@view.attr_class("category-box-name")]),
-      @view.span([@view.text(box.category.topic_count.to_string() + frame.t("topics.category.topic_count_suffix"))], attrs=[
+      @view.span([@view.text(box.category.topic_count.to_string() + frame.t_key(@gen.I18nKey::TopicsCategoryTopicCountSuffix))], attrs=[
         @view.attr_class("category-box-count"),
       ]),
     ], attrs=[@view.attr_class("category-box-head")]),
@@ -72,10 +72,10 @@ pub fn categories_page(
       }
     }
   }
-  page(frame, frame.t("nav.categories"), [
-    @view.h1([@view.text(frame.t("nav.categories"))]),
+  page(frame, frame.t_key(@gen.I18nKey::NavCategories), [
+    @view.h1([@view.text(frame.t_key(@gen.I18nKey::NavCategories))]),
     @view.p([
-      @view.text(frame.t("topics.categories.description")),
+      @view.text(frame.t_key(@gen.I18nKey::TopicsCategoriesDescription)),
     ], attrs=[@view.attr_class("page-description")]),
     @view.div(cards, attrs=[@view.attr_class("category-grid")]),
   ])

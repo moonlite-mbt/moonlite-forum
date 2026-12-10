@@ -22,7 +22,7 @@ pub fn messages_page(
           @view.div([
             @view.text(topic.title),
             if unread {
-              @view.span([@view.text(frame.t("pages.messages.new_badge"))], attrs=[
+              @view.span([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesNewBadge))], attrs=[
                 @view.attr_class("unread-badge"),
               ])
             } else {
@@ -30,7 +30,7 @@ pub fn messages_page(
             },
           ], attrs=[@view.attr_class("message-title")]),
           @view.div([
-            @view.span([@view.text(pluralize(topic.reply_count, frame.t("pages.messages.reply"), frame.t("pages.messages.replies")))]),
+            @view.span([@view.text(pluralize(topic.reply_count, frame.t_key(@gen.I18nKey::PagesMessagesReply), frame.t_key(@gen.I18nKey::PagesMessagesReplies)))]),
             @view.text(" · "),
             @view.text(time_ago(frame.now(), topic.last_posted_at, i18n=Some(frame.i18n))),
             @view.text(" · "),
@@ -42,21 +42,21 @@ pub fn messages_page(
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text(frame.t("pages.messages.title"))]),
+      @view.h1([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesTitle))]),
       @view.a(safe_url("/my/messages/new"), [
-        @view.text(frame.t("pages.messages.new")),
+        @view.text(frame.t_key(@gen.I18nKey::PagesMessagesNew)),
       ], attrs=[@view.attr_class("button button-primary")]),
     ], attrs=[@view.attr_class("page-header page-header-actions")]),
   ]
   if rows.is_empty() {
-    body.push(@view.p([@view.text(frame.t("pages.messages.empty"))], attrs=[
+    body.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesEmpty))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
   for row in rows {
     body.push(row)
   }
-  page(frame, frame.t("pages.messages.title"), body)
+  page(frame, frame.t_key(@gen.I18nKey::PagesMessagesTitle), body)
 }
 
 ///|
@@ -69,22 +69,22 @@ pub fn new_message_page(
 ) -> @view.VNode {
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text(frame.t("pages.messages.new"))]),
+      @view.h1([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesNew))]),
       @view.a(safe_url("/my/messages"), [
-        @view.text(frame.t("pages.messages.back")),
+        @view.text(frame.t_key(@gen.I18nKey::PagesMessagesBack)),
       ], attrs=[@view.attr_class("muted-link")]),
     ], attrs=[@view.attr_class("page-header")]),
     @view.form_with_csrf(safe_url("/my/messages"), frame.csrf_token, [
       @view.text_field(
         "recipients",
-        label=Some(frame.t("pages.messages.recipients")),
+        label=Some(frame.t_key(@gen.I18nKey::PagesMessagesRecipients)),
         value=recipients,
         errors~,
       ),
-      @view.text_field("title", label=Some(frame.t("pages.messages.title_field")), value=title, errors~),
+      @view.text_field("title", label=Some(frame.t_key(@gen.I18nKey::PagesMessagesTitleField)), value=title, errors~),
       @view.textarea_field(
         "raw",
-        label=Some(frame.t("pages.messages.message_field")),
+        label=Some(frame.t_key(@gen.I18nKey::PagesMessagesMessageField)),
         value=raw,
         errors~,
         attrs=[
@@ -92,11 +92,11 @@ pub fn new_message_page(
           @view.attr("data-draft-key", "new_message"),
         ],
       ),
-      @view.button([@view.text(frame.t("pages.messages.send"))], attrs=[
+      @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesMessagesSend))], attrs=[
         @view.attr("type", "submit"),
         @view.attr_class("button button-primary"),
       ]),
     ], attrs=[@view.attr_class("stacked composer-page")]),
   ]
-  page(frame, frame.t("pages.messages.new"), body)
+  page(frame, frame.t_key(@gen.I18nKey::PagesMessagesNew), body)
 }

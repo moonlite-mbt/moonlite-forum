@@ -133,7 +133,7 @@ pub fn flag_topic_action() -> @controller.Action[AppState] {
     let raw = ctx.param_required("id")
     let id = match parse_int64(raw) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+      None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
     let found = state.repo().find(@model.topic_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -143,12 +143,12 @@ pub fn flag_topic_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="topic")
     }
     if topic.user_id == user.id {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.flag_self_topic"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorFlagSelfTopic))
     }
     let pairs = ctx.form_pairs()
     let reason = form_text(pairs, "reason")
     if !valid_flag_reason(reason, "topic") {
-      raise @controller.InvalidParam(field="reason", message=t_req(ctx.request(), "server.error.pick_a_reason"))
+      raise @controller.InvalidParam(field="reason", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorPickAReason))
     }
     let outcome = submit_flag(
       state,
@@ -161,9 +161,9 @@ pub fn flag_topic_action() -> @controller.Action[AppState] {
       form_text(pairs, "message").trim().to_owned(),
     )
     if outcome {
-      ctx.flash().notice(t_req(ctx.request(), "server.flash.flag_topic_thanks"))
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagTopicThanks))
     } else {
-      ctx.flash().alert(t_req(ctx.request(), "server.flash.flag_topic_already"))
+      ctx.flash().alert(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagTopicAlready))
     }
     ctx.redirect_to(topic_path(topic))
   }
@@ -176,12 +176,12 @@ pub fn flag_user_action() -> @controller.Action[AppState] {
     let user = require_user(state, ctx.request())
     let target = target_user_by_username(state, ctx)
     if target.id == user.id {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.flag_self_user"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorFlagSelfUser))
     }
     let pairs = ctx.form_pairs()
     let reason = form_text(pairs, "reason")
     if !valid_flag_reason(reason, "user") {
-      raise @controller.InvalidParam(field="reason", message=t_req(ctx.request(), "server.error.pick_a_reason"))
+      raise @controller.InvalidParam(field="reason", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorPickAReason))
     }
     let outcome = submit_flag(
       state,
@@ -194,9 +194,9 @@ pub fn flag_user_action() -> @controller.Action[AppState] {
       form_text(pairs, "message").trim().to_owned(),
     )
     if outcome {
-      ctx.flash().notice(t_req(ctx.request(), "server.flash.flag_user_thanks"))
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagUserThanks))
     } else {
-      ctx.flash().alert(t_req(ctx.request(), "server.flash.flag_user_already"))
+      ctx.flash().alert(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagUserAlready))
     }
     ctx.redirect_to("/u/" + target.username)
   }

@@ -137,7 +137,7 @@ fn parent_options(
   exclude_id : Int64,
   locale~ : String = "en",
 ) -> Array[(String, String)] {
-  let options : Array[(String, String)] = [("0", i18n_for(locale).t("server.admin.parent_top_level"))]
+  let options : Array[(String, String)] = [("0", i18n_for(locale).t_msg(@gen.I18nKey::ServerAdminParentTopLevel))]
   for category in categories {
     if category.parent_id == 0L && category.id != exclude_id {
       options.push((category.id.to_string(), category.name))
@@ -255,13 +255,13 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
-      errors.push(("name", t_req(ctx.request(), "server.error.name_too_short")))
+      errors.push(("name", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNameTooShort)))
     }
     if !valid_color(color) {
-      errors.push(("color", t_req(ctx.request(), "server.error.color_invalid")))
+      errors.push(("color", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorColorInvalid)))
     }
     if parent_id != 0L && !valid_parent(state, parent_id) {
-      errors.push(("parent_id", t_req(ctx.request(), "server.error.parent_not_top_level")))
+      errors.push(("parent_id", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorParentNotTopLevel)))
     }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(staff))
@@ -294,12 +294,12 @@ pub fn create_category_action() -> @controller.Action[AppState] {
     } catch {
       @record.UniqueViolation(_) =>
         raise @controller.UnprocessableEntity(errors=@views.errors_map([
-          ("name", t_req(ctx.request(), "server.error.name_or_slug_taken")),
+          ("name", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNameOrSlugTaken)),
         ]))
       err => raise @controller.Conflict(@record.DbError::message(err))
     }
     ignore(created)
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.category_created"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashCategoryCreated))
     ctx.redirect_to("/admin/categories")
   }
 }
@@ -312,7 +312,7 @@ async fn require_category_id(
   let raw = ctx.param_required("id")
   let id = match parse_int64(raw) {
     Some(value) => value
-    None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+    None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
   }
   let found = state.repo().find(@model.category_model(), id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
@@ -381,17 +381,17 @@ pub fn update_category_action() -> @controller.Action[AppState] {
     }
     let errors : Array[(String, String)] = []
     if name.length() < 2 {
-      errors.push(("name", t_req(ctx.request(), "server.error.name_too_short")))
+      errors.push(("name", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNameTooShort)))
     }
     if !valid_color(color) {
-      errors.push(("color", t_req(ctx.request(), "server.error.color_invalid")))
+      errors.push(("color", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorColorInvalid)))
     }
     if parent_id == category.id {
-      errors.push(("parent_id", t_req(ctx.request(), "server.error.parent_self")))
+      errors.push(("parent_id", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorParentSelf)))
     } else if parent_id != 0L && !valid_parent(state, parent_id) {
-      errors.push(("parent_id", t_req(ctx.request(), "server.error.parent_not_top_level")))
+      errors.push(("parent_id", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorParentNotTopLevel)))
     } else if parent_id != 0L && has_children(state, category.id) {
-      errors.push(("parent_id", t_req(ctx.request(), "server.error.remove_subcategories_first")))
+      errors.push(("parent_id", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorRemoveSubcategoriesFirst)))
     }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(staff))
@@ -421,7 +421,7 @@ pub fn update_category_action() -> @controller.Action[AppState] {
       ),
     )
     save_category_groups(state, category.id, groups)
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.category_updated"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashCategoryUpdated))
     ctx.redirect_to("/admin/categories")
   }
 }
@@ -440,12 +440,12 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
     ) catch { _ => 0L }
     if topics > 0L {
       raise @controller.Conflict(
-        t_req(ctx.request(), "server.error.move_or_delete_topics_first"),
+        t_req_key(ctx.request(), @gen.I18nKey::ServerErrorMoveOrDeleteTopicsFirst),
       )
     }
     if has_children(state, category.id) {
       raise @controller.Conflict(
-        t_req(ctx.request(), "server.error.delete_or_reparent_subcategories_first"),
+        t_req_key(ctx.request(), @gen.I18nKey::ServerErrorDeleteOrReparentSubcategoriesFirst),
       )
     }
     ignore(
@@ -453,7 +453,7 @@ pub fn delete_category_action() -> @controller.Action[AppState] {
         _ => @record.ExecResult::new(0)
       },
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.category_deleted"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashCategoryDeleted))
     ctx.redirect_to("/admin/categories")
   }
 }
@@ -469,13 +469,13 @@ async fn review_entry(
   let repo = state.repo()
   let flag = repo.find(@model.flag_model(), reviewable.flag_id) catch { _ => None }
   let reporter = match flag {
-    Some(value) => users.get(value.user_id).unwrap_or(dict.t("server.common.someone"))
-    None => dict.t("server.common.someone")
+    Some(value) => users.get(value.user_id).unwrap_or(dict.t_msg(@gen.I18nKey::ServerCommonSomeone))
+    None => dict.t_msg(@gen.I18nKey::ServerCommonSomeone)
   }
   let claimant = if reviewable.claimed_by == 0L {
     ""
   } else {
-    users.get(reviewable.claimed_by).unwrap_or(dict.t("server.common.someone"))
+    users.get(reviewable.claimed_by).unwrap_or(dict.t_msg(@gen.I18nKey::ServerCommonSomeone))
   }
   match reviewable.target_type {
     "post" => {
@@ -489,7 +489,7 @@ async fn review_entry(
           }
           {
             reviewable: view_reviewable(reviewable),
-            label: dict.t_args("server.admin.review_post_label", Map([("number", value.post_number.to_string())])),
+            label: dict.t_args(@gen.I18nKey::ServerAdminReviewPostLabel.key(), Map([("number", value.post_number.to_string())])),
             href,
             excerpt: value.cooked,
             reporter,
@@ -499,7 +499,7 @@ async fn review_entry(
         None => {
           {
             reviewable: view_reviewable(reviewable),
-            label: dict.t("server.admin.deleted_post"),
+            label: dict.t_msg(@gen.I18nKey::ServerAdminDeletedPost),
             href: "/latest",
             excerpt: "",
             reporter,
@@ -524,7 +524,7 @@ async fn review_entry(
         None => {
           {
             reviewable: view_reviewable(reviewable),
-            label: dict.t("server.admin.deleted_topic"),
+            label: dict.t_msg(@gen.I18nKey::ServerAdminDeletedTopic),
             href: "/latest",
             excerpt: "",
             reporter,
@@ -549,7 +549,7 @@ async fn review_entry(
         None => {
           {
             reviewable: view_reviewable(reviewable),
-            label: dict.t("server.admin.unknown_member"),
+            label: dict.t_msg(@gen.I18nKey::ServerAdminUnknownMember),
             href: "/u",
             excerpt: "",
             reporter,
@@ -631,7 +631,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
     let raw = ctx.param_required("id")
     let id = match parse_int64(raw) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+      None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
     let found = state.repo().find(@model.reviewable_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -641,7 +641,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="reviewable")
     }
     if reviewable.claimed_by != 0L && reviewable.claimed_by != staff.id {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.review_claimed"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorReviewClaimed))
     }
     let pairs = ctx.form_pairs()
     let decision = form_text(pairs, "decision")
@@ -719,7 +719,7 @@ pub fn review_flag_action() -> @controller.Action[AppState] {
       reviewable.target_id,
       decision + " · " + status + " · score " + reviewable.score.to_string(),
     )
-    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.review_decision", Map([("status", status)])))
+    ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashReviewDecision, Map([("status", status)])))
     ctx.redirect_to("/admin/flags")
   }
 }
@@ -731,7 +731,7 @@ pub fn claim_reviewable_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let id = match parse_int64(ctx.param_required("id")) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+      None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
     let found = state.repo().find(@model.reviewable_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -741,7 +741,7 @@ pub fn claim_reviewable_action() -> @controller.Action[AppState] {
       None => raise @controller.NotFound(resource="reviewable")
     }
     if reviewable.claimed_by != 0L && reviewable.claimed_by != staff.id {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.review_already_claimed"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorReviewAlreadyClaimed))
     }
     ignore(
       state.repo().execute(
@@ -749,7 +749,7 @@ pub fn claim_reviewable_action() -> @controller.Action[AppState] {
         [@record.Int64(staff.id), @record.Int64(reviewable.id)],
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.review_claimed"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashReviewClaimed))
     ctx.redirect_to("/admin/flags")
   }
 }
@@ -785,7 +785,7 @@ pub fn approve_user_action() -> @controller.Action[AppState] {
     let staff = require_staff(state, ctx.request())
     let id = match parse_int64(ctx.param_required("id")) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+      None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
     let found = state.repo().find(@model.user_model(), id) catch { _ => None }
     let target = match found {
@@ -799,7 +799,7 @@ pub fn approve_user_action() -> @controller.Action[AppState] {
     )
     log_staff(state, staff, "approve_user", "user", target.id, "approved")
     notify(state, target.id, "approved", 0L, 0L, staff.id) catch { _ => () }
-    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.user_approved", Map([("username", target.username)])))
+    ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashUserApproved, Map([("username", target.username)])))
     ctx.redirect_to("/admin/users")
   }
 }
@@ -812,7 +812,7 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
     let raw = ctx.param_required("id")
     let id = match parse_int64(raw) {
       Some(value) => value
-      None => raise @controller.InvalidParam(field="id", message=t_req(ctx.request(), "server.error.not_an_id"))
+      None => raise @controller.InvalidParam(field="id", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
     }
     let found = state.repo().find(@model.user_model(), id) catch {
       err => raise @controller.Conflict(@record.DbError::message(err))
@@ -835,14 +835,14 @@ pub fn update_user_role_action() -> @controller.Action[AppState] {
       _ => ""
     }
     if statement.is_empty() {
-      raise @controller.InvalidParam(field="role", message=t_req(ctx.request(), "server.error.unknown_role_change"))
+      raise @controller.InvalidParam(field="role", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorUnknownRoleChange))
     }
     if target.id == staff.id && role == "demote_admin" {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.cannot_remove_own_admin"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCannotRemoveOwnAdmin))
     }
     ignore(state.repo().execute(statement, [@record.Int64(target.id)]))
     log_staff(state, staff, role, "user", target.id, "role")
-    ctx.flash().notice(t_args_req(ctx.request(), "server.flash.role_updated", Map([("username", target.username)])))
+    ctx.flash().notice(t_args_req_key(ctx.request(), @gen.I18nKey::ServerFlashRoleUpdated, Map([("username", target.username)])))
     ctx.redirect_to("/admin/users")
   }
 }

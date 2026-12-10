@@ -9,6 +9,7 @@ import {
   "laplaceliu/moonlite/core",
   "laplaceliu/moonlite/forum/app/db",
   "laplaceliu/moonlite/forum/app/model",
+  "laplaceliu/moonlite/forum/gen",
   "laplaceliu/moonlite/forum/shared/views",
   "laplaceliu/moonlite/http",
   "laplaceliu/moonlite/mailer",
@@ -370,9 +371,9 @@ pub fn staff_logs_action() -> async (@controller.Context[AppState]) -> @http.Res
 
 pub async fn submit_flag(AppState, @model.User, String, Int64, Int64, Int64, String, String) -> Bool raise @record.DbError
 
-pub fn t_args_req(@http.Request, String, Map[String, String]) -> String
+pub fn t_args_req_key(@http.Request, @gen.I18nKey, Map[String, String]) -> String
 
-pub fn t_req(@http.Request, String) -> String
+pub fn t_req_key(@http.Request, @gen.I18nKey) -> String
 
 pub fn tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 

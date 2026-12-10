@@ -56,7 +56,7 @@ fn search_form(frame : Frame) -> @view.VNode {
       @view.input(attrs=[
         @view.attr("type", "search"),
         @view.attr("name", "q"),
-        @view.attr("placeholder", frame.t("layout.search_placeholder")),
+        @view.attr("placeholder", frame.t_key(@gen.I18nKey::LayoutSearchPlaceholder)),
         @view.attr_class("search-input"),
         @view.attr("data-autocomplete", "/search/autocomplete"),
         @view.attr("autocomplete", "off"),
@@ -82,38 +82,38 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
         )
       }
       let account_items : Array[@view.VNode] = [
-        @view.a(safe_url("/unread"), [@view.text(frame.t("layout.nav.unread"))], attrs=[
+        @view.a(safe_url("/unread"), [@view.text(frame.t_key(@gen.I18nKey::LayoutNavUnread))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/new"), [@view.text(frame.t("layout.nav.new"))], attrs=[
+        @view.a(safe_url("/new"), [@view.text(frame.t_key(@gen.I18nKey::LayoutNavNew))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/my/bookmarks"), [@view.text(frame.t("layout.nav.bookmarks"))], attrs=[
+        @view.a(safe_url("/my/bookmarks"), [@view.text(frame.t_key(@gen.I18nKey::LayoutNavBookmarks))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/my/likes"), [@view.text(frame.t("layout.nav.my_likes"))], attrs=[
+        @view.a(safe_url("/my/likes"), [@view.text(frame.t_key(@gen.I18nKey::LayoutNavMyLikes))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/my/messages"), [@view.text(frame.t("nav.messages"))], attrs=[
+        @view.a(safe_url("/my/messages"), [@view.text(frame.t_key(@gen.I18nKey::NavMessages))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/drafts"), [@view.text(frame.t("nav.drafts"))], attrs=[
+        @view.a(safe_url("/drafts"), [@view.text(frame.t_key(@gen.I18nKey::NavDrafts))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
-        @view.a(safe_url("/preferences"), [@view.text(frame.t("nav.preferences"))], attrs=[
+        @view.a(safe_url("/preferences"), [@view.text(frame.t_key(@gen.I18nKey::NavPreferences))], attrs=[
           @view.attr_class("ui-dropdown-item"),
         ]),
       ]
       if frame.staff() {
         account_items.push(
-          @view.a(safe_url("/admin"), [@view.text(frame.t("nav.admin"))], attrs=[
+          @view.a(safe_url("/admin"), [@view.text(frame.t_key(@gen.I18nKey::NavAdmin))], attrs=[
             @view.attr_class("ui-dropdown-item"),
           ]),
         )
       }
       account_items.push(
         @view.form_with_csrf(safe_url("/logout"), frame.csrf_token, [
-          @view.button([@view.text(frame.t("nav.logout"))], attrs=[
+          @view.button([@view.text(frame.t_key(@gen.I18nKey::NavLogout))], attrs=[
             @view.attr("type", "submit"),
             @view.attr_class("ui-dropdown-item"),
           ]),
@@ -131,12 +131,12 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
         ], attrs=[@view.attr_class("nav-user")]),
       ], account_items)
       [
-        @view.a(safe_url("/t/new"), [@view.text(frame.t("nav.new_topic"))], attrs=[
+        @view.a(safe_url("/t/new"), [@view.text(frame.t_key(@gen.I18nKey::NavNewTopic))], attrs=[
           @view.attr_class("button button-primary"),
         ]),
         @view.div([
           @view.button([
-            @view.span([@view.text(frame.t("nav.alerts"))]),
+            @view.span([@view.text(frame.t_key(@gen.I18nKey::NavAlerts))]),
             @view.span([], attrs=[
               @view.attr_id("unread-count"),
               @view.attr_class(if frame.unread_notifications > 0L {
@@ -151,7 +151,7 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
             @view.attr_class("nav-link bell-button"),
             @view.attr("type", "button"),
             @view.attr("data-notifications", "/notifications.json"),
-            @view.attr("aria-label", frame.t("layout.nav.notifications_aria")),
+            @view.attr("aria-label", frame.t_key(@gen.I18nKey::LayoutNavNotificationsAria)),
           ]),
           @view.div([], attrs=[
             @view.attr_id("notification-dropdown"),
@@ -162,10 +162,10 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
       ]
     }
     None => [
-      @view.a(safe_url("/login"), [@view.text(frame.t("nav.login"))], attrs=[
+      @view.a(safe_url("/login"), [@view.text(frame.t_key(@gen.I18nKey::NavLogin))], attrs=[
         @view.attr_class("nav-link"),
       ]),
-      @view.a(safe_url("/signup"), [@view.text(frame.t("nav.signup"))], attrs=[
+      @view.a(safe_url("/signup"), [@view.text(frame.t_key(@gen.I18nKey::NavSignup))], attrs=[
         @view.attr_class("button button-primary"),
       ]),
     ]
@@ -176,17 +176,17 @@ fn viewer_menu(frame : Frame) -> Array[@view.VNode] {
 fn floating_controls(frame : Frame) -> @view.VNode {
   let locale_path = if frame.locale() == "zh" { "/locale/en" } else { "/locale/zh" }
   @view.div([
-    @view.a(safe_url(locale_path), [@view.text(frame.t("layout.locale.switch"))], attrs=[
+    @view.a(safe_url(locale_path), [@view.text(frame.t_key(@gen.I18nKey::LayoutLocaleSwitch))], attrs=[
       @view.attr_class("floating-tool locale-switch"),
     ]),
-    @view.button([@view.text(frame.t("layout.nav.dark"))], attrs=[
+    @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutNavDark))], attrs=[
       @view.attr_id("theme-toggle"),
       @view.attr_class("floating-tool theme-toggle"),
       @view.attr("type", "button"),
-      @view.attr("aria-label", frame.t("layout.nav.toggle_dark_mode")),
+      @view.attr("aria-label", frame.t_key(@gen.I18nKey::LayoutNavToggleDarkMode)),
       @view.attr("aria-pressed", "false"),
-      @view.attr("data-label-light", frame.t("layout.nav.light")),
-      @view.attr("data-label-dark", frame.t("layout.nav.dark")),
+      @view.attr("data-label-light", frame.t_key(@gen.I18nKey::LayoutNavLight)),
+      @view.attr("data-label-dark", frame.t_key(@gen.I18nKey::LayoutNavDark)),
     ]),
   ], attrs=[@view.attr_class("floating-tools")])
 }
@@ -258,25 +258,25 @@ pub fn page(
     @view.a(safe_url("/"), [@view.text(frame.site_name)], attrs=[
       @view.attr_class("brand"),
     ]),
-    nav_link(frame, "/latest", frame.t("nav.latest"), "latest"),
-    nav_link(frame, "/top", frame.t("nav.top"), "top"),
-    nav_link(frame, "/categories", frame.t("layout.nav.categories"), "categories"),
+    nav_link(frame, "/latest", frame.t_key(@gen.I18nKey::NavLatest), "latest"),
+    nav_link(frame, "/top", frame.t_key(@gen.I18nKey::NavTop), "top"),
+    nav_link(frame, "/categories", frame.t_key(@gen.I18nKey::LayoutNavCategories), "categories"),
     ui_dropdown([
       @view.span([
-        @view.text(frame.t("layout.nav.more")),
+        @view.text(frame.t_key(@gen.I18nKey::LayoutNavMore)),
         @view.icon(name="chevron-right", size=12L),
       ], attrs=[@view.attr_class("nav-link")]),
     ], [
-      @view.a(safe_url("/tags"), [@view.text(frame.t("nav.tags"))], attrs=[
+      @view.a(safe_url("/tags"), [@view.text(frame.t_key(@gen.I18nKey::NavTags))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
-      @view.a(safe_url("/u"), [@view.text(frame.t("layout.nav.members"))], attrs=[
+      @view.a(safe_url("/u"), [@view.text(frame.t_key(@gen.I18nKey::LayoutNavMembers))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
-      @view.a(safe_url("/g"), [@view.text(frame.t("layout.nav.groups"))], attrs=[
+      @view.a(safe_url("/g"), [@view.text(frame.t_key(@gen.I18nKey::LayoutNavGroups))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
-      @view.a(safe_url("/badges"), [@view.text(frame.t("layout.nav.badges"))], attrs=[
+      @view.a(safe_url("/badges"), [@view.text(frame.t_key(@gen.I18nKey::LayoutNavBadges))], attrs=[
         @view.attr_class("ui-dropdown-item"),
       ]),
     ]),
@@ -295,7 +295,7 @@ pub fn page(
   content.push(floating_controls(frame))
   content.push(
     @view.footer([
-      @view.text(frame.site_name + " · " + frame.t("layout.footer.built_with")),
+      @view.text(frame.site_name + " · " + frame.t_key(@gen.I18nKey::LayoutFooterBuiltWith)),
     ], attrs=[@view.attr_class("footer")]),
   )
   @view.document(title=title, head~, body=content, lang=if frame.locale() == "zh" { "zh-CN" } else { "en" })
@@ -338,7 +338,7 @@ fn unread_badge(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
   [
     @view.span([@view.text(card.unread.to_string())], attrs=[
       @view.attr_class("unread-badge"),
-      @view.attr("title", frame.t("layout.topic.unread_replies")),
+      @view.attr("title", frame.t_key(@gen.I18nKey::LayoutTopicUnreadReplies)),
     ]),
   ]
 }
@@ -356,16 +356,16 @@ fn flag_icon(icon_name : String, label : String) -> @view.VNode {
 fn topic_flags(frame : Frame, card : TopicCard) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = []
   if card.topic.pinned {
-    nodes.push(flag_icon("pin", frame.t("layout.topic.pinned")))
+    nodes.push(flag_icon("pin", frame.t_key(@gen.I18nKey::LayoutTopicPinned)))
   }
   if card.topic.closed {
-    nodes.push(flag_icon("lock", frame.t("layout.topic.closed")))
+    nodes.push(flag_icon("lock", frame.t_key(@gen.I18nKey::LayoutTopicClosed)))
   }
   if card.topic.archived {
-    nodes.push(flag_icon("archive", frame.t("layout.topic.archived")))
+    nodes.push(flag_icon("archive", frame.t_key(@gen.I18nKey::LayoutTopicArchived)))
   }
   if card.bookmarked {
-    nodes.push(flag_icon("bookmark", frame.t("layout.topic.bookmarked")))
+    nodes.push(flag_icon("bookmark", frame.t_key(@gen.I18nKey::LayoutTopicBookmarked)))
   }
   nodes
 }
@@ -397,7 +397,7 @@ pub fn topic_row(frame : Frame, card : TopicCard) -> @view.VNode {
       @view.a(safe_url(topic_path_view(topic)), [
         @view.text(topic.reply_count.to_string()),
       ], attrs=[@view.attr_class("topic-replies-link")]),
-      @view.span([@view.text(frame.t("layout.topic.replies"))], attrs=[
+      @view.span([@view.text(frame.t_key(@gen.I18nKey::LayoutTopicReplies))], attrs=[
         @view.attr_class("topic-stat-label"),
       ]),
     ], attrs=[@view.attr_class("topic-stats")]),
@@ -405,7 +405,7 @@ pub fn topic_row(frame : Frame, card : TopicCard) -> @view.VNode {
       @view.a(safe_url(topic_path_view(topic)), [
         @view.text(time_ago(frame.now(), topic.last_posted_at, i18n=Some(frame.i18n))),
       ], attrs=[@view.attr_class("topic-age-link")]),
-      @view.span([@view.text(topic.views.to_string() + " " + frame.t("layout.topic.views_suffix"))], attrs=[
+      @view.span([@view.text(topic.views.to_string() + " " + frame.t_key(@gen.I18nKey::LayoutTopicViewsSuffix))], attrs=[
         @view.attr_class("topic-stat-label"),
       ]),
     ], attrs=[@view.attr_class("topic-age")]),
@@ -461,16 +461,16 @@ pub fn pagination(
   let nodes : Array[@view.VNode] = []
   if page > 1 {
     let previous = query_path(base_path, extra, page - 1)
-    nodes.push(@view.a(safe_url(previous), [@view.text(frame.t("layout.pagination.previous"))], attrs=[
+    nodes.push(@view.a(safe_url(previous), [@view.text(frame.t_key(@gen.I18nKey::LayoutPaginationPrevious))], attrs=[
       @view.attr_class("button"),
     ]))
   }
-  nodes.push(@view.span([@view.text(frame.t("layout.pagination.page_prefix") + page.to_string() + frame.t("layout.pagination.page_suffix"))], attrs=[
+  nodes.push(@view.span([@view.text(frame.t_key(@gen.I18nKey::LayoutPaginationPagePrefix) + page.to_string() + frame.t_key(@gen.I18nKey::LayoutPaginationPageSuffix))], attrs=[
     @view.attr_class("page-indicator"),
   ]))
   if has_more {
     let next = query_path(base_path, extra, page + 1)
-    nodes.push(@view.a(safe_url(next), [@view.text(frame.t("layout.pagination.next"))], attrs=[
+    nodes.push(@view.a(safe_url(next), [@view.text(frame.t_key(@gen.I18nKey::LayoutPaginationNext))], attrs=[
       @view.attr_class("button"),
     ]))
   }
@@ -482,7 +482,7 @@ pub fn pagination(
 ///|
 pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Array[@view.VNode] {
   let nodes : Array[@view.VNode] = [
-    @view.h3([@view.text(frame.t("layout.sidebar.categories"))]),
+    @view.h3([@view.text(frame.t_key(@gen.I18nKey::LayoutSidebarCategories))]),
   ]
   let link = fn(category : CategoryView, child : Bool) -> @view.VNode {
     @view.a(safe_url(category_path(category)), [
@@ -508,7 +508,7 @@ pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Arra
   }
   if frame.staff() {
     nodes.push(
-      @view.a(safe_url("/admin/categories"), [@view.text(frame.t("layout.sidebar.manage_categories"))], attrs=[
+      @view.a(safe_url("/admin/categories"), [@view.text(frame.t_key(@gen.I18nKey::LayoutSidebarManageCategories))], attrs=[
         @view.attr_class("sidebar-link muted"),
       ]),
     )
@@ -519,14 +519,14 @@ pub fn category_sidebar(frame : Frame, categories : Array[CategoryView]) -> Arra
 ///|
 pub fn about_sidebar(frame : Frame) -> @view.VNode {
   @view.div([
-    @view.h3([@view.text(frame.t("layout.about.title"))]),
+    @view.h3([@view.text(frame.t_key(@gen.I18nKey::LayoutAboutTitle))]),
     @view.p([
       @view.text(
-        frame.t("layout.about.description"),
+        frame.t_key(@gen.I18nKey::LayoutAboutDescription),
       ),
     ]),
     @view.p([
-      @view.a(safe_url("/latest"), [@view.text(frame.t("layout.about.browse_latest"))]),
+      @view.a(safe_url("/latest"), [@view.text(frame.t_key(@gen.I18nKey::LayoutAboutBrowseLatest))]),
     ]),
   ], attrs=[@view.attr_class("about-card")])
 }
@@ -563,9 +563,9 @@ pub fn notifications_page(
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text(frame.t("layout.notifications.title"))]),
+      @view.h1([@view.text(frame.t_key(@gen.I18nKey::LayoutNotificationsTitle))]),
       @view.form_with_csrf(safe_url("/notifications/read_all"), frame.csrf_token, [
-        @view.button([@view.text(frame.t("layout.notifications.mark_all_read"))], attrs=[
+        @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutNotificationsMarkAllRead))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button"),
         ]),
@@ -573,7 +573,7 @@ pub fn notifications_page(
     ], attrs=[@view.attr_class("page-header")]),
   ]
   if entries.is_empty() {
-    content.push(@view.p([@view.text(frame.t("layout.notifications.empty"))], attrs=[
+    content.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::LayoutNotificationsEmpty))], attrs=[
       @view.attr_class("empty-state"),
     ]))
   }
@@ -598,7 +598,7 @@ pub fn notifications_page(
           safe_url("/notifications/" + notification.id.to_string() + "/read"),
           frame.csrf_token,
           [
-            @view.button([@view.text(frame.t("layout.notifications.mark_read"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutNotificationsMarkRead))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("link-button"),
             ]),
@@ -616,7 +616,7 @@ pub fn notifications_page(
       ]),
     )
   }
-  page(frame, frame.t("layout.notifications.title"), content)
+  page(frame, frame.t_key(@gen.I18nKey::LayoutNotificationsTitle), content)
 }
 
 //! Search results and tags.
@@ -629,7 +629,7 @@ pub fn search_page(
   categories : Array[CategoryView],
 ) -> @view.VNode {
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text(frame.t("layout.search.title"))]),
+    @view.h1([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchTitle))]),
     @view.form(safe_url("/search"), [
       @view.input(attrs=[
         @view.attr("type", "search"),
@@ -637,11 +637,11 @@ pub fn search_page(
         @view.attr("value", query),
         @view.attr_class("search-input wide"),
       ]),
-      @view.button([@view.text(frame.t("layout.search.button"))], attrs=[@view.attr("type", "submit")]),
+      @view.button([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchButton))], attrs=[@view.attr("type", "submit")]),
     ], http_method="get", attrs=[@view.attr_class("search-page-form")]),
   ]
   if query.is_empty() {
-    content.push(@view.p([@view.text(frame.t("layout.search.hint"))], attrs=[
+    content.push(@view.p([@view.text(frame.t_key(@gen.I18nKey::LayoutSearchHint))], attrs=[
       @view.attr_class("meta"),
     ]))
   } else {
@@ -649,18 +649,18 @@ pub fn search_page(
       @view.p([
         @view.text(
           if cards.is_empty() {
-            frame.t("layout.search.no_results_for") + "\"" + query + "\"" + frame.t("layout.search.no_results_for_end")
+            frame.t_key(@gen.I18nKey::LayoutSearchNoResultsFor) + "\"" + query + "\"" + frame.t_key(@gen.I18nKey::LayoutSearchNoResultsForEnd)
           } else {
-            cards.length().to_string() + " " + frame.t("layout.search.results_for") + "\"" + query + "\""
+            cards.length().to_string() + " " + frame.t_key(@gen.I18nKey::LayoutSearchResultsFor) + "\"" + query + "\""
           },
         ),
       ], attrs=[@view.attr_class("meta")]),
     )
-    for node in topic_list(frame, cards, frame.t("layout.search.no_results")) {
+    for node in topic_list(frame, cards, frame.t_key(@gen.I18nKey::LayoutSearchNoResults)) {
       content.push(node)
     }
   }
-  page_with_sidebar(frame, frame.t("layout.search.title"), content, category_sidebar(frame, categories))
+  page_with_sidebar(frame, frame.t_key(@gen.I18nKey::LayoutSearchTitle), content, category_sidebar(frame, categories))
 }
 
 ///|
@@ -681,11 +681,11 @@ pub fn tags_page(
     )
   }
   let content : Array[@view.VNode] = [
-    @view.h1([@view.text(frame.t("layout.tags.title"))]),
-    @view.p([@view.text(frame.t("layout.tags.description"))], attrs=[
+    @view.h1([@view.text(frame.t_key(@gen.I18nKey::LayoutTagsTitle))]),
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::LayoutTagsDescription))], attrs=[
       @view.attr_class("page-description"),
     ]),
     @view.div(pills, attrs=[@view.attr_class("tag-grid")]),
   ]
-  page_with_sidebar(frame, frame.t("nav.tags"), content, category_sidebar(frame, categories))
+  page_with_sidebar(frame, frame.t_key(@gen.I18nKey::NavTags), content, category_sidebar(frame, categories))
 }

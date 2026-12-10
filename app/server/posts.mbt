@@ -10,9 +10,9 @@ pub async fn require_post(
     Some(raw) =>
       match parse_int64(raw) {
         Some(value) => value
-        None => raise @controller.InvalidParam(field=name, message=t_req(ctx.request(), "server.error.not_an_id"))
+        None => raise @controller.InvalidParam(field=name, message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNotAnId))
       }
-    None => raise @controller.InvalidParam(field=name, message=t_req(ctx.request(), "server.error.is_required"))
+    None => raise @controller.InvalidParam(field=name, message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorIsRequired))
   }
   let found = state.repo().find(@model.post_model(), id) catch {
     err => raise @controller.Conflict(@record.DbError::message(err))
@@ -175,7 +175,7 @@ pub fn like_action() -> @controller.Action[AppState] {
     )
     ignore(liked_now)
     ignore(viewer)
-    ctx.flash().notice(if liked_now { t_req(ctx.request(), "server.flash.liked") } else { t_req(ctx.request(), "server.flash.like_removed") })
+    ctx.flash().notice(if liked_now { t_req_key(ctx.request(), @gen.I18nKey::ServerFlashLiked) } else { t_req_key(ctx.request(), @gen.I18nKey::ServerFlashLikeRemoved) })
     ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(post.post_number))
   }
 }
@@ -188,7 +188,7 @@ pub fn edit_post_action() -> @controller.Action[AppState] {
     let post = require_post(state, ctx)
     let topic = topic_of(state, post)
     if !can_edit_post(viewer, post) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.edit_post"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorEditPost))
     }
     let view = load_post_view(state, viewer, post, topic)
     let frame = frame_for(state, ctx, viewer)
@@ -204,7 +204,7 @@ pub fn update_post_action() -> @controller.Action[AppState] {
     let post = require_post(state, ctx)
     let topic = topic_of(state, post)
     if !can_edit_post(viewer, post) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.edit_post"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorEditPost))
     }
     let pairs = ctx.form_pairs()
     let raw = form_text(pairs, "raw").trim().to_owned()
@@ -266,7 +266,7 @@ pub fn update_post_action() -> @controller.Action[AppState] {
         ),
       )
     }
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.post_updated"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashPostUpdated))
     ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(post.post_number))
   }
 }
@@ -279,7 +279,7 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
     let post = require_post(state, ctx)
     let topic = topic_of(state, post)
     if !can_edit_post(viewer, post) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.delete_post"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorDeletePost))
     }
     let repo = state.repo()
     ignore(
@@ -294,7 +294,7 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
         ]),
       )
       state.forum().recount() catch { _ => () }
-      ctx.flash().notice(t_req(ctx.request(), "server.flash.topic_deleted"))
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicDeleted))
       return ctx.redirect_to("/latest")
     }
     ignore(
@@ -309,7 +309,7 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
         [@record.Int64(post.user_id)],
       ),
     )
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.post_deleted"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashPostDeleted))
     ctx.redirect_to(topic_path(topic))
   }
 }
@@ -322,12 +322,12 @@ pub fn flag_action() -> @controller.Action[AppState] {
     let post = require_post(state, ctx)
     let topic = topic_of(state, post)
     if post.user_id == user.id {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.flag_self_post"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorFlagSelfPost))
     }
     let pairs = ctx.form_pairs()
     let reason = form_text(pairs, "reason")
     if !valid_flag_reason(reason, "post") {
-      raise @controller.InvalidParam(field="reason", message=t_req(ctx.request(), "server.error.pick_a_reason"))
+      raise @controller.InvalidParam(field="reason", message=t_req_key(ctx.request(), @gen.I18nKey::ServerErrorPickAReason))
     }
     let outcome = submit_flag(
       state,
@@ -340,9 +340,9 @@ pub fn flag_action() -> @controller.Action[AppState] {
       form_text(pairs, "message").trim().to_owned(),
     )
     if outcome {
-      ctx.flash().notice(t_req(ctx.request(), "server.flash.flag_post_thanks"))
+      ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagPostThanks))
     } else {
-      ctx.flash().alert(t_req(ctx.request(), "server.flash.flag_post_already"))
+      ctx.flash().alert(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagPostAlready))
     }
     ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(post.post_number))
   }
@@ -395,7 +395,7 @@ pub fn move_post_action() -> @controller.Action[AppState] {
     let post = require_post(state, ctx)
     let source = topic_of(state, post)
     if !can_moderate_category(state, Some(user), source.category_id) {
-      raise @controller.Forbidden(t_req(ctx.request(), "server.error.can_moderate_own_categories"))
+      raise @controller.Forbidden(t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCanModerateOwnCategories))
     }
     let source_path = "/t/" + source.slug + "/" + source.id.to_string()
     let pairs = ctx.form_pairs()

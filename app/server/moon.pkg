@@ -13,6 +13,7 @@ import {
   "laplaceliu/moonlite/security",
   "laplaceliu/moonlite/telemetry",
   "laplaceliu/moonlite/view",
+  "laplaceliu/moonlite/forum/gen",
   "laplaceliu/moonlite/forum/app/db",
   "laplaceliu/moonlite/forum/app/model",
   "laplaceliu/moonlite/forum/shared/views",

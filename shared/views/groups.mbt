@@ -3,9 +3,9 @@
 ///|
 fn group_visibility_label(frame : Frame, visibility : Int64) -> String {
   match visibility {
-    1 => frame.t("pages.groups.members_only")
-    2 => frame.t("pages.groups.staff_only")
-    _ => frame.t("pages.groups.public")
+    1 => frame.t_key(@gen.I18nKey::PagesGroupsMembersOnly)
+    2 => frame.t_key(@gen.I18nKey::PagesGroupsStaffOnly)
+    _ => frame.t_key(@gen.I18nKey::PagesGroupsPublic)
   }
 }
 
@@ -17,7 +17,7 @@ fn group_card(frame : Frame, group : GroupView) -> @view.VNode {
       @view.div([
         @view.span([@view.text(group.name)], attrs=[@view.attr_class("group-name")]),
         @view.span([
-          @view.text(group.member_count.to_string() + frame.t("pages.groups.members_suffix")),
+          @view.text(group.member_count.to_string() + frame.t_key(@gen.I18nKey::PagesGroupsMembersSuffix)),
         ], attrs=[@view.attr_class("group-count")]),
       ], attrs=[@view.attr_class("group-card-head")]),
       @view.p([@view.text(group.bio)], attrs=[@view.attr_class("group-bio")]),
@@ -44,10 +44,10 @@ pub fn groups_page(
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h1([@view.text(frame.t("pages.groups.title"))]),
+      @view.h1([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsTitle))]),
       @view.p([
         @view.text(
-          frame.t("pages.groups.intro"),
+          frame.t_key(@gen.I18nKey::PagesGroupsIntro),
         ),
       ], attrs=[@view.attr_class("page-description")]),
     ], attrs=[@view.attr_class("page-header")]),
@@ -57,12 +57,12 @@ pub fn groups_page(
     body.push(
       @view.p([
         @view.a(safe_url("/admin/groups"), [
-          @view.text(frame.t("pages.groups.manage")),
+          @view.text(frame.t_key(@gen.I18nKey::PagesGroupsManage)),
         ]),
       ], attrs=[@view.attr_class("admin-shortcut")]),
     )
   }
-  page(frame, frame.t("pages.groups.title"), body)
+  page(frame, frame.t_key(@gen.I18nKey::PagesGroupsTitle), body)
 }
 
 ///|
@@ -99,7 +99,7 @@ pub fn group_page(
       if is_member {
         actions.push(
           @view.form_with_csrf(safe_url("/g/" + group.slug + "/leave"), frame.csrf_token(), [
-            @view.button([@view.text(frame.t("pages.groups.leave"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsLeave))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button"),
             ]),
@@ -108,7 +108,7 @@ pub fn group_page(
       } else if group.visibility == 0L {
         actions.push(
           @view.form_with_csrf(safe_url("/g/" + group.slug + "/join"), frame.csrf_token(), [
-            @view.button([@view.text(frame.t("pages.groups.join"))], attrs=[
+            @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsJoin))], attrs=[
               @view.attr("type", "submit"),
               @view.attr_class("button button-primary"),
             ]),
@@ -124,13 +124,13 @@ pub fn group_page(
         @view.span([
           @view.text(group_visibility_label(frame, group.visibility)),
           @view.text(" · "),
-          @view.text(group.member_count.to_string() + frame.t("pages.groups.members_suffix")),
+          @view.text(group.member_count.to_string() + frame.t_key(@gen.I18nKey::PagesGroupsMembersSuffix)),
         ], attrs=[@view.attr_class("group-meta")]),
       ]),
       @view.div(actions, attrs=[@view.attr_class("group-actions")]),
     ], attrs=[@view.attr_class("page-header group-header"), @view.attr("style", "border-top: 4px solid #" + group.color)]),
     @view.p([@view.text(group.bio)], attrs=[@view.attr_class("group-about")]),
-    @view.h2([@view.text(frame.t("pages.groups.members"))]),
+    @view.h2([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsMembers))]),
     @view.div(tiles, attrs=[@view.attr_class("member-grid")]),
   ]
   page(frame, group.name, body)
@@ -149,7 +149,7 @@ fn admin_group_row(frame : Frame, group : GroupView) -> @view.VNode {
     @view.td([@view.text(group.member_count.to_string())]),
     @view.td([
       @view.a(safe_url("/admin/groups/" + group.id.to_string()), [
-        @view.text(frame.t("pages.groups.edit")),
+        @view.text(frame.t_key(@gen.I18nKey::PagesGroupsEdit)),
       ]),
     ]),
   ], attrs=[@view.attr_class("admin-row")])
@@ -166,15 +166,15 @@ pub fn admin_groups_page(
     rows.push(admin_group_row(frame, group))
   }
   let listing = if rows.is_empty() {
-    @view.p([@view.text(frame.t("admin.common.empty"))], attrs=[@view.attr_class("empty-state")])
+    @view.p([@view.text(frame.t_key(@gen.I18nKey::AdminCommonEmpty))], attrs=[@view.attr_class("empty-state")])
   } else {
     @view.table([
       @view.thead([
         @view.tr([
-          @view.th([@view.text(frame.t("pages.groups.name"))]),
-          @view.th([@view.text(frame.t("pages.groups.slug"))]),
-          @view.th([@view.text(frame.t("pages.groups.visibility"))]),
-          @view.th([@view.text(frame.t("pages.groups.members"))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsName))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsSlug))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsVisibility))]),
+          @view.th([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsMembers))]),
           @view.th([@view.text("")]),
         ]),
       ]),
@@ -183,27 +183,27 @@ pub fn admin_groups_page(
   }
   let body : Array[@view.VNode] = [
     @view.div([
-      @view.h2([@view.text(frame.t("pages.groups.create"))]),
+      @view.h2([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsCreate))]),
       @view.form_with_csrf(safe_url("/admin/groups"), frame.csrf_token(), [
-        @view.text_field("name", label=Some(frame.t("pages.groups.name")), errors~),
-        @view.text_field("slug", label=Some(frame.t("pages.groups.slug_optional"))),
-        @view.text_field("color", label=Some(frame.t("pages.groups.color")), value="0088CC"),
-        @view.text_field("bio", label=Some(frame.t("pages.groups.description"))),
+        @view.text_field("name", label=Some(frame.t_key(@gen.I18nKey::PagesGroupsName)), errors~),
+        @view.text_field("slug", label=Some(frame.t_key(@gen.I18nKey::PagesGroupsSlugOptional))),
+        @view.text_field("color", label=Some(frame.t_key(@gen.I18nKey::PagesGroupsColor)), value="0088CC"),
+        @view.text_field("bio", label=Some(frame.t_key(@gen.I18nKey::PagesGroupsDescription))),
         @view.select_field("visibility", [
-          ("0", frame.t("pages.groups.public")),
-          ("1", frame.t("pages.groups.members_only")),
-          ("2", frame.t("pages.groups.staff_only")),
-        ], label=Some(frame.t("pages.groups.visibility"))),
-        @view.button([@view.text(frame.t("pages.groups.create_button"))], attrs=[
+          ("0", frame.t_key(@gen.I18nKey::PagesGroupsPublic)),
+          ("1", frame.t_key(@gen.I18nKey::PagesGroupsMembersOnly)),
+          ("2", frame.t_key(@gen.I18nKey::PagesGroupsStaffOnly)),
+        ], label=Some(frame.t_key(@gen.I18nKey::PagesGroupsVisibility))),
+        @view.button([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsCreateButton))], attrs=[
           @view.attr("type", "submit"),
           @view.attr_class("button button-primary"),
         ]),
       ], attrs=[@view.attr_class("stacked")]),
     ], attrs=[@view.attr_class("panel")]),
     @view.div([
-      @view.h2([@view.text(frame.t("pages.groups.all"))]),
+      @view.h2([@view.text(frame.t_key(@gen.I18nKey::PagesGroupsAll))]),
       listing,
     ], attrs=[@view.attr_class("panel")]),
   ]
-  admin_page(frame, "groups", frame.t("pages.groups.title"), body)
+  admin_page(frame, "groups", frame.t_key(@gen.I18nKey::PagesGroupsTitle), body)
 }

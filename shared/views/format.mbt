@@ -41,11 +41,15 @@ pub fn post_anchor(post_number : Int64) -> String {
 /// Looks up a translation, falling back to `fallback` when no dictionary is
 /// supplied or the key is missing. Keeps display helpers usable in tests that
 /// construct a bare `Frame`.
-pub fn i18n_or(i18n : @view.I18n?, key : String, fallback : String) -> String {
+pub fn i18n_or(
+  i18n : @view.I18n?,
+  key : @gen.I18nKey,
+  fallback : String,
+) -> String {
   match i18n {
     Some(dict) => {
-      let value = dict.t(key)
-      if value == key { fallback } else { value }
+      let value = dict.t_msg(key)
+      if value == key.key() { fallback } else { value }
     }
     None => fallback
   }
@@ -58,13 +62,13 @@ pub fn time_ago(
   then_micros : Int64,
   i18n~ : @view.I18n? = None,
 ) -> String {
-  let just_now = i18n_or(i18n, "layout.time.just_now", "just now")
-  let minute_suffix = i18n_or(i18n, "layout.time.minutes", "m")
-  let hour_suffix = i18n_or(i18n, "layout.time.hours", "h")
-  let day_suffix = i18n_or(i18n, "layout.time.days", "d")
-  let week_suffix = i18n_or(i18n, "layout.time.weeks", "w")
-  let month_suffix = i18n_or(i18n, "layout.time.months", "mo")
-  let year_suffix = i18n_or(i18n, "layout.time.years", "y")
+  let just_now = i18n_or(i18n, @gen.I18nKey::LayoutTimeJustNow, "just now")
+  let minute_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeMinutes, "m")
+  let hour_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeHours, "h")
+  let day_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeDays, "d")
+  let week_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeWeeks, "w")
+  let month_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeMonths, "mo")
+  let year_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeYears, "y")
   let delta = now_micros - then_micros
   if delta < 0L {
     return just_now
@@ -101,9 +105,9 @@ pub fn time_ago_long(
   then_micros : Int64,
   i18n~ : @view.I18n? = None,
 ) -> String {
-  let just_now = i18n_or(i18n, "layout.time.just_now", "just now")
-  let year_suffix = i18n_or(i18n, "layout.time.years", "y")
-  let ago_suffix = i18n_or(i18n, "layout.time.ago", " ago")
+  let just_now = i18n_or(i18n, @gen.I18nKey::LayoutTimeJustNow, "just now")
+  let year_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeYears, "y")
+  let ago_suffix = i18n_or(i18n, @gen.I18nKey::LayoutTimeAgo, " ago")
   let value = time_ago(now_micros, then_micros, i18n~)
   if value == just_now {
     just_now

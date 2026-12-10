@@ -141,17 +141,17 @@ pub fn create_message_action() -> @controller.Action[AppState] {
       }
       match user_by_username(state, name) {
         Some(recipient) => recipients.push(recipient)
-        None => errors.push(("recipients", t_args_req(ctx.request(), "server.error.no_user_named", Map([("username", name)]))))
+        None => errors.push(("recipients", t_args_req_key(ctx.request(), @gen.I18nKey::ServerErrorNoUserNamed, Map([("username", name)]))))
       }
     }
     if recipients.is_empty() {
-      errors.push(("recipients", t_req(ctx.request(), "server.error.no_recipients")))
+      errors.push(("recipients", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorNoRecipients)))
     }
     if title.length() < 3 {
-      errors.push(("title", t_req(ctx.request(), "server.error.title_too_short")))
+      errors.push(("title", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorTitleTooShort)))
     }
     if raw.is_empty() {
-      errors.push(("raw", t_req(ctx.request(), "server.error.cannot_be_empty")))
+      errors.push(("raw", t_req_key(ctx.request(), @gen.I18nKey::ServerErrorCannotBeEmpty)))
     }
     if !errors.is_empty() {
       let frame = frame_for(state, ctx, Some(user))
@@ -299,7 +299,7 @@ pub fn create_message_action() -> @controller.Action[AppState] {
         _ => ()
       }
     }
-    ctx.flash().notice(t_req(ctx.request(), "server.flash.message_sent"))
+    ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashMessageSent))
     ctx.redirect_to("/t/" + slug + "/" + topic_id.to_string())
   }
 }

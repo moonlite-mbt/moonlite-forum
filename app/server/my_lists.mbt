@@ -8,11 +8,11 @@
 fn my_list_title(kind : String, locale~ : String = "en") -> (String, String) {
   let dict = i18n_for(locale)
   match kind {
-    "unread" => (dict.t("server.page.unread_title"), dict.t("server.page.unread_description"))
-    "new" => (dict.t("server.page.new_title"), dict.t("server.page.new_description"))
-    "bookmarked" => (dict.t("server.page.bookmarks_title"), dict.t("server.page.bookmarks_description"))
-    "likes" => (dict.t("server.page.my_likes_title"), dict.t("server.page.my_likes_description"))
-    _ => (dict.t("server.page.my_topics_title"), dict.t("server.page.my_topics_description"))
+    "unread" => (dict.t_msg(@gen.I18nKey::ServerPageUnreadTitle), dict.t_msg(@gen.I18nKey::ServerPageUnreadDescription))
+    "new" => (dict.t_msg(@gen.I18nKey::ServerPageNewTitle), dict.t_msg(@gen.I18nKey::ServerPageNewDescription))
+    "bookmarked" => (dict.t_msg(@gen.I18nKey::ServerPageBookmarksTitle), dict.t_msg(@gen.I18nKey::ServerPageBookmarksDescription))
+    "likes" => (dict.t_msg(@gen.I18nKey::ServerPageMyLikesTitle), dict.t_msg(@gen.I18nKey::ServerPageMyLikesDescription))
+    _ => (dict.t_msg(@gen.I18nKey::ServerPageMyTopicsTitle), dict.t_msg(@gen.I18nKey::ServerPageMyTopicsDescription))
   }
 }
 
@@ -161,7 +161,7 @@ pub fn my_list_action(kind : String) -> @controller.Action[AppState] {
         let frame = frame_for(state, ctx, Some(viewer))
         if ctx.query_param("partial") == Some("1") {
           return ctx.fragment([
-            @view.div(@views.topic_list(frame, cards, frame.t("empty.topics")), attrs=[
+            @view.div(@views.topic_list(frame, cards, frame.t_key(@gen.I18nKey::EmptyTopics)), attrs=[
               @view.attr_id("topic-list"),
               @view.attr("data-next-url", next_url),
             ]),
