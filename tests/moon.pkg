@@ -14,7 +14,11 @@ import {
   "laplaceliu/moonlite/forum/app/server",
   "moonbitlang/async",
   "moonbitlang/async/fs",
+  "moonbitlang/async/http" @async_http,
+  "moonbitlang/async/io" @async_io,
+  "moonbitlang/async/socket",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
 } for "test"
 
 supported_targets = "+native"

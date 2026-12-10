@@ -286,6 +286,20 @@ pub fn update_post_action() -> @controller.Action[AppState] {
         ),
       )
     }
+    if topic.archetype != "private_message" && post.post_type != 4L {
+      dispatch_webhook_event(
+        state,
+        "post_updated",
+        Json::object(
+          Map([
+            ("post_id", Json::number(post.id.to_double())),
+            ("topic_id", Json::number(topic.id.to_double())),
+            ("post_number", Json::number(post.post_number.to_double())),
+            ("editor_id", Json::number(editor_id.to_double())),
+          ]),
+        ),
+      )
+    }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashPostUpdated))
     ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(post.post_number))
   }
@@ -314,6 +328,18 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
         ]),
       )
       state.forum().recount() catch { _ => () }
+      if topic.archetype != "private_message" {
+        dispatch_webhook_event(
+          state,
+          "topic_deleted",
+          Json::object(
+            Map([
+              ("topic_id", Json::number(topic.id.to_double())),
+              ("post_id", Json::number(post.id.to_double())),
+            ]),
+          ),
+        )
+      }
       ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicDeleted))
       return ctx.redirect_to("/latest")
     }
@@ -336,6 +362,19 @@ pub fn delete_post_action() -> @controller.Action[AppState] {
         ]),
       )
       recount_user_solutions(state, post.user_id)
+    }
+    if topic.archetype != "private_message" && post.post_type != 4L {
+      dispatch_webhook_event(
+        state,
+        "post_deleted",
+        Json::object(
+          Map([
+            ("post_id", Json::number(post.id.to_double())),
+            ("topic_id", Json::number(topic.id.to_double())),
+            ("post_number", Json::number(post.post_number.to_double())),
+          ]),
+        ),
+      )
     }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashPostDeleted))
     ctx.redirect_to(topic_path(topic))
@@ -368,6 +407,21 @@ pub fn flag_action() -> @controller.Action[AppState] {
       form_text(pairs, "message").trim().to_owned(),
     )
     if outcome {
+      if topic.archetype != "private_message" && post.post_type != 4L {
+        dispatch_webhook_event(
+          state,
+          "flag_created",
+          Json::object(
+            Map([
+              ("target_type", Json::string("post")),
+              ("post_id", Json::number(post.id.to_double())),
+              ("topic_id", Json::number(topic.id.to_double())),
+              ("reason", Json::string(reason)),
+              ("flagged_by", Json::string(user.username)),
+            ]),
+          ),
+        )
+      }
       ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagPostThanks))
     } else {
       ctx.flash().alert(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashFlagPostAlready))

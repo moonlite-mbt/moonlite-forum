@@ -1200,6 +1200,21 @@ pub fn create_topic_action() -> @controller.Action[AppState] {
     notify_topic_mentions(state, topic_row, post_id, user, raw) catch { _ => () }
     notify_linked(state, topic_row, post_id, user, raw) catch { _ => () }
     notify_category_and_tag_watchers(state, topic_row, post_id, user, parsed_tags) catch { _ => () }
+    dispatch_webhook_event(
+      state,
+      "topic_created",
+      Json::object(
+        Map([
+          ("topic_id", Json::number(topic_id.to_double())),
+          ("post_id", Json::number(post_id.to_double())),
+          ("title", Json::string(title)),
+          ("slug", Json::string(slug)),
+          ("category_id", Json::number(category_id.to_double())),
+          ("user_id", Json::number(user.id.to_double())),
+          ("username", Json::string(user.username)),
+        ]),
+      ),
+    )
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicCreated))
     ctx.redirect_to(topic_path(topic_row))
   }
@@ -1339,6 +1354,21 @@ pub fn reply_action() -> @controller.Action[AppState] {
     }
     ignore(grant_badge(state, user.id, "first_post") catch { _ => false })
     ignore(refresh_trust_level(state, user) catch { _ => user.trust_level })
+    if topic.archetype != "private_message" && !is_whisper {
+      dispatch_webhook_event(
+        state,
+        "post_created",
+        Json::object(
+          Map([
+            ("post_id", Json::number(post_id.to_double())),
+            ("topic_id", Json::number(topic.id.to_double())),
+            ("post_number", Json::number(number.to_double())),
+            ("user_id", Json::number(user.id.to_double())),
+            ("username", Json::string(user.username)),
+          ]),
+        ),
+      )
+    }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashReplyPosted))
     ctx.redirect_to(topic_path(topic) + "#" + @views.post_anchor(number))
   }
@@ -1421,10 +1451,36 @@ pub fn moderate_action() -> @controller.Action[AppState] {
         ]),
       )
       state.forum().recount() catch { _ => () }
+      if topic.archetype != "private_message" {
+        dispatch_webhook_event(
+          state,
+          "topic_deleted",
+          Json::object(
+            Map([
+              ("topic_id", Json::number(topic.id.to_double())),
+              ("slug", Json::string(topic.slug)),
+              ("moderator", Json::string(user.username)),
+            ]),
+          ),
+        )
+      }
       ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicRemoved))
       return ctx.redirect_to("/latest")
     }
     state.forum().recount() catch { _ => () }
+    if topic.archetype != "private_message" {
+      dispatch_webhook_event(
+        state,
+        "topic_updated",
+        Json::object(
+          Map([
+            ("topic_id", Json::number(topic.id.to_double())),
+            ("action", Json::string(action)),
+            ("moderator", Json::string(user.username)),
+          ]),
+        ),
+      )
+    }
     ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashTopicUpdated))
     ctx.redirect_to(topic_path(topic))
   }

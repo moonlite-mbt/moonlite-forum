@@ -200,6 +200,17 @@ pub fn signup_action() -> @controller.Action[AppState] {
         }
         sign_in(state, ctx.request(), id, session_version=1L)
         ignore(grant_badge(state, id, "welcome") catch { _ => false })
+        dispatch_webhook_event(
+          state,
+          "user_created",
+          Json::object(
+            Map([
+              ("user_id", Json::number(id.to_double())),
+              ("username", Json::string(username)),
+              ("name", Json::string(if name.is_empty() { username } else { name })),
+            ]),
+          ),
+        )
         ctx.flash().notice(t_req_key(ctx.request(), @gen.I18nKey::ServerFlashWelcome))
         ctx.redirect_to("/latest")
       }

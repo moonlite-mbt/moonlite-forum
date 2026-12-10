@@ -110,7 +110,7 @@ microseconds, so `Int64` arithmetic on `now_micros` keeps working.
 | Automation | Staff can schedule automatic topic close timers (1–8760 hours) with cancel support; due timers fire on the next page visit, close the topic and record a staff log entry |
 | Collaboration | Wiki posts editable above configurable trust level (`min_trust_to_edit_wiki`), with revision history; staff whispers (post type 4) visible only to staff |
 | Front end | moonlight theme (full template port in `app/assets/styles/moonlight.css`), reusable component kits in `shared/views/component_ui.mbt` and `shared/views/component_moonlight.mbt` used across all views, light/dark mode, notification bell with polling, hover cards, keyboard shortcuts, infinite scrolling, progressive enhancement without a build step |
-| API | Read only JSON endpoints for categories, topic lists, a topic with its posts and public profiles, plus staff managed bearer API keys |
+| API | Full read/write JSON REST API (`/api/v1/*`) supporting category, topic, post, like/reaction and user CRUD with `read`/`write` bearer API key scopes, category/PM visibility ACLs, rate limiting and RFC 9457 `application/problem+json` error responses; plus outgoing Webhooks (`/admin/webhooks`) with HMAC-SHA256 signatures, delivery logs and retries |
 
 ## Internationalization
 
@@ -193,21 +193,28 @@ Admin      GET /admin  /admin/logs  /admin/messages
            POST /admin/users/:id/sanction (silence, suspend, unsilence, unsuspend)
            GET /admin/emails  /admin/emails/:id  POST /admin/digests/:period
            GET|POST /admin/api-keys  POST /admin/api-keys/:id/revoke
+           GET|POST /admin/webhooks  POST /admin/webhooks/:id  /delete  /ping
+           POST /admin/webhooks/deliveries/:id/retry
            GET|POST /admin/invites
            GET|POST /admin/groups  GET /admin/groups/:id  PATCH|DELETE /admin/groups/:id
            POST /admin/groups/:id/members  DELETE /admin/groups/:id/members/:user_id
            GET|POST /admin/badges  POST /admin/badges/grant  DELETE /admin/badges/:id/users/:user_id
 ```
 
-The read only JSON API mirrors the pages for integrations (a staff API key can
-be sent as a bearer token):
+The read/write JSON REST API (`/api/v1/*`) mirrors forum workflows for integrations with bearer API keys (`read`/`write` scopes), rate limits, ACL isolation and RFC 9457 `application/problem+json` error responses:
 
 ```
-GET /api/v1/categories             all categories with counters
-GET /api/v1/topics?sort=&category=&page=
-GET /api/v1/topics/:id             topic plus its posts, tags and author
-GET /api/v1/users/:username        public profile
-GET /api/v1/me                     the bearer token owner
+GET|POST /api/v1/categories                   list visible categories / create category (admin)
+GET|POST /api/v1/topics?sort=&category=&status=&page=  list topics / create topic
+GET|PATCH|DELETE /api/v1/topics/:id           read / update / soft-delete topic
+POST /api/v1/topics/:id/posts                 create reply (or staff whisper)
+PATCH|DELETE /api/v1/posts/:id                edit reply (with revision) / delete reply
+POST /api/v1/posts/:id/like                   toggle like on post
+POST /api/v1/posts/:id/react                  toggle emoji reaction on post
+GET /api/v1/users?q=&page=                    list public user profiles
+GET /api/v1/users/:username                   public profile
+PATCH /api/v1/users/:id                       admin update user trust level / role / active status
+GET /api/v1/me                                current bearer token owner & scopes
 ```
 
 ## Layout
@@ -244,7 +251,7 @@ both first shipped in the published `laplaceliu/moonlite@0.2.0`:
 
 ```bash
 moon check --deny-warn   # 0 warnings, 0 errors
-moon test                # 109 tests, all passing
+moon test                # 113 tests, all passing
 moonlite lint            # clean guardrail lint
 moonlite schema:check    # db/schema.sql matches the replayed migrations
 moonlite verify          # check + test + lint in one gate

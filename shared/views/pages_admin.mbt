@@ -17,6 +17,7 @@ pub fn admin_nav(frame : Frame, active : String) -> @view.VNode {
       item("badges", "/admin/badges", frame.t_key(@gen.I18nKey::AdminNavBadges)),
       item("invites", "/admin/invites", frame.t_key(@gen.I18nKey::AdminNavInvites)),
       item("api_keys", "/admin/api-keys", frame.t_key(@gen.I18nKey::AdminNavApiKeys)),
+      item("webhooks", "/admin/webhooks", frame.t_key(@gen.I18nKey::AdminNavWebhooks)),
       item("emails", "/admin/emails", frame.t_key(@gen.I18nKey::AdminNavEmails)),
       item("messages", "/admin/messages", frame.t_key(@gen.I18nKey::AdminNavMessages)),
       item("logs", "/admin/logs", frame.t_key(@gen.I18nKey::AdminNavLogs)),

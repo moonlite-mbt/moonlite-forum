@@ -48,25 +48,53 @@ pub fn admin_settings_action() -> async (@controller.Context[AppState]) -> @http
 
 pub fn admin_users_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn admin_webhooks_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn all_badges(AppState) -> Array[@gen.Badge] raise @record.DbError
 
 pub async fn all_categories(AppState) -> Array[@gen.Category] raise @record.DbError
 
 pub async fn all_groups(AppState) -> Array[@gen.Group] raise @record.DbError
 
+pub fn all_webhook_events() -> Array[String]
+
 pub fn allowed_reactions() -> Array[(String, String)]
 
 pub fn api_categories_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn api_create_category_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_create_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_create_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_delete_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_delete_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn api_keys_page_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn api_like_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn api_me_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_problem(@controller.Context[AppState], @http.Status, String, String, errors? : Array[(String, String)]) -> @http.Response
+
+pub fn api_react_post_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn api_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn api_topics_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn api_update_post_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_update_topic_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_update_user_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn api_user_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn api_users_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub async fn apply_words(AppState, String) -> WordResult raise @controller.ControllerError
 
@@ -136,6 +164,8 @@ pub fn create_topic_action() -> async (@controller.Context[AppState]) -> @http.R
 
 pub fn create_watched_word_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn create_webhook_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub async fn current_user(AppState, @http.Request) -> @gen.User? raise @record.DbError
 
 pub async fn current_viewer(AppState, @http.Request) -> @gen.User?
@@ -154,11 +184,17 @@ pub fn delete_post_action() -> async (@controller.Context[AppState]) -> @http.Re
 
 pub fn delete_watched_word_action() -> async (@controller.Context[AppState]) -> @http.Response
 
+pub fn delete_webhook_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn deliver_webhook_record(AppState, @gen.Webhook, String, String, String, existing_delivery_id? : Int64?) -> @gen.WebhookDelivery noraise
+
 pub fn directory_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn directory_cutoff(String, Int64) -> Int64
 
 pub fn disable_2fa_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub async fn dispatch_webhook_event(AppState, String, @json.Json) -> Unit noraise
 
 pub async fn draft_for(AppState, Int64, String) -> @gen.Draft? raise @record.DbError
 
@@ -229,6 +265,10 @@ pub async fn hidden_category_ids(AppState, @gen.User?) -> Array[Int64]
 pub fn highlight_segments(String, Array[String]) -> Array[(String, Bool)]
 
 pub fn hmac_sha1(Bytes, Bytes) -> Bytes
+
+pub fn hmac_sha256(Bytes, Bytes) -> Bytes
+
+pub fn hmac_sha256_hex(String, String) -> String
 
 pub fn i18n_for(String) -> @view.I18n
 
@@ -350,6 +390,8 @@ pub fn parse_search_query(String) -> SearchQuery
 
 pub fn permission_of(Map[Int64, CategoryPermission], Int64) -> CategoryPermission
 
+pub fn ping_webhook_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn placeholder_user(Int64, String) -> @gen.User
 
 pub fn post_replies_json_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -408,6 +450,8 @@ pub fn reset_password_form_action() -> async (@controller.Context[AppState]) -> 
 
 pub fn reset_password_path(String) -> String
 
+pub fn retry_webhook_delivery_action() -> async (@controller.Context[AppState]) -> @http.Response
+
 pub fn review_flag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn revoke_api_key_action() -> async (@controller.Context[AppState]) -> @http.Response
@@ -447,6 +491,8 @@ pub let session_ver_key : String
 pub fn setup_2fa_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn sha1_digest(Bytes) -> Bytes
+
+pub fn sha256_digest(Bytes) -> Bytes
 
 pub fn show_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -529,6 +575,8 @@ pub fn update_post_action() -> async (@controller.Context[AppState]) -> @http.Re
 pub fn update_preferences_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn update_user_role_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn update_webhook_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn upload_action() -> async (@controller.Context[AppState]) -> @http.Response
 
@@ -615,6 +663,8 @@ pub fn watch_category_action() -> async (@controller.Context[AppState]) -> @http
 pub fn watch_tag_action() -> async (@controller.Context[AppState]) -> @http.Response
 
 pub fn watched_words_action() -> async (@controller.Context[AppState]) -> @http.Response
+
+pub fn webhook_signature_header(String, String) -> String
 
 // Errors
 

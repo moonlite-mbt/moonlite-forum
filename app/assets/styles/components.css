@@ -1979,4 +1979,65 @@
     font-size: 13px;
     word-break: break-all;
   }
+
+  .webhook-events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .webhook-event-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    cursor: pointer;
+  }
+
+  .webhook-card {
+    margin-bottom: 16px;
+  }
+
+  .webhook-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .webhook-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .webhook-edit-form {
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .webhook-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .webhook-table th,
+  .webhook-table td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
 }

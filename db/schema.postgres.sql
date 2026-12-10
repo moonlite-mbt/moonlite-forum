@@ -398,6 +398,33 @@ CREATE TABLE IF NOT EXISTS poll_votes (
   UNIQUE (poll_id, poll_option_id, user_id)
 );
 
+CREATE TABLE IF NOT EXISTS webhooks (
+  id bigserial PRIMARY KEY,
+  name text NOT NULL DEFAULT '',
+  payload_url text NOT NULL,
+  secret text NOT NULL DEFAULT '',
+  events text NOT NULL DEFAULT '',
+  active boolean NOT NULL DEFAULT true,
+  created_by_id bigint NOT NULL REFERENCES users (id),
+  created_at timestamp without time zone NOT NULL,
+  updated_at timestamp without time zone NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS webhook_deliveries (
+  id bigserial PRIMARY KEY,
+  webhook_id bigint NOT NULL REFERENCES webhooks (id) ON DELETE CASCADE,
+  event_name text NOT NULL,
+  delivery_id text NOT NULL,
+  payload text NOT NULL,
+  status_code bigint NOT NULL DEFAULT 0,
+  response_body text NOT NULL DEFAULT '',
+  success boolean NOT NULL DEFAULT false,
+  attempt_count bigint NOT NULL DEFAULT 1,
+  error_message text NOT NULL DEFAULT '',
+  created_at timestamp without time zone NOT NULL,
+  delivered_at timestamp without time zone NOT NULL
+);
+
 CREATE INDEX api_keys_user_idx ON api_keys (user_id, revoked);
 CREATE INDEX categories_parent_idx ON categories (parent_id);
 CREATE UNIQUE INDEX category_groups_pair_idx ON category_groups (category_id, group_id);
@@ -442,3 +469,4 @@ CREATE INDEX uploads_user_idx ON uploads (user_id, created_at);
 CREATE INDEX user_badges_user_idx ON user_badges (user_id);
 CREATE INDEX users_created_idx ON users (created_at);
 CREATE INDEX watched_words_action_idx ON watched_words (action, enabled);
+CREATE INDEX webhook_deliveries_hook_idx ON webhook_deliveries (webhook_id, id DESC);

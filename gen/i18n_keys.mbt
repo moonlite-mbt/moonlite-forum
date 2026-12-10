@@ -293,6 +293,9 @@ pub let en_admin_nav_users : String = "admin.nav.users"
 pub let en_admin_nav_watched_words : String = "admin.nav.watched_words"
 
 ///|
+pub let en_admin_nav_webhooks : String = "admin.nav.webhooks"
+
+///|
 pub let en_admin_review_agree_close_topic : String = "admin.review.agree_close_topic"
 
 ///|
@@ -441,6 +444,108 @@ pub let en_admin_watched_words_title : String = "admin.watched_words.title"
 
 ///|
 pub let en_admin_watched_words_word_label : String = "admin.watched_words.word_label"
+
+///|
+pub let en_admin_webhooks_active : String = "admin.webhooks.active"
+
+///|
+pub let en_admin_webhooks_col_actions : String = "admin.webhooks.col_actions"
+
+///|
+pub let en_admin_webhooks_col_attempts : String = "admin.webhooks.col_attempts"
+
+///|
+pub let en_admin_webhooks_col_event : String = "admin.webhooks.col_event"
+
+///|
+pub let en_admin_webhooks_col_status : String = "admin.webhooks.col_status"
+
+///|
+pub let en_admin_webhooks_col_time : String = "admin.webhooks.col_time"
+
+///|
+pub let en_admin_webhooks_configured : String = "admin.webhooks.configured"
+
+///|
+pub let en_admin_webhooks_delete : String = "admin.webhooks.delete"
+
+///|
+pub let en_admin_webhooks_deliveries_heading : String = "admin.webhooks.deliveries_heading"
+
+///|
+pub let en_admin_webhooks_description : String = "admin.webhooks.description"
+
+///|
+pub let en_admin_webhooks_empty : String = "admin.webhooks.empty"
+
+///|
+pub let en_admin_webhooks_event_flag_created : String = "admin.webhooks.event.flag_created"
+
+///|
+pub let en_admin_webhooks_event_post_created : String = "admin.webhooks.event.post_created"
+
+///|
+pub let en_admin_webhooks_event_post_deleted : String = "admin.webhooks.event.post_deleted"
+
+///|
+pub let en_admin_webhooks_event_post_updated : String = "admin.webhooks.event.post_updated"
+
+///|
+pub let en_admin_webhooks_event_topic_created : String = "admin.webhooks.event.topic_created"
+
+///|
+pub let en_admin_webhooks_event_topic_deleted : String = "admin.webhooks.event.topic_deleted"
+
+///|
+pub let en_admin_webhooks_event_topic_updated : String = "admin.webhooks.event.topic_updated"
+
+///|
+pub let en_admin_webhooks_event_user_created : String = "admin.webhooks.event.user_created"
+
+///|
+pub let en_admin_webhooks_events : String = "admin.webhooks.events"
+
+///|
+pub let en_admin_webhooks_failed_badge : String = "admin.webhooks.failed_badge"
+
+///|
+pub let en_admin_webhooks_inactive : String = "admin.webhooks.inactive"
+
+///|
+pub let en_admin_webhooks_name : String = "admin.webhooks.name"
+
+///|
+pub let en_admin_webhooks_new_heading : String = "admin.webhooks.new_heading"
+
+///|
+pub let en_admin_webhooks_no_deliveries : String = "admin.webhooks.no_deliveries"
+
+///|
+pub let en_admin_webhooks_payload_url : String = "admin.webhooks.payload_url"
+
+///|
+pub let en_admin_webhooks_ping : String = "admin.webhooks.ping"
+
+///|
+pub let en_admin_webhooks_retry : String = "admin.webhooks.retry"
+
+///|
+pub let en_admin_webhooks_save : String = "admin.webhooks.save"
+
+///|
+pub let en_admin_webhooks_secret : String = "admin.webhooks.secret"
+
+///|
+pub let en_admin_webhooks_secret_hint : String = "admin.webhooks.secret_hint"
+
+///|
+pub let en_admin_webhooks_success_badge : String = "admin.webhooks.success_badge"
+
+///|
+pub let en_admin_webhooks_title : String = "admin.webhooks.title"
+
+///|
+pub let en_admin_webhooks_update : String = "admin.webhooks.update"
 
 ///|
 pub let en_auth_login_button : String = "auth.login_button"
@@ -1532,10 +1637,19 @@ pub let en_server_error_username_invalid : String = "server.error.username_inval
 pub let en_server_error_watched_word_invalid : String = "server.error.watched_word_invalid"
 
 ///|
+pub let en_server_error_webhook_events_required : String = "server.error.webhook_events_required"
+
+///|
+pub let en_server_error_webhook_url_invalid : String = "server.error.webhook_url_invalid"
+
+///|
 pub let en_server_error_website_too_long : String = "server.error.website_too_long"
 
 ///|
 pub let en_server_error_word_already_watched : String = "server.error.word_already_watched"
+
+///|
+pub let en_server_error_write_scope_required : String = "server.error.write_scope_required"
 
 ///|
 pub let en_server_field_color : String = "server.field.color"
@@ -1776,6 +1890,21 @@ pub let en_server_flash_watched_word_added : String = "server.flash.watched_word
 
 ///|
 pub let en_server_flash_watched_word_removed : String = "server.flash.watched_word_removed"
+
+///|
+pub let en_server_flash_webhook_created : String = "server.flash.webhook_created"
+
+///|
+pub let en_server_flash_webhook_deleted : String = "server.flash.webhook_deleted"
+
+///|
+pub let en_server_flash_webhook_ping_sent : String = "server.flash.webhook_ping_sent"
+
+///|
+pub let en_server_flash_webhook_retried : String = "server.flash.webhook_retried"
+
+///|
+pub let en_server_flash_webhook_updated : String = "server.flash.webhook_updated"
 
 ///|
 pub let en_server_flash_welcome : String = "server.flash.welcome"
@@ -2917,6 +3046,7 @@ pub(all) enum I18nKey {
   AdminNavSettings
   AdminNavUsers
   AdminNavWatchedWords
+  AdminNavWebhooks
   AdminReviewAgreeCloseTopic
   AdminReviewAgreeHidePost
   AdminReviewAgreeWarnMember
@@ -2967,6 +3097,40 @@ pub(all) enum I18nKey {
   AdminWatchedWordsReplacementLabel
   AdminWatchedWordsTitle
   AdminWatchedWordsWordLabel
+  AdminWebhooksActive
+  AdminWebhooksColActions
+  AdminWebhooksColAttempts
+  AdminWebhooksColEvent
+  AdminWebhooksColStatus
+  AdminWebhooksColTime
+  AdminWebhooksConfigured
+  AdminWebhooksDelete
+  AdminWebhooksDeliveriesHeading
+  AdminWebhooksDescription
+  AdminWebhooksEmpty
+  AdminWebhooksEventFlagCreated
+  AdminWebhooksEventPostCreated
+  AdminWebhooksEventPostDeleted
+  AdminWebhooksEventPostUpdated
+  AdminWebhooksEventTopicCreated
+  AdminWebhooksEventTopicDeleted
+  AdminWebhooksEventTopicUpdated
+  AdminWebhooksEventUserCreated
+  AdminWebhooksEvents
+  AdminWebhooksFailedBadge
+  AdminWebhooksInactive
+  AdminWebhooksName
+  AdminWebhooksNewHeading
+  AdminWebhooksNoDeliveries
+  AdminWebhooksPayloadUrl
+  AdminWebhooksPing
+  AdminWebhooksRetry
+  AdminWebhooksSave
+  AdminWebhooksSecret
+  AdminWebhooksSecretHint
+  AdminWebhooksSuccessBadge
+  AdminWebhooksTitle
+  AdminWebhooksUpdate
   AuthLoginButton
   AuthLoginTitle
   AuthSignupButton
@@ -3330,8 +3494,11 @@ pub(all) enum I18nKey {
   ServerErrorUploadTooLargeKb
   ServerErrorUsernameInvalid
   ServerErrorWatchedWordInvalid
+  ServerErrorWebhookEventsRequired
+  ServerErrorWebhookUrlInvalid
   ServerErrorWebsiteTooLong
   ServerErrorWordAlreadyWatched
+  ServerErrorWriteScopeRequired
   ServerFieldColor
   ServerFieldDescription
   ServerFieldName
@@ -3412,6 +3579,11 @@ pub(all) enum I18nKey {
   ServerFlashUserUnmuted
   ServerFlashWatchedWordAdded
   ServerFlashWatchedWordRemoved
+  ServerFlashWebhookCreated
+  ServerFlashWebhookDeleted
+  ServerFlashWebhookPingSent
+  ServerFlashWebhookRetried
+  ServerFlashWebhookUpdated
   ServerFlashWelcome
   ServerFlashWhisperPosted
   ServerNotificationApproved
@@ -3861,6 +4033,7 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     AdminNavSettings => "admin.nav.settings"
     AdminNavUsers => "admin.nav.users"
     AdminNavWatchedWords => "admin.nav.watched_words"
+    AdminNavWebhooks => "admin.nav.webhooks"
     AdminReviewAgreeCloseTopic => "admin.review.agree_close_topic"
     AdminReviewAgreeHidePost => "admin.review.agree_hide_post"
     AdminReviewAgreeWarnMember => "admin.review.agree_warn_member"
@@ -3911,6 +4084,40 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     AdminWatchedWordsReplacementLabel => "admin.watched_words.replacement_label"
     AdminWatchedWordsTitle => "admin.watched_words.title"
     AdminWatchedWordsWordLabel => "admin.watched_words.word_label"
+    AdminWebhooksActive => "admin.webhooks.active"
+    AdminWebhooksColActions => "admin.webhooks.col_actions"
+    AdminWebhooksColAttempts => "admin.webhooks.col_attempts"
+    AdminWebhooksColEvent => "admin.webhooks.col_event"
+    AdminWebhooksColStatus => "admin.webhooks.col_status"
+    AdminWebhooksColTime => "admin.webhooks.col_time"
+    AdminWebhooksConfigured => "admin.webhooks.configured"
+    AdminWebhooksDelete => "admin.webhooks.delete"
+    AdminWebhooksDeliveriesHeading => "admin.webhooks.deliveries_heading"
+    AdminWebhooksDescription => "admin.webhooks.description"
+    AdminWebhooksEmpty => "admin.webhooks.empty"
+    AdminWebhooksEventFlagCreated => "admin.webhooks.event.flag_created"
+    AdminWebhooksEventPostCreated => "admin.webhooks.event.post_created"
+    AdminWebhooksEventPostDeleted => "admin.webhooks.event.post_deleted"
+    AdminWebhooksEventPostUpdated => "admin.webhooks.event.post_updated"
+    AdminWebhooksEventTopicCreated => "admin.webhooks.event.topic_created"
+    AdminWebhooksEventTopicDeleted => "admin.webhooks.event.topic_deleted"
+    AdminWebhooksEventTopicUpdated => "admin.webhooks.event.topic_updated"
+    AdminWebhooksEventUserCreated => "admin.webhooks.event.user_created"
+    AdminWebhooksEvents => "admin.webhooks.events"
+    AdminWebhooksFailedBadge => "admin.webhooks.failed_badge"
+    AdminWebhooksInactive => "admin.webhooks.inactive"
+    AdminWebhooksName => "admin.webhooks.name"
+    AdminWebhooksNewHeading => "admin.webhooks.new_heading"
+    AdminWebhooksNoDeliveries => "admin.webhooks.no_deliveries"
+    AdminWebhooksPayloadUrl => "admin.webhooks.payload_url"
+    AdminWebhooksPing => "admin.webhooks.ping"
+    AdminWebhooksRetry => "admin.webhooks.retry"
+    AdminWebhooksSave => "admin.webhooks.save"
+    AdminWebhooksSecret => "admin.webhooks.secret"
+    AdminWebhooksSecretHint => "admin.webhooks.secret_hint"
+    AdminWebhooksSuccessBadge => "admin.webhooks.success_badge"
+    AdminWebhooksTitle => "admin.webhooks.title"
+    AdminWebhooksUpdate => "admin.webhooks.update"
     AuthLoginButton => "auth.login_button"
     AuthLoginTitle => "auth.login_title"
     AuthSignupButton => "auth.signup_button"
@@ -4274,8 +4481,11 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerErrorUploadTooLargeKb => "server.error.upload_too_large_kb"
     ServerErrorUsernameInvalid => "server.error.username_invalid"
     ServerErrorWatchedWordInvalid => "server.error.watched_word_invalid"
+    ServerErrorWebhookEventsRequired => "server.error.webhook_events_required"
+    ServerErrorWebhookUrlInvalid => "server.error.webhook_url_invalid"
     ServerErrorWebsiteTooLong => "server.error.website_too_long"
     ServerErrorWordAlreadyWatched => "server.error.word_already_watched"
+    ServerErrorWriteScopeRequired => "server.error.write_scope_required"
     ServerFieldColor => "server.field.color"
     ServerFieldDescription => "server.field.description"
     ServerFieldName => "server.field.name"
@@ -4356,6 +4566,11 @@ pub fn I18nKey::key(self : I18nKey) -> String {
     ServerFlashUserUnmuted => "server.flash.user_unmuted"
     ServerFlashWatchedWordAdded => "server.flash.watched_word_added"
     ServerFlashWatchedWordRemoved => "server.flash.watched_word_removed"
+    ServerFlashWebhookCreated => "server.flash.webhook_created"
+    ServerFlashWebhookDeleted => "server.flash.webhook_deleted"
+    ServerFlashWebhookPingSent => "server.flash.webhook_ping_sent"
+    ServerFlashWebhookRetried => "server.flash.webhook_retried"
+    ServerFlashWebhookUpdated => "server.flash.webhook_updated"
     ServerFlashWelcome => "server.flash.welcome"
     ServerFlashWhisperPosted => "server.flash.whisper_posted"
     ServerNotificationApproved => "server.notification.approved"
@@ -4806,6 +5021,7 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     AdminNavSettings => "admin.nav.settings"
     AdminNavUsers => "admin.nav.users"
     AdminNavWatchedWords => "admin.nav.watched_words"
+    AdminNavWebhooks => "admin.nav.webhooks"
     AdminReviewAgreeCloseTopic => "admin.review.agree_close_topic"
     AdminReviewAgreeHidePost => "admin.review.agree_hide_post"
     AdminReviewAgreeWarnMember => "admin.review.agree_warn_member"
@@ -4856,6 +5072,40 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     AdminWatchedWordsReplacementLabel => "admin.watched_words.replacement_label"
     AdminWatchedWordsTitle => "admin.watched_words.title"
     AdminWatchedWordsWordLabel => "admin.watched_words.word_label"
+    AdminWebhooksActive => "admin.webhooks.active"
+    AdminWebhooksColActions => "admin.webhooks.col_actions"
+    AdminWebhooksColAttempts => "admin.webhooks.col_attempts"
+    AdminWebhooksColEvent => "admin.webhooks.col_event"
+    AdminWebhooksColStatus => "admin.webhooks.col_status"
+    AdminWebhooksColTime => "admin.webhooks.col_time"
+    AdminWebhooksConfigured => "admin.webhooks.configured"
+    AdminWebhooksDelete => "admin.webhooks.delete"
+    AdminWebhooksDeliveriesHeading => "admin.webhooks.deliveries_heading"
+    AdminWebhooksDescription => "admin.webhooks.description"
+    AdminWebhooksEmpty => "admin.webhooks.empty"
+    AdminWebhooksEventFlagCreated => "admin.webhooks.event.flag_created"
+    AdminWebhooksEventPostCreated => "admin.webhooks.event.post_created"
+    AdminWebhooksEventPostDeleted => "admin.webhooks.event.post_deleted"
+    AdminWebhooksEventPostUpdated => "admin.webhooks.event.post_updated"
+    AdminWebhooksEventTopicCreated => "admin.webhooks.event.topic_created"
+    AdminWebhooksEventTopicDeleted => "admin.webhooks.event.topic_deleted"
+    AdminWebhooksEventTopicUpdated => "admin.webhooks.event.topic_updated"
+    AdminWebhooksEventUserCreated => "admin.webhooks.event.user_created"
+    AdminWebhooksEvents => "admin.webhooks.events"
+    AdminWebhooksFailedBadge => "admin.webhooks.failed_badge"
+    AdminWebhooksInactive => "admin.webhooks.inactive"
+    AdminWebhooksName => "admin.webhooks.name"
+    AdminWebhooksNewHeading => "admin.webhooks.new_heading"
+    AdminWebhooksNoDeliveries => "admin.webhooks.no_deliveries"
+    AdminWebhooksPayloadUrl => "admin.webhooks.payload_url"
+    AdminWebhooksPing => "admin.webhooks.ping"
+    AdminWebhooksRetry => "admin.webhooks.retry"
+    AdminWebhooksSave => "admin.webhooks.save"
+    AdminWebhooksSecret => "admin.webhooks.secret"
+    AdminWebhooksSecretHint => "admin.webhooks.secret_hint"
+    AdminWebhooksSuccessBadge => "admin.webhooks.success_badge"
+    AdminWebhooksTitle => "admin.webhooks.title"
+    AdminWebhooksUpdate => "admin.webhooks.update"
     AuthLoginButton => "auth.login_button"
     AuthLoginTitle => "auth.login_title"
     AuthSignupButton => "auth.signup_button"
@@ -5219,8 +5469,11 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerErrorUploadTooLargeKb => "server.error.upload_too_large_kb"
     ServerErrorUsernameInvalid => "server.error.username_invalid"
     ServerErrorWatchedWordInvalid => "server.error.watched_word_invalid"
+    ServerErrorWebhookEventsRequired => "server.error.webhook_events_required"
+    ServerErrorWebhookUrlInvalid => "server.error.webhook_url_invalid"
     ServerErrorWebsiteTooLong => "server.error.website_too_long"
     ServerErrorWordAlreadyWatched => "server.error.word_already_watched"
+    ServerErrorWriteScopeRequired => "server.error.write_scope_required"
     ServerFieldColor => "server.field.color"
     ServerFieldDescription => "server.field.description"
     ServerFieldName => "server.field.name"
@@ -5301,6 +5554,11 @@ pub impl @view.Translation for I18nKey with fn key(self) {
     ServerFlashUserUnmuted => "server.flash.user_unmuted"
     ServerFlashWatchedWordAdded => "server.flash.watched_word_added"
     ServerFlashWatchedWordRemoved => "server.flash.watched_word_removed"
+    ServerFlashWebhookCreated => "server.flash.webhook_created"
+    ServerFlashWebhookDeleted => "server.flash.webhook_deleted"
+    ServerFlashWebhookPingSent => "server.flash.webhook_ping_sent"
+    ServerFlashWebhookRetried => "server.flash.webhook_retried"
+    ServerFlashWebhookUpdated => "server.flash.webhook_updated"
     ServerFlashWelcome => "server.flash.welcome"
     ServerFlashWhisperPosted => "server.flash.whisper_posted"
     ServerNotificationApproved => "server.notification.approved"
@@ -5751,6 +6009,7 @@ pub fn en_messages() -> Map[String, String] {
     ("admin.nav.settings", "Settings"),
     ("admin.nav.users", "Users"),
     ("admin.nav.watched_words", "Watched words"),
+    ("admin.nav.webhooks", "Webhooks"),
     ("admin.review.agree_close_topic", "Agree and close topic"),
     ("admin.review.agree_hide_post", "Agree and hide post"),
     ("admin.review.agree_warn_member", "Agree and warn member"),
@@ -5801,6 +6060,40 @@ pub fn en_messages() -> Map[String, String] {
     ("admin.watched_words.replacement_label", "Replacement"),
     ("admin.watched_words.title", "Watched words"),
     ("admin.watched_words.word_label", "Word or phrase"),
+    ("admin.webhooks.active", "Active"),
+    ("admin.webhooks.col_actions", "Actions"),
+    ("admin.webhooks.col_attempts", "Attempts"),
+    ("admin.webhooks.col_event", "Event"),
+    ("admin.webhooks.col_status", "Status"),
+    ("admin.webhooks.col_time", "Delivered"),
+    ("admin.webhooks.configured", "Configured webhooks"),
+    ("admin.webhooks.delete", "Delete"),
+    ("admin.webhooks.deliveries_heading", "Recent deliveries"),
+    ("admin.webhooks.description", "Subscribe external HTTP endpoints to community events with HMAC-SHA256 signatures and retryable delivery logs."),
+    ("admin.webhooks.empty", "No webhooks configured yet."),
+    ("admin.webhooks.event.flag_created", "Flag created"),
+    ("admin.webhooks.event.post_created", "Post created"),
+    ("admin.webhooks.event.post_deleted", "Post deleted"),
+    ("admin.webhooks.event.post_updated", "Post updated"),
+    ("admin.webhooks.event.topic_created", "Topic created"),
+    ("admin.webhooks.event.topic_deleted", "Topic deleted"),
+    ("admin.webhooks.event.topic_updated", "Topic updated"),
+    ("admin.webhooks.event.user_created", "User registered"),
+    ("admin.webhooks.events", "Events"),
+    ("admin.webhooks.failed_badge", "Failed"),
+    ("admin.webhooks.inactive", "Paused"),
+    ("admin.webhooks.name", "Name"),
+    ("admin.webhooks.new_heading", "New webhook"),
+    ("admin.webhooks.no_deliveries", "No deliveries recorded yet."),
+    ("admin.webhooks.payload_url", "Payload URL"),
+    ("admin.webhooks.ping", "Send ping"),
+    ("admin.webhooks.retry", "Retry"),
+    ("admin.webhooks.save", "Create webhook"),
+    ("admin.webhooks.secret", "Secret (HMAC-SHA256)"),
+    ("admin.webhooks.secret_hint", "Optional signing key sent as X-Moonlite-Signature-256"),
+    ("admin.webhooks.success_badge", "Success"),
+    ("admin.webhooks.title", "Outgoing Webhooks"),
+    ("admin.webhooks.update", "Save changes"),
     ("auth.login_button", "Log in"),
     ("auth.login_title", "Log in"),
     ("auth.signup_button", "Create account"),
@@ -6164,8 +6457,11 @@ pub fn en_messages() -> Map[String, String] {
     ("server.error.upload_too_large_kb", "File exceeds the maximum upload limit ({kb} KB)"),
     ("server.error.username_invalid", "use 3-20 characters: a-z, 0-9, _ or -"),
     ("server.error.watched_word_invalid", "needs a word and a valid action"),
+    ("server.error.webhook_events_required", "select at least one event"),
+    ("server.error.webhook_url_invalid", "must be a valid http:// or https:// URL"),
     ("server.error.website_too_long", "must be at most 300 characters"),
     ("server.error.word_already_watched", "is already watched"),
+    ("server.error.write_scope_required", "API key requires write scope"),
     ("server.field.color", "Color"),
     ("server.field.description", "Description"),
     ("server.field.name", "Name"),
@@ -6246,6 +6542,11 @@ pub fn en_messages() -> Map[String, String] {
     ("server.flash.user_unmuted", "User unmuted."),
     ("server.flash.watched_word_added", "Watched word added."),
     ("server.flash.watched_word_removed", "Watched word removed."),
+    ("server.flash.webhook_created", "Webhook created."),
+    ("server.flash.webhook_deleted", "Webhook deleted."),
+    ("server.flash.webhook_ping_sent", "Test ping delivered (HTTP {status})."),
+    ("server.flash.webhook_retried", "Delivery retried (HTTP {status})."),
+    ("server.flash.webhook_updated", "Webhook updated."),
     ("server.flash.welcome", "Welcome to the community!"),
     ("server.flash.whisper_posted", "Whisper posted."),
     ("server.notification.approved", "approved your account or post"),
@@ -6696,6 +6997,7 @@ pub fn en_keys() -> Array[String] {
     "admin.nav.settings",
     "admin.nav.users",
     "admin.nav.watched_words",
+    "admin.nav.webhooks",
     "admin.review.agree_close_topic",
     "admin.review.agree_hide_post",
     "admin.review.agree_warn_member",
@@ -6746,6 +7048,40 @@ pub fn en_keys() -> Array[String] {
     "admin.watched_words.replacement_label",
     "admin.watched_words.title",
     "admin.watched_words.word_label",
+    "admin.webhooks.active",
+    "admin.webhooks.col_actions",
+    "admin.webhooks.col_attempts",
+    "admin.webhooks.col_event",
+    "admin.webhooks.col_status",
+    "admin.webhooks.col_time",
+    "admin.webhooks.configured",
+    "admin.webhooks.delete",
+    "admin.webhooks.deliveries_heading",
+    "admin.webhooks.description",
+    "admin.webhooks.empty",
+    "admin.webhooks.event.flag_created",
+    "admin.webhooks.event.post_created",
+    "admin.webhooks.event.post_deleted",
+    "admin.webhooks.event.post_updated",
+    "admin.webhooks.event.topic_created",
+    "admin.webhooks.event.topic_deleted",
+    "admin.webhooks.event.topic_updated",
+    "admin.webhooks.event.user_created",
+    "admin.webhooks.events",
+    "admin.webhooks.failed_badge",
+    "admin.webhooks.inactive",
+    "admin.webhooks.name",
+    "admin.webhooks.new_heading",
+    "admin.webhooks.no_deliveries",
+    "admin.webhooks.payload_url",
+    "admin.webhooks.ping",
+    "admin.webhooks.retry",
+    "admin.webhooks.save",
+    "admin.webhooks.secret",
+    "admin.webhooks.secret_hint",
+    "admin.webhooks.success_badge",
+    "admin.webhooks.title",
+    "admin.webhooks.update",
     "auth.login_button",
     "auth.login_title",
     "auth.signup_button",
@@ -7109,8 +7445,11 @@ pub fn en_keys() -> Array[String] {
     "server.error.upload_too_large_kb",
     "server.error.username_invalid",
     "server.error.watched_word_invalid",
+    "server.error.webhook_events_required",
+    "server.error.webhook_url_invalid",
     "server.error.website_too_long",
     "server.error.word_already_watched",
+    "server.error.write_scope_required",
     "server.field.color",
     "server.field.description",
     "server.field.name",
@@ -7191,6 +7530,11 @@ pub fn en_keys() -> Array[String] {
     "server.flash.user_unmuted",
     "server.flash.watched_word_added",
     "server.flash.watched_word_removed",
+    "server.flash.webhook_created",
+    "server.flash.webhook_deleted",
+    "server.flash.webhook_ping_sent",
+    "server.flash.webhook_retried",
+    "server.flash.webhook_updated",
     "server.flash.welcome",
     "server.flash.whisper_posted",
     "server.notification.approved",
@@ -7641,6 +7985,7 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("admin.nav.settings", "站点设置"),
     ("admin.nav.users", "用户"),
     ("admin.nav.watched_words", "敏感词"),
+    ("admin.nav.webhooks", "Webhooks"),
     ("admin.review.agree_close_topic", "同意并关闭主题"),
     ("admin.review.agree_hide_post", "同意并隐藏帖子"),
     ("admin.review.agree_warn_member", "同意并警告用户"),
@@ -7691,6 +8036,40 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("admin.watched_words.replacement_label", "替换内容"),
     ("admin.watched_words.title", "敏感词"),
     ("admin.watched_words.word_label", "单词或短语"),
+    ("admin.webhooks.active", "启用"),
+    ("admin.webhooks.col_actions", "操作"),
+    ("admin.webhooks.col_attempts", "尝试次数"),
+    ("admin.webhooks.col_event", "事件"),
+    ("admin.webhooks.col_status", "状态"),
+    ("admin.webhooks.col_time", "投递时间"),
+    ("admin.webhooks.configured", "已配置的 Webhooks"),
+    ("admin.webhooks.delete", "删除"),
+    ("admin.webhooks.deliveries_heading", "近期投递日志"),
+    ("admin.webhooks.description", "为外部 HTTP 端点订阅社区事件，支持 HMAC-SHA256 签名与可重试投递日志。"),
+    ("admin.webhooks.empty", "尚未配置 Webhook。"),
+    ("admin.webhooks.event.flag_created", "提交举报"),
+    ("admin.webhooks.event.post_created", "发布回复"),
+    ("admin.webhooks.event.post_deleted", "删除回复"),
+    ("admin.webhooks.event.post_updated", "编辑回复"),
+    ("admin.webhooks.event.topic_created", "创建主题"),
+    ("admin.webhooks.event.topic_deleted", "删除主题"),
+    ("admin.webhooks.event.topic_updated", "更新主题"),
+    ("admin.webhooks.event.user_created", "用户注册"),
+    ("admin.webhooks.events", "订阅事件"),
+    ("admin.webhooks.failed_badge", "失败"),
+    ("admin.webhooks.inactive", "已停用"),
+    ("admin.webhooks.name", "名称"),
+    ("admin.webhooks.new_heading", "新建 Webhook"),
+    ("admin.webhooks.no_deliveries", "尚无投递记录。"),
+    ("admin.webhooks.payload_url", "回调 URL"),
+    ("admin.webhooks.ping", "发送 Ping"),
+    ("admin.webhooks.retry", "重试"),
+    ("admin.webhooks.save", "创建 Webhook"),
+    ("admin.webhooks.secret", "密钥（HMAC-SHA256）"),
+    ("admin.webhooks.secret_hint", "可选签名密钥，通过 X-Moonlite-Signature-256 请求头发送"),
+    ("admin.webhooks.success_badge", "成功"),
+    ("admin.webhooks.title", "出站 Webhooks"),
+    ("admin.webhooks.update", "保存更改"),
     ("auth.login_button", "登录"),
     ("auth.login_title", "登录"),
     ("auth.signup_button", "创建账户"),
@@ -8054,8 +8433,11 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.error.upload_too_large_kb", "文件超过站点允许的上传上限（{kb} KB）"),
     ("server.error.username_invalid", "请使用 3-20 个字符：a-z、0-9、_ 或 -"),
     ("server.error.watched_word_invalid", "请填写词语并选择有效的操作"),
+    ("server.error.webhook_events_required", "至少选择一个事件"),
+    ("server.error.webhook_url_invalid", "必须是有效的 http:// 或 https:// URL"),
     ("server.error.website_too_long", "最多 300 个字符"),
     ("server.error.word_already_watched", "已被监听"),
+    ("server.error.write_scope_required", "API 密钥需要 write 权限"),
     ("server.field.color", "颜色"),
     ("server.field.description", "描述"),
     ("server.field.name", "名称"),
@@ -8136,6 +8518,11 @@ pub fn zh_cn_messages() -> Map[String, String] {
     ("server.flash.user_unmuted", "已取消屏蔽用户。"),
     ("server.flash.watched_word_added", "已添加监听词。"),
     ("server.flash.watched_word_removed", "已移除监听词。"),
+    ("server.flash.webhook_created", "Webhook 已创建。"),
+    ("server.flash.webhook_deleted", "Webhook 已删除。"),
+    ("server.flash.webhook_ping_sent", "测试 Ping 已发送（HTTP {status}）。"),
+    ("server.flash.webhook_retried", "已重新投递（HTTP {status}）。"),
+    ("server.flash.webhook_updated", "Webhook 已更新。"),
     ("server.flash.welcome", "欢迎加入社区！"),
     ("server.flash.whisper_posted", "悄悄话已发布。"),
     ("server.notification.approved", "通过了你的账号或帖子审核"),
@@ -8586,6 +8973,7 @@ pub fn zh_cn_keys() -> Array[String] {
     "admin.nav.settings",
     "admin.nav.users",
     "admin.nav.watched_words",
+    "admin.nav.webhooks",
     "admin.review.agree_close_topic",
     "admin.review.agree_hide_post",
     "admin.review.agree_warn_member",
@@ -8636,6 +9024,40 @@ pub fn zh_cn_keys() -> Array[String] {
     "admin.watched_words.replacement_label",
     "admin.watched_words.title",
     "admin.watched_words.word_label",
+    "admin.webhooks.active",
+    "admin.webhooks.col_actions",
+    "admin.webhooks.col_attempts",
+    "admin.webhooks.col_event",
+    "admin.webhooks.col_status",
+    "admin.webhooks.col_time",
+    "admin.webhooks.configured",
+    "admin.webhooks.delete",
+    "admin.webhooks.deliveries_heading",
+    "admin.webhooks.description",
+    "admin.webhooks.empty",
+    "admin.webhooks.event.flag_created",
+    "admin.webhooks.event.post_created",
+    "admin.webhooks.event.post_deleted",
+    "admin.webhooks.event.post_updated",
+    "admin.webhooks.event.topic_created",
+    "admin.webhooks.event.topic_deleted",
+    "admin.webhooks.event.topic_updated",
+    "admin.webhooks.event.user_created",
+    "admin.webhooks.events",
+    "admin.webhooks.failed_badge",
+    "admin.webhooks.inactive",
+    "admin.webhooks.name",
+    "admin.webhooks.new_heading",
+    "admin.webhooks.no_deliveries",
+    "admin.webhooks.payload_url",
+    "admin.webhooks.ping",
+    "admin.webhooks.retry",
+    "admin.webhooks.save",
+    "admin.webhooks.secret",
+    "admin.webhooks.secret_hint",
+    "admin.webhooks.success_badge",
+    "admin.webhooks.title",
+    "admin.webhooks.update",
     "auth.login_button",
     "auth.login_title",
     "auth.signup_button",
@@ -8999,8 +9421,11 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.error.upload_too_large_kb",
     "server.error.username_invalid",
     "server.error.watched_word_invalid",
+    "server.error.webhook_events_required",
+    "server.error.webhook_url_invalid",
     "server.error.website_too_long",
     "server.error.word_already_watched",
+    "server.error.write_scope_required",
     "server.field.color",
     "server.field.description",
     "server.field.name",
@@ -9081,6 +9506,11 @@ pub fn zh_cn_keys() -> Array[String] {
     "server.flash.user_unmuted",
     "server.flash.watched_word_added",
     "server.flash.watched_word_removed",
+    "server.flash.webhook_created",
+    "server.flash.webhook_deleted",
+    "server.flash.webhook_ping_sent",
+    "server.flash.webhook_retried",
+    "server.flash.webhook_updated",
     "server.flash.welcome",
     "server.flash.whisper_posted",
     "server.notification.approved",

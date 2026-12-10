@@ -43,6 +43,8 @@ pub fn admin_users_page(Frame, Array[AuthorView], Array[Int64]) -> @view.VNode
 
 pub fn admin_watched_words_page(Frame, Array[WatchedWordView]) -> @view.VNode
 
+pub fn admin_webhooks_page(Frame, Array[WebhookEntry], Array[WebhookDeliveryEntry], Array[String], Map[String, Array[String]], draft_name? : String, draft_url? : String, draft_events? : Array[String]) -> @view.VNode
+
 pub fn author_path(AuthorView) -> String
 
 pub fn avatar(AuthorView, size? : String) -> @view.VNode
@@ -766,6 +768,30 @@ pub(all) struct WatchedWordView {
   action : String
   replacement : String
   enabled : Bool
+  created_at : Int64
+}
+
+pub(all) struct WebhookDeliveryEntry {
+  id : Int64
+  webhook_id : Int64
+  webhook_name : String
+  event_name : String
+  delivery_id : String
+  status_code : Int64
+  response_body : String
+  success : Bool
+  attempt_count : Int64
+  error_message : String
+  delivered_at : Int64
+}
+
+pub(all) struct WebhookEntry {
+  id : Int64
+  name : String
+  payload_url : String
+  has_signing_key : Bool
+  events : Array[String]
+  active : Bool
   created_at : Int64
 }
 

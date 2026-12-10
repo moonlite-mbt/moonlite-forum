@@ -327,3 +327,28 @@ pub(all) struct UserSummaryData {
   top_categories : Array[SummaryCategoryMetric]
 }
 
+///|
+pub(all) struct WebhookEntry {
+  id : Int64
+  name : String
+  payload_url : String
+  has_signing_key : Bool
+  events : Array[String]
+  active : Bool
+  created_at : Int64
+}
+
+///|
+pub(all) struct WebhookDeliveryEntry {
+  id : Int64
+  webhook_id : Int64
+  webhook_name : String
+  event_name : String
+  delivery_id : String
+  status_code : Int64
+  response_body : String
+  success : Bool
+  attempt_count : Int64
+  error_message : String
+  delivered_at : Int64
+}

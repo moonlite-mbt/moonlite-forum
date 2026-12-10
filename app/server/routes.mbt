@@ -69,19 +69,81 @@ pub fn router(state : AppState) -> @router.Router raise Error {
   router.get("/top.rss", handle(state, rss_action()), name="top_rss")
   router.get("/sitemap.xml", handle(state, sitemap_action()), name="sitemap")
   router.get("/robots.txt", handle(state, robots_action()), name="robots")
+  let api_write_rl = @security.RateLimiter::new(state.clock(), 60, window_seconds=60L)
   let api : (@router.Router) -> Unit raise Error = api => {
     api.get(
       "/categories",
       handle(state, api_categories_action()),
       name="api_categories",
     )
+    api.post(
+      "/categories",
+      handle(state, api_create_category_action()),
+      name="api_create_category",
+      middlewares=[api_write_rl],
+    )
     api.get("/topics", handle(state, api_topics_action()), name="api_topics")
+    api.post(
+      "/topics",
+      handle(state, api_create_topic_action()),
+      name="api_create_topic",
+      middlewares=[api_write_rl],
+    )
     api.get(
       "/topics/:id<int>",
       handle(state, api_topic_action()),
       name="api_topic",
     )
+    api.patch(
+      "/topics/:id<int>",
+      handle(state, api_update_topic_action()),
+      name="api_update_topic",
+      middlewares=[api_write_rl],
+    )
+    api.delete(
+      "/topics/:id<int>",
+      handle(state, api_delete_topic_action()),
+      name="api_delete_topic",
+      middlewares=[api_write_rl],
+    )
+    api.post(
+      "/topics/:id<int>/posts",
+      handle(state, api_create_post_action()),
+      name="api_create_post",
+      middlewares=[api_write_rl],
+    )
+    api.patch(
+      "/posts/:id<int>",
+      handle(state, api_update_post_action()),
+      name="api_update_post",
+      middlewares=[api_write_rl],
+    )
+    api.delete(
+      "/posts/:id<int>",
+      handle(state, api_delete_post_action()),
+      name="api_delete_post",
+      middlewares=[api_write_rl],
+    )
+    api.post(
+      "/posts/:id<int>/like",
+      handle(state, api_like_post_action()),
+      name="api_like_post",
+      middlewares=[api_write_rl],
+    )
+    api.post(
+      "/posts/:id<int>/react",
+      handle(state, api_react_post_action()),
+      name="api_react_post",
+      middlewares=[api_write_rl],
+    )
+    api.get("/users", handle(state, api_users_action()), name="api_users")
     api.get("/users/:username", handle(state, api_user_action()), name="api_user")
+    api.patch(
+      "/users/:id<int>",
+      handle(state, api_update_user_action()),
+      name="api_update_user",
+      middlewares=[api_write_rl],
+    )
     api.get("/me", handle(state, api_me_action()), name="api_me")
   }
   router.scope("/api/v1", api)
@@ -546,6 +608,36 @@ pub fn router(state : AppState) -> @router.Router raise Error {
     "/admin/api-keys/:id<int>/revoke",
     handle(state, revoke_api_key_action()),
     name="admin_revoke_api_key",
+  )
+  router.get(
+    "/admin/webhooks",
+    handle(state, admin_webhooks_action()),
+    name="admin_webhooks",
+  )
+  router.post(
+    "/admin/webhooks",
+    handle(state, create_webhook_action()),
+    name="admin_create_webhook",
+  )
+  router.post(
+    "/admin/webhooks/:id<int>",
+    handle(state, update_webhook_action()),
+    name="admin_update_webhook",
+  )
+  router.post(
+    "/admin/webhooks/:id<int>/delete",
+    handle(state, delete_webhook_action()),
+    name="admin_delete_webhook",
+  )
+  router.post(
+    "/admin/webhooks/:id<int>/ping",
+    handle(state, ping_webhook_action()),
+    name="admin_ping_webhook",
+  )
+  router.post(
+    "/admin/webhooks/deliveries/:id<int>/retry",
+    handle(state, retry_webhook_delivery_action()),
+    name="admin_retry_webhook_delivery",
   )
   router.get(
     "/admin/invites",

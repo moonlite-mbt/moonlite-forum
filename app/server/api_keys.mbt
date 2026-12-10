@@ -189,9 +189,11 @@ pub fn api_me_action() -> @controller.Action[AppState] {
     let key = match authenticated {
       Some(value) => value
       None =>
-        return ctx.json_response(
+        return api_problem(
+          ctx,
           @http.Status::unauthorized(),
-          Json::object(Map([("error", Json::string("invalid api key"))])),
+          "invalid_api_key",
+          "invalid api key",
         )
     }
     ignore(

@@ -364,6 +364,8 @@ pub let en_admin_nav_users : String
 
 pub let en_admin_nav_watched_words : String
 
+pub let en_admin_nav_webhooks : String
+
 pub let en_admin_review_agree_close_topic : String
 
 pub let en_admin_review_agree_hide_post : String
@@ -463,6 +465,74 @@ pub let en_admin_watched_words_replacement_label : String
 pub let en_admin_watched_words_title : String
 
 pub let en_admin_watched_words_word_label : String
+
+pub let en_admin_webhooks_active : String
+
+pub let en_admin_webhooks_col_actions : String
+
+pub let en_admin_webhooks_col_attempts : String
+
+pub let en_admin_webhooks_col_event : String
+
+pub let en_admin_webhooks_col_status : String
+
+pub let en_admin_webhooks_col_time : String
+
+pub let en_admin_webhooks_configured : String
+
+pub let en_admin_webhooks_delete : String
+
+pub let en_admin_webhooks_deliveries_heading : String
+
+pub let en_admin_webhooks_description : String
+
+pub let en_admin_webhooks_empty : String
+
+pub let en_admin_webhooks_event_flag_created : String
+
+pub let en_admin_webhooks_event_post_created : String
+
+pub let en_admin_webhooks_event_post_deleted : String
+
+pub let en_admin_webhooks_event_post_updated : String
+
+pub let en_admin_webhooks_event_topic_created : String
+
+pub let en_admin_webhooks_event_topic_deleted : String
+
+pub let en_admin_webhooks_event_topic_updated : String
+
+pub let en_admin_webhooks_event_user_created : String
+
+pub let en_admin_webhooks_events : String
+
+pub let en_admin_webhooks_failed_badge : String
+
+pub let en_admin_webhooks_inactive : String
+
+pub let en_admin_webhooks_name : String
+
+pub let en_admin_webhooks_new_heading : String
+
+pub let en_admin_webhooks_no_deliveries : String
+
+pub let en_admin_webhooks_payload_url : String
+
+pub let en_admin_webhooks_ping : String
+
+pub let en_admin_webhooks_retry : String
+
+pub let en_admin_webhooks_save : String
+
+pub let en_admin_webhooks_secret : String
+
+pub let en_admin_webhooks_secret_hint : String
+
+pub let en_admin_webhooks_success_badge : String
+
+pub let en_admin_webhooks_title : String
+
+pub let en_admin_webhooks_update : String
 
 pub let en_auth_login_button : String
 
@@ -1194,9 +1264,15 @@ pub let en_server_error_username_invalid : String
 
 pub let en_server_error_watched_word_invalid : String
 
+pub let en_server_error_webhook_events_required : String
+
+pub let en_server_error_webhook_url_invalid : String
+
 pub let en_server_error_website_too_long : String
 
 pub let en_server_error_word_already_watched : String
+
+pub let en_server_error_write_scope_required : String
 
 pub let en_server_field_color : String
 
@@ -1357,6 +1433,16 @@ pub let en_server_flash_user_unmuted : String
 pub let en_server_flash_watched_word_added : String
 
 pub let en_server_flash_watched_word_removed : String
+
+pub let en_server_flash_webhook_created : String
+
+pub let en_server_flash_webhook_deleted : String
+
+pub let en_server_flash_webhook_ping_sent : String
+
+pub let en_server_flash_webhook_retried : String
+
+pub let en_server_flash_webhook_updated : String
 
 pub let en_server_flash_welcome : String
 
@@ -2588,6 +2674,56 @@ pub let watched_word_table : String
 
 pub let watched_word_word : @repo.Column[WatchedWord, String]
 
+pub let webhook_active : @repo.Column[Webhook, Bool]
+
+pub let webhook_created_at : @repo.Column[Webhook, Int64]
+
+pub let webhook_created_by_id : @repo.Column[Webhook, Int64]
+
+pub let webhook_delivery_attempt_count : @repo.Column[WebhookDelivery, Int64]
+
+pub let webhook_delivery_created_at : @repo.Column[WebhookDelivery, Int64]
+
+pub let webhook_delivery_delivered_at : @repo.Column[WebhookDelivery, Int64]
+
+pub let webhook_delivery_delivery_id : @repo.Column[WebhookDelivery, String]
+
+pub let webhook_delivery_error_message : @repo.Column[WebhookDelivery, String]
+
+pub let webhook_delivery_event_name : @repo.Column[WebhookDelivery, String]
+
+pub let webhook_delivery_id : @repo.Column[WebhookDelivery, Int64]
+
+pub fn webhook_delivery_model() -> @repo.ModelDef[WebhookDelivery]
+
+pub let webhook_delivery_payload : @repo.Column[WebhookDelivery, String]
+
+pub let webhook_delivery_response_body : @repo.Column[WebhookDelivery, String]
+
+pub let webhook_delivery_status_code : @repo.Column[WebhookDelivery, Int64]
+
+pub let webhook_delivery_success : @repo.Column[WebhookDelivery, Bool]
+
+pub let webhook_delivery_table : String
+
+pub let webhook_delivery_webhook_id : @repo.Column[WebhookDelivery, Int64]
+
+pub let webhook_events : @repo.Column[Webhook, String]
+
+pub let webhook_id : @repo.Column[Webhook, Int64]
+
+pub fn webhook_model() -> @repo.ModelDef[Webhook]
+
+pub let webhook_name : @repo.Column[Webhook, String]
+
+pub let webhook_payload_url : @repo.Column[Webhook, String]
+
+pub let webhook_secret : @repo.Column[Webhook, String]
+
+pub let webhook_table : String
+
+pub let webhook_updated_at : @repo.Column[Webhook, Int64]
+
 pub fn zh_cn_keys() -> Array[String]
 
 pub fn zh_cn_messages() -> Map[String, String]
@@ -2828,6 +2964,7 @@ pub(all) enum I18nKey {
   AdminNavSettings
   AdminNavUsers
   AdminNavWatchedWords
+  AdminNavWebhooks
   AdminReviewAgreeCloseTopic
   AdminReviewAgreeHidePost
   AdminReviewAgreeWarnMember
@@ -2878,6 +3015,40 @@ pub(all) enum I18nKey {
   AdminWatchedWordsReplacementLabel
   AdminWatchedWordsTitle
   AdminWatchedWordsWordLabel
+  AdminWebhooksActive
+  AdminWebhooksColActions
+  AdminWebhooksColAttempts
+  AdminWebhooksColEvent
+  AdminWebhooksColStatus
+  AdminWebhooksColTime
+  AdminWebhooksConfigured
+  AdminWebhooksDelete
+  AdminWebhooksDeliveriesHeading
+  AdminWebhooksDescription
+  AdminWebhooksEmpty
+  AdminWebhooksEventFlagCreated
+  AdminWebhooksEventPostCreated
+  AdminWebhooksEventPostDeleted
+  AdminWebhooksEventPostUpdated
+  AdminWebhooksEventTopicCreated
+  AdminWebhooksEventTopicDeleted
+  AdminWebhooksEventTopicUpdated
+  AdminWebhooksEventUserCreated
+  AdminWebhooksEvents
+  AdminWebhooksFailedBadge
+  AdminWebhooksInactive
+  AdminWebhooksName
+  AdminWebhooksNewHeading
+  AdminWebhooksNoDeliveries
+  AdminWebhooksPayloadUrl
+  AdminWebhooksPing
+  AdminWebhooksRetry
+  AdminWebhooksSave
+  AdminWebhooksSecret
+  AdminWebhooksSecretHint
+  AdminWebhooksSuccessBadge
+  AdminWebhooksTitle
+  AdminWebhooksUpdate
   AuthLoginButton
   AuthLoginTitle
   AuthSignupButton
@@ -3241,8 +3412,11 @@ pub(all) enum I18nKey {
   ServerErrorUploadTooLargeKb
   ServerErrorUsernameInvalid
   ServerErrorWatchedWordInvalid
+  ServerErrorWebhookEventsRequired
+  ServerErrorWebhookUrlInvalid
   ServerErrorWebsiteTooLong
   ServerErrorWordAlreadyWatched
+  ServerErrorWriteScopeRequired
   ServerFieldColor
   ServerFieldDescription
   ServerFieldName
@@ -3323,6 +3497,11 @@ pub(all) enum I18nKey {
   ServerFlashUserUnmuted
   ServerFlashWatchedWordAdded
   ServerFlashWatchedWordRemoved
+  ServerFlashWebhookCreated
+  ServerFlashWebhookDeleted
+  ServerFlashWebhookPingSent
+  ServerFlashWebhookRetried
+  ServerFlashWebhookUpdated
   ServerFlashWelcome
   ServerFlashWhisperPosted
   ServerNotificationApproved
@@ -3956,6 +4135,35 @@ pub(all) struct WatchedWord {
   replacement : String
   enabled : Bool
   created_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Webhook {
+  id : Int64
+  name : String
+  payload_url : String
+  secret : String
+  events : String
+  active : Bool
+  created_by_id : Int64
+  created_at : Int64
+  updated_at : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WebhookDelivery {
+  id : Int64
+  webhook_id : Int64
+  event_name : String
+  delivery_id : String
+  payload : String
+  status_code : Int64
+  response_body : String
+  success : Bool
+  attempt_count : Int64
+  error_message : String
+  created_at : Int64
+  delivered_at : Int64
 }
 
 // Type aliases

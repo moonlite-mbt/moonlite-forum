@@ -3041,3 +3041,212 @@ pub fn watched_word_model() -> @repo.ModelDef[WatchedWord] {
   )
 }
 
+///|
+#derive(Eq, Debug)
+pub(all) struct WebhookDelivery {
+  id : Int64
+  webhook_id : Int64
+  event_name : String
+  delivery_id : String
+  payload : String
+  status_code : Int64
+  response_body : String
+  success : Bool
+  attempt_count : Int64
+  error_message : String
+  created_at : Int64
+  delivered_at : Int64
+}
+
+///|
+pub let webhook_delivery_table : String = "webhook_deliveries"
+
+///|
+pub let webhook_delivery_id : @repo.Column[WebhookDelivery, Int64] = @repo.Column::new("webhook_deliveries", "id")
+
+///|
+pub let webhook_delivery_webhook_id : @repo.Column[WebhookDelivery, Int64] = @repo.Column::new("webhook_deliveries", "webhook_id")
+
+///|
+pub let webhook_delivery_event_name : @repo.Column[WebhookDelivery, String] = @repo.Column::new("webhook_deliveries", "event_name")
+
+///|
+pub let webhook_delivery_delivery_id : @repo.Column[WebhookDelivery, String] = @repo.Column::new("webhook_deliveries", "delivery_id")
+
+///|
+pub let webhook_delivery_payload : @repo.Column[WebhookDelivery, String] = @repo.Column::new("webhook_deliveries", "payload")
+
+///|
+pub let webhook_delivery_status_code : @repo.Column[WebhookDelivery, Int64] = @repo.Column::new("webhook_deliveries", "status_code")
+
+///|
+pub let webhook_delivery_response_body : @repo.Column[WebhookDelivery, String] = @repo.Column::new("webhook_deliveries", "response_body")
+
+///|
+pub let webhook_delivery_success : @repo.Column[WebhookDelivery, Bool] = @repo.Column::new("webhook_deliveries", "success")
+
+///|
+pub let webhook_delivery_attempt_count : @repo.Column[WebhookDelivery, Int64] = @repo.Column::new("webhook_deliveries", "attempt_count")
+
+///|
+pub let webhook_delivery_error_message : @repo.Column[WebhookDelivery, String] = @repo.Column::new("webhook_deliveries", "error_message")
+
+///|
+pub let webhook_delivery_created_at : @repo.Column[WebhookDelivery, Int64] = @repo.Column::new("webhook_deliveries", "created_at")
+
+///|
+pub let webhook_delivery_delivered_at : @repo.Column[WebhookDelivery, Int64] = @repo.Column::new("webhook_deliveries", "delivered_at")
+
+///|
+pub fn webhook_delivery_model() -> @repo.ModelDef[WebhookDelivery] {
+  @repo.ModelDef::new(
+    "webhook_deliveries",
+    "id",
+    ["id", "webhook_id", "event_name", "delivery_id", "payload", "status_code", "response_body", "success", "attempt_count", "error_message", "created_at", "delivered_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 12 {
+        raise @record.DecodeFailed(message="webhook_deliveries row has fewer than 12 columns")
+      }
+      {
+        id: row[0].as_int().unwrap_or(0L),
+        webhook_id: row[1].as_int().unwrap_or(0L),
+        event_name: row[2].as_text().unwrap_or(""),
+        delivery_id: row[3].as_text().unwrap_or(""),
+        payload: row[4].as_text().unwrap_or(""),
+        status_code: row[5].as_int().unwrap_or(0L),
+        response_body: row[6].as_text().unwrap_or(""),
+        success: row[7].as_bool().unwrap_or(false),
+        attempt_count: row[8].as_int().unwrap_or(0L),
+        error_message: row[9].as_text().unwrap_or(""),
+        created_at: row[10].as_int().unwrap_or(0L),
+        delivered_at: row[11].as_int().unwrap_or(0L),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("webhook_id", @record.Int64(value.webhook_id)),
+        ("event_name", @record.Text(value.event_name)),
+        ("delivery_id", @record.Text(value.delivery_id)),
+        ("payload", @record.Text(value.payload)),
+        ("status_code", @record.Int64(value.status_code)),
+        ("response_body", @record.Text(value.response_body)),
+        ("success", @record.Bool(value.success)),
+        ("attempt_count", @record.Int64(value.attempt_count)),
+        ("error_message", @record.Text(value.error_message)),
+        ("created_at", @record.Int64(value.created_at)),
+        ("delivered_at", @record.Int64(value.delivered_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("webhook_id", @record.Int64(value.webhook_id)),
+        ("event_name", @record.Text(value.event_name)),
+        ("delivery_id", @record.Text(value.delivery_id)),
+        ("payload", @record.Text(value.payload)),
+        ("status_code", @record.Int64(value.status_code)),
+        ("response_body", @record.Text(value.response_body)),
+        ("success", @record.Bool(value.success)),
+        ("attempt_count", @record.Int64(value.attempt_count)),
+        ("error_message", @record.Text(value.error_message)),
+        ("created_at", @record.Int64(value.created_at)),
+        ("delivered_at", @record.Int64(value.delivered_at)),
+      ]
+    },
+  )
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct Webhook {
+  id : Int64
+  name : String
+  payload_url : String
+  secret : String
+  events : String
+  active : Bool
+  created_by_id : Int64
+  created_at : Int64
+  updated_at : Int64
+}
+
+///|
+pub let webhook_table : String = "webhooks"
+
+///|
+pub let webhook_id : @repo.Column[Webhook, Int64] = @repo.Column::new("webhooks", "id")
+
+///|
+pub let webhook_name : @repo.Column[Webhook, String] = @repo.Column::new("webhooks", "name")
+
+///|
+pub let webhook_payload_url : @repo.Column[Webhook, String] = @repo.Column::new("webhooks", "payload_url")
+
+///|
+pub let webhook_secret : @repo.Column[Webhook, String] = @repo.Column::new("webhooks", "secret")
+
+///|
+pub let webhook_events : @repo.Column[Webhook, String] = @repo.Column::new("webhooks", "events")
+
+///|
+pub let webhook_active : @repo.Column[Webhook, Bool] = @repo.Column::new("webhooks", "active")
+
+///|
+pub let webhook_created_by_id : @repo.Column[Webhook, Int64] = @repo.Column::new("webhooks", "created_by_id")
+
+///|
+pub let webhook_created_at : @repo.Column[Webhook, Int64] = @repo.Column::new("webhooks", "created_at")
+
+///|
+pub let webhook_updated_at : @repo.Column[Webhook, Int64] = @repo.Column::new("webhooks", "updated_at")
+
+///|
+pub fn webhook_model() -> @repo.ModelDef[Webhook] {
+  @repo.ModelDef::new(
+    "webhooks",
+    "id",
+    ["id", "name", "payload_url", "secret", "events", "active", "created_by_id", "created_at", "updated_at"],
+    fn(row) raise @record.DbError {
+      if row.length() < 9 {
+        raise @record.DecodeFailed(message="webhooks row has fewer than 9 columns")
+      }
+      {
+        id: row[0].as_int().unwrap_or(0L),
+        name: row[1].as_text().unwrap_or(""),
+        payload_url: row[2].as_text().unwrap_or(""),
+        secret: row[3].as_text().unwrap_or(""),
+        events: row[4].as_text().unwrap_or(""),
+        active: row[5].as_bool().unwrap_or(false),
+        created_by_id: row[6].as_int().unwrap_or(0L),
+        created_at: row[7].as_int().unwrap_or(0L),
+        updated_at: row[8].as_int().unwrap_or(0L),
+      }
+    },
+    fn(value) { @record.Int64(value.id) },
+    fn(value) {
+      [
+        ("name", @record.Text(value.name)),
+        ("payload_url", @record.Text(value.payload_url)),
+        ("secret", @record.Text(value.secret)),
+        ("events", @record.Text(value.events)),
+        ("active", @record.Bool(value.active)),
+        ("created_by_id", @record.Int64(value.created_by_id)),
+        ("created_at", @record.Int64(value.created_at)),
+        ("updated_at", @record.Int64(value.updated_at)),
+      ]
+    },
+    fn(value) {
+      [
+        ("name", @record.Text(value.name)),
+        ("payload_url", @record.Text(value.payload_url)),
+        ("secret", @record.Text(value.secret)),
+        ("events", @record.Text(value.events)),
+        ("active", @record.Bool(value.active)),
+        ("created_by_id", @record.Int64(value.created_by_id)),
+        ("created_at", @record.Int64(value.created_at)),
+        ("updated_at", @record.Int64(value.updated_at)),
+      ]
+    },
+  )
+}
+

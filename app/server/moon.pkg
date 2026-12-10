@@ -18,7 +18,10 @@ import {
   "laplaceliu/moonlite/forum/app/model",
   "laplaceliu/moonlite/forum/shared/views",
   "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/async",
   "moonbitlang/async/fs",
+  "moonbitlang/async/http" @async_http,
 }
 
 supported_targets = "+native"
